@@ -34,7 +34,8 @@ export function documentTitle(title: string): string {
 
 export function headTags(m: HeadMeta): string {
     const url = absoluteUrl(m.path);
-    const image = toAbsolute(m.image ?? PATHS.ogImage);
+    // Bump the version to make link-preview scrapers refetch the default card.
+    const image = toAbsolute(m.image ?? `${PATHS.ogImage}?v=2`);
     const title = documentTitle(m.title);
     const tags = [
         `<link rel="describedby" type="text/plain" href="${PATHS.llms}" title="llms.txt">`,
