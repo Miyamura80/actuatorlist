@@ -268,3 +268,12 @@
     .mt-stages:not(.is-chain) .sc-waffle { grid-template-columns: minmax(0, 1fr); }
     .mt-stages:not(.is-chain) .sc-waffle-legend { flex-direction: row; margin-top: 12px; }
 }
+
+/* Companies outside China at the picked stage. */
+.mt-outside { margin-top: 20px; }
+.mt-outside h3 { margin: 0 0 10px; font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mt-outside h3 span { color: var(--text); }
+.mt-outside ul { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.mt-co { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; }
+a.mt-co { color: var(--cyan-dim); }
+a.mt-co:hover, a.mt-co:focus-visible { color: var(--cyan); }
