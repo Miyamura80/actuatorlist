@@ -1,0 +1,57 @@
+import { describe, expect, test } from "bun:test";
+import { METAL_REGIONS, regionShare } from "@/supply-chain/metals/regions";
+import { get, getMarkdown } from "./agent-helpers";
+
+describe("/metals/<region> pages and twins", () => {
+    test("every region serves HTML, a markdown twin and a sitemap entry", async () => {
+        const sitemap = await (await get("/sitemap.xml")).text();
+        for (const r of METAL_REGIONS) {
+            const path = `/metals/${r.slug}`;
+            const res = await get(path);
+            expect(res.status).toBe(200);
+            expect(await res.text()).toContain(`<title>Magnet metals: ${r.name}`);
+            for (const twin of [await get(`${path}.md`), await getMarkdown(path)]) {
+                expect(twin.status).toBe(200);
+                const md = await twin.text();
+                for (const h of [
+                    "## Share of world supply",
+                    "## Mine production and reserves",
+                    "## Companies by stage",
+                    "## Mines and plants",
+                    "## Policy",
+                    "## Other regions",
+                ])
+                    expect(md).toContain(h);
+            }
+            expect(sitemap).toContain(path);
+        }
+    });
+
+    test("an unknown region is a 404", async () => {
+        expect((await get("/metals/atlantis")).status).toBe(404);
+        expect((await get("/metals/atlantis.md")).status).toBe(404);
+    });
+
+    test("region content comes from the shared datasets", async () => {
+        const china = await (await get("/metals/china.md")).text();
+        expect(china).toContain("| Magnets | ~94%[^");
+        const sea = await (await get("/metals/seasia.md")).text();
+        expect(sea).toContain("Lynas Malaysia advanced materials plant");
+        expect(sea).toContain("| 🇲🇾 Malaysia |");
+        const india = await (await get("/metals/india.md")).text();
+        expect(india).toContain(
+            "Rs 7,280 crore scheme for sintered rare earth magnets",
+        );
+        expect(india).toContain("IREL rare earth permanent magnet plant");
+        const metals = await (await get("/metals.md")).text();
+        expect(metals).toContain("### By region");
+        expect(metals).toContain("/metals/europe");
+    });
+
+    test("a region outside a source's split is not named, never zero", () => {
+        const japan = METAL_REGIONS.find((r) => r.slug === "japan");
+        if (!japan) throw new Error("japan region missing");
+        expect(regionShare(japan, "nd", "magnet").kind).toBe("unnamed");
+        expect(regionShare(japan, "dy", "mining").kind).toBe("gap");
+    });
+});

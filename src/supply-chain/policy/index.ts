@@ -1,7 +1,7 @@
 import { COUNTRY_CODES, type CountryCode } from "../countries";
 import { SOURCES } from "../sources";
 import { STAGES, type Stage } from "../stages";
-import { AU_MEASURES, JP_MEASURES, KR_MEASURES } from "./measures-asia";
+import { AU_MEASURES, IN_MEASURES, JP_MEASURES, KR_MEASURES } from "./measures-asia";
 import { CN_MEASURES } from "./measures-cn";
 import { EU_MEASURES } from "./measures-eu";
 import { INTL_MEASURES } from "./measures-intl";
@@ -60,6 +60,7 @@ export const POLICY_MEASURES: PolicyMeasure[] = [
     ...JP_MEASURES,
     ...KR_MEASURES,
     ...AU_MEASURES,
+    ...IN_MEASURES,
     ...INTL_MEASURES,
 ].sort((a, b) => startDate(a).localeCompare(startDate(b)) || a.id.localeCompare(b.id));
 

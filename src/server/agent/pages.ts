@@ -40,6 +40,7 @@ import { ALTS_PAGE } from "./supply-chain/alts";
 import { BOM_CASE_PAGES, BOM_INDEX_PAGE } from "./supply-chain/bom";
 import { COUNTRY_PAGE_ENTRIES } from "./supply-chain/country";
 import { MANUFACTURING_PAGE } from "./supply-chain/manufacturing";
+import { METAL_REGION_PAGES } from "./supply-chain/metal-regions";
 import { METALS_PAGE } from "./supply-chain/metals";
 import { HIDDEN_PAGES } from "./supply-chain/pages";
 import { POLICY_PAGE } from "./supply-chain/policy";
@@ -160,6 +161,7 @@ const STATIC_PAGES: Page[] = [
     HUMANOIDS_PAGE,
     OPEN_SOURCE_PAGE,
     METALS_PAGE,
+    ...METAL_REGION_PAGES,
     POLICY_PAGE,
     BENCHMARKS_PAGE,
     MANUFACTURING_PAGE,

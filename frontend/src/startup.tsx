@@ -25,7 +25,9 @@ import { HUMANOIDS_PATH } from "../../src/humanoids";
 import { Contributors } from "./pages/Contributors";
 import { CONTRIBUTORS_PATH, PEOPLE_PATH } from "../../src/people";
 import { Metals } from "./pages/supply-chain/metals/Metals";
+import { MetalRegionPage } from "./pages/supply-chain/metals/Region";
 import { METALS_PATH } from "../../src/supply-chain/metals";
+import { getMetalRegion } from "../../src/supply-chain/metals/regions";
 import { Policy } from "./pages/supply-chain/policy/Policy";
 import { POLICY_PATH } from "../../src/supply-chain/policy";
 import { OpenSource } from "./pages/open-source/OpenSource";
@@ -134,6 +136,8 @@ function Page({ menuOpen }: { menuOpen: boolean }) {
     if (path === CONTRIBUTORS_PATH) return <Contributors menuOpen={menuOpen} />;
     if (path === PEOPLE_PATH) return <Suspense fallback={<PeopleLoading menuOpen={menuOpen} />}><People menuOpen={menuOpen} /></Suspense>;
     if (path === METALS_PATH) return <Metals menuOpen={menuOpen} />;
+    const metalRegion = path.startsWith(`${METALS_PATH}/`) ? getMetalRegion(path.slice(METALS_PATH.length + 1)) : undefined;
+    if (metalRegion) return <MetalRegionPage region={metalRegion} menuOpen={menuOpen} />;
     if (path === POLICY_PATH) return <Policy menuOpen={menuOpen} />;
     if (path === OPEN_SOURCE_PATH) return <OpenSource menuOpen={menuOpen} />;
     if (path === TRENDS_PATH) return <Trends menuOpen={menuOpen} />;

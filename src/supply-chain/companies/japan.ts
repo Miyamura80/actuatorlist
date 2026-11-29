@@ -167,12 +167,16 @@ export const JAPAN_COMPANIES: Company[] = [
         id: "irel",
         name: "IREL (India)",
         hqCountry: "IN",
-        stages: ["mining", "separation"],
+        stages: ["mining", "separation", "magnet"],
         segment: "ree-mining-refining",
         ownership: { kind: "state", parent: "Government of India" },
-        products: ["Rare earth compounds", "Neodymium oxide"],
+        products: [
+            "Rare earth compounds",
+            "Neodymium oxide",
+            "Samarium cobalt magnets",
+        ],
         url: "https://www.irel.co.in/",
-        sources: ["irel-site", "kitco-irel-japan-2025"],
+        sources: ["irel-site", "kitco-irel-japan-2025", "irel-repm"],
     },
     // Magnets and motors
     {

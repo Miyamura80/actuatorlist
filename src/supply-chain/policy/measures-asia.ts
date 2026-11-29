@@ -1,8 +1,9 @@
 import type { PolicyMeasure } from "./types";
 
-// Japan, Korea and Australia: JOGMEC's stake in Lynas, Economic Security
+// Japan, Korea, Australia and India: JOGMEC's stake in Lynas, Economic Security
 // Promotion Act grants to magnet, reducer and servo makers, Korea's robot and
-// mineral plans, and Australia's critical mineral programmes.
+// mineral plans, Australia's critical mineral programmes and India's magnet
+// scheme.
 
 export const JP_MEASURES: PolicyMeasure[] = [
     {
@@ -441,5 +442,29 @@ export const AU_MEASURES: PolicyMeasure[] = [
         scope: "sector",
         companiesAffected: ["Arafura Rare Earths"],
         sources: ["au-cmsr", "au-cmsr-arafura-2026"],
+    },
+];
+
+export const IN_MEASURES: PolicyMeasure[] = [
+    {
+        id: "in-repm-scheme-2025",
+        jurisdiction: "IN",
+        type: "subsidy",
+        title: "Rs 7,280 crore scheme for sintered rare earth magnets",
+        summary:
+            "India's Cabinet approved sales-linked incentives and capital subsidy for 6,000 t a year of integrated sintered rare earth magnet capacity, from oxide to finished magnet, awarded by competitive bidding to up to five makers over seven years.",
+        issuer: "Union Cabinet of India",
+        announced: "2025-11-26",
+        status: "announced",
+        statusHistory: [
+            {
+                date: "2025-11-26",
+                status: "announced",
+                sources: ["pmindia-repm-scheme-2025"],
+            },
+        ],
+        stages: ["separation", "metal-alloy", "magnet"],
+        scope: "sector",
+        sources: ["pmindia-repm-scheme-2025"],
     },
 ];
