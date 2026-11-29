@@ -1,6 +1,7 @@
 import { countryName } from "../../../../../src/country-flag";
 import { concentration } from "../../../../../src/supply-chain/concentration";
 import { percent } from "../../../../../src/supply-chain/format";
+import { buildersOutsideChina, companyPageHref } from "../../../../../src/supply-chain/metals/builders";
 import { METALS, type MetalId } from "../../../../../src/supply-chain/metals/elements";
 import {
     METAL_STAGES,
@@ -36,6 +37,26 @@ function Stage({ metal, stage }: { metal: MetalId; stage: MetalStage }) {
     </div>;
 }
 
+// Who works this stage outside China, each linking to its country page's
+// company drawer when that page is live.
+function OutsideChina({ metal, stage }: { metal: MetalId; stage: MetalStage }) {
+    const cs = buildersOutsideChina(metal, stage);
+    if (cs.length === 0) return null;
+    return <div className="mt-outside">
+        <h3>Outside China <span>{cs.length}</span></h3>
+        <ul>
+            {cs.map((c) => {
+                const href = companyPageHref(c);
+                const body = <><Flag code={c.hqCountry} decorative />{c.name}</>;
+                return <li key={c.id}>
+                    {href ? <a className="mt-co" href={href}>{body}</a>
+                        : <span className="mt-co" title={countryName(c.hqCountry)}>{body}</span>}
+                </li>;
+            })}
+        </ul>
+    </div>;
+}
+
 // The element comes from the tiles in section 01; this section only names it.
 export function WhereFrom({ element, stage, chain, onStage, onChain }: {
     element: MetalId;
@@ -61,5 +82,6 @@ export function WhereFrom({ element, stage, chain, onStage, onChain }: {
         <div className={`mt-stages${chain ? " is-chain" : ""}`}>
             {stages.map((s) => <Stage key={`${element}-${s}`} metal={element} stage={s} />)}
         </div>
+        {chain ? null : <OutsideChina metal={element} stage={stage} />}
     </div>;
 }

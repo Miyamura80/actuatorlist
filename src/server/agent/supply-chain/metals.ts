@@ -1,4 +1,5 @@
 import { countryFlag, countryName } from "@/country-flag";
+import type { Company } from "@/supply-chain/companies";
 import { concentration } from "@/supply-chain/concentration";
 import { percent, percentDigits } from "@/supply-chain/format";
 import {
@@ -18,6 +19,8 @@ import {
     RESERVES,
     type ReserveTable,
     STAGE_LABEL_FOR,
+    buildersOutsideChina,
+    companyPageHref,
     gradeComposition,
     humanoidElementMass,
     priceSpreads,
@@ -116,7 +119,30 @@ function whereFrom(fn: Footnotes): string {
 
 Control concentrates down the chain: China mines about two thirds of rare earths but makes over 90% of the metal and magnets.
 
-${mdTable(["Element", "Stage", "Top country", "Concentration"], rows)}`;
+${mdTable(["Element", "Stage", "Top country", "Concentration"], rows)}
+
+${outsideChina()}`;
+}
+
+// A company on the country page where its drawer opens, when there is one.
+function companyLink(c: Company): string {
+    const href = companyPageHref(c);
+    const name = mdText(c.name);
+    return `${href ? `[${name}](${absoluteUrl(href)})` : name} ${countryFlag(c.hqCountry)}`;
+}
+
+// The rare earths share one list per stage: the registry tags companies by
+// stage, not by element.
+function outsideChina(): string {
+    const lines = METAL_STAGES.map((stage) => {
+        const cs = buildersOutsideChina("nd", stage);
+        return `- **${STAGE_LABEL[stage]}** (${cs.length}): ${cs.map(companyLink).join(", ")}`;
+    });
+    return `### Outside China
+
+Rare earth companies headquartered outside China at each stage, operating or building. Rare-earth-free magnet makers are left out. Not tracked for cobalt.
+
+${lines.join("\n")}`;
 }
 
 function reserveSection(fn: Footnotes, t: ReserveTable): string {
