@@ -9,10 +9,8 @@ import {
 } from "../../../../../src/supply-chain/metals/region-map";
 import { stageCompanies } from "../../../../../src/supply-chain/metals/region-leaders";
 import {
-    METAL_REGIONS,
     type MetalRegion,
     REGION_METALS,
-    WORLD_EMOJI,
     metalRegionPath,
     regionMeasures,
     regionSites,
@@ -35,6 +33,7 @@ import {
     statusMatches,
     writeRegionState,
 } from "./region-state";
+import { RegionNav } from "./RegionNav";
 import { CompanyGrid, KeyNumbers, PolicyList, SiteList, StageOverview } from "./RegionParts";
 import "../../tools.css";
 import "../../../components/supply-chain/supply-chain.css";
@@ -73,13 +72,6 @@ function Seg<T extends string>({ label, caption, options, value, onChange, text 
     </span>;
 }
 
-export function RegionNav({ current }: { current?: string }) {
-    return <nav className="mt-rg-nav" aria-label="Metals by region">
-        <a href={METALS_PATH} aria-current={current ? undefined : "page"}><span aria-hidden="true">{WORLD_EMOJI}</span> World</a>
-        {METAL_REGIONS.map((r) => <a key={r.slug} href={metalRegionPath(r.slug)}
-            aria-current={r.slug === current ? "page" : undefined}><span aria-hidden="true">{r.emoji}</span> {r.name}</a>)}
-    </nav>;
-}
 
 // The region's sites that pass the filters, on a map framed to the region.
 function RegionMap({ r, sites, selected, onSelect }: { r: MetalRegion; sites: readonly Site[]; selected: string | null; onSelect: (id: string) => void }) {
