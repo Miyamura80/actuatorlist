@@ -21,4 +21,15 @@ export const routes: Route[] = [
         handler: (req) => moved(req, "/actuators", ["view", "list"]),
     },
     { method: "GET", path: "/all.md", handler: (req) => moved(req, "/actuators.md") },
+    // The singular form of /metals/investors, as people type it.
+    {
+        method: "GET",
+        path: "/metals/investor",
+        handler: (req) => moved(req, "/metals/investors"),
+    },
+    {
+        method: "GET",
+        path: "/metals/investor.md",
+        handler: (req) => moved(req, "/metals/investors.md"),
+    },
 ];

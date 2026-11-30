@@ -100,6 +100,7 @@ export const DATA_SURFACES: readonly DataSurface[] = [
         rest: "/api/v1/metals, /api/v1/metals/{element}, /api/v1/metal-prices/{series}",
     },
     { label: "Magnet metal startups", page: "/metals/startups" },
+    { label: "Magnet metal investors", page: "/metals/investors" },
     {
         label: "Actuator chain policy",
         page: "/policy",

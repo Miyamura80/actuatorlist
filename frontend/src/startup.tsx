@@ -27,6 +27,8 @@ import { CONTRIBUTORS_PATH, PEOPLE_PATH } from "../../src/people";
 import { Metals } from "./pages/supply-chain/metals/Metals";
 import { MetalRegionPage } from "./pages/supply-chain/metals/Region";
 import { MetalStartups } from "./pages/supply-chain/metals/Startups";
+import { MetalInvestors } from "./pages/supply-chain/metals/Investors";
+import { METAL_INVESTORS_ALIAS, METAL_INVESTORS_PATH } from "../../src/supply-chain/metals/investors";
 import { METAL_STARTUPS_PATH } from "../../src/supply-chain/metals/startups";
 import { METALS_PATH } from "../../src/supply-chain/metals";
 import { getMetalRegion } from "../../src/supply-chain/metals/regions";
@@ -139,6 +141,7 @@ function Page({ menuOpen }: { menuOpen: boolean }) {
     if (path === PEOPLE_PATH) return <Suspense fallback={<PeopleLoading menuOpen={menuOpen} />}><People menuOpen={menuOpen} /></Suspense>;
     if (path === METALS_PATH) return <Metals menuOpen={menuOpen} />;
     if (path === METAL_STARTUPS_PATH) return <MetalStartups menuOpen={menuOpen} />;
+    if (path === METAL_INVESTORS_PATH || path === METAL_INVESTORS_ALIAS) return <MetalInvestors menuOpen={menuOpen} />;
     const metalRegion = path.startsWith(`${METALS_PATH}/`) ? getMetalRegion(path.slice(METALS_PATH.length + 1)) : undefined;
     if (metalRegion) return <MetalRegionPage region={metalRegion} menuOpen={menuOpen} />;
     if (path === POLICY_PATH) return <Policy menuOpen={menuOpen} />;

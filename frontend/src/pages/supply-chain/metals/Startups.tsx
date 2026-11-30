@@ -15,6 +15,7 @@ import { getCompany } from "../../../../../src/supply-chain/registry";
 import { getSource } from "../../../../../src/supply-chain/sources";
 import { countryLabel } from "../../../../../src/startups";
 import { CompanyLogo } from "../../../components/CompanyLogo";
+import { SEGMENT_COLOR } from "./InvestorLedger";
 import {
     FundingTreemap,
     GroupControls,
@@ -46,13 +47,7 @@ const STARTUPS = [...METAL_STARTUPS].sort((a, b) => startupRaised(b) - startupRa
 
 const COMPANY_COLORS: Record<string, string> = Object.fromEntries(STARTUPS.map((s, i) => [s.id, paletteAt(i)]));
 // Ore to magnet, then the two side routes.
-const SEGMENT_COLORS: Record<MetalStartupSegment, string> = {
-    separation: "#ffc48a",
-    metal: "#ffe08a",
-    magnet: "#8fb4ff",
-    recycling: "#b9f2a1",
-    "ree-free": "#d4b8ff",
-};
+const SEGMENT_COLORS = SEGMENT_COLOR;
 const COUNTRY_COLORS: Record<string, string> = Object.fromEntries(
     [...new Set(STARTUPS.map((s) => s.country))].map((c, i) => [c, paletteAt(i + 1)]),
 );
@@ -252,8 +247,8 @@ export function MetalStartups({ menuOpen = false }: { menuOpen?: boolean }) {
                     ))}
                 </div>
                 <p className="su-note">
-                    Equity and grants count; loans and offtake deals do not. Figures are company-reported or from press coverage. Actuator
-                    makers are on <a href="/startups">Actuator startups</a>.
+                    Equity and grants count; loans and offtake deals do not. Figures are company-reported or from press coverage. Who backs them:{" "}
+                    <a href="/metals/investors">Magnet metal investors</a>. Actuator makers are on <a href="/startups">Actuator startups</a>.
                 </p>
             </main>
             <PublicFooter />

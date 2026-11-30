@@ -39,6 +39,7 @@ import {
     TB_FRACTION,
     TOTAL_RE_FRACTION,
 } from "./metals";
+import { METAL_INVESTORS } from "./metals/investors";
 import { REGION_LEADERS } from "./metals/region-leaders";
 import { METAL_STARTUPS } from "./metals/startups";
 import {
@@ -118,6 +119,7 @@ const DATASETS: Record<string, unknown> = {
 const CITING_RECORDS: Record<string, readonly { sources: readonly string[] }[]> = {
     "metals-elements": METALS,
     "metals-events": METAL_EVENTS,
+    "metals-investor-deals": METAL_INVESTORS.flatMap((i) => i.deals),
     "metals-drivers": PRICE_DRIVERS,
     "metals-price-chain": PRICE_CHAIN,
     "policy-measures": POLICY_MEASURES,

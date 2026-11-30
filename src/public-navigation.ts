@@ -45,6 +45,7 @@ export const SUPPLY_CHAIN_GROUPS = [
         links: [
             ["/metals", "Metals"],
             ["/metals/startups", "Metal startups"],
+            ["/metals/investors", "Metal investors"],
             ["/policy", "Policy"],
             ["/bom", "Bill of materials"],
             ["/manufacturing", "Manufacturing"],
@@ -65,6 +66,7 @@ export const SUPPLY_CHAIN_GROUPS = [
 export const SUPPLY_CHAIN_PAGES_LIVE: ReadonlySet<string> = new Set<string>([
     "/metals",
     "/metals/startups",
+    "/metals/investors",
     "/policy",
     "/manufacturing",
     "/alts",
