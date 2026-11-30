@@ -22,7 +22,7 @@ import {
     regionSites,
 } from "../../../../../src/supply-chain/metals/regions";
 import type { ReserveCommodity } from "../../../../../src/supply-chain/metals/reserves";
-import { leaderAmountText, regionLeaders, stageCompanies } from "../../../../../src/supply-chain/metals/region-leaders";
+import { leaderAmountText, leaderCompanyIds, regionLeaders, stageCompanies } from "../../../../../src/supply-chain/metals/region-leaders";
 import { METAL_STAGES, type MetalStage } from "../../../../../src/supply-chain/metals/stage-shares";
 import { MEASURE_STATUS_LABEL } from "../../../../../src/supply-chain/policy";
 import { getCompany } from "../../../../../src/supply-chain/registry";
@@ -36,6 +36,7 @@ import { PublicHeader } from "../../../components/PublicHeader";
 import { FootnotesProvider } from "../../../components/supply-chain/footnotes";
 import { SourcesSection } from "../../../components/supply-chain/SourcesSection";
 import { FootnoteRef, SourcedValue } from "../../../components/supply-chain/SourcedValue";
+import { WaffleGrid, type WaffleKeys } from "../../../components/supply-chain/WaffleGrid";
 import "../../tools.css";
 import "../../../components/supply-chain/supply-chain.css";
 import "./metals.css";
@@ -105,41 +106,69 @@ function CompanyName({ id }: { id: string }) {
     return href ? <a className="mt-co" href={href}>{body}</a> : <span className="mt-co">{body}</span>;
 }
 
-// Who leads the stage here: share bars where a source gives company figures,
-// the lone company where only one works the stage, else nothing.
-function Leaders({ r, stage }: { r: MetalRegion; stage: MetalStage }) {
+// Company colours, fixed per company across every region and stage.
+const COMPANY_PALETTE = ["#4dabf7", "#ff922b", "#f783ac", "#ffd43b", "#9775fa", "#38d9a9", "#a9e34b", "#e599f7"];
+const LEADER_IDS = [...new Set(leaderCompanyIds())];
+const COMPANY_KEYS: WaffleKeys = {
+    name: (id) => getCompany(id)?.name ?? id,
+    color: (id) => COMPANY_PALETTE[Math.max(0, LEADER_IDS.indexOf(id)) % COMPANY_PALETTE.length] ?? "#8b95a1",
+    mark: (id) => <span className="mt-rg-key">{getCompany(id)?.name ?? id}</span>,
+};
+
+// One stage of the region as 100 cells of company share, as /metals draws
+// country share: or, where no source splits the stage by company, what is
+// known in words.
+function LeaderStage({ r, stage }: { r: MetalRegion; stage: MetalStage }) {
     const l = regionLeaders(r, stage);
-    if (l.kind === "single") return <p className="mt-rg-lead-note">Only tracked company here</p>;
-    if (l.kind === "none") return l.tracked > 1 ? <p className="mt-rg-lead-note">No company figures yet</p> : null;
-    return <figure className="mt-rg-lead">
-        <figcaption>{l.basis}{l.ranked ? (l.of === "region" ? `, share of ${r.name}` : ", share of those listed") : ""}</figcaption>
-        <ol>
-            {l.rows.map((row) => <li key={row.companyId}>
-                <span className="mt-rg-lead-name"><CompanyName id={row.companyId} /></span>
-                {l.ranked ? <b>{l.of === "region" && l.total?.confidence === "estimated" ? "~" : ""}{percent(row.share)}</b> : null}
-                {l.ranked ? <i aria-hidden="true"><i style={{ width: `${Math.max(1, row.share * 100)}%` }} /></i> : null}
-                <small><SourcedValue value={row.amount} format={leaderAmountText} /></small>
-            </li>)}
-        </ol>
-        {l.note ? <p className="mt-note">{l.note}</p> : null}
+    const label = STAGE_LABEL[stage];
+    if (l.kind === "table" && l.ranked) {
+        const shares: Record<string, number> = Object.fromEntries(l.rows.map((row) => [row.companyId, row.share]));
+        const named = l.rows.reduce((t, row) => t + row.share, 0);
+        if (named < 1) shares.other = 1 - named;
+        const top = l.rows[0];
+        const est = l.of === "region" && l.total?.confidence === "estimated" ? "~" : "";
+        const cite = l.total ?? top?.amount;
+        return <div className="mt-stage" data-stage={stage}>
+            {top ? <p className="mt-top mt-rg-top"><span>{getCompany(top.companyId)?.name}</span> <b>{est}{percent(top.share)}</b></p> : null}
+            <WaffleGrid keys={COMPANY_KEYS} rows={[{
+                id: stage,
+                label,
+                shares,
+                ...(cite ? { source: cite } : {}),
+            }]} />
+            <p className="mt-note mt-rg-basis">
+                {l.basis}, share of {l.of === "region" ? r.name : "those listed"}:{" "}
+                {l.rows.map((row, i) => <span key={row.companyId}>{i ? "; " : ""}{getCompany(row.companyId)?.name}{" "}
+                    <SourcedValue value={row.amount} format={leaderAmountText} /></span>)}
+                {l.note ? `. ${l.note}` : ""}
+            </p>
+        </div>;
+    }
+    const text = l.kind === "table"
+        ? <>{l.rows.map((row) => <span key={row.companyId}>{getCompany(row.companyId)?.name}, {l.basis}: <SourcedValue value={row.amount} format={leaderAmountText} />. </span>)}{l.note}</>
+        : l.kind === "single"
+            ? <>Only one company tracked here: <CompanyName id={l.companyId} /></>
+            : l.tracked > 1 ? `No company split yet; ${l.tracked} companies tracked.` : "No company tracked here.";
+    return <figure className="mt-gap" data-stage={stage}>
+        <figcaption>{label}</figcaption>
+        <p>{text}</p>
     </figure>;
+}
+
+function Leaders({ r }: { r: MetalRegion }) {
+    return <div className="mt-stages is-chain mt-rg-leaders">
+        {METAL_STAGES.map((s) => <LeaderStage key={s} r={r} stage={s} />)}
+    </div>;
 }
 
 function Companies({ r }: { r: MetalRegion }) {
     return <div className="mt-rg-cos">
         {METAL_STAGES.map((s) => {
             const cs = stageCompanies(r, s);
-            const l = regionLeaders(r, s);
-            const ranked = new Set(l.kind === "table" ? l.rows.map((row) => row.companyId) : []);
-            const rest = cs.filter((c) => !ranked.has(c.id));
             return <div key={s}>
                 <h3>{STAGE_LABEL[s]} <span>{cs.length}</span></h3>
-                <Leaders r={r} stage={s} />
-                {cs.length === 0 ? <p className="mt-note">None tracked</p> : rest.length === 0 ? null :
-                    <>
-                        {ranked.size > 0 ? <p className="mt-rg-lead-note">Also here</p> : null}
-                        <ul>{rest.map((c) => <li key={c.id}><CompanyName id={c.id} /></li>)}</ul>
-                    </>}
+                {cs.length === 0 ? <p className="mt-note">None tracked</p> :
+                    <ul>{cs.map((c) => <li key={c.id}><CompanyName id={c.id} /></li>)}</ul>}
             </div>;
         })}
     </div>;
@@ -227,6 +256,8 @@ export function MetalRegionPage({ region, menuOpen = false }: { region: MetalReg
                 </Section>
 
                 <Section n="03" id="companies" title="Who leads, by stage">
+                    <Leaders r={region} />
+                    <h3 className="mt-rg-sub">Every company tracked here</h3>
                     <Companies r={region} />
                 </Section>
 
