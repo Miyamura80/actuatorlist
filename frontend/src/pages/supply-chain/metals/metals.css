@@ -326,6 +326,8 @@ a.mt-co:hover, a.mt-co:focus-visible { color: var(--cyan); }
     background: var(--bg, #000);
     border-bottom: 1px solid var(--line);
 }
+.mt-rg-ctl { display: inline-grid; gap: 4px; }
+.mt-rg-ctl-cap { font: 600 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .mt-sec > h2 em { margin-left: auto; font: 11px var(--mono); font-style: normal; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .mt-rg-back { padding: 0; border: 0; background: none; color: var(--cyan-dim); font: inherit; cursor: pointer; }
 .mt-rg-back:hover { color: var(--cyan); }

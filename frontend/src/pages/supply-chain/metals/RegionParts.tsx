@@ -61,12 +61,13 @@ function useFold<T>(items: readonly T[], shown: number, noun: string) {
 
 // --- Key numbers ------------------------------------------------------------
 
-export function KeyNumbers({ r, sites, companies, measures }: { r: MetalRegion; sites: readonly Site[]; companies: number; measures: number }) {
+export function KeyNumbers({ r, metal, sites, companies, measures }: { r: MetalRegion; metal: RegionMetalId; sites: readonly Site[]; companies: number; measures: number }) {
     const ree = regionReserves(r, "ree");
-    const mined = ree.reduce((t, row) => t + row.production2025.value, 0);
+    const mine = metal === "co" ? regionReserves(r, "co") : ree;
+    const mined = mine.reduce((t, row) => t + row.production2025.value, 0);
     const operating = sites.filter((s) => (s.status ?? "operating") === "operating").length;
     const stats: [string, string][] = [
-        ["Mined 2025", ree.length ? `${formatValue(mined, "t")} REO` : "none"],
+        [metal === "co" ? "Cobalt mined 2025" : "Rare earths mined 2025", mine.length ? `${formatValue(mined, "t")}${metal === "co" ? "" : " REO"}` : "none"],
         ["Sites", `${sites.length}${sites.length ? ` · ${operating} running` : ""}`],
         ["Companies", String(companies)],
         ["Measures", String(measures)],

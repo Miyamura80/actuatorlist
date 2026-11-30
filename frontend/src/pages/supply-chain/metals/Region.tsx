@@ -55,16 +55,20 @@ function Section({ n, id, title, children, aside }: { n: string; id: string; tit
     </section>;
 }
 
-function Seg<T extends string>({ label, options, value, onChange, text }: {
+function Seg<T extends string>({ label, caption, options, value, onChange, text }: {
+    caption: string;
     label: string;
     options: readonly T[];
     value: T;
     onChange: (v: T) => void;
     text: (v: T) => string;
 }) {
-    return <span className="mt-seg" role="group" aria-label={label}>
-        {options.map((o) => <button key={o} type="button" aria-pressed={o === value}
-            className={o === value ? "is-on" : undefined} onClick={() => onChange(o)}>{text(o)}</button>)}
+    return <span className="mt-rg-ctl">
+        <span className="mt-rg-ctl-cap" aria-hidden="true">{caption}</span>
+        <span className="mt-seg" role="group" aria-label={label}>
+            {options.map((o) => <button key={o} type="button" aria-pressed={o === value}
+                className={o === value ? "is-on" : undefined} onClick={() => onChange(o)}>{text(o)}</button>)}
+        </span>
     </span>;
 }
 
@@ -132,16 +136,16 @@ export function MetalRegionPage({ region, menuOpen = false }: { region: MetalReg
                 </header>
 
                 <div className="mt-rg-controls" role="toolbar" aria-label="View">
-                    <Seg label="Stage" options={["all", ...METAL_STAGES] as const} value={state.stage}
+                    <Seg label="Stage" caption="Stage" options={["all", ...METAL_STAGES] as const} value={state.stage}
                         onChange={(stage) => update({ stage, site: null })}
                         text={(v) => (v === "all" ? "All stages" : STAGE_LABEL[v])} />
-                    <Seg label="Metal" options={REGION_METALS.map((m) => m.id)} value={state.metal}
+                    <Seg label="Metal for world share" caption="World share of" options={REGION_METALS.map((m) => m.id)} value={state.metal}
                         onChange={(metal) => update({ metal })} text={(v) => METAL_LABEL[v]} />
-                    <Seg label="Site status" options={SITE_STATUS_FILTERS} value={state.status}
+                    <Seg label="Site status" caption="Sites" options={SITE_STATUS_FILTERS} value={state.status}
                         onChange={(status) => update({ status, site: null })} text={(v) => STATUS_LABEL[v]} />
                 </div>
 
-                <KeyNumbers r={region} sites={sites} companies={companies} measures={measures.length} />
+                <KeyNumbers r={region} metal={state.metal} sites={sites} companies={companies} measures={measures.length} />
 
                 <RegionMap r={region} sites={sites} selected={state.site} onSelect={pick} />
 
