@@ -7,8 +7,8 @@ import {
     stageCompanies,
 } from "@/supply-chain/metals/region-leaders";
 import {
+    regionMapFrame,
     regionMapLabel,
-    regionMapView,
     regionPins,
     regionShade,
 } from "@/supply-chain/metals/region-map";
@@ -218,7 +218,7 @@ export const METAL_REGION_PAGES: Page[] = METAL_REGIONS.map((r) => {
         prerender: () =>
             regionMapSvg({
                 label: regionMapLabel(r),
-                view: regionMapView(r),
+                frame: regionMapFrame(r),
                 shade: regionShade(r),
                 pins: regionPins(r),
             }),

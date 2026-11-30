@@ -1,4 +1,3 @@
-import { type GeoProjection, geoMercator, geoPath } from "d3-geo";
 import { type MapPin, sitePins } from "../map";
 import { type MetalRegion, regionSites } from "./regions";
 
@@ -24,15 +23,20 @@ export const REGION_BBOX: Record<string, Bbox> = {
 export const REGION_MAP_WIDTH = 960;
 const PAD = 16;
 
-export interface RegionMapView {
-    projection: GeoProjection;
+// What both the server picture and the browser map fit their own Mercator
+// projection to. Pure math here, so this module needs no d3 and the browser
+// bundle resolves d3-geo from its own dependencies.
+export interface RegionMapFrame {
+    // GeoJSON points at the box's corners and edge midpoints.
+    box: { type: "MultiPoint"; coordinates: [number, number][] };
     width: number;
     height: number;
+    pad: number;
 }
 
-function corners([w, s, e, n]: Bbox) {
+function corners([w, s, e, n]: Bbox): RegionMapFrame["box"] {
     return {
-        type: "MultiPoint" as const,
+        type: "MultiPoint",
         coordinates: [
             [w, s],
             [e, s],
@@ -44,20 +48,18 @@ function corners([w, s, e, n]: Bbox) {
     };
 }
 
-// Height follows the box's shape, clamped so a tall region still fits a screen.
-export function regionMapView(r: MetalRegion): RegionMapView {
-    const box = corners(REGION_BBOX[r.slug] ?? [-180, -60, 180, 75]);
-    const probe = geoMercator().fitWidth(REGION_MAP_WIDTH - 2 * PAD, box);
-    const [[, y0], [, y1]] = geoPath(probe).bounds(box);
-    const height = Math.round(Math.min(560, Math.max(340, y1 - y0 + 2 * PAD)));
-    const projection = geoMercator().fitExtent(
-        [
-            [PAD, PAD],
-            [REGION_MAP_WIDTH - PAD, height - PAD],
-        ],
-        box,
-    );
-    return { projection, width: REGION_MAP_WIDTH, height };
+const rad = (deg: number) => (deg * Math.PI) / 180;
+const mercY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + rad(lat) / 2));
+
+// Height follows the box's shape at the full width, clamped so a tall region
+// still fits a screen.
+export function regionMapFrame(r: MetalRegion): RegionMapFrame {
+    const bbox = REGION_BBOX[r.slug] ?? [-180, -60, 180, 75];
+    const [w, s, e, n] = bbox;
+    const scale = (REGION_MAP_WIDTH - 2 * PAD) / rad(e - w);
+    const tall = scale * (mercY(n) - mercY(s));
+    const height = Math.round(Math.min(560, Math.max(340, tall + 2 * PAD)));
+    return { box: corners(bbox), width: REGION_MAP_WIDTH, height, pad: PAD };
 }
 
 export const regionMapLabel = (r: MetalRegion) =>

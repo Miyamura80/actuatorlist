@@ -22,7 +22,14 @@ import {
     mixColumns,
     mixSize,
 } from "@/supply-chain/map-groups";
-import { type GeoProjection, geoGraticule10, geoNaturalEarth1, geoPath } from "d3-geo";
+import type { RegionMapFrame } from "@/supply-chain/metals/region-map";
+import {
+    type GeoProjection,
+    geoGraticule10,
+    geoMercator,
+    geoNaturalEarth1,
+    geoPath,
+} from "d3-geo";
 import { feature } from "topojson-client";
 import { DIST_DIR } from "../../static";
 import { esc } from "../html/head";
@@ -233,7 +240,7 @@ export function worldMapSvg({
 
 export interface RegionMapSvgOptions {
     label: string;
-    view: { projection: GeoProjection; width: number; height: number };
+    frame: RegionMapFrame;
     // Countries shaded as the region.
     shade: Partial<Record<string, number>>;
     pins?: readonly MapPin[];
@@ -244,11 +251,18 @@ export interface RegionMapSvgOptions {
 // are missing.
 export function regionMapSvg({
     label,
-    view,
+    frame,
     shade,
     pins = [],
 }: RegionMapSvgOptions): string {
-    const { projection: proj, width, height } = view;
+    const { width, height, pad } = frame;
+    const proj = geoMercator().fitExtent(
+        [
+            [pad, pad],
+            [width - pad, height - pad],
+        ],
+        frame.box,
+    );
     const shapes = outlines(proj);
     if (!shapes.length) return "";
     const land = shapes

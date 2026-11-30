@@ -4,7 +4,7 @@ import { METALS_AS_OF, METALS_PATH } from "../../../../../src/supply-chain/metal
 import {
     REGION_SHADE_MAX,
     regionMapLabel,
-    regionMapView,
+    regionMapFrame,
     regionShade,
 } from "../../../../../src/supply-chain/metals/region-map";
 import { stageCompanies } from "../../../../../src/supply-chain/metals/region-leaders";
@@ -19,6 +19,7 @@ import { METAL_STAGES, type MetalStage } from "../../../../../src/supply-chain/m
 import type { Site } from "../../../../../src/supply-chain/sites";
 import { STAGE_LABEL } from "../../../../../src/supply-chain/stages";
 import { Pins } from "../../../components/maps/Pins";
+import { framedView } from "../../../components/maps/projection";
 import { WorldMap } from "../../../components/maps/WorldMap";
 import { PublicFooter } from "../../../components/PublicFooter";
 import { PublicHeader } from "../../../components/PublicHeader";
@@ -75,7 +76,7 @@ function Seg<T extends string>({ label, caption, options, value, onChange, text 
 
 // The region's sites that pass the filters, on a map framed to the region.
 function RegionMap({ r, sites, selected, onSelect }: { r: MetalRegion; sites: readonly Site[]; selected: string | null; onSelect: (id: string) => void }) {
-    const view = useMemo(() => regionMapView(r), [r]);
+    const view = useMemo(() => framedView(regionMapFrame(r)), [r]);
     const shade = useMemo(() => regionShade(r), [r]);
     const pins = useMemo(() => sitePins(sites), [sites]);
     return <div className="mt-rg-map">
