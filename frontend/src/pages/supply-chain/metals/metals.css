@@ -330,3 +330,4 @@ a.mt-co:hover, a.mt-co:focus-visible { color: var(--cyan); }
     .mt-rg-row [role="cell"]:nth-child(4)::before { content: "Metal & alloy"; }
     .mt-rg-row [role="cell"]:nth-child(5)::before { content: "Magnets"; }
 }
+.mt-rg-map { margin-top: 24px; }

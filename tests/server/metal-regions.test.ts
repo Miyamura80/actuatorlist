@@ -9,7 +9,10 @@ describe("/metals/<region> pages and twins", () => {
             const path = `/metals/${r.slug}`;
             const res = await get(path);
             expect(res.status).toBe(200);
-            expect(await res.text()).toContain(`<title>Magnet metals: ${r.name}`);
+            const html = await res.text();
+            expect(html).toContain(`<title>Magnet metals: ${r.name}`);
+            // The region map is drawn on the server, before the bundle loads.
+            expect(html).toContain(`aria-label="${r.name}: rare earth mines`);
             for (const twin of [await get(`${path}.md`), await getMarkdown(path)]) {
                 expect(twin.status).toBe(200);
                 const md = await twin.text();

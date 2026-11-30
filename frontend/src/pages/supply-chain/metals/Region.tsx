@@ -1,8 +1,15 @@
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import { countryName } from "../../../../../src/country-flag";
 import { formatValue, percent } from "../../../../../src/supply-chain/format";
 import { METALS_AS_OF, METALS_PATH } from "../../../../../src/supply-chain/metals";
 import { companyPageHref } from "../../../../../src/supply-chain/metals/builders";
+import {
+    REGION_SHADE_MAX,
+    regionMapLabel,
+    regionMapView,
+    regionPins,
+    regionShade,
+} from "../../../../../src/supply-chain/metals/region-map";
 import {
     METAL_REGIONS,
     type MetalRegion,
@@ -22,6 +29,8 @@ import { getCompany } from "../../../../../src/supply-chain/registry";
 import type { Sourced } from "../../../../../src/supply-chain/sourced";
 import { STAGE_LABEL } from "../../../../../src/supply-chain/stages";
 import { Flag } from "../../../components/Flag";
+import { Pins } from "../../../components/maps/Pins";
+import { WorldMap } from "../../../components/maps/WorldMap";
 import { PublicFooter } from "../../../components/PublicFooter";
 import { PublicHeader } from "../../../components/PublicHeader";
 import { FootnotesProvider } from "../../../components/supply-chain/footnotes";
@@ -135,6 +144,20 @@ function Policy({ r }: { r: MetalRegion }) {
     </ul>;
 }
 
+// The region's mines and plants on a map framed to it, member countries
+// shaded. Same frame as the server-rendered picture.
+function RegionMap({ r }: { r: MetalRegion }) {
+    const view = useMemo(() => regionMapView(r), [r]);
+    const shade = useMemo(() => regionShade(r), [r]);
+    const pins = useMemo(() => regionPins(r), [r]);
+    return <div className="mt-rg-map">
+        <WorldMap label={regionMapLabel(r)} view={view} values={shade} max={REGION_SHADE_MAX}
+            legend={false} valueLabel="In region" format={() => r.name}>
+            <Pins pins={pins} table={`${r.name}: mines and plants`} />
+        </WorldMap>
+    </div>;
+}
+
 export function RegionNav({ current }: { current?: string }) {
     return <nav className="mt-rg-nav" aria-label="Metals by region">
         <a href={METALS_PATH} aria-current={current ? undefined : "page"}>World</a>
@@ -161,6 +184,8 @@ export function MetalRegionPage({ region, menuOpen = false }: { region: MetalReg
                     {region.scope ? <p className="mt-note">{region.scope}</p> : null}
                     <RegionNav current={region.slug} />
                 </header>
+
+                <RegionMap r={region} />
 
                 <Section n="01" id="share" title="Share of world supply">
                     <Shares r={region} />

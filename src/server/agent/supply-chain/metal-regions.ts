@@ -2,6 +2,12 @@ import { countryFlag, countryName } from "@/country-flag";
 import { percent } from "@/supply-chain/format";
 import { METALS_AS_OF, METALS_PATH, companyPageHref } from "@/supply-chain/metals";
 import {
+    regionMapLabel,
+    regionMapView,
+    regionPins,
+    regionShade,
+} from "@/supply-chain/metals/region-map";
+import {
     METAL_REGIONS,
     type MetalRegion,
     REGION_METALS,
@@ -23,6 +29,7 @@ import * as ld from "../jsonld";
 import { mdTable, mdText } from "../md";
 import type { Page } from "../page-types";
 import { type Footnotes, footnotes } from "./footnotes";
+import { regionMapSvg } from "./map-svg";
 
 // Markdown twins of /metals/<region>: one region's share of each stage, its
 // mine output and reserves, the companies and plants there, and its policy.
@@ -178,6 +185,13 @@ export const METAL_REGION_PAGES: Page[] = METAL_REGIONS.map((r) => {
         title: regionTitle(r),
         description: regionDescription(r),
         body: () => metalRegionBody(r),
+        prerender: () =>
+            regionMapSvg({
+                label: regionMapLabel(r),
+                view: regionMapView(r),
+                shade: regionShade(r),
+                pins: regionPins(r),
+            }),
         jsonLd: () => [
             ld.webPage("WebPage", path, regionTitle(r)),
             ld.breadcrumbs([
