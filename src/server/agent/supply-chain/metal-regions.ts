@@ -2,6 +2,11 @@ import { countryFlag, countryName } from "@/country-flag";
 import { percent } from "@/supply-chain/format";
 import { METALS_AS_OF, METALS_PATH, companyPageHref } from "@/supply-chain/metals";
 import {
+    leaderAmountText,
+    regionLeaders,
+    stageCompanies,
+} from "@/supply-chain/metals/region-leaders";
+import {
     regionMapLabel,
     regionMapView,
     regionPins,
@@ -13,14 +18,13 @@ import {
     REGION_METALS,
     type RegionShare,
     metalRegionPath,
-    regionCompanies,
     regionMeasures,
     regionReserves,
     regionShare,
     regionSites,
 } from "@/supply-chain/metals/regions";
 import type { ReserveCommodity } from "@/supply-chain/metals/reserves";
-import { METAL_STAGES } from "@/supply-chain/metals/stage-shares";
+import { METAL_STAGES, type MetalStage } from "@/supply-chain/metals/stage-shares";
 import { MEASURE_STATUS_LABEL, MEASURE_TYPE_LABEL } from "@/supply-chain/policy";
 import { getCompany } from "@/supply-chain/registry";
 import { STAGE_LABEL } from "@/supply-chain/stages";
@@ -96,14 +100,40 @@ function companyLink(id: string): string {
     return `${href ? `[${name}](${absoluteUrl(href)})` : name} ${countryFlag(c.hqCountry)}`;
 }
 
-function companies(r: MetalRegion): string {
-    const lines = METAL_STAGES.map((stage) => {
-        const cs = regionCompanies(r, stage);
-        return `- **${STAGE_LABEL[stage]}** (${cs.length}): ${cs.length ? cs.map((c) => companyLink(c.id)).join(", ") : "none tracked"}`;
-    });
-    return `## Companies by stage
+function leaderLine(fn: Footnotes, r: MetalRegion, stage: MetalStage): string {
+    const l = regionLeaders(r, stage);
+    if (l.kind === "single") return "  - Only tracked company here.";
+    if (l.kind === "none") return l.tracked > 1 ? "  - No company figures yet." : "";
+    const of = l.ranked
+        ? l.of === "region"
+            ? `, share of ${r.name}`
+            : ", share of those listed"
+        : "";
+    const est = l.of === "region" && l.total?.confidence === "estimated" ? "~" : "";
+    const rows = l.rows
+        .map((row) => {
+            const amount = `${leaderAmountText(row.amount)}${fn.ref(row.amount.sources)}`;
+            return l.ranked
+                ? `${companyLink(row.companyId)} ${est}${percent(row.share)} (${amount})`
+                : `${companyLink(row.companyId)} ${amount}`;
+        })
+        .join("; ");
+    const total = l.total
+        ? ` ${r.name} total: ${est}${leaderAmountText(l.total)}${fn.ref(l.total.sources)}.`
+        : "";
+    return `  - ${l.basis}${of}: ${rows}.${total}${l.note ? ` ${l.note}` : ""}`;
+}
 
-Headquartered in ${r.name}, or running a plant there at that stage. Rare-earth-free magnet makers are left out.
+function companies(fn: Footnotes, r: MetalRegion): string {
+    const lines = METAL_STAGES.map((stage) => {
+        const cs = stageCompanies(r, stage);
+        const lead = leaderLine(fn, r, stage);
+        const head = `- **${STAGE_LABEL[stage]}** (${cs.length}): ${cs.length ? cs.map((c) => companyLink(c.id)).join(", ") : "none tracked"}`;
+        return lead ? `${head}\n${lead}` : head;
+    });
+    return `## Who leads, by stage
+
+Companies headquartered in ${r.name} or running a plant there at that stage, with each one's share where a source gives company figures. Rare-earth-free magnet makers are left out.
 
 ${lines.join("\n")}`;
 }
@@ -164,7 +194,7 @@ ${reserveTable(fn, r, "ree", "Rare earths (t REO)")}
 
 ${reserveTable(fn, r, "co", "Cobalt (t Co content)")}
 
-${companies(r)}
+${companies(fn, r)}
 
 ${sites(fn, r)}
 

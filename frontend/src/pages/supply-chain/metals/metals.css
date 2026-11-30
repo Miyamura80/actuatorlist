@@ -331,3 +331,15 @@ a.mt-co:hover, a.mt-co:focus-visible { color: var(--cyan); }
     .mt-rg-row [role="cell"]:nth-child(5)::before { content: "Magnets"; }
 }
 .mt-rg-map { margin-top: 24px; }
+
+/* Who leads a stage inside the region. */
+.mt-rg-lead { margin: 0 0 14px; }
+.mt-rg-lead figcaption { margin-bottom: 8px; font: 11px/1.4 var(--mono); color: var(--muted); }
+.mt-rg-lead ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.mt-rg-lead li { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: baseline; font-size: 14px; }
+.mt-rg-lead-name { min-width: 0; }
+.mt-rg-lead b { font: 600 14px var(--mono); }
+.mt-rg-lead li > i { grid-column: 1 / -1; display: block; height: 4px; background: var(--line); }
+.mt-rg-lead li > i > i { display: block; height: 100%; background: var(--cyan); }
+.mt-rg-lead small { grid-column: 1 / -1; font: 11px var(--mono); color: var(--muted); }
+.mt-rg-lead-note { margin: 0 0 8px; font: 11px var(--mono); color: var(--muted); }

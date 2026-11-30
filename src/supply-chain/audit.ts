@@ -39,6 +39,7 @@ import {
     TB_FRACTION,
     TOTAL_RE_FRACTION,
 } from "./metals";
+import { REGION_LEADERS } from "./metals/region-leaders";
 import {
     DOMINANCE_MARKETS,
     EVS_PER_YEAR,
@@ -95,6 +96,7 @@ const DATASETS: Record<string, unknown> = {
     ],
     "metals-stage-shares": STAGE_SHARES,
     "metals-reserves": RESERVES,
+    "metals-region-leaders": REGION_LEADERS,
     "metals-prices": [PRICE_SERIES, NDPR_PRICE_FLOOR],
     policy: POLICY_MEASURES,
     // Key numbers only: map positions and 3D vignette geometry are layout.

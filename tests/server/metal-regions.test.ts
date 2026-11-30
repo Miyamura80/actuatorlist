@@ -19,7 +19,7 @@ describe("/metals/<region> pages and twins", () => {
                 for (const h of [
                     "## Share of world supply",
                     "## Mine production and reserves",
-                    "## Companies by stage",
+                    "## Who leads, by stage",
                     "## Mines and plants",
                     "## Policy",
                     "## Other regions",
@@ -38,6 +38,14 @@ describe("/metals/<region> pages and twins", () => {
     test("region content comes from the shared datasets", async () => {
         const china = await (await get("/metals/china.md")).text();
         expect(china).toContain("| Magnets | ~94%[^");
+        // Who leads: China's quota split, US magnet capacity.
+        expect(china).toMatch(
+            /2024 rare earth mining quota, share of China: \[China Northern Rare Earth[^\]]*\]\([^)]*\) 🇨🇳 70%/,
+        );
+        const us = await (await get("/metals/us.md")).text();
+        expect(us).toContain(
+            "Operating sintered NdFeB capacity, share of those listed: [Noveon Magnetics]",
+        );
         const sea = await (await get("/metals/seasia.md")).text();
         expect(sea).toContain("Lynas Malaysia advanced materials plant");
         expect(sea).toContain("| 🇲🇾 Malaysia |");

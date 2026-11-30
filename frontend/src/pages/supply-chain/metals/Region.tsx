@@ -16,14 +16,14 @@ import {
     REGION_METALS,
     type RegionShare,
     metalRegionPath,
-    regionCompanies,
     regionMeasures,
     regionReserves,
     regionShare,
     regionSites,
 } from "../../../../../src/supply-chain/metals/regions";
 import type { ReserveCommodity } from "../../../../../src/supply-chain/metals/reserves";
-import { METAL_STAGES } from "../../../../../src/supply-chain/metals/stage-shares";
+import { leaderAmountText, regionLeaders, stageCompanies } from "../../../../../src/supply-chain/metals/region-leaders";
+import { METAL_STAGES, type MetalStage } from "../../../../../src/supply-chain/metals/stage-shares";
 import { MEASURE_STATUS_LABEL } from "../../../../../src/supply-chain/policy";
 import { getCompany } from "../../../../../src/supply-chain/registry";
 import type { Sourced } from "../../../../../src/supply-chain/sourced";
@@ -105,14 +105,41 @@ function CompanyName({ id }: { id: string }) {
     return href ? <a className="mt-co" href={href}>{body}</a> : <span className="mt-co">{body}</span>;
 }
 
+// Who leads the stage here: share bars where a source gives company figures,
+// the lone company where only one works the stage, else nothing.
+function Leaders({ r, stage }: { r: MetalRegion; stage: MetalStage }) {
+    const l = regionLeaders(r, stage);
+    if (l.kind === "single") return <p className="mt-rg-lead-note">Only tracked company here</p>;
+    if (l.kind === "none") return l.tracked > 1 ? <p className="mt-rg-lead-note">No company figures yet</p> : null;
+    return <figure className="mt-rg-lead">
+        <figcaption>{l.basis}{l.ranked ? (l.of === "region" ? `, share of ${r.name}` : ", share of those listed") : ""}</figcaption>
+        <ol>
+            {l.rows.map((row) => <li key={row.companyId}>
+                <span className="mt-rg-lead-name"><CompanyName id={row.companyId} /></span>
+                {l.ranked ? <b>{l.of === "region" && l.total?.confidence === "estimated" ? "~" : ""}{percent(row.share)}</b> : null}
+                {l.ranked ? <i aria-hidden="true"><i style={{ width: `${Math.max(1, row.share * 100)}%` }} /></i> : null}
+                <small><SourcedValue value={row.amount} format={leaderAmountText} /></small>
+            </li>)}
+        </ol>
+        {l.note ? <p className="mt-note">{l.note}</p> : null}
+    </figure>;
+}
+
 function Companies({ r }: { r: MetalRegion }) {
     return <div className="mt-rg-cos">
         {METAL_STAGES.map((s) => {
-            const cs = regionCompanies(r, s);
+            const cs = stageCompanies(r, s);
+            const l = regionLeaders(r, s);
+            const ranked = new Set(l.kind === "table" ? l.rows.map((row) => row.companyId) : []);
+            const rest = cs.filter((c) => !ranked.has(c.id));
             return <div key={s}>
                 <h3>{STAGE_LABEL[s]} <span>{cs.length}</span></h3>
-                {cs.length === 0 ? <p className="mt-note">None tracked</p> :
-                    <ul>{cs.map((c) => <li key={c.id}><CompanyName id={c.id} /></li>)}</ul>}
+                <Leaders r={r} stage={s} />
+                {cs.length === 0 ? <p className="mt-note">None tracked</p> : rest.length === 0 ? null :
+                    <>
+                        {ranked.size > 0 ? <p className="mt-rg-lead-note">Also here</p> : null}
+                        <ul>{rest.map((c) => <li key={c.id}><CompanyName id={c.id} /></li>)}</ul>
+                    </>}
             </div>;
         })}
     </div>;
@@ -199,7 +226,7 @@ export function MetalRegionPage({ region, menuOpen = false }: { region: MetalReg
                     </div>
                 </Section>
 
-                <Section n="03" id="companies" title="Companies by stage">
+                <Section n="03" id="companies" title="Who leads, by stage">
                     <Companies r={region} />
                 </Section>
 
