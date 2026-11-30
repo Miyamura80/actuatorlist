@@ -370,7 +370,14 @@ a.mt-co:hover, a.mt-co:focus-visible { color: var(--cyan); }
 .mt-rg-card-stage { font: 600 11px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .mt-rg-card b { margin-top: 6px; font: 600 26px var(--mono); }
 .mt-rg-card b.is-none { font-size: 16px; color: var(--muted); }
-.mt-rg-card-of { font: 11px var(--mono); color: var(--muted); }
+.mt-rg-card-of { font: 11px/1.4 var(--mono); color: var(--muted); }
+/* The card's world waffle: grey cells, the region's lit, an unnamed region's
+   possible share outlined. */
+.mt-rg-mw { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; width: 100%; max-width: 160px; margin: 8px 0 4px; }
+.mt-rg-mw.is-empty { height: 0; margin: 0; }
+.mt-rg-mw i { aspect-ratio: 1; background: #262626; }
+.mt-rg-mw i.is-region { background: var(--cyan); }
+.mt-rg-mw i.is-maybe { background: transparent; box-shadow: inset 0 0 0 1px var(--cyan-dim); }
 .mt-rg-card-lead { margin-top: 10px; font-size: 13px; }
 .mt-rg-card-n { font: 11px var(--mono); color: var(--muted); }
 

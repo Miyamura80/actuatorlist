@@ -18,7 +18,7 @@ import type { Sourced } from "../../../../../src/supply-chain/sourced";
 import { STAGE_LABEL } from "../../../../../src/supply-chain/stages";
 import { Flag } from "../../../components/Flag";
 import { FootnoteRef, SourcedValue } from "../../../components/supply-chain/SourcedValue";
-import { WaffleGrid, type WaffleKeys } from "../../../components/supply-chain/WaffleGrid";
+import { WaffleGrid, type WaffleKeys, waffleCells } from "../../../components/supply-chain/WaffleGrid";
 import type { RegionMetalId } from "./region-state";
 
 // The pieces of /metals/<region>: key numbers, the stage overview (one card
@@ -113,6 +113,30 @@ function leaderText(r: MetalRegion, stage: MetalStage): string {
 const metalShare = (r: MetalRegion, metal: RegionMetalId, stage: MetalStage): RegionShare | null =>
     metal === "co" && stage !== "mining" ? null : regionShare(r, metal, stage);
 
+// The world split for one stage as 100 cells, the region's own cells lit.
+// Where the source does not name the region, the unattributed rest is
+// outlined instead: the region is somewhere inside it.
+function RegionWaffle({ r, metal, stage }: { r: MetalRegion; metal: RegionMetalId; stage: MetalStage }) {
+    const e = metal === "co" && stage !== "mining" ? null : stageEntry(metal, stage);
+    if (!e || e.kind === "gap") return <span className="mt-rg-mw is-empty" aria-hidden="true" />;
+    const parts = waffleCells(e.shares.value);
+    const named = parts.some((p) => r.countries.includes(p.key));
+    const tone = (key: string) => (r.countries.includes(key) ? "is-region" : !named && key === "other" ? "is-maybe" : undefined);
+    return <span className="mt-rg-mw" aria-hidden="true">
+        {parts.flatMap((p) => Array.from({ length: p.cells }, (_, i) => <i key={`${p.key}-${i}`} className={tone(p.key)} />))}
+    </span>;
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+// What the card says under its waffle about where the region sits.
+function placeText(r: MetalRegion, share: RegionShare | null): string {
+    if (!share) return "Not tracked past mining";
+    if (share.kind === "gap") return "No country split";
+    if (share.kind === "unnamed") return `${r.name} sits in the ${percent(share.other)} no source splits`;
+    return `${r.name} ${share.estimated ? "~" : ""}${percent(share.share)} of world`;
+}
+
 // All four stages as cards; a card opens that stage.
 function StageCards({ r, metal, sites, onStage }: { r: MetalRegion; metal: RegionMetalId; sites: readonly Site[]; onStage: (s: MetalStage) => void }) {
     return <div className="mt-rg-cards">
@@ -122,9 +146,10 @@ function StageCards({ r, metal, sites, onStage }: { r: MetalRegion; metal: Regio
             return <button key={s} type="button" className="mt-rg-card" onClick={() => onStage(s)}>
                 <span className="mt-rg-card-stage">{STAGE_LABEL[s]}</span>
                 <b className={share?.kind === "named" ? undefined : "is-none"}>{share ? shareText(share) : "n/a"}</b>
-                <span className="mt-rg-card-of">of world</span>
+                <RegionWaffle r={r} metal={metal} stage={s} />
+                <span className="mt-rg-card-of">{placeText(r, share)}</span>
                 <span className="mt-rg-card-lead">{leaderText(r, s)}</span>
-                <span className="mt-rg-card-n">{stageCompanies(r, s).length} companies · {n} sites</span>
+                <span className="mt-rg-card-n">{plural(stageCompanies(r, s).length, "company", "companies")} · {plural(n, "site", "sites")}</span>
             </button>;
         })}
     </div>;
