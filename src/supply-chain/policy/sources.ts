@@ -13,7 +13,7 @@ interface PolicySource {
     title: string;
     publisher: string;
     url: string;
-    accessed: string;
+    accessed?: string;
     kind: Kind;
     reuse: Reuse;
 }
@@ -46,6 +46,11 @@ function reuseOf(url: string): Reuse {
     return RESTRICTED_HOSTS.includes(host) ? "restricted" : "facts";
 }
 
+// Never opened: read through search results only, because the session could
+// not reach the host. They carry no `accessed` date; open each and move it
+// out of this set when checked.
+const POLICY_UNOPENED: ReadonlySet<string> = new Set(["pmindia-repm-scheme-2025"]);
+
 function doc(
     id: string,
     publisher: string,
@@ -60,7 +65,7 @@ function doc(
         url,
         kind,
         reuse: reuseOf(url),
-        accessed: "2026-10-27",
+        ...(POLICY_UNOPENED.has(id) ? {} : { accessed: "2026-10-27" }),
     };
 }
 
@@ -650,5 +655,12 @@ export const POLICY_SOURCES: PolicySource[] = [
         "IEC 60034-30-1:2025 Efficiency classes of single-speed motors (IE code)",
         "https://webstore.iec.ch/en/publication/91195",
         "standards-body",
+    ),
+    // India
+    doc(
+        "pmindia-repm-scheme-2025",
+        "Prime Minister's Office of India",
+        "Cabinet approves Rs 7,280 crore scheme to promote manufacturing of sintered rare earth permanent magnets",
+        "https://www.pmindia.gov.in/en/news_updates/cabinet-approves-rs-7280-crore-scheme-to-promote-manufacturing-of-sintered-rare-earth-permanent-magnets-repm",
     ),
 ];

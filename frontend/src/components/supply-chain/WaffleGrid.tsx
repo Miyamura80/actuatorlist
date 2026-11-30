@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { countryName } from "../../../../src/country-flag";
 import { normalizeShares, type ShareKey, type Shares } from "../../../../src/supply-chain/concentration";
 import { percent } from "../../../../src/supply-chain/format";
@@ -6,25 +7,38 @@ import { Flag } from "../Flag";
 import { COUNTRY_COLOR, COUNTRY_FALLBACK, OTHER_COLOR } from "./country-colors";
 import { FootnoteRef } from "./SourcedValue";
 
+// Shares keyed by country (the default) or by anything else, such as
+// company ids, with `keys` saying how to name, colour and mark each key.
+type AnyShares = Shares | Record<string, number>;
+
+export interface WaffleKeys {
+    name: (key: string) => string;
+    color: (key: string) => string;
+    mark: (key: string) => ReactNode;
+}
+
 export interface StageShareRowInput {
     id: string;
     label: string;
-    shares: Shares;
+    shares: AnyShares;
     // Citation for the stage.
     source?: Pick<Sourced<unknown>, "sources" | "asOf" | "confidence" | "note">;
 }
 
 const CELLS = 100;
-const nameOf = (key: ShareKey) => (key === "other" ? "Other" : countryName(key));
-const colorOf = (key: ShareKey) => (key === "other" ? OTHER_COLOR : COUNTRY_COLOR[key] ?? COUNTRY_FALLBACK);
+const COUNTRY_KEYS: WaffleKeys = {
+    name: (key) => countryName(key),
+    color: (key) => COUNTRY_COLOR[key as ShareKey] ?? COUNTRY_FALLBACK,
+    mark: (key) => <Flag code={key} />,
+};
 
 // Whole cells per key that add up to exactly 100 (largest remainder),
 // countries largest first and "other" last.
-export function waffleCells(shares: Shares): { key: ShareKey; share: number; cells: number }[] {
-    const { countries, other } = normalizeShares(shares);
+export function waffleCells(shares: AnyShares): { key: string; share: number; cells: number }[] {
+    const { countries, other } = normalizeShares(shares as Shares);
     const parts = [
-        ...countries.map((c) => ({ key: c.country as ShareKey, share: c.share })),
-        ...(other > 0.0005 ? [{ key: "other" as ShareKey, share: other }] : []),
+        ...countries.map((c) => ({ key: c.country as string, share: c.share })),
+        ...(other > 0.0005 ? [{ key: "other", share: other }] : []),
     ];
     const raw = parts.map((p) => ({ ...p, cells: Math.floor(p.share * CELLS), rest: (p.share * CELLS) % 1 }));
     let left = CELLS - raw.reduce((t, p) => t + p.cells, 0);
@@ -40,7 +54,9 @@ export function waffleCells(shares: Shares): { key: ShareKey; share: number; cel
 // the canonical "where is the chokepoint" visual. A legend under each grid
 // gives every country its colour, flag and share. Cells fill in on mount
 // unless the visitor prefers reduced motion.
-export function WaffleGrid({ rows }: { rows: StageShareRowInput[] }) {
+export function WaffleGrid({ rows, keys = COUNTRY_KEYS }: { rows: StageShareRowInput[]; keys?: WaffleKeys }) {
+    const nameOf = (key: string) => (key === "other" ? "Other" : keys.name(key));
+    const colorOf = (key: string) => (key === "other" ? OTHER_COLOR : keys.color(key));
     return <div className="sc-waffles">
         {rows.map((row) => {
             const parts = waffleCells(row.shares);
@@ -58,7 +74,7 @@ export function WaffleGrid({ rows }: { rows: StageShareRowInput[] }) {
                 <ul className="sc-waffle-legend">
                     {parts.map((p) => <li key={p.key} className={p.key === "other" ? "is-other" : undefined}>
                         <i style={{ background: colorOf(p.key) }} aria-hidden="true" />
-                        {p.key === "other" ? <span className="sc-waffle-other">Other</span> : <Flag code={p.key} />}
+                        {p.key === "other" ? <span className="sc-waffle-other">Other</span> : keys.mark(p.key)}
                         <b>{percent(p.share)}</b>
                     </li>)}
                 </ul>

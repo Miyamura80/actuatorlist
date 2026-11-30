@@ -30,6 +30,13 @@ export function worldView(): MapView {
     return { projection, width, height };
 }
 
+// A region page's map: Mercator fitted to the frame the server picture uses.
+export function framedView(frame: { box: { type: "MultiPoint"; coordinates: [number, number][] }; width: number; height: number; pad: number }): MapView {
+    const { width, height, pad } = frame;
+    const projection = geoMercator().fitExtent([[pad, pad], [width - pad, height - pad]], frame.box);
+    return { projection, width, height };
+}
+
 const COUNTRY_WIDTH = 800;
 const PAD = 16;
 

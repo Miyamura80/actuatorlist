@@ -28,6 +28,7 @@ import {
     stageEntry,
     yearsOfSupply,
 } from "@/supply-chain/metals";
+import { METAL_REGIONS, metalRegionPath } from "@/supply-chain/metals/regions";
 import type { Sourced } from "@/supply-chain/sourced";
 import { STAGE_LABEL } from "@/supply-chain/stages";
 import { DATA_LICENSE, SITE_URL, absoluteUrl } from "../../site";
@@ -245,6 +246,12 @@ ${chain}
 ${drivers}`;
 }
 
+function byRegion(): string {
+    return `### By region
+
+${METAL_REGIONS.map((r) => `- ${r.emoji} [${r.name}](${absoluteUrl(metalRegionPath(r.slug))})`).join("\n")}`;
+}
+
 export function metalsBody(): string {
     const fn = footnotes();
     return `# ${TITLE}
@@ -256,6 +263,8 @@ Estimates carry "~"; modeled values say so.
 ${whatGoesIn(fn)}
 
 ${whereFrom(fn)}
+
+${byRegion()}
 
 ${howMuchLeft(fn)}
 

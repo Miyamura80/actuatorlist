@@ -78,8 +78,9 @@ interface DataSurface {
     label: string;
     // The page; its markdown twin is the same path plus ".md".
     page: string;
-    mcp: string;
-    rest: string;
+    // Absent for a page served only as HTML and markdown.
+    mcp?: string;
+    rest?: string;
 }
 
 // MCP call and REST path for one live country page, shared by llms.txt and
@@ -98,6 +99,8 @@ export const DATA_SURFACES: readonly DataSurface[] = [
         mcp: "get_metal_supply, get_metal_prices",
         rest: "/api/v1/metals, /api/v1/metals/{element}, /api/v1/metal-prices/{series}",
     },
+    { label: "Magnet metal startups", page: "/metals/startups" },
+    { label: "Magnet metal investors", page: "/metals/investors" },
     {
         label: "Actuator chain policy",
         page: "/policy",

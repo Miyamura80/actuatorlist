@@ -8,7 +8,7 @@ import { type GeoFeature, type MapTopology, topoFeatures, useTopology } from "./
 import { GeoLayer } from "./GeoLayer";
 import { MapFrame } from "./MapFrame";
 import { MapTable } from "./MapTable";
-import { worldView } from "./projection";
+import { type MapView, worldView } from "./projection";
 
 export interface WorldMapProps {
     label: string;
@@ -28,6 +28,10 @@ export interface WorldMapProps {
     onSelectCountry?: (iso: string) => void;
     // Pins, Arcs, ClusterZoom.
     children?: ReactNode;
+    // A regional frame instead of the whole world (e.g. /metals/<region>).
+    view?: MapView;
+    // Shading that marks an area rather than a scale gets no legend.
+    legend?: boolean;
 }
 
 const isoOf = (f: GeoFeature) => f.properties?.iso ?? "";
@@ -35,10 +39,10 @@ const nameOf = (f: GeoFeature) => f.properties?.name ?? countryName(isoOf(f));
 const defaultFormat = (v: number) => v.toLocaleString("en-US");
 
 // World choropleth, Pacific centred, with a faint graticule.
-export function WorldMap({ label, values, max, format = defaultFormat, valueLabel = "Value", resolution = "110m", topology, toggle, selectedCountry, onSelectCountry, children }: WorldMapProps) {
+export function WorldMap({ label, values, max, format = defaultFormat, valueLabel = "Value", resolution = "110m", topology, toggle, selectedCountry, onSelectCountry, children, view: frame, legend = true }: WorldMapProps) {
     const topo = useTopology(WORLD_FILE[resolution], topology);
     const features = useMemo(() => (topo ? topoFeatures(topo) : []), [topo]);
-    const view = useMemo(() => worldView(), []);
+    const view = useMemo(() => frame ?? worldView(), [frame]);
     const graticule = useMemo(() => geoPath(view.projection)(geoGraticule10()) ?? "", [view]);
     const sphere = useMemo(() => geoPath(view.projection)({ type: "Sphere" }) ?? "", [view]);
     const [active, setActive] = useState<string | null>(null);
@@ -58,7 +62,7 @@ export function WorldMap({ label, values, max, format = defaultFormat, valueLabe
         label={label}
         toggle={toggle}
         readout={readout}
-        legend={values && top ? <ChoroplethLegend label={valueLabel} min={format(0)} max={format(top)} /> : null}
+        legend={legend && values && top ? <ChoroplethLegend label={valueLabel} min={format(0)} max={format(top)} /> : null}
         base={<>
             <path className="mk-sphere" d={sphere} />
             <path className="mk-graticule" d={graticule} />

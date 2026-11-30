@@ -31,6 +31,7 @@ export const COUNTRIES = {
     NO: { bbox: [57, 4, 72, 32] },
     SE: { bbox: [54.5, 10, 70, 25] },
     SA: { bbox: [15, 34, 33, 56] },
+    MY: { bbox: [0, 99, 8, 120] },
 } as const satisfies Record<string, CountryInfo>;
 
 export type CountryCode = keyof typeof COUNTRIES;

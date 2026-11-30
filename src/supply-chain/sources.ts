@@ -7,6 +7,7 @@ import { CHINA_SOURCES } from "./country-pages/china-sources";
 import { JAPAN_SOURCES } from "./country-pages/japan-sources";
 import { KOREA_SOURCES } from "./country-pages/korea-sources";
 import { US_PARTNER_SOURCES, US_SOURCES } from "./country-pages/us-sources";
+import { METAL_STARTUP_SOURCES } from "./metals/startup-sources";
 import { POLICY_SOURCES } from "./policy/sources";
 import { PRECISION_SOURCES } from "./processes/precision-sources";
 import { PROCESS_SOURCES } from "./processes/sources";
@@ -55,6 +56,19 @@ function src(
     reuse: SourceReuse,
 ): SourceRef {
     return { id, publisher, title, url, kind, reuse, accessed: ACCESSED };
+}
+
+// Read through search results only, the page never opened (the session could
+// not reach the host): no `accessed` date. Open each and switch it to src().
+function searched(
+    id: string,
+    publisher: string,
+    title: string,
+    url: string,
+    kind: SourceRef["kind"],
+    reuse: SourceReuse,
+): SourceRef {
+    return { id, publisher, title, url, kind, reuse };
 }
 
 // Sources added for /metals were read on the day the dataset was built.
@@ -336,6 +350,39 @@ export const SOURCES: SourceRef[] = [
         "MP Materials Reports Fourth Quarter and Full Year 2024 Results",
         "https://mpmaterials.com/news/mp-materials-reports-fourth-quarter-and-full-year-2024-results",
         "filing",
+        "facts",
+    ),
+    // Regional leaders (src/supply-chain/metals/region-leaders.ts)
+    searched(
+        "asianmetal-ree-quota-2024-1",
+        "Asian Metal",
+        "China grants first rare earth production quotas for 2024",
+        "https://www.asianmetal.com/news/2033449/China-grants-first-rare-earth-production-quotas-for-2024",
+        "press",
+        "facts",
+    ),
+    searched(
+        "skillings-magnet-capacity-2026",
+        "Skillings",
+        "Rare earths supply chain 2026: magnet capacity reaches 300,000 tonnes",
+        "https://www.skillings.net/rare-earths-supply-chain-2026-magnet-capacity-reaches-300000-tonnes/",
+        "press",
+        "facts",
+    ),
+    searched(
+        "ieee-us-magnet-plants-2025",
+        "IEEE Spectrum",
+        "Advanced magnet manufacturing in the US",
+        "https://spectrum.ieee.org/advanced-magnet-manufacturing-in-us",
+        "press",
+        "facts",
+    ),
+    searched(
+        "hillwood-mp-independence-2025",
+        "Hillwood",
+        "In US milestone, MP Materials begins producing rare earth magnets at Fort Worth facility",
+        "https://www.hillwood.com/newsroom/news-articles/in-u-s-milestone-mp-materials-begins-producing-rare-earth-magnets-at-fort-worth-facility/",
+        "press",
         "facts",
     ),
     src(
@@ -659,6 +706,7 @@ export const SOURCES: SourceRef[] = [
         "facts",
     ),
     ...POLICY_SOURCES,
+    ...METAL_STARTUP_SOURCES,
     ...PROCESS_SOURCES,
     ...PRECISION_SOURCES,
     ...JAPAN_SOURCES,

@@ -40,8 +40,8 @@ function dataSurfaceTable(): string {
         [...DATA_SURFACES, ...countries].map((s) => [
             mdLink(s.label, u(s.page)),
             u(`${s.page}.md`),
-            s.mcp,
-            `\`${s.rest}\``,
+            s.mcp ?? "markdown only",
+            s.rest ? `\`${s.rest}\`` : "markdown only",
         ]),
     );
 }
