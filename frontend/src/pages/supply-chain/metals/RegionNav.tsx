@@ -8,8 +8,8 @@ import { worldView } from "../../../components/maps/projection";
 
 // The region switcher on /metals and every /metals/<region> page: one chip
 // per region beside a small world map of what each covers. The current
-// region is lit; hovering or focusing a chip previews another; a shaded
-// country is a link to its region.
+// region is lit (the whole world on /metals); hovering or focusing a chip
+// previews another; a shaded country is a link to its region.
 
 const regionOf = new Map<string, MetalRegion>();
 for (const r of METAL_REGIONS) for (const c of r.countries) regionOf.set(c, r);
@@ -51,7 +51,8 @@ export function RegionNav({ current, cta = false }: { current?: string; cta?: bo
         <svg className="mt-rg-mini" viewBox={box} aria-hidden="true" focusable="false">
             {shapes.map((s, i) => {
                 const r = regionOf.get(s.iso);
-                const cls = !r ? undefined : r.slug === lit ? "is-lit" : lit === null ? "is-lit" : "is-region";
+                // World (no region lit): the whole map lights, every country counts.
+                const cls = lit === null ? "is-lit" : !r ? undefined : r.slug === lit ? "is-lit" : "is-region";
                 return <path key={`${s.iso}-${i}`} d={s.d} className={cls}
                     onMouseEnter={r ? () => setPreview(r.slug) : undefined}
                     onMouseLeave={r ? () => setPreview(null) : undefined}
