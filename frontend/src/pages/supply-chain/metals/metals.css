@@ -417,3 +417,11 @@ a.mt-co:hover, a.mt-co:focus-visible { color: var(--cyan); }
     .mt-rg-focus > div + div { border-left: 0; border-top: 1px solid var(--line); }
     .mt-rg-controls { position: static; }
 }
+.mt-outside-more { display: inline-block; margin-top: 12px; font: 500 12px var(--mono); color: var(--muted); }
+.mt-outside-more:hover { color: var(--text); }
+
+/* /metals/startups: rounds in a folded row, one per line. */
+.mt-su-rounds { margin: 0 0 6px; padding: 0; list-style: none; }
+.mt-su-rounds li { margin-bottom: 4px; }
+.mt-su-rounds .su-fig { display: inline-block; min-width: 64px; }
+.mt-su-note { color: var(--muted); font-size: 13px; }

@@ -7,6 +7,7 @@ import { CHINA_SOURCES } from "./country-pages/china-sources";
 import { JAPAN_SOURCES } from "./country-pages/japan-sources";
 import { KOREA_SOURCES } from "./country-pages/korea-sources";
 import { US_PARTNER_SOURCES, US_SOURCES } from "./country-pages/us-sources";
+import { METAL_STARTUP_SOURCES } from "./metals/startup-sources";
 import { POLICY_SOURCES } from "./policy/sources";
 import { PRECISION_SOURCES } from "./processes/precision-sources";
 import { PROCESS_SOURCES } from "./processes/sources";
@@ -705,6 +706,7 @@ export const SOURCES: SourceRef[] = [
         "facts",
     ),
     ...POLICY_SOURCES,
+    ...METAL_STARTUP_SOURCES,
     ...PROCESS_SOURCES,
     ...PRECISION_SOURCES,
     ...JAPAN_SOURCES,

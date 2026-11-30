@@ -1,4 +1,5 @@
 import { countryName } from "../../../../../src/country-flag";
+import { METAL_STARTUPS_PATH } from "../../../../../src/supply-chain/metals/startups";
 import { concentration } from "../../../../../src/supply-chain/concentration";
 import { percent } from "../../../../../src/supply-chain/format";
 import { buildersOutsideChina, companyPageHref } from "../../../../../src/supply-chain/metals/builders";
@@ -54,6 +55,7 @@ function OutsideChina({ metal, stage }: { metal: MetalId; stage: MetalStage }) {
                 </li>;
             })}
         </ul>
+        <a className="mt-outside-more" href={METAL_STARTUPS_PATH}>Startups by money raised →</a>
     </div>;
 }
 
