@@ -142,7 +142,7 @@ function StageFocus({ r, metal, stage }: { r: MetalRegion; metal: RegionMetalId;
         if (named < 1) shares.other = 1 - named;
         const cite = l.total ?? l.rows[0]?.amount;
         region = <>
-            <WaffleGrid keys={COMPANY_KEYS} rows={[{ id: stage, label: `${r.name}, by company`, shares, ...(cite ? { source: cite } : {}) }]} />
+            <WaffleGrid keys={COMPANY_KEYS} rows={[{ id: stage, label: `${r.emoji} ${r.name}, by company`, shares, ...(cite ? { source: cite } : {}) }]} />
             <p className="mt-note mt-rg-basis">{l.basis}, share of {l.of === "region" ? r.name : "those listed"}:{" "}
                 {l.rows.map((row, i) => <span key={row.companyId}>{i ? "; " : ""}{getCompany(row.companyId)?.name}{" "}
                     <SourcedValue value={row.amount} format={leaderAmountText} /></span>)}.{l.note ? ` ${l.note}` : ""}</p>
@@ -152,20 +152,20 @@ function StageFocus({ r, metal, stage }: { r: MetalRegion; metal: RegionMetalId;
             ? <>{l.rows.map((row) => <span key={row.companyId}>{getCompany(row.companyId)?.name}, {l.basis}: <SourcedValue value={row.amount} format={leaderAmountText} />. </span>)}{l.note}</>
             : l.kind === "single" ? <>Only one company works this stage here: <CompanyName id={l.companyId} /></>
                 : l.tracked ? `No source splits this stage by company; ${l.tracked} companies work it here.` : "No company works this stage here.";
-        region = <figure className="mt-gap"><figcaption>{r.name}, by company</figcaption><p>{text}</p></figure>;
+        region = <figure className="mt-gap"><figcaption><span aria-hidden="true">{r.emoji}</span> {r.name}, by company</figcaption><p>{text}</p></figure>;
     }
     return <div className="mt-rg-focus">
         <div>
             <p className="mt-top mt-rg-top">
-                <span>{r.name}{share?.kind === "named" ? "" : ":"}</span>
+                <span><span aria-hidden="true">{r.emoji}</span> {r.name}{share?.kind === "named" ? "" : ":"}</span>
                 <b className={share?.kind === "named" ? undefined : "is-none"}>
                     {share?.kind === "named" ? `${shareText(share)} of world` : share?.kind === "unnamed" ? "not split out" : "no country split"}
                 </b>
                 {share && share.kind !== "gap" ? <FootnoteRef sources={share.sources} asOf={share.asOf} confidence="estimated" /> : null}
             </p>
             {world?.kind === "shares"
-                ? <WaffleGrid rows={[{ id: `world-${stage}`, label: "World, by country", shares: world.shares.value, source: world.shares }]} />
-                : <figure className="mt-gap"><figcaption>World, by country</figcaption><p>{world?.kind === "gap" ? world.text : "Not tracked for cobalt past mining."}</p></figure>}
+                ? <WaffleGrid rows={[{ id: `world-${stage}`, label: "🌐 World, by country", shares: world.shares.value, source: world.shares }]} />
+                : <figure className="mt-gap"><figcaption><span aria-hidden="true">🌐</span> World, by country</figcaption><p>{world?.kind === "gap" ? world.text : "Not tracked for cobalt past mining."}</p></figure>}
             {share?.kind === "unnamed" ? <p className="mt-note mt-rg-basis">{r.name} is inside the {percent(share.other)} the source does not split by country.</p> : null}
         </div>
         <div>{region}</div>

@@ -172,7 +172,7 @@ ${ms
 
 function others(r: MetalRegion): string {
     return METAL_REGIONS.filter((o) => o.slug !== r.slug)
-        .map((o) => `[${o.name}](${absoluteUrl(metalRegionPath(o.slug))})`)
+        .map((o) => `${o.emoji} [${o.name}](${absoluteUrl(metalRegionPath(o.slug))})`)
         .join(", ");
 }
 

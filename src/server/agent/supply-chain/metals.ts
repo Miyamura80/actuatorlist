@@ -249,7 +249,7 @@ ${drivers}`;
 function byRegion(): string {
     return `### By region
 
-${METAL_REGIONS.map((r) => `- [${r.name}](${absoluteUrl(metalRegionPath(r.slug))})`).join("\n")}`;
+${METAL_REGIONS.map((r) => `- ${r.emoji} [${r.name}](${absoluteUrl(metalRegionPath(r.slug))})`).join("\n")}`;
 }
 
 export function metalsBody(): string {

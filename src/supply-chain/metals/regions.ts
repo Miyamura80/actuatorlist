@@ -25,7 +25,13 @@ export interface MetalRegion {
     countryPage?: string;
     // What the region covers, when the name alone is ambiguous.
     scope?: string;
+    // Shown beside the name: the country's flag, the EU's for Europe, a
+    // globe for a bloc with no flag of its own.
+    emoji: string;
 }
+
+// The world, beside the regions in the switcher.
+export const WORLD_EMOJI = "🌐";
 
 // Europe: the EU plus the UK, Norway and Switzerland, and Greenland (Kingdom
 // of Denmark), where the EU backs rare earth projects. Russia is left out.
@@ -68,6 +74,7 @@ export const METAL_REGIONS: readonly MetalRegion[] = [
     {
         slug: "us",
         name: "United States",
+        emoji: "🇺🇸",
         countries: ["US"],
         jurisdictions: [],
         countryPage: "/us",
@@ -75,6 +82,7 @@ export const METAL_REGIONS: readonly MetalRegion[] = [
     {
         slug: "china",
         name: "China",
+        emoji: "🇨🇳",
         countries: ["CN"],
         jurisdictions: [],
         countryPage: "/china",
@@ -82,6 +90,7 @@ export const METAL_REGIONS: readonly MetalRegion[] = [
     {
         slug: "japan",
         name: "Japan",
+        emoji: "🇯🇵",
         countries: ["JP"],
         jurisdictions: [],
         countryPage: "/japan",
@@ -89,14 +98,16 @@ export const METAL_REGIONS: readonly MetalRegion[] = [
     {
         slug: "europe",
         name: "Europe",
+        emoji: "🇪🇺",
         countries: EUROPE,
         jurisdictions: ["EU"],
         scope: "The EU, the UK, Norway, Switzerland, Iceland and Greenland. Russia is not included.",
     },
-    { slug: "india", name: "India", countries: ["IN"], jurisdictions: [] },
+    { slug: "india", name: "India", emoji: "🇮🇳", countries: ["IN"], jurisdictions: [] },
     {
         slug: "seasia",
         name: "Southeast Asia",
+        emoji: "🌏",
         countries: ["MM", "TH", "VN", "MY", "ID", "PH", "LA", "KH", "SG", "BN", "TL"],
         jurisdictions: [],
         scope: "The ASEAN members and Timor-Leste. Myanmar, Thailand, Vietnam and Malaysia hold the region's rare earths; Indonesia and the Philippines its cobalt.",

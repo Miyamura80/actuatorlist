@@ -12,6 +12,7 @@ import {
     METAL_REGIONS,
     type MetalRegion,
     REGION_METALS,
+    WORLD_EMOJI,
     metalRegionPath,
     regionMeasures,
     regionSites,
@@ -74,9 +75,9 @@ function Seg<T extends string>({ label, caption, options, value, onChange, text 
 
 export function RegionNav({ current }: { current?: string }) {
     return <nav className="mt-rg-nav" aria-label="Metals by region">
-        <a href={METALS_PATH} aria-current={current ? undefined : "page"}>World</a>
+        <a href={METALS_PATH} aria-current={current ? undefined : "page"}><span aria-hidden="true">{WORLD_EMOJI}</span> World</a>
         {METAL_REGIONS.map((r) => <a key={r.slug} href={metalRegionPath(r.slug)}
-            aria-current={r.slug === current ? "page" : undefined}>{r.name}</a>)}
+            aria-current={r.slug === current ? "page" : undefined}><span aria-hidden="true">{r.emoji}</span> {r.name}</a>)}
     </nav>;
 }
 
@@ -130,7 +131,7 @@ export function MetalRegionPage({ region, menuOpen = false }: { region: MetalReg
             <main className="tool-main">
                 <header className="tool-head mt-head">
                     <p className="tool-kicker"><a href={METALS_PATH}>Magnet metals</a> · as of {METALS_AS_OF}</p>
-                    <h1>{region.name}</h1>
+                    <h1><span aria-hidden="true">{region.emoji}</span> {region.name}</h1>
                     {region.scope ? <p className="mt-note">{region.scope}</p> : null}
                     <RegionNav current={region.slug} />
                 </header>
