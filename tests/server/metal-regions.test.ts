@@ -65,4 +65,13 @@ describe("/metals/<region> pages and twins", () => {
         expect(regionShare(japan, "nd", "magnet").kind).toBe("unnamed");
         expect(regionShare(japan, "dy", "mining").kind).toBe("gap");
     });
+
+    test("a region's mining share counts members the stage split folds into other", () => {
+        const seasia = METAL_REGIONS.find((r) => r.slug === "seasia");
+        if (!seasia) throw new Error("no seasia");
+        // USGS 2025: Indonesia 44,000 t and the Philippines 3,700 t of 310,000 t.
+        const co = regionShare(seasia, "co", "mining");
+        expect(co.kind).toBe("named");
+        if (co.kind === "named") expect(co.share).toBeCloseTo(47700 / 310000, 6);
+    });
 });

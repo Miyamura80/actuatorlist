@@ -146,6 +146,23 @@ export type RegionShare =
     // No public country split for this stage.
     | { kind: "gap"; text: string; sources: string[] };
 
+// The stage splits name only the largest miners and fold the rest into
+// "other". Where the split comes from the same USGS table as the reserves
+// dataset, which lists every producing country, the region's mining share is
+// taken from those full rows, so a small member (the Philippines' cobalt,
+// Vietnam's rare earths) still counts. Null when no table matches or no
+// member produces.
+function fullMiningShare(r: MetalRegion, sources: readonly string[]): number | null {
+    const table = RESERVES.find((t) =>
+        t.world.production2025.sources.some((s) => sources.includes(s)),
+    );
+    if (!table) return null;
+    const rows = table.rows.filter((row) => inRegion(r, row.country));
+    if (rows.length === 0) return null;
+    const sum = rows.reduce((t, row) => t + row.production2025.value, 0);
+    return sum / table.world.production2025.value;
+}
+
 export function regionShare(
     r: MetalRegion,
     metal: MetalId,
@@ -153,9 +170,17 @@ export function regionShare(
 ): RegionShare {
     const e = stageEntry(metal, stage);
     if (e.kind === "gap") return e;
+    const base = { asOf: e.shares.asOf ?? "", sources: e.shares.sources };
+    const full = stage === "mining" ? fullMiningShare(r, e.shares.sources) : null;
+    if (full !== null)
+        return {
+            kind: "named",
+            share: full,
+            estimated: e.shares.confidence === "estimated",
+            ...base,
+        };
     const { countries, other } = normalizeShares(e.shares.value);
     const mine = countries.filter((c) => inRegion(r, c.country));
-    const base = { asOf: e.shares.asOf ?? "", sources: e.shares.sources };
     if (mine.length === 0) return { kind: "unnamed", other, ...base };
     return {
         kind: "named",
