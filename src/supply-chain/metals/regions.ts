@@ -167,11 +167,13 @@ export function regionReserves(
 
 const RARE_EARTH_FREE: ReadonlySet<string> = new Set(ALT_COMPANIES.map((c) => c.id));
 
-// Sites in the region at a magnet metal stage.
+// Sites in the region at a magnet metal stage; rare-earth-free magnet
+// makers' sites are left out, as their companies are.
 export function regionSites(r: MetalRegion): Site[] {
     return SITES.filter(
         (s) =>
             inRegion(r, s.country) &&
+            !RARE_EARTH_FREE.has(s.companyId) &&
             s.stages.some((st) => (METAL_STAGES as readonly string[]).includes(st)),
     ).sort(
         (a, b) => a.country.localeCompare(b.country) || a.name.localeCompare(b.name),

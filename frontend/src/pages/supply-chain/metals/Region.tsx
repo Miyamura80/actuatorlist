@@ -1,217 +1,71 @@
-import { type ReactNode, useEffect, useMemo } from "react";
-import { countryName } from "../../../../../src/country-flag";
-import { formatValue, percent } from "../../../../../src/supply-chain/format";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { sitePins } from "../../../../../src/supply-chain/map";
 import { METALS_AS_OF, METALS_PATH } from "../../../../../src/supply-chain/metals";
-import { companyPageHref } from "../../../../../src/supply-chain/metals/builders";
 import {
     REGION_SHADE_MAX,
     regionMapLabel,
     regionMapView,
-    regionPins,
     regionShade,
 } from "../../../../../src/supply-chain/metals/region-map";
+import { stageCompanies } from "../../../../../src/supply-chain/metals/region-leaders";
 import {
     METAL_REGIONS,
     type MetalRegion,
     REGION_METALS,
-    type RegionShare,
     metalRegionPath,
     regionMeasures,
-    regionReserves,
-    regionShare,
     regionSites,
 } from "../../../../../src/supply-chain/metals/regions";
-import type { ReserveCommodity } from "../../../../../src/supply-chain/metals/reserves";
-import { leaderAmountText, leaderCompanyIds, regionLeaders, stageCompanies } from "../../../../../src/supply-chain/metals/region-leaders";
 import { METAL_STAGES, type MetalStage } from "../../../../../src/supply-chain/metals/stage-shares";
-import { MEASURE_STATUS_LABEL } from "../../../../../src/supply-chain/policy";
-import { getCompany } from "../../../../../src/supply-chain/registry";
-import type { Sourced } from "../../../../../src/supply-chain/sourced";
+import type { Site } from "../../../../../src/supply-chain/sites";
 import { STAGE_LABEL } from "../../../../../src/supply-chain/stages";
-import { Flag } from "../../../components/Flag";
 import { Pins } from "../../../components/maps/Pins";
 import { WorldMap } from "../../../components/maps/WorldMap";
 import { PublicFooter } from "../../../components/PublicFooter";
 import { PublicHeader } from "../../../components/PublicHeader";
 import { FootnotesProvider } from "../../../components/supply-chain/footnotes";
 import { SourcesSection } from "../../../components/supply-chain/SourcesSection";
-import { FootnoteRef, SourcedValue } from "../../../components/supply-chain/SourcedValue";
-import { WaffleGrid, type WaffleKeys } from "../../../components/supply-chain/WaffleGrid";
+import {
+    type RegionMetalId,
+    type RegionState,
+    SITE_STATUS_FILTERS,
+    type SiteStatusFilter,
+    readRegionState,
+    statusMatches,
+    writeRegionState,
+} from "./region-state";
+import { CompanyGrid, KeyNumbers, PolicyList, SiteList, StageOverview } from "./RegionParts";
 import "../../tools.css";
 import "../../../components/supply-chain/supply-chain.css";
 import "./metals.css";
 
-// /metals/<region>: one country or bloc's place in the magnet metal chain.
-// Every figure is a filter over the shared /metals datasets and the registry.
+// /metals/<region>: one country or bloc's place in the magnet metal chain,
+// seen through three filters kept in the URL: the stage (every section
+// follows it), the metal (which world share the stage cards show) and the
+// site status (map and site list). Every figure is a filter over the shared
+// /metals datasets and the registry.
 
-const tons = (s: Sourced<number>) => formatValue(s.value, "t");
-const isMetalStage = (s: string) => (METAL_STAGES as readonly string[]).includes(s);
+const STATUS_LABEL: Record<SiteStatusFilter, string> = { any: "Any", operating: "Running", building: "Building", planned: "Planned" };
+const METAL_LABEL: Record<RegionMetalId, string> = { nd: "Nd, Pr", dy: "Dy, Tb", co: "Co" };
 
-function Section({ n, id, title, children }: { n: string; id: string; title: string; children: ReactNode }) {
+function Section({ n, id, title, children, aside }: { n: string; id: string; title: string; children: ReactNode; aside?: ReactNode }) {
     return <section className="mt-sec" id={id} aria-labelledby={`${id}-h`}>
-        <h2 id={`${id}-h`}><span>{n}</span>{title}</h2>
+        <h2 id={`${id}-h`}><span>{n}</span>{title}{aside ? <em>{aside}</em> : null}</h2>
         {children}
     </section>;
 }
 
-function ShareCell({ s }: { s: RegionShare }) {
-    if (s.kind === "gap") return <span className="mt-rg-none">no split</span>;
-    if (s.kind === "unnamed")
-        return <span className="mt-rg-none" title={`Not named in the source; countries it does not name hold ${percent(s.other)}`}>
-            not named<FootnoteRef sources={s.sources} asOf={s.asOf} confidence="estimated" />
-        </span>;
-    return <span className="mt-rg-share">
-        <b>{s.estimated ? "~" : ""}{percent(s.share)}</b>
-        <FootnoteRef sources={s.sources} asOf={s.asOf} confidence={s.estimated ? "estimated" : "reported"} />
-        <i aria-hidden="true"><i style={{ width: `${Math.max(1, s.share * 100)}%` }} /></i>
+function Seg<T extends string>({ label, options, value, onChange, text }: {
+    label: string;
+    options: readonly T[];
+    value: T;
+    onChange: (v: T) => void;
+    text: (v: T) => string;
+}) {
+    return <span className="mt-seg" role="group" aria-label={label}>
+        {options.map((o) => <button key={o} type="button" aria-pressed={o === value}
+            className={o === value ? "is-on" : undefined} onClick={() => onChange(o)}>{text(o)}</button>)}
     </span>;
-}
-
-function Shares({ r }: { r: MetalRegion }) {
-    return <div className="mt-rg-table" role="table" aria-label={`${r.name}: share of world supply by stage`}>
-        <div role="row" className="mt-rg-row is-head">
-            <span role="columnheader" />
-            {METAL_STAGES.map((s) => <span role="columnheader" key={s}>{STAGE_LABEL[s]}</span>)}
-        </div>
-        {REGION_METALS.map((m) => <div role="row" className="mt-rg-row" key={m.id}>
-            <span role="rowheader">{m.label}</span>
-            {METAL_STAGES.map((s) => <span role="cell" key={s}>
-                {m.id === "co" && s !== "mining" ? <span className="mt-rg-none">n/a</span> : <ShareCell s={regionShare(r, m.id, s)} />}
-            </span>)}
-        </div>)}
-    </div>;
-}
-
-function ReserveList({ r, commodity, label }: { r: MetalRegion; commodity: ReserveCommodity; label: string }) {
-    const rows = regionReserves(r, commodity);
-    return <div className="mt-rg-res">
-        <h3>{label}</h3>
-        {rows.length === 0 ? <p className="mt-note">USGS lists no mine production or reserves here.</p> :
-            <table>
-                <thead><tr><th>Country</th><th>Mined 2025</th><th>Reserves</th></tr></thead>
-                <tbody>{rows.map((row) => <tr key={row.country}>
-                    <td><Flag code={row.country} decorative /> {countryName(row.country)}</td>
-                    <td><SourcedValue value={row.production2025} format={tons} /></td>
-                    <td>{row.reserves ? <SourcedValue value={row.reserves} format={tons} /> : "NA"}</td>
-                </tr>)}</tbody>
-            </table>}
-    </div>;
-}
-
-function CompanyName({ id }: { id: string }) {
-    const c = getCompany(id);
-    if (!c) return <>{id}</>;
-    const href = companyPageHref(c);
-    const body = <><Flag code={c.hqCountry} decorative />{c.name}</>;
-    return href ? <a className="mt-co" href={href}>{body}</a> : <span className="mt-co">{body}</span>;
-}
-
-// Company colours, fixed per company across every region and stage.
-const COMPANY_PALETTE = ["#4dabf7", "#ff922b", "#f783ac", "#ffd43b", "#9775fa", "#38d9a9", "#a9e34b", "#e599f7"];
-const LEADER_IDS = [...new Set(leaderCompanyIds())];
-const COMPANY_KEYS: WaffleKeys = {
-    name: (id) => getCompany(id)?.name ?? id,
-    color: (id) => COMPANY_PALETTE[Math.max(0, LEADER_IDS.indexOf(id)) % COMPANY_PALETTE.length] ?? "#8b95a1",
-    mark: (id) => <span className="mt-rg-key">{getCompany(id)?.name ?? id}</span>,
-};
-
-// One stage of the region as 100 cells of company share, as /metals draws
-// country share: or, where no source splits the stage by company, what is
-// known in words.
-function LeaderStage({ r, stage }: { r: MetalRegion; stage: MetalStage }) {
-    const l = regionLeaders(r, stage);
-    const label = STAGE_LABEL[stage];
-    if (l.kind === "table" && l.ranked) {
-        const shares: Record<string, number> = Object.fromEntries(l.rows.map((row) => [row.companyId, row.share]));
-        const named = l.rows.reduce((t, row) => t + row.share, 0);
-        if (named < 1) shares.other = 1 - named;
-        const top = l.rows[0];
-        const est = l.of === "region" && l.total?.confidence === "estimated" ? "~" : "";
-        const cite = l.total ?? top?.amount;
-        return <div className="mt-stage" data-stage={stage}>
-            {top ? <p className="mt-top mt-rg-top"><span>{getCompany(top.companyId)?.name}</span> <b>{est}{percent(top.share)}</b></p> : null}
-            <WaffleGrid keys={COMPANY_KEYS} rows={[{
-                id: stage,
-                label,
-                shares,
-                ...(cite ? { source: cite } : {}),
-            }]} />
-            <p className="mt-note mt-rg-basis">
-                {l.basis}, share of {l.of === "region" ? r.name : "those listed"}:{" "}
-                {l.rows.map((row, i) => <span key={row.companyId}>{i ? "; " : ""}{getCompany(row.companyId)?.name}{" "}
-                    <SourcedValue value={row.amount} format={leaderAmountText} /></span>)}
-                {l.note ? `. ${l.note}` : ""}
-            </p>
-        </div>;
-    }
-    const text = l.kind === "table"
-        ? <>{l.rows.map((row) => <span key={row.companyId}>{getCompany(row.companyId)?.name}, {l.basis}: <SourcedValue value={row.amount} format={leaderAmountText} />. </span>)}{l.note}</>
-        : l.kind === "single"
-            ? <>Only one company tracked here: <CompanyName id={l.companyId} /></>
-            : l.tracked > 1 ? `No company split yet; ${l.tracked} companies tracked.` : "No company tracked here.";
-    return <figure className="mt-gap" data-stage={stage}>
-        <figcaption>{label}</figcaption>
-        <p>{text}</p>
-    </figure>;
-}
-
-function Leaders({ r }: { r: MetalRegion }) {
-    return <div className="mt-stages is-chain mt-rg-leaders">
-        {METAL_STAGES.map((s) => <LeaderStage key={s} r={r} stage={s} />)}
-    </div>;
-}
-
-function Companies({ r }: { r: MetalRegion }) {
-    return <div className="mt-rg-cos">
-        {METAL_STAGES.map((s) => {
-            const cs = stageCompanies(r, s);
-            return <div key={s}>
-                <h3>{STAGE_LABEL[s]} <span>{cs.length}</span></h3>
-                {cs.length === 0 ? <p className="mt-note">None tracked</p> :
-                    <ul>{cs.map((c) => <li key={c.id}><CompanyName id={c.id} /></li>)}</ul>}
-            </div>;
-        })}
-    </div>;
-}
-
-function Sites({ r }: { r: MetalRegion }) {
-    const list = regionSites(r);
-    if (list.length === 0) return <p className="mt-note">None tracked yet.</p>;
-    return <div className="mt-rg-scroll"><table className="mt-rg-sites">
-        <thead><tr><th>Site</th><th>Company</th><th>Where</th><th>Stage</th><th>Status</th></tr></thead>
-        <tbody>{list.map((s) => <tr key={s.id}>
-            <td>{s.name}<FootnoteRef sources={s.sources} asOf="2026" confidence="reported" /></td>
-            <td><CompanyName id={s.companyId} /></td>
-            <td><Flag code={s.country} decorative /> {s.admin1 ?? countryName(s.country)}</td>
-            <td>{s.stages.filter(isMetalStage).map((st) => STAGE_LABEL[st]).join(", ")}</td>
-            <td>{s.status ?? ""}</td>
-        </tr>)}</tbody>
-    </table></div>;
-}
-
-function Policy({ r }: { r: MetalRegion }) {
-    const ms = regionMeasures(r);
-    if (ms.length === 0) return <p className="mt-note">No measures tracked yet.</p>;
-    return <ul className="mt-rg-policy">
-        {ms.map((m) => <li key={m.id}>
-            <a href={`/policy#measure=${m.id}`}>{m.title}</a>
-            <span>{MEASURE_STATUS_LABEL[m.status]}</span>
-        </li>)}
-    </ul>;
-}
-
-// The region's mines and plants on a map framed to it, member countries
-// shaded. Same frame as the server-rendered picture.
-function RegionMap({ r }: { r: MetalRegion }) {
-    const view = useMemo(() => regionMapView(r), [r]);
-    const shade = useMemo(() => regionShade(r), [r]);
-    const pins = useMemo(() => regionPins(r), [r]);
-    return <div className="mt-rg-map">
-        <WorldMap label={regionMapLabel(r)} view={view} values={shade} max={REGION_SHADE_MAX}
-            legend={false} valueLabel="In region" format={() => r.name}>
-            <Pins pins={pins} table={`${r.name}: mines and plants`} />
-        </WorldMap>
-    </div>;
 }
 
 export function RegionNav({ current }: { current?: string }) {
@@ -222,6 +76,30 @@ export function RegionNav({ current }: { current?: string }) {
     </nav>;
 }
 
+// The region's sites that pass the filters, on a map framed to the region.
+function RegionMap({ r, sites, selected, onSelect }: { r: MetalRegion; sites: readonly Site[]; selected: string | null; onSelect: (id: string) => void }) {
+    const view = useMemo(() => regionMapView(r), [r]);
+    const shade = useMemo(() => regionShade(r), [r]);
+    const pins = useMemo(() => sitePins(sites), [sites]);
+    return <div className="mt-rg-map">
+        <WorldMap label={regionMapLabel(r)} view={view} values={shade} max={REGION_SHADE_MAX}
+            legend={false} valueLabel="In region" format={() => r.name}>
+            <Pins pins={pins} selectedId={selected} onSelect={(p) => onSelect(p.id)} table={`${r.name}: mines and plants`} />
+        </WorldMap>
+    </div>;
+}
+
+function useRegionState(r: MetalRegion) {
+    const [state, setState] = useState<RegionState>(() => readRegionState(window.location.search));
+    const update = (patch: Partial<RegionState>) => setState((cur) => {
+        const next = { ...cur, ...patch };
+        const search = writeRegionState(window.location.search, next);
+        window.history.replaceState(window.history.state, "", `${metalRegionPath(r.slug)}${search}${window.location.hash}`);
+        return next;
+    });
+    return [state, update] as const;
+}
+
 export function MetalRegionPage({ region, menuOpen = false }: { region: MetalRegion; menuOpen?: boolean }) {
     const title = `Magnet metals: ${region.name}`;
     useEffect(() => {
@@ -229,6 +107,19 @@ export function MetalRegionPage({ region, menuOpen = false }: { region: MetalReg
         document.title = title;
         return () => { document.title = prev; };
     }, [title]);
+    const [state, update] = useRegionState(region);
+    const stages: readonly MetalStage[] = state.stage === "all" ? METAL_STAGES : [state.stage];
+    const allSites = useMemo(() => regionSites(region), [region]);
+    const stageSites = useMemo(() => allSites.filter((s) => s.stages.some((st) => stages.includes(st as MetalStage))), [allSites, stages]);
+    const sites = useMemo(() => stageSites.filter((s) => statusMatches(state.status, s.status)), [stageSites, state.status]);
+    const measures = useMemo(() => regionMeasures(region).filter((m) => m.stages.some((st) => stages.includes(st as MetalStage))), [region, stages]);
+    const companies = useMemo(() => new Set(stages.flatMap((s) => stageCompanies(region, s).map((c) => c.id))).size, [region, stages]);
+    const pick = (id: string | null) => {
+        update({ site: id });
+        if (id) document.getElementById(`site-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    const stageName = state.stage === "all" ? "every stage" : STAGE_LABEL[state.stage].toLowerCase();
+
     return <div className="tool-page mt-page">
         <PublicHeader path={METALS_PATH} initialOpen={menuOpen} />
         <FootnotesProvider>
@@ -236,37 +127,40 @@ export function MetalRegionPage({ region, menuOpen = false }: { region: MetalReg
                 <header className="tool-head mt-head">
                     <p className="tool-kicker"><a href={METALS_PATH}>Magnet metals</a> · as of {METALS_AS_OF}</p>
                     <h1>{region.name}</h1>
-                    <p className="tool-lede">Share of world supply, mines and reserves, the companies and plants, and the policy.</p>
                     {region.scope ? <p className="mt-note">{region.scope}</p> : null}
                     <RegionNav current={region.slug} />
                 </header>
 
-                <RegionMap r={region} />
+                <div className="mt-rg-controls" role="toolbar" aria-label="View">
+                    <Seg label="Stage" options={["all", ...METAL_STAGES] as const} value={state.stage}
+                        onChange={(stage) => update({ stage, site: null })}
+                        text={(v) => (v === "all" ? "All stages" : STAGE_LABEL[v])} />
+                    <Seg label="Metal" options={REGION_METALS.map((m) => m.id)} value={state.metal}
+                        onChange={(metal) => update({ metal })} text={(v) => METAL_LABEL[v]} />
+                    <Seg label="Site status" options={SITE_STATUS_FILTERS} value={state.status}
+                        onChange={(status) => update({ status, site: null })} text={(v) => STATUS_LABEL[v]} />
+                </div>
 
-                <Section n="01" id="share" title="Share of world supply">
-                    <Shares r={region} />
-                    <p className="mt-note">Most sources split a stage only into China and the rest, so other regions are often not named.</p>
+                <KeyNumbers r={region} sites={sites} companies={companies} measures={measures.length} />
+
+                <RegionMap r={region} sites={sites} selected={state.site} onSelect={pick} />
+
+                <Section n="01" id="stages" title={state.stage === "all" ? "By stage" : STAGE_LABEL[state.stage]}
+                    aside={state.stage === "all" ? null : <button type="button" className="mt-rg-back" onClick={() => update({ stage: "all", site: null })}>All stages</button>}>
+                    <StageOverview r={region} metal={state.metal} stage={state.stage} sites={stageSites}
+                        onStage={(stage) => update({ stage, site: null })} />
                 </Section>
 
-                <Section n="02" id="reserves" title="Mine output and reserves">
-                    <div className="mt-rg-res-grid">
-                        <ReserveList r={region} commodity="ree" label="Rare earths, t REO" />
-                        <ReserveList r={region} commodity="co" label="Cobalt, t Co" />
-                    </div>
+                <Section n="02" id="companies" title="Companies" aside={`${companies} at ${stageName}`}>
+                    <CompanyGrid r={region} stages={stages} sites={sites} />
                 </Section>
 
-                <Section n="03" id="companies" title="Who leads, by stage">
-                    <Leaders r={region} />
-                    <h3 className="mt-rg-sub">Every company tracked here</h3>
-                    <Companies r={region} />
+                <Section n="03" id="sites" title="Mines and plants" aside={`${sites.length} shown`}>
+                    <SiteList sites={sites} selected={state.site} onSelect={pick} />
                 </Section>
 
-                <Section n="04" id="sites" title="Mines and plants">
-                    <Sites r={region} />
-                </Section>
-
-                <Section n="05" id="policy" title="Policy">
-                    <Policy r={region} />
+                <Section n="04" id="policy" title="Policy" aside={`${measures.length} at ${stageName}`}>
+                    <PolicyList measures={measures} />
                     {region.countryPage ? <p className="mt-note">Gears to robots: <a href={region.countryPage}>{region.name} supply chain</a></p> : null}
                 </Section>
 
