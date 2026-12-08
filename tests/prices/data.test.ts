@@ -76,18 +76,26 @@ describe("merged history", () => {
                     r.date.startsWith(CATALOG_PRICE_DATE),
             );
             const catalog = points.filter((p) => p.sources[0] === `catalog:${a.id}`);
+            // Snapshots taken after the catalog month (the weekly pipeline
+            // keeps running) sort after the catalog price and end the series.
+            const latestSnap = HISTORY_RECORDS.filter(
+                (r) =>
+                    r.actuatorId === a.id &&
+                    !r.outOfStock &&
+                    r.date.slice(0, CATALOG_PRICE_DATE.length) >= CATALOG_PRICE_DATE,
+            )
+                .map((r) => r.date)
+                .sort()
+                .at(-1);
             if (monthSnaps.length > 0) {
                 expect({ id: a.id, catalog }).toEqual({ id: a.id, catalog: [] });
-                expect(last?.sources[0]).toStartWith("url:");
-                expect(last?.date.startsWith(CATALOG_PRICE_DATE)).toBe(true);
-                expect(last?.date).toBe(
-                    monthSnaps
-                        .map((r) => r.date)
-                        .sort()
-                        .at(-1),
-                );
             } else {
                 expect(catalog.length).toBe(1);
+            }
+            if (latestSnap) {
+                expect(last?.sources[0]).toStartWith("url:");
+                expect(last?.date).toBe(latestSnap);
+            } else {
                 expect(last?.date).toBe(CATALOG_PRICE_DATE);
                 expect(last?.priceUsd).toBe(a.price_usd as number);
                 expect(last?.sources).toEqual([`catalog:${a.id}`]);
