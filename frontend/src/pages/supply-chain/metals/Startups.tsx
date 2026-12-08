@@ -112,7 +112,7 @@ function Row({ s, group, focus, setFocus }: { s: MetalStartup; group: Group; foc
                     <span className="su-flag" role="img" aria-label={countryLabel(s.country)} title={countryLabel(s.country)}>
                         {countryFlag(s.country)}
                     </span>
-                    {s.status ? <span className="su-badge" title={s.status.value}>Listing pending</span> : null}
+                    {s.status ? <span className="su-badge" title={s.status.value}>Listed</span> : null}
                 </span>
                 <span className="su-fig">{raisedText(s)}</span>
                 <svg className="su-chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
