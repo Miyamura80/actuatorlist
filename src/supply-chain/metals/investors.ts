@@ -71,7 +71,7 @@ const PHOENIX_B1 = (lead = false) =>
         "Series B, first close $43M",
         2024,
         lead
-            ? ["bw-phoenix-series-b2-2025", "foley-phoenix-envisioning-2025"]
+            ? ["kitco-phoenix-bmw-yamaha-2024", "foley-phoenix-envisioning-2025"]
             : ["kitco-phoenix-bmw-yamaha-2024"],
         lead,
     );
@@ -86,6 +86,14 @@ const CYCLIC_B = (lead = false) =>
     deal("cyclic-materials", "Series B $53M", 2024, ["bw-cyclic-series-b-2024"], lead);
 const CYCLIC_C = (lead = false) =>
     deal("cyclic-materials", "Series C $75M", 2026, ["bw-cyclic-series-c-2026"], lead);
+const CYCLIC_GROWTH = (lead = false) =>
+    deal(
+        "cyclic-materials",
+        "Growth round $75M",
+        2026,
+        ["bw-cyclic-growth-2026"],
+        lead,
+    );
 const NIRON_2023 = deal("niron-magnetics", "Strategic round $33M", 2023, [
     "bw-niron-2023",
     "esgtoday-niron-gm-stellantis",
@@ -136,6 +144,7 @@ export const METAL_INVESTORS: MetalInvestor[] = [
     inv("Eni Next", "corporate", [PHOENIX_B3]),
     inv("Hitachi Ventures", "corporate", [CYCLIC_B()]),
     inv("Microsoft Climate Innovation Fund", "corporate", [CYCLIC_B()]),
+    inv("ERI", "corporate", [CYCLIC_GROWTH()]),
     inv("GM Ventures", "corporate", [NIRON_2023]),
     inv("Stellantis Ventures", "corporate", [NIRON_2023]),
     inv("Samsung Ventures", "corporate", [NIRON_2024(true)]),
@@ -180,7 +189,7 @@ export const METAL_INVESTORS: MetalInvestor[] = [
     ]),
     inv("NGP Energy Capital", "finance", [NOVEON_B(true)]),
     inv("Aventurine Partners", "finance", [NOVEON_B(true)]),
-    inv("T. Rowe Price", "finance", [CYCLIC_C(true)]),
+    inv("T. Rowe Price", "finance", [CYCLIC_C(true), CYCLIC_GROWTH(true)]),
     inv("TechMet", "finance", [REETEC()]),
     inv("InfraVia", "finance", [CARESTER_STAKE]),
 ];
