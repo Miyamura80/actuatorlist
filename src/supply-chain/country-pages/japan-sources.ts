@@ -26,7 +26,8 @@ interface JapanSource {
 
 const ACCESSED = "2026-11-03";
 
-// Never opened: the robot-joint actuator releases from NSK, Nidec,
+// Never opened: the Lynas Malaysia and IREL plant pages below, and the
+// robot-joint actuator releases from NSK, Nidec,
 // MinebeaMitsumi and Mabuchi Motor were read through search results only,
 // because the session could not reach those hosts. They carry no `accessed`
 // date; open each and move it out of this set when checked.
@@ -40,6 +41,11 @@ export const JAPAN_UNOPENED: ReadonlySet<string> = new Set([
     "mabuchi-site",
     "mabuchi-iaib-series",
     "mabuchi-iaib-release-2022",
+    "miningweekly-lynas-hree-2025",
+    "miningweekly-lynas-tb-2025",
+    "irel-aluva",
+    "irel-repm",
+    "psuwatch-irel-repm",
 ]);
 
 function src(
@@ -456,6 +462,41 @@ export const JAPAN_SOURCES: JapanSource[] = [
         "Magnetics Magazine",
         "TDK acquires neodymium magnet alloy R&D business of Showa Denko",
         "https://magneticsmag.com/?p=11560",
+        "press",
+    ),
+    src(
+        "miningweekly-lynas-hree-2025",
+        "Mining Weekly",
+        "Lynas begins first heavy rare earth output outside China",
+        "https://www.miningweekly.com/article/lynas-begins-first-heavy-rare-earth-output-outside-china-2025-05-16",
+        "press",
+    ),
+    src(
+        "miningweekly-lynas-tb-2025",
+        "Mining Weekly",
+        "Lynas adds terbium oxide to heavy rare earths portfolio",
+        "https://www.miningweekly.com/article/lynas-adds-terbium-oxide-to-heavy-rare-earths-portfolio-2025-06-18",
+        "press",
+    ),
+    src(
+        "irel-aluva",
+        "IREL (India)",
+        "Rare Earths Division, Aluva",
+        "https://irel.co.in/rare-earths-division-aluva",
+        "company-site",
+    ),
+    src(
+        "irel-repm",
+        "IREL (India)",
+        "Rare Earth Permanent Magnet plant",
+        "https://www.irel.co.in/en_GB/repm",
+        "company-site",
+    ),
+    src(
+        "psuwatch-irel-repm",
+        "PSU Watch",
+        "PM Modi inaugurates Rare Earth Permanent Magnet Plant, Vishakhapatnam",
+        "https://psuwatch.com/newsupdates/pm-modi-inaugurates-rare-earth-permanent-magnet-plant-vishakhapatnam",
         "press",
     ),
 ];

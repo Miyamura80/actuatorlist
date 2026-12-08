@@ -22,7 +22,14 @@ import {
     mixColumns,
     mixSize,
 } from "@/supply-chain/map-groups";
-import { geoGraticule10, geoNaturalEarth1, geoPath } from "d3-geo";
+import type { RegionMapFrame } from "@/supply-chain/metals/region-map";
+import {
+    type GeoProjection,
+    geoGraticule10,
+    geoMercator,
+    geoNaturalEarth1,
+    geoPath,
+} from "d3-geo";
 import { feature } from "topojson-client";
 import { DIST_DIR } from "../../static";
 import { esc } from "../html/head";
@@ -41,6 +48,7 @@ const RAMP = ["#0f1d1c", "#1e3a39", "#325f5d", "#4a8e8b", "#6ac6c2"];
 // The world outlines, read once: the built copy in production, the source
 // copy in a checkout without a frontend build.
 let cached: { iso: string; name: string; d: string }[] | null = null;
+let parsed: { properties: CountryProps | null }[] | null = null;
 
 function topologyText(): string | null {
     for (const dir of [`${DIST_DIR}${GEO_DIR}`, `frontend/public${GEO_DIR}`]) {
@@ -68,21 +76,31 @@ interface CountryProps {
     name?: string;
 }
 
-function countries(): { iso: string; name: string; d: string }[] {
-    if (cached) return cached;
+function features(): { properties: CountryProps | null }[] {
+    if (parsed) return parsed;
     const text = topologyText();
     if (!text) return [];
     const topo = JSON.parse(text);
     const key = Object.keys(topo.objects)[0] ?? "";
-    const fc = feature(topo, topo.objects[key]) as unknown as {
-        features: { properties: CountryProps | null }[];
-    };
-    const path = geoPath(projection());
-    cached = fc.features.map((f) => ({
+    parsed = (
+        feature(topo, topo.objects[key]) as unknown as {
+            features: { properties: CountryProps | null }[];
+        }
+    ).features;
+    return parsed;
+}
+
+function outlines(proj: GeoProjection): { iso: string; name: string; d: string }[] {
+    const path = geoPath(proj);
+    return features().map((f) => ({
         iso: f.properties?.iso ?? "",
         name: f.properties?.name ?? "",
         d: path(f as Parameters<typeof path>[0]) ?? "",
     }));
+}
+
+function countries(): { iso: string; name: string; d: string }[] {
+    if (!cached) cached = outlines(projection());
     return cached;
 }
 
@@ -218,4 +236,42 @@ export function worldMapSvg({
         .join("");
     const marks = pinMarks(pins, (p) => proj([p.lon, p.lat]));
     return `<figure class="ga-map" style="margin:16px 0"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(label)}" style="width:100%;height:auto;display:block;background:#000;border:1px solid #242424"><path d="${path({ type: "Sphere" })}" fill="#050505" stroke="#242424"/><path d="${path(geoGraticule10())}" fill="none" stroke="#161616"/><g stroke="${EDGE}" stroke-width="0.5">${land}</g><g stroke-width="1">${marks}</g></svg></figure>`;
+}
+
+export interface RegionMapSvgOptions {
+    label: string;
+    frame: RegionMapFrame;
+    // Countries shaded as the region.
+    shade: Partial<Record<string, number>>;
+    pins?: readonly MapPin[];
+}
+
+// A static <svg> of one region in its own projection: member countries
+// shaded, the rest dark, with segment-shaped pins. Empty when the outlines
+// are missing.
+export function regionMapSvg({
+    label,
+    frame,
+    shade,
+    pins = [],
+}: RegionMapSvgOptions): string {
+    const { width, height, pad } = frame;
+    const proj = geoMercator().fitExtent(
+        [
+            [pad, pad],
+            [width - pad, height - pad],
+        ],
+        frame.box,
+    );
+    const shapes = outlines(proj);
+    if (!shapes.length) return "";
+    const land = shapes
+        .filter((c) => c.d)
+        .map(
+            (c) =>
+                `<path d="${c.d}" fill="${shade[c.iso] ? RAMP[2] : LAND}"><title>${esc(c.name)}</title></path>`,
+        )
+        .join("");
+    const marks = pinMarks(pins, (p) => proj([p.lon, p.lat]));
+    return `<figure class="ga-map" style="margin:16px 0"><svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(label)}" style="width:100%;height:auto;display:block;background:#050505;border:1px solid #242424"><path d="${geoPath(proj)(geoGraticule10())}" fill="none" stroke="#161616"/><g stroke="${EDGE}" stroke-width="0.5">${land}</g><g stroke-width="1">${marks}</g></svg></figure>`;
 }

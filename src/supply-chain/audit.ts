@@ -39,6 +39,9 @@ import {
     TB_FRACTION,
     TOTAL_RE_FRACTION,
 } from "./metals";
+import { METAL_INVESTORS } from "./metals/investors";
+import { REGION_LEADERS } from "./metals/region-leaders";
+import { METAL_STARTUPS } from "./metals/startups";
 import {
     DOMINANCE_MARKETS,
     EVS_PER_YEAR,
@@ -95,6 +98,8 @@ const DATASETS: Record<string, unknown> = {
     ],
     "metals-stage-shares": STAGE_SHARES,
     "metals-reserves": RESERVES,
+    "metals-region-leaders": REGION_LEADERS,
+    "metals-startups": METAL_STARTUPS,
     "metals-prices": [PRICE_SERIES, NDPR_PRICE_FLOOR],
     policy: POLICY_MEASURES,
     // Key numbers only: map positions and 3D vignette geometry are layout.
@@ -114,6 +119,7 @@ const DATASETS: Record<string, unknown> = {
 const CITING_RECORDS: Record<string, readonly { sources: readonly string[] }[]> = {
     "metals-elements": METALS,
     "metals-events": METAL_EVENTS,
+    "metals-investor-deals": METAL_INVESTORS.flatMap((i) => i.deals),
     "metals-drivers": PRICE_DRIVERS,
     "metals-price-chain": PRICE_CHAIN,
     "policy-measures": POLICY_MEASURES,

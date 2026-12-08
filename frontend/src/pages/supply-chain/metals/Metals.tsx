@@ -7,6 +7,7 @@ import { METALS_AS_OF, METALS_PATH } from "../../../../../src/supply-chain/metal
 import type { ReserveCommodity } from "../../../../../src/supply-chain/metals/reserves";
 import { Market } from "./Market";
 import { PriceChart } from "./PriceChart";
+import { RegionNav } from "./RegionNav";
 import { Reserves } from "./Reserves";
 import { type MetalsState, readState, writeState } from "./url-state";
 import { WhatGoesIn } from "./WhatGoesIn";
@@ -67,6 +68,7 @@ export function Metals({ menuOpen = false }: { menuOpen?: boolean }) {
                     <h1>{TITLE}</h1>
                     <p className="tool-lede">Six metals make an actuator's magnet. Control tightens from mine to magnet.</p>
                     <a className="mt-cta cta-primary" href="/api/v1/metals">Get the data</a>
+                    <RegionNav cta />
                 </header>
 
                 <Section n="01" id="what-goes-in" title="What goes in">
