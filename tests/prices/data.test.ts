@@ -62,7 +62,7 @@ describe("merged history", () => {
         }
     });
 
-    test("every priced catalog actuator ends on its catalog price or this month's snapshot", () => {
+    test("every priced catalog actuator ends on its catalog price or its latest snapshot from the catalog month on", () => {
         // An in-stock snapshot taken in the catalog month supersedes the
         // catalog price (build() drops the catalog point); an out-of-stock one
         // does not, and is skipped as a listed price.
