@@ -278,9 +278,10 @@ function footerLinksHtml(groups: readonly FooterGroup[]): string {
 
 export function publicHeader(path: string): string {
     const sourceLink = `<a href="${CODE_LICENSE.href}" class="open-source-link">${GITHUB_MARK_SVG}${GITHUB_STAR_SVG}${CODE_LICENSE.label}</a>`;
-    return `<header class="site-header"><a href="/" class="site-brand" aria-label="actuatorlist home"><span><b>actuator</b>list.com</span><span class="site-stage">beta</span></a>${sourceLink}<a href="${SEARCH_LINK.href}" class="site-search" aria-label="${SEARCH_LINK.label}" title="${SEARCH_LINK.title}">${headerIcon("search")}</a><details class="site-menu"><summary aria-label="Menu" aria-controls="public-navigation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></summary><nav id="public-navigation" aria-label="Site">${PUBLIC_LINKS.map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ""}>${headerIcon(href)}${label}</a>`).join("")}${headerMenus()
+    const searchLink = `<a href="${SEARCH_LINK.href}" class="site-search" aria-label="${SEARCH_LINK.label}" title="${SEARCH_LINK.title}">${headerIcon("search")}</a>`;
+    return `<header class="site-header"><a href="/" class="site-brand" aria-label="actuatorlist home"><span><b>actuator</b>list.com</span><span class="site-stage">beta</span></a><details class="site-menu"><summary aria-label="Menu" aria-controls="public-navigation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></summary><nav id="public-navigation" aria-label="Site">${PUBLIC_LINKS.map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ""}>${headerIcon(href)}${label}</a>`).join("")}${headerMenus()
         .map((m) => menuHtml(m, path))
-        .join("")}</nav></details></header>`;
+        .join("")}</nav></details>${searchLink}${sourceLink}</header>`;
 }
 
 export function publicFooter(path?: string): string {
