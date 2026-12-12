@@ -725,7 +725,7 @@ a:hover {
 }
 .filter-panel {
     position: absolute;
-    top: 46px;
+    top: calc(100% + 6px);
     right: 0;
     z-index: 30;
     width: min(560px, 100%);
