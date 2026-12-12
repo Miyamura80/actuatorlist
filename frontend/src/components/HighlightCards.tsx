@@ -3,7 +3,7 @@ import type { Actuator } from "../types";
 import { colorForBrand } from "../lib/brands";
 import { BarChart } from "./BarChart";
 import type { BarItem } from "./BarChart";
-import { BrandGlyph } from "./BrandGlyph";
+import { useState } from "react";
 
 interface Props {
     actuators: Actuator[];
@@ -60,39 +60,70 @@ export function HighlightCards({ actuators, onSelect }: Props) {
         {
             key: "density",
             title: "Torque density",
-            sub: "Peak N·m per kg · higher is better",
+            unit: "N·m/kg",
+            icon: "M3 18a10 10 0 1 1 18 0H3ZM12 14l5-6M5 12h2m5-7v2m5 5h2",
             items: density,
         },
         {
             key: "peak",
             title: "Peak torque",
-            sub: "Output N·m · higher is better",
+            unit: "N·m",
+            icon: "M20 9a8.5 8.5 0 1 0 0 6M20 4v5h-5M12 8l-3 5h5l-3 4",
             items: peak,
         },
         {
             key: "value",
             title: "Value",
-            sub: "USD per peak N·m · lower is better",
+            unit: "/ peak N·m",
+            icon: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM15 9c-1-2-6-2-6 .8 0 3.2 6 1 6 4.3 0 2.6-5 3-6 .7M12 6v12",
             items: value,
         },
     ];
 
     return (
         <div className="highlights">
-            {cards.map((c) => (
-                <section className="hi-card" key={c.key}>
-                    <div className="hi-head">
-                        <BrandGlyph className="hi-tag" />
-                        <div>
-                            <h3>{c.title}</h3>
-                            <p>{c.sub}</p>
-                        </div>
-                    </div>
-                    <div className="hi-chart">
-                        <BarChart items={c.items} onSelect={onSelect} />
-                    </div>
-                </section>
+            {cards.map(({ key, ...card }) => (
+                <RankingCard key={key} {...card} lower={key === "value"} onSelect={onSelect} />
             ))}
         </div>
+    );
+}
+
+interface RankingProps {
+    title: string;
+    unit: string;
+    icon: string;
+    lower: boolean;
+    items: BarItem[];
+    onSelect: Props["onSelect"];
+}
+
+function RankingCard({ title, unit, icon, lower, items, onSelect }: RankingProps) {
+    const [rank, setRank] = useState(0);
+    const item = items[rank] ?? items[0];
+    return (
+        <section className="hi-card">
+            <div className="hi-head">
+                <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"
+                    stroke="currentColor" fill="none" strokeWidth="1.6" strokeLinejoin="round">
+                    <path d={icon} />
+                </svg>
+                <h3>{title}</h3>
+                <span className="hi-direction">{lower ? "↓ Lower" : "↑ Higher"} is better</span>
+            </div>
+            {item && (
+                <button type="button" className="hi-reading" onClick={() => onSelect(item.id)}>
+                    <strong>{item.display}</strong>
+                    <span>{unit}</span>
+                    <span className="hi-model">{item.name}</span>
+                    <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                    </svg>
+                </button>
+            )}
+            <div className="hi-chart">
+                <BarChart items={items} onSelect={onSelect} onPreview={setRank} />
+            </div>
+        </section>
     );
 }

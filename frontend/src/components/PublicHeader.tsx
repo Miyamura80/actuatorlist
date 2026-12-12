@@ -25,15 +25,6 @@ export function PublicHeader({ path, initialOpen = false, supplyChainPreview = f
             <BrandMark size={24} />
             <span><b>actuator</b>list.com</span><span className="site-stage">beta</span>
         </a>
-        <a href={CODE_LICENSE.href} className="open-source-link"><GitHubMark /><GitHubStar />{CODE_LICENSE.label}</a>
-        <a href={SEARCH_LINK.href} className="site-search" aria-label={SEARCH_LINK.label} title={SEARCH_LINK.title}
-            onClick={(event) => {
-                // Modified or middle clicks keep normal link behaviour (new tab, new window).
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                if (openCommandPalette()) event.preventDefault();
-            }}>
-            <HeaderIcon item="search" />
-        </a>
         <details className="site-menu" open={initialOpen} ref={ref} onKeyDown={(event) => {
             if (event.key === "Escape" && event.currentTarget.open) {
                 event.currentTarget.open = false;
@@ -50,5 +41,14 @@ export function PublicHeader({ path, initialOpen = false, supplyChainPreview = f
                 {headerMenus(supplyChainPreview).map((menu) => <HeaderMenu key={menu.id} menu={menu} path={path} onNavigate={() => { if (ref.current) ref.current.open = false; }} />)}
             </nav>
         </details>
+        <a href={SEARCH_LINK.href} className="site-search" aria-label={SEARCH_LINK.label} title={SEARCH_LINK.title}
+            onClick={(event) => {
+                // Modified or middle clicks keep normal link behaviour (new tab, new window).
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                if (openCommandPalette()) event.preventDefault();
+            }}>
+            <HeaderIcon item="search" />
+        </a>
+        <a href={CODE_LICENSE.href} className="open-source-link"><GitHubMark /><GitHubStar />{CODE_LICENSE.label}</a>
     </header>;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { activation } from "../lib/svg-link";
 
 export interface BarItem {
@@ -13,6 +13,7 @@ export interface BarItem {
 interface Props {
     items: BarItem[];
     onSelect?: (id: string) => void;
+    onPreview?: (index: number) => void;
     // Log-scale bar heights, for values spanning orders of magnitude
     // (robot prices run from hundreds to tens of thousands of dollars).
     log?: boolean;
@@ -25,9 +26,9 @@ const BAR_H = 150;
 const NAME_Y = 26; // name anchor, below the baseline
 const NAME_ANGLE = 55; // degrees, rotated counter-clockwise
 const NAME_MAX_CHARS = 24;
-// Generous average glyph width for the 10.5px .bar-name font, so the padding
+// Generous average glyph width for the 12px .bar-name font, so the padding
 // errs on the side of a little extra room rather than clipping.
-const NAME_CHAR_W = 6.2;
+const NAME_CHAR_W = 7;
 // Cap height of the name font: once rotated, the glyph tops reach further
 // left than the baseline does.
 const NAME_ASCENT = 8;
@@ -58,7 +59,7 @@ export function barLayout(names: string[]): { padL: number; labelH: number } {
 
 // Vertical bar chart: value above each bar, flag + rotated name below.
 // Sized by item count and scrolled horizontally by its container when wide.
-export function BarChart({ items, onSelect, log = false }: Props) {
+export function BarChart({ items, onSelect, onPreview, log = false }: Props) {
     const svgRef = useRef<SVGSVGElement>(null);
     const max = Math.max(...items.map((i) => i.value), 1);
     // On a log scale the smallest bar keeps a stub of a quarter decade.
@@ -81,7 +82,7 @@ export function BarChart({ items, onSelect, log = false }: Props) {
             viewBox={`0 0 ${width} ${height}`}
             width={width}
             height={height}
-            role="img"
+            role={onSelect ? "group" : "img"}
         >
             {[0.25, 0.5, 0.75, 1].map((g) => (
                 <line
@@ -102,7 +103,12 @@ export function BarChart({ items, onSelect, log = false }: Props) {
                     <g
                         key={it.id}
                         className="bar-g"
-                        {...(onSelect ? activation(it.name, () => onSelect(it.id)) : {})}
+                        color={it.color}
+                        onMouseEnter={() => onPreview?.(i)}
+                        onMouseLeave={() => onPreview?.(0)}
+                        onFocus={() => onPreview?.(i)}
+                        onBlur={() => onPreview?.(0)}
+                        {...(onSelect ? activation(`${it.name}, ${it.display}`, () => onSelect(it.id)) : {})}
                     >
                         <rect
                             x={cx - barW / 2}
@@ -110,8 +116,8 @@ export function BarChart({ items, onSelect, log = false }: Props) {
                             width={barW}
                             height={h}
                             className="bar"
-                            style={{ fill: it.color }}
                         />
+                        <rect x={cx - barW / 2} y={baseY - h} width={barW} height={Math.min(3, h)} fill={it.color} />
                         <text x={cx} y={baseY - h - 6} className="bar-val" textAnchor="middle">
                             {it.display}
                         </text>
@@ -150,11 +156,9 @@ function useFittedLayout(
 ): { padL: number; labelH: number } {
     const key = names.join("\u0000");
     const [fit, setFit] = useState<Fit | null>(null);
-    const layout = fit?.key === key ? fit : { key, ...barLayout(names) };
-    const current = useRef(layout);
-    current.current = layout;
+    const { padL, labelH } = fit?.key === key ? fit : barLayout(names);
 
-    const measure = () => {
+    const measure = useCallback(() => {
         const svg = svgRef.current;
         if (!svg) return;
         const box = svg.getBoundingClientRect();
@@ -170,29 +174,26 @@ function useFittedLayout(
             bottom = Math.max(bottom, (r.bottom - box.top) * scale);
         }
         if (!Number.isFinite(left)) return;
-        const prev = current.current;
-        const padL = Math.max(MIN_PAD, Math.ceil(prev.padL + MIN_PAD - left));
-        const labelH = Math.ceil(prev.labelH + bottom + MIN_PAD - viewH);
-        if (padL > prev.padL || labelH > prev.labelH) {
+        const extraLeft = Math.ceil(MIN_PAD - left);
+        const extraHeight = Math.ceil(bottom + MIN_PAD - viewH);
+        if (extraLeft > 0 || extraHeight > 0) {
             setFit({
-                key: prev.key,
-                padL: Math.max(padL, prev.padL),
-                labelH: Math.max(labelH, prev.labelH),
+                key,
+                padL: padL + Math.max(0, extraLeft),
+                labelH: labelH + Math.max(0, extraHeight),
             });
         }
-    };
+    }, [key, padL, labelH, svgRef]);
 
-    // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the names change
-    useLayoutEffect(measure, [key, layout.padL, layout.labelH]);
+    useLayoutEffect(measure, [measure]);
     // Web fonts can land after the first paint and widen the names.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: once per name set
     useEffect(() => {
         let live = true;
         document.fonts?.ready.then(() => live && measure());
         return () => {
             live = false;
         };
-    }, [key]);
+    }, [measure]);
 
-    return layout;
+    return { padL, labelH };
 }

@@ -42,8 +42,12 @@ assets = re.findall(r'src="(/assets/[^" ]+\.js)"', home)
 assert assets, "No production application bundle"
 for asset in assets:
     bundle, _ = get(asset)
-    assert "site-stage" in bundle and "sidebar-source" in bundle, "Missing current header or sidebar UI"
-    assert "hero-content" in get(re.search(r'href="(/assets/[^" ]+\.css)"', home).group(1))[0]
+    assert "site-stage" in bundle and "section-nav" in bundle, "Missing public header or leaderboard navigation"
+    assert ".hero-art" in get(re.search(r'href="(/assets/[^" ]+\.css)"', home).group(1))[0]
+    assembly = re.search(r'/assets/rotary-assembly-[\w-]+\.webp', bundle)
+    assert assembly, "Missing exploded actuator illustration in the application bundle"
+    with urlopen(base + assembly.group(), timeout=10) as response:
+        assert response.headers.get_content_type() == "image/webp" and response.read(), "Missing hero image"
 gallery, _ = get("/actuators")
 assert 'rel="preload" as="image" href="/actuator-images/steadywin-gim8108-8.webp"' in gallery
 # These are raw HTTP bytes, before the application bundle can run.

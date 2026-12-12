@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { HeaderIcon } from "./nav/HeaderIcon";
 import type { CategorySlug } from "../types";
 import { CATEGORIES, CATEGORY_MAP, USE_CASE_LABELS } from "../types";
 import { activeFilterCount, type FilterState } from "../lib/filter";
@@ -112,7 +113,9 @@ export function FilterBar({
     return (
         <div className="filterbar" ref={wrapRef}>
             <div className="filterbar-row">
+                <HeaderIcon item="search" />
                 <input
+                    aria-label="Search actuators and brands"
                     id="search"
                     className="search"
                     type="search"

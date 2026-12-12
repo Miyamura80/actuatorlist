@@ -4,8 +4,6 @@ import { useMemo } from "react";
 import { ACTUATORS } from "../lib/data";
 import { num } from "../lib/format";
 import { Link } from "../lib/router";
-import { BrandMark } from "../components/BrandMark";
-import { BrandGlyph } from "../components/BrandGlyph";
 import { RobotArt } from "../components/RobotArt";
 import type { RobotKind } from "../components/RobotArt";
 import { RobotShowcase } from "../components/RobotShowcase";
@@ -56,25 +54,8 @@ export function Home({ menuOpen = false }: { menuOpen?: boolean }) {
         <div className="home-page">
             <PublicHeader path="/robots" initialOpen={menuOpen} />
 
-            <section className="home-hero">
-                <BrandMark size={54} className="hero-mark" />
-                <h1>
-                    Independent analysis
-                    <br />
-                    of actuators
-                </h1>
-                <p className="home-hero-sub">
-                    Compare rotary actuators for robot builders. Pick a robot type to
-                    jump straight to the joints that fit, or browse the full ranked
-                    dataset.
-                </p>
-            </section>
-
             <section className="home-cats">
-                <h2 className="block-title">
-                    <BrandGlyph className="block-tag" />
-                    Browse by robot type
-                </h2>
+                <h1>Browse by <span>robot type</span></h1>
                 <div className="cat-bento">
                     {CATS.map((cat) => (
                         <CatCard
@@ -92,7 +73,7 @@ export function Home({ menuOpen = false }: { menuOpen?: boolean }) {
                 <span className="all-cta-title">Browse all {ACTUATORS.length} actuators</span>
                 <span className="all-cta-go" aria-hidden="true">→</span>
             </Link>
-                <PublicFooter />
+            <PublicFooter />
         </div>
     );
 }

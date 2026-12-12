@@ -1,9 +1,8 @@
 import { PublicHeader } from "./components/PublicHeader";
 import { PublicFooter } from "./components/PublicFooter";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ACTUATORS } from "./lib/data";
-import { Sidebar } from "./components/Sidebar";
-import type { NavItem } from "./components/Sidebar";
+import { SectionNav } from "./components/SectionNav";
 import { Hero } from "./components/Hero";
 import { BrandGlyph } from "./components/BrandGlyph";
 import { HighlightCards } from "./components/HighlightCards";
@@ -17,15 +16,10 @@ import { DetailPanel } from "./components/DetailPanel";
 import { Fold } from "./components/ui/Fold";
 import type { Actuator } from "./types";
 
-const NAV: NavItem[] = [
-    { id: "highlights", label: "Highlights" },
-    { id: "scatter", label: "Torque vs Cost" },
-    { id: "tradeoff", label: "Compliance vs Precision" },
-];
+const BRAND_COUNT = new Set(ACTUATORS.map((a) => a.brand)).size;
 
 export default function App({ menuOpen = false }: { menuOpen?: boolean }) {
     const [selected, setSelected] = useState<Actuator | null>(null);
-    const [active, setActive] = useState("highlights");
 
     const legend = useMemo(() => legendFor(ACTUATORS.map((a) => a.brand)), []);
     const rankItems: BarItem[] = useMemo(
@@ -48,28 +42,6 @@ export default function App({ menuOpen = false }: { menuOpen?: boolean }) {
         [],
     );
 
-    useEffect(() => {
-        const ids = NAV.map((n) => n.id);
-        const obs = new IntersectionObserver(
-            (entries) => {
-                for (const e of entries) {
-                    if (e.isIntersecting) setActive(e.target.id);
-                }
-            },
-            { rootMargin: "-45% 0px -50% 0px" },
-        );
-        for (const id of ids) {
-            const el = document.getElementById(id);
-            if (el) obs.observe(el);
-        }
-        return () => obs.disconnect();
-    }, []);
-
-    const goTo = (id: string) => {
-        setActive(id);
-        document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-    };
-
     const openById = (id: string) => {
         const a = ACTUATORS.find((x) => x.id === id);
         if (a) setSelected(a);
@@ -77,18 +49,13 @@ export default function App({ menuOpen = false }: { menuOpen?: boolean }) {
 
     return (
         <>
-        <PublicHeader path="/" initialOpen={menuOpen} />
-        <div className="shell">
-            <Sidebar items={NAV} active={active} onSelect={goTo} />
-
+            <PublicHeader path="/" initialOpen={menuOpen} />
             <main className="content">
-                <Hero count={ACTUATORS.length} />
+                <Hero count={ACTUATORS.length} brands={BRAND_COUNT} />
+                <SectionNav />
 
                 <section id="highlights" className="block">
-                    <h2 className="block-title">
-                        <BrandGlyph className="block-tag" />
-                        Highlights
-                    </h2>
+                    <h2 className="sr-only">Highlights</h2>
                     <HighlightCards actuators={ACTUATORS} onSelect={openById} />
                 </section>
 
@@ -101,7 +68,7 @@ export default function App({ menuOpen = false }: { menuOpen?: boolean }) {
                     <div className="chart-scroll">
                         <Scatter actuators={ACTUATORS} onSelect={openById} />
                     </div>
-                    <Fold title="Colors" headline={`${legend.length} providers`}>
+                    <Fold title="Colors" headline={`${BRAND_COUNT} brands`}>
                         <Legend entries={legend} />
                     </Fold>
                     <Fold title="Top 20 by torque density" headline="N·m/kg">
@@ -129,8 +96,7 @@ export default function App({ menuOpen = false }: { menuOpen?: boolean }) {
             </main>
 
             <DetailPanel actuator={selected} onClose={() => setSelected(null)} />
-        </div>
-        <PublicFooter path="/" />
+            <PublicFooter path="/" />
         </>
     );
 }

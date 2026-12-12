@@ -2,8 +2,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 24px;
-    padding: 20px 24px;
+    gap: 12px;
+    padding: 16px max(3vw, (100% - 1256px) / 2);
     border-bottom: 1px solid #292929;
     color: #ededed;
     font-family: Inter, system-ui, sans-serif;
@@ -15,38 +15,58 @@
     color: inherit;
     text-decoration: none;
     white-space: nowrap;
-    font-size: 18px;
+    font-size: 19px;
+    letter-spacing: -0.045em;
+}
+.site-brand:hover {
+    text-decoration: none;
+}
+.site-brand > svg {
+    width: 31px;
+    height: 31px;
+}
+.site-brand b {
+    color: #c3fffd;
+}
+.site-brand:not(:has(svg))::before {
+    content: "";
+    width: 30px;
+    height: 30px;
+    background: center / contain no-repeat url("/favicon.svg");
 }
 .site-header .site-stage {
-    font-size: 10px;
-    color: #a1a1a1;
-    border: 1px solid #444;
-    border-radius: 3px;
-    padding: 2px 4px;
+    font: 10px "JetBrains Mono", monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9ba4a6;
+    border: 1px solid #383838;
+    border-radius: 2px;
+    padding: 3px 5px;
     line-height: 1;
 }
 .site-menu {
     min-width: 0;
-    margin-left: auto;
+    margin-inline: auto;
 }
 .open-source-link {
     display: inline-flex;
     flex: none;
     align-items: center;
     gap: 6px;
-    min-height: 32px;
-    padding: 0 9px;
-    border: 1px solid #365559;
-    border-radius: 6px;
-    background: #142123;
-    color: #afedf0;
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid #303738;
+    border-radius: 2px;
+    background: #0a0a0a;
+    color: #c7d0d1;
     font-size: 12px;
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
 }
 .open-source-link:hover {
-    background: #203437;
+    text-decoration: none;
+    background: #142123;
     color: #d3fbfd;
 }
 .open-source-link .gh-mark {
@@ -80,27 +100,27 @@
 .site-menu a {
     display: block;
     padding: 9px 11px;
-    border-radius: 6px;
+    border-radius: 2px;
     text-decoration: none;
-    color: #aaa;
+    color: #aab4b6;
     font-size: 13px;
 }
 .site-menu a:hover,
 .site-menu a[aria-current="page"] {
-    background: #242424;
-    color: #fff;
+    background: #132122;
+    color: #c3fffd;
 }
 .site-header a:focus-visible,
 .site-menu > summary:focus-visible,
 .open-source-link:focus-visible,
 .site-search:focus-visible,
 .site-footer a:focus-visible {
-    outline: 2px solid #91b9ff;
+    outline: 2px solid #c3fffd;
     outline-offset: 3px;
 }
 .site-footer {
-    margin-top: 48px;
-    padding: 32px 24px;
+    margin-top: 64px;
+    padding: 40px max(3vw, (100% - 1256px) / 2);
     border-top: 1px solid #292929;
     font-family: Inter, system-ui, sans-serif;
 }
@@ -108,21 +128,22 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
-    max-width: 1120px;
+    max-width: 1256px;
     margin: auto;
 }
 .site-footer h2 {
     border: 0;
     padding: 0;
-    font-size: 13px;
-    margin: 0 0 12px;
-    color: #ededed;
-    font-weight: 600;
+    margin: 0 0 14px;
+    color: #c3fffd;
+    font: 600 11px "JetBrains Mono", monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
 }
 .site-footer a {
     display: block;
     width: fit-content;
-    color: #aaa;
+    color: #aab4b6;
     font-size: 13px;
     line-height: 1.6;
     padding: 4px 0;
@@ -167,7 +188,7 @@
     color: #fff;
 }
 .site-footer-more > summary:focus-visible {
-    outline: 2px solid #91b9ff;
+    outline: 2px solid #c3fffd;
     outline-offset: 3px;
 }
 .site-footer-more-body {
@@ -177,7 +198,7 @@
     padding-top: 12px;
 }
 .site-footer-more h2 {
-    margin: 0 0 6px;
+    margin: 0 0 12px;
     font: 600 10px / 1.6 "JetBrains Mono", ui-monospace, monospace;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -193,30 +214,65 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 6px;
-    color: #aaa;
+    width: 38px;
+    height: 38px;
+    text-decoration: none;
+    background: #0a0a0a;
+    border: 1px solid #303738;
+    border-radius: 2px;
+    color: #aab4b6;
 }
 .site-search:hover {
-    background: #242424;
-    color: #fff;
+    text-decoration: none;
+    background: #132122;
+    color: #c3fffd;
 }
 .site-search .site-nav-icon {
     width: 18px;
     height: 18px;
 }
+@media (min-width: 861px) {
+    .site-menu > nav > a,
+    .site-sub > summary {
+        min-height: 38px;
+        font-weight: 500;
+    }
+    .site-menu > nav > a[aria-current="page"],
+    .site-sub > summary.is-current {
+        box-shadow: inset 0 -2px #7de6e2;
+    }
+}
+@media (min-width: 1150px) {
+    .site-search {
+        width: 164px;
+        padding: 0 10px;
+        gap: 9px;
+        font-size: 13px;
+    }
+    .site-search::before {
+        content: "Search";
+        order: 1;
+    }
+    .site-search::after {
+        order: 2;
+        margin-left: auto;
+        content: "⌘ K";
+        font: 11px "JetBrains Mono", monospace;
+        padding: 1px 5px;
+        border: 1px solid #383838;
+        border-radius: 2px;
+    }
+}
 @media (max-width: 860px) {
     .site-header {
         flex-wrap: wrap;
         gap: 8px;
-        padding: 16px 12px;
+        padding: 12px 16px;
     }
     .site-brand {
         font-size: 16px;
     }
     .site-header .open-source-link {
-        margin-left: auto;
         min-height: 44px;
     }
     .site-search {
@@ -225,10 +281,15 @@
         border: 1px solid #444;
     }
     .site-menu {
-        margin-left: 0;
+        margin-inline: auto 0;
+    }
+    /* Keep the toggle in the header row and give the expanded links their own row. */
+    .site-menu[open] {
+        display: contents;
     }
     .site-menu > summary {
         display: flex;
+        margin-left: auto;
         align-items: center;
         justify-content: center;
         list-style: none;
@@ -237,7 +298,7 @@
         height: 44px;
         padding: 0;
         border: 1px solid #444;
-        border-radius: 6px;
+        border-radius: 2px;
         font-size: 13px;
     }
     .site-menu > summary::marker {
@@ -249,15 +310,9 @@
     .site-menu::details-content {
         content-visibility: hidden;
     }
-    .site-menu[open] {
-        flex-basis: 100%;
-    }
     .site-menu[open]::details-content {
         content-visibility: visible;
-    }
-    .site-menu[open] > summary {
-        width: 44px;
-        margin: 0 0 0 auto;
+        display: contents;
     }
     .site-menu:not([open]) > nav {
         display: none;
@@ -265,7 +320,9 @@
     .site-menu > nav {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        margin-top: 12px;
+        order: 1;
+        flex-basis: 100%;
+        margin-top: 8px;
     }
     .site-menu a {
         padding: 12px;
@@ -277,6 +334,35 @@
         gap: 16px;
     }
 }
+@media (max-width: 480px) {
+    .site-header {
+        gap: 4px;
+        padding-inline: 10px;
+    }
+    .site-brand {
+        gap: 5px;
+    }
+    .site-brand > svg {
+        width: 24px;
+        height: 24px;
+    }
+    .site-header .open-source-link {
+        font-size: 0;
+        padding: 0;
+        width: 40px;
+        justify-content: center;
+        gap: 0;
+    }
+    .site-header .open-source-link .gh-mark {
+        font-size: 18px;
+    }
+    .site-header .open-source-link,
+    .site-search,
+    .site-menu > summary {
+        border-color: transparent;
+        background: transparent;
+    }
+}
 @media (max-width: 380px) {
     .site-footer > nav {
         grid-template-columns: 1fr 1fr;
@@ -284,16 +370,21 @@
 }
 @media (max-width: 360px) {
     .site-header {
-        gap: 6px;
-        padding-inline: 8px;
+        gap: 2px;
+        padding-inline: 4px;
+    }
+    .site-header .site-stage {
+        font-size: 8px;
+        padding: 2px;
     }
     .site-brand {
         gap: 6px;
         font-size: 14px;
     }
-    .site-header .open-source-link {
-        gap: 4px;
-        padding-inline: 5px;
+    .site-header .open-source-link,
+    .site-search,
+    .site-menu > summary {
+        width: 36px;
     }
 }
 /* Grouped footers own the page's bottom spacing; remove legacy reserves. */
@@ -301,27 +392,11 @@
 .home-page:has(> .site-footer) {
     padding-bottom: 0;
 }
-.agents-page > .agents-grid,
-.shell > .content {
+.agents-page > .agents-grid {
     padding-bottom: 24px;
 }
 
-/* The homepage sidebar is local section navigation, not a second public header. */
-.shell > .sidebar {
-    top: 24px;
-    height: auto;
-    padding-top: 24px;
-}
-@media (max-width: 860px) {
-    .shell > .sidebar {
-        padding: 12px 16px;
-    }
-    .shell > .sidebar nav {
-        flex-wrap: wrap;
-    }
-}
-
-/* Explore dropdown: a ruled panel of two groups, square and flat. */
+/* Explore dropdown */
 .site-sub {
     position: relative;
 }
@@ -330,8 +405,8 @@
     align-items: center;
     gap: 6px;
     padding: 9px 11px;
-    border-radius: 6px;
-    color: #aaa;
+    border-radius: 2px;
+    color: #aab4b6;
     font-size: 13px;
     cursor: pointer;
     list-style: none;
@@ -355,16 +430,16 @@
 .site-sub > summary:hover,
 .site-sub[open] > summary,
 .site-sub > summary.is-current {
-    background: #242424;
-    color: #fff;
+    background: #132122;
+    color: #c3fffd;
 }
 .site-sub > summary:focus-visible {
-    outline: 2px solid #91b9ff;
+    outline: 2px solid #c3fffd;
     outline-offset: 3px;
 }
 .site-sub-panel {
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(100% + 12px);
     right: 0;
     z-index: 30;
     display: grid;
@@ -374,9 +449,10 @@
     max-width: calc(100vw - 32px);
     background: #0a0a0a;
     border: 1px solid #383838;
+    border-top: 2px solid #7de6e2;
 }
 .site-sub-panel section {
-    padding: 12px;
+    padding: 18px 12px;
     min-width: 0;
 }
 .site-sub-panel section + section {
@@ -386,12 +462,12 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    margin: 0 0 6px;
+    margin: 0 0 12px;
     padding: 0 11px;
     font: 600 10px / 1.6 "JetBrains Mono", ui-monospace, monospace;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #9ba4a6;
+    color: #7de6e2;
 }
 .site-sub-panel h3 .site-nav-icon {
     width: 13px;
@@ -447,8 +523,12 @@
     [data-group="market-intel"] .site-sub-links {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    .site-menu .site-sub-panel a {
+        white-space: normal;
+        padding: 10px;
+    }
     .site-sub-panel section {
-        padding: 8px 0;
+        padding: 14px 0;
     }
     .site-sub-panel section + section {
         border-left: 0;
