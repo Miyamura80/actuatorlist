@@ -265,7 +265,6 @@
 }
 @media (max-width: 860px) {
     .site-header {
-        position: relative;
         flex-wrap: wrap;
         gap: 8px;
         padding: 12px 16px;
@@ -284,8 +283,13 @@
     .site-menu {
         margin-inline: auto 0;
     }
+    /* Keep the toggle in the header row and give the expanded links their own row. */
+    .site-menu[open] {
+        display: contents;
+    }
     .site-menu > summary {
         display: flex;
+        margin-left: auto;
         align-items: center;
         justify-content: center;
         list-style: none;
@@ -308,6 +312,7 @@
     }
     .site-menu[open]::details-content {
         content-visibility: visible;
+        display: contents;
     }
     .site-menu:not([open]) > nav {
         display: none;
@@ -315,12 +320,9 @@
     .site-menu > nav {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        position: absolute;
-        z-index: 50;
-        inset: 100% 0 auto;
-        padding: 12px 16px;
-        background: #0a0a0a;
-        border-bottom: 1px solid #383838;
+        order: 1;
+        flex-basis: 100%;
+        margin-top: 8px;
     }
     .site-menu a {
         padding: 12px;
