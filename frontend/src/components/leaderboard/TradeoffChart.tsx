@@ -81,7 +81,7 @@ export function TradeoffChart({ actuators, onSelect }: Props) {
     return (
         <>
             <div className="chips tradeoff-chips" role="group" aria-label="Filter by application">
-                <button type="button" className="chip" data-on={app == null} onClick={() => setApp(null)}>
+                <button type="button" className="chip" aria-pressed={app == null} data-on={app == null} onClick={() => setApp(null)}>
                     All <span className="chip-count">{rows.length}</span>
                 </button>
                 {apps.map((g) => (
@@ -89,6 +89,7 @@ export function TradeoffChart({ actuators, onSelect }: Props) {
                         type="button"
                         key={g.key}
                         className="chip"
+                        aria-pressed={app === g.key}
                         data-on={app === g.key}
                         onClick={() => setApp(app === g.key ? null : g.key)}
                     >
@@ -103,14 +104,14 @@ export function TradeoffChart({ actuators, onSelect }: Props) {
                 <span><svg width="12" height="12"><rect x="2" y="2" width="8" height="8" transform="rotate(45 6 6)" className="td-unknown" /></svg>not published</span>
             </div>
             <div className="chart-scroll">
-                <svg className="scatter tradeoff" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Reduction ratio versus price">
+                <svg className="scatter tradeoff" viewBox={`0 0 ${W} ${H}`} role={onSelect ? "group" : "img"} aria-label="Reduction ratio versus price">
                     {BANDS.map((b) => {
                         const y1 = ly(Math.min(b.hi, maxR));
                         const y2 = ly(Math.max(b.lo, minR));
                         return (
                             <g key={b.key}>
                                 <rect x={M.left} y={y1} width={W - M.left - M.right} height={y2 - y1} className={`td-band td-band-${b.key}`} />
-                                <text x={W - M.right - 8} y={y1 + 16} className="td-band-label" textAnchor="end">
+                                <text x={M.left + 8} y={y1 + 15} className="td-band-label">
                                     {b.label}
                                 </text>
                             </g>
@@ -138,6 +139,8 @@ export function TradeoffChart({ actuators, onSelect }: Props) {
                             const x = lx(r.price);
                             const y = ly(r.ratio);
                             const fill = categoryColor(r.category);
+                            // The cheapest point has open space on its left, unless it hugs the axis.
+                            const labelLeft = x - M.left > (r.name.length + 10) * 6.5;
                             const label = `${r.name}: $${r.price}, ${r.ratio}:1, ${backdriveText(r)}, ${arcmin(r)}`;
                             return (
                                 <g
@@ -159,10 +162,10 @@ export function TradeoffChart({ actuators, onSelect }: Props) {
                                     )}
                                     {labelled.has(r.id) && (
                                         <text
-                                            x={x > W * 0.7 ? x - 9 : x + 9}
-                                            y={y - 8}
+                                            x={labelLeft ? x - 9 : x + 9}
+                                            y={labelLeft ? y + 4 : y - 10}
                                             className="dot-label"
-                                            textAnchor={x > W * 0.7 ? "end" : "start"}
+                                            textAnchor={labelLeft ? "end" : "start"}
                                         >
                                             {r.name}
                                             {r.backlash != null ? ` · ${r.backlash}′` : ""}

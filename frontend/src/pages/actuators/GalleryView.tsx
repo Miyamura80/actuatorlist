@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from "react";
 import type { GalleryGrouping, GallerySection, GallerySize } from "../../../../src/catalog/gallery";
 import type { Actuator } from "../../types";
+import { colorForBrand } from "../../lib/brands";
 import { num } from "../../lib/format";
 import { Link } from "../../lib/router";
 import { ActuatorThumb } from "../../components/ActuatorThumb";
@@ -126,7 +127,13 @@ function GalleryCard({ actuator, size, priority }: { actuator: Actuator; size: G
                 <ActuatorThumb actuator={actuator} className="thumb-svg" priority={priority} />
             </div>
             <div className="bento-meta">
-                <h3 className="bento-name">{actuator.name}</h3>
+                <div>
+                    <p className="bento-brand">
+                        <span className="brand-dot" style={{ background: colorForBrand(actuator.brand) }} />
+                        {actuator.brand}
+                    </p>
+                    <h3 className="bento-name">{actuator.name}</h3>
+                </div>
                 <p className="bento-stat">
                     {density != null ? (
                         <>

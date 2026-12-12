@@ -56,7 +56,7 @@ export function Scatter({ actuators, onSelect }: Props) {
     const medD = [...denss].sort((a, b) => a - b)[Math.floor(denss.length / 2)];
 
     return (
-        <svg className="scatter" viewBox={`0 0 ${W} ${H}`} role="img">
+        <svg className="scatter" viewBox={`0 0 ${W} ${H}`} role={onSelect ? "group" : "img"} aria-label="Torque density versus price">
             <rect
                 x={M.left}
                 y={M.top}
@@ -82,7 +82,8 @@ export function Scatter({ actuators, onSelect }: Props) {
             ))}
             {frontPath && <path d={frontPath} className="pareto" />}
             {pts.map((p) => (
-                <g key={p.a.id} {...(onSelect ? activation(p.a.name, () => onSelect(p.a.id)) : {})}>
+                <g key={p.a.id} {...(onSelect ? activation(`${p.a.name}, $${p.price}, ${p.dens.toFixed(1)} N·m/kg`, () => onSelect(p.a.id)) : {})}>
+                    <title>{p.a.name} · ${p.price} · {p.dens.toFixed(1)} N·m/kg</title>
                     <circle
                         cx={p.x}
                         cy={p.y}

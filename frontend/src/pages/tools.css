@@ -2,7 +2,7 @@
    mono, one cyan straightedge. See BRAND.md. */
 
 .tool-page { min-height: 100vh; }
-.tool-main { max-width: 1120px; margin: 0 auto; padding: 0 24px 24px; }
+.tool-main { max-width: var(--page-width); margin: 0 auto; padding: 0 var(--gutter) 24px; }
 .tool-head { padding: 32px 0 20px; border-bottom: 1px solid var(--line); }
 .tool-kicker {
     margin: 0 0 8px;
@@ -11,7 +11,13 @@
     text-transform: uppercase;
     color: var(--cyan);
 }
-.tool-head h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.02em; }
+.tool-head h1, .tr-head h1 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 52px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.05em;
+}
 .tool-lede { margin: 10px 0 0; max-width: 62ch; color: var(--muted); font-size: 16px; line-height: 1.5; }
 
 /* Sheet: controls on the left, the figure on the right, ruled like a title block. */
