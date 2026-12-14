@@ -62,7 +62,7 @@ export interface MetalStartup {
     floor: boolean;
     // What the company makes, in our words.
     note: string;
-    // A pending listing or other change of status.
+    // A listing or other change of status.
     status?: Sourced<string>;
 }
 
@@ -134,8 +134,11 @@ export const METAL_STARTUPS: MetalStartup[] = [
         companyId: "cyclic-materials",
         rounds: [
             {
-                label: "Equity to date, through Series C",
-                amount: usd(162e6, "2026-01", ["bw-cyclic-series-c-2026"]),
+                label: "Equity to date, through the August 2026 growth round",
+                amount: usd(237e6, "2026-08", [
+                    "bw-cyclic-growth-2026",
+                    "bw-cyclic-series-c-2026",
+                ]),
                 lead: "T. Rowe Price",
             },
         ],
@@ -147,11 +150,12 @@ export const METAL_STARTUPS: MetalStartup[] = [
         name: "Hertha Metals",
         segment: "metal",
         country: "US",
-        hq: "Texas",
+        hq: "Conroe, Texas",
         rounds: [
             {
                 label: "Series A",
                 amount: usd(133.65e6, "2026-09", ["bw-hertha-series-a-2026"]),
+                lead: "Khosla Ventures and Doerr Capital",
             },
         ],
         floor: false,
@@ -188,7 +192,13 @@ export const METAL_STARTUPS: MetalStartup[] = [
         rounds: [
             {
                 label: "Series B, three closes",
-                amount: usd(116.6e6, "2026-02", ["bw-phoenix-series-b3-2026"]),
+                amount: usd(
+                    106.6e6,
+                    "2026-02",
+                    ["bw-phoenix-series-b3-2026", "bw-phoenix-series-b2-2025"],
+                    "The $116.6M Series B total less $10M of venture debt from Nomura in the B-3 close.",
+                ),
+                lead: "Envisioning Partners",
             },
         ],
         floor: true,
@@ -244,20 +254,21 @@ export const METAL_STARTUPS: MetalStartup[] = [
         rounds: [
             {
                 label: "Series A",
-                amount: usd(12.5e6, "2022-01", ["prn-nth-cycle-series-a-2022"]),
+                amount: usd(12.5e6, "2022-02", ["prn-nth-cycle-series-a-2022"]),
+                lead: "Frankstahl and VoLo Earth Ventures",
             },
             {
                 label: "Series B and non-dilutive",
-                amount: usd(44e6, "2024", ["ornl-nth-cycle-series-b"]),
+                amount: usd(44e6, "2023-12", ["ornl-nth-cycle-series-b"]),
                 lead: "VoLo Earth Ventures",
             },
         ],
         floor: true,
         note: "Electro-extraction of cobalt and nickel from scrap and low-grade ore.",
         status: {
-            value: "Merging with Kensington Capital Acquisition Corp. VI to list in the US; pending as of the October 2026 S-4.",
-            sources: ["sec-kensington-nth-cycle-s4-2026"],
-            asOf: "2026-10",
+            value: "Listed on the NYSE as Nth Cycle Holdings (NTH) after its merger with Kensington Capital Acquisition Corp. VI closed on 3 December 2026.",
+            sources: ["sec-nth-cycle-8k-closing-2026"],
+            asOf: "2026-12",
             confidence: "reported",
         },
     },

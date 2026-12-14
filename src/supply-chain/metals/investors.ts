@@ -65,19 +65,20 @@ const NOVEON_B = (lead = false) =>
         ["citybiz-noveon-series-b-2023"],
         lead,
     );
-const PHOENIX_B1 = deal("phoenix-tailings", "Series B, first close $43M", 2024, [
-    "kitco-phoenix-bmw-yamaha-2024",
-]);
-const PHOENIX_B2 = (lead = false) =>
+const PHOENIX_B1 = (lead = false) =>
     deal(
         "phoenix-tailings",
-        "Series B, second close $33M",
-        2025,
+        "Series B, first close $43M",
+        2024,
         lead
-            ? ["kitco-phoenix-sumitomo-2025", "foley-phoenix-envisioning-2025"]
-            : ["kitco-phoenix-sumitomo-2025"],
+            ? ["kitco-phoenix-bmw-yamaha-2024", "foley-phoenix-envisioning-2025"]
+            : ["kitco-phoenix-bmw-yamaha-2024"],
         lead,
     );
+const PHOENIX_B2 = deal("phoenix-tailings", "Series B, second close $33M", 2025, [
+    "kitco-phoenix-sumitomo-2025",
+    "bw-phoenix-series-b2-2025",
+]);
 const PHOENIX_B3 = deal("phoenix-tailings", "Series B-3 $40.2M", 2026, [
     "bw-phoenix-series-b3-2026",
 ]);
@@ -85,24 +86,33 @@ const CYCLIC_B = (lead = false) =>
     deal("cyclic-materials", "Series B $53M", 2024, ["bw-cyclic-series-b-2024"], lead);
 const CYCLIC_C = (lead = false) =>
     deal("cyclic-materials", "Series C $75M", 2026, ["bw-cyclic-series-c-2026"], lead);
+const CYCLIC_GROWTH = (lead = false) =>
+    deal(
+        "cyclic-materials",
+        "Growth round $75M",
+        2026,
+        ["bw-cyclic-growth-2026"],
+        lead,
+    );
 const NIRON_2023 = deal("niron-magnetics", "Strategic round $33M", 2023, [
     "bw-niron-2023",
     "esgtoday-niron-gm-stellantis",
 ]);
 const NIRON_2024 = (lead = false) =>
     deal("niron-magnetics", "Strategic round $25M", 2024, ["niron-samsung-2024"], lead);
-const HERTHA_A = deal("hertha-metals", "Series A $133.65M", 2026, [
-    "bw-hertha-series-a-2026",
-]);
+const HERTHA_A = (lead = false) =>
+    deal("hertha-metals", "Series A $133.65M", 2026, ["bw-hertha-series-a-2026"], lead);
 const NTH_B = (lead = false) =>
-    deal("nth-cycle", "Series B $37M", 2024, ["ornl-nth-cycle-series-b"], lead);
+    deal("nth-cycle", "Series B $37M", 2023, ["ornl-nth-cycle-series-b"], lead);
 const REETEC = (lead = false) =>
     deal("reetec", "Plant financing EUR 115M", 2022, ["techmet-reetec-2022"], lead);
 const CAREMAG = deal("carester", "Caremag financing EUR 216M", 2025, [
     "fastmarkets-caremag-2025",
 ]);
-const CARESTER_STAKE = deal("carester", "Minority stake in Carester", 2026, [
-    "engnews-carester-investors-2026",
+// Definitive agreements signed in July 2026; not closed as of 30 September 2026.
+const CARESTER_STAKE = deal("carester", "13.6% stake, agreed, not yet closed", 2026, [
+    "mining-usar-carester-stake-2026",
+    "sec-usar-10q-q3-2026",
 ]);
 
 const inv = (
@@ -115,39 +125,40 @@ const inv = (
 export const METAL_INVESTORS: MetalInvestor[] = [
     // Venture funds
     inv("Altimeter Capital", "venture", [VULCAN_A(true)]),
-    inv("Khosla Ventures", "venture", [HERTHA_A], "Khosla"),
-    inv("Doerr Capital", "venture", [HERTHA_A]),
-    inv("Gates Frontier", "venture", [HERTHA_A]),
+    inv("Khosla Ventures", "venture", [HERTHA_A(true)], "Khosla"),
+    inv("Doerr Capital", "venture", [HERTHA_A(true)]),
+    inv("Gates Frontier", "venture", [HERTHA_A()]),
     inv("ArcTern Ventures", "venture", [CYCLIC_B(true)]),
     inv("Energy Impact Partners", "venture", [CYCLIC_B()]),
-    inv("Envisioning Partners", "venture", [PHOENIX_B2(true)]),
-    inv("Builders Vision", "venture", [PHOENIX_B2()]),
-    inv("MPower Partners", "venture", [PHOENIX_B2()]),
-    inv("Escape Velocity", "venture", [PHOENIX_B2()]),
+    inv("Envisioning Partners", "venture", [PHOENIX_B1(true), PHOENIX_B2]),
+    inv("Builders Vision", "venture", [PHOENIX_B2]),
+    inv("MPower Partners", "venture", [PHOENIX_B2]),
+    inv("Escape Velocity", "venture", [PHOENIX_B2]),
     inv("Geodesic Alliance Fund", "venture", [PHOENIX_B3]),
     inv("VoLo Earth Ventures", "venture", [NTH_B(true)]),
     // Corporates and their venture arms
-    inv("BMW i Ventures", "corporate", [PHOENIX_B1, CYCLIC_B()]),
-    inv("Yamaha Motor Ventures", "corporate", [PHOENIX_B1, PHOENIX_B2()]),
-    inv("Presidio Ventures (Sumitomo)", "corporate", [PHOENIX_B2()]),
+    inv("BMW i Ventures", "corporate", [PHOENIX_B1(), CYCLIC_B()]),
+    inv("Yamaha Motor Ventures", "corporate", [PHOENIX_B1(), PHOENIX_B2]),
+    inv("Presidio Ventures (Sumitomo)", "corporate", [PHOENIX_B2]),
     inv("Traxys", "corporate", [PHOENIX_B3]),
     inv("Eni Next", "corporate", [PHOENIX_B3]),
     inv("Hitachi Ventures", "corporate", [CYCLIC_B()]),
     inv("Microsoft Climate Innovation Fund", "corporate", [CYCLIC_B()]),
+    inv("ERI", "corporate", [CYCLIC_GROWTH()]),
     inv("GM Ventures", "corporate", [NIRON_2023]),
     inv("Stellantis Ventures", "corporate", [NIRON_2023]),
     inv("Samsung Ventures", "corporate", [NIRON_2024(true)]),
     inv("Allison Transmission", "corporate", [NIRON_2024()]),
     inv("Magna", "corporate", [NIRON_2024()]),
-    inv("Toyota Ventures", "corporate", [HERTHA_A]),
-    inv("Siemens Financial Services", "corporate", [HERTHA_A]),
+    inv("Toyota Ventures", "corporate", [HERTHA_A()]),
+    inv("Siemens Financial Services", "corporate", [HERTHA_A()]),
     inv("Caterpillar Venture Capital", "corporate", [NTH_B()]),
     inv("LKAB", "corporate", [REETEC(true)]),
     inv("Iwatani", "corporate", [CAREMAG]),
     inv("USA Rare Earth", "corporate", [CARESTER_STAKE]),
     // Governments and state funds
     inv("US government", "state", [
-        HERTHA_A,
+        HERTHA_A(),
         deal("reecycle", "Defense Production Act award $5.1M", 2025, [
             "rr-reecycle-dod-2025",
         ]),
@@ -178,7 +189,7 @@ export const METAL_INVESTORS: MetalInvestor[] = [
     ]),
     inv("NGP Energy Capital", "finance", [NOVEON_B(true)]),
     inv("Aventurine Partners", "finance", [NOVEON_B(true)]),
-    inv("T. Rowe Price", "finance", [CYCLIC_C(true)]),
+    inv("T. Rowe Price", "finance", [CYCLIC_C(true), CYCLIC_GROWTH(true)]),
     inv("TechMet", "finance", [REETEC()]),
     inv("InfraVia", "finance", [CARESTER_STAKE]),
 ];
