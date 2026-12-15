@@ -8,15 +8,11 @@ import {
     COMPARISON_METHOD,
     comparisonSnapshot,
     comparisonTitle,
+    modelSelectionLinks,
 } from "@/catalog/comparison-registry";
 const categoryLabel = (slug: string) =>
     CATEGORIES.find((category) => category.slug === slug)?.label ?? slug;
 import { esc } from "./html/head";
-
-const selectionPages = [
-    { id: "dynamixel-xl430-w250-t", label: "DYNAMIXEL XL430-W250-T" },
-    { id: "unitree-m107", label: "Unitree M107" },
-];
 
 const production = comparisonSnapshot(ACTUATORS);
 
@@ -30,9 +26,7 @@ export function comparisonHub(format: "html" | "md", records = ACTUATORS): strin
             return model ? [model] : [];
         }),
     }));
-    const selectionLinks = selectionPages.filter(({ id }) =>
-        records.some((record) => record.id === id),
-    );
+    const selectionLinks = modelSelectionLinks(records);
     const selectionMarkdown = selectionLinks.length
         ? `## Model selection notes\n\n${selectionLinks.map(({ id, label }) => `- [${label}](/actuators/${id})`).join("\n")}\n\n`
         : "";

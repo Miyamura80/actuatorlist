@@ -5,9 +5,16 @@ import type { Root } from "react-dom/client";
 import captures from "./fixtures/comparisons.json";
 import { mountApp } from "../src/startup";
 import { ACTUATORS } from "../src/lib/data";
-import { comparisonDirectory } from "../../src/catalog/comparison-registry";
+import { MODEL_SELECTION_PAGES, comparisonDirectory } from "../../src/catalog/comparison-registry";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ComparisonHub } from "../src/components/ComparisonHub";
+
+test("React hub keeps the model selection links after mount", () => {
+    const html = renderToStaticMarkup(<ComparisonHub />);
+    for (const { id } of MODEL_SELECTION_PAGES) expect(html).toContain(`href="/actuators/${id}"`);
+    const ids = new Set(MODEL_SELECTION_PAGES.map(({ id }) => id));
+    expect(renderToStaticMarkup(<ComparisonHub records={ACTUATORS.filter(a => !ids.has(a.id))} />)).not.toContain("Model selection notes");
+});
 
 test("React authored features omit removed or renamed catalog references", () => {
     for (const records of [ACTUATORS.filter(a => a.id !== "cubemars-ak80-9"), ACTUATORS.map(a => a.id === "cubemars-ak80-9" ? { ...a, id: "renamed-ak80-9" } : a)]) {
