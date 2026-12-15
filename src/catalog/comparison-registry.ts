@@ -198,6 +198,19 @@ export function canonicalComparisonPath(
     return pair ? `${pair.path}${md}` : null;
 }
 
+// Models whose product pages carry selection notes, linked from the /compare hub.
+// Each id must have an entry in productSelectionNotes (tests enforce this).
+export const MODEL_SELECTION_PAGES: readonly { id: string; label: string }[] = [
+    { id: "dynamixel-xl430-w250-t", label: "DYNAMIXEL XL430-W250-T" },
+    { id: "unitree-m107", label: "Unitree M107" },
+];
+
+export function modelSelectionLinks(records: readonly ComparisonRecord[]) {
+    return MODEL_SELECTION_PAGES.filter(({ id }) =>
+        records.some((record) => record.id === id),
+    );
+}
+
 export const COMPARISON_METHOD =
     "Each exact-model record needs at least three positive finite mechanical fields (peak torque, rated torque, maximum speed, mass), including torque. Pairs share all four fields and the same drive category, and their torque differs by at most 3×. Each eligible model proposes up to three nearest peers by mean relative difference across shared fields; ties use sorted IDs. Proposals are deduplicated, so incoming links can exceed three. This is a discoverability heuristic, not engineering compatibility or measured performance. Controller, bare-reducer, family/series and sparse records are excluded; zeros and nulls do not establish similarity. An authored evidence dossier takes precedence. Arbitrary gallery selections remain available but are not generated SEO pages.";
 

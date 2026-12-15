@@ -1,4 +1,4 @@
-import { COMPARISON_METHOD, comparisonSnapshot, comparisonTitle } from "../../../src/catalog/comparison-registry";
+import { COMPARISON_METHOD, comparisonSnapshot, comparisonTitle, modelSelectionLinks } from "../../../src/catalog/comparison-registry";
 import { ACTUATORS } from "../lib/data";
 import { COMPARISON_PHOTO_NOTE, comparisonPhotoAlt } from "../../../src/catalog/compare";
 import { CATEGORIES } from "../types";
@@ -38,7 +38,9 @@ export function ComparisonHub({ records = ACTUATORS }: { records?: typeof ACTUAT
     const snapshot = records === ACTUATORS ? production : comparisonSnapshot(records);
     const groups = snapshot.groups;
     const target = hashTarget();
+    const selectionLinks = modelSelectionLinks(records);
     return <section className="comparison-hub" aria-label="Actuator comparison directory">
+        {selectionLinks.length > 0 && <p className="comparison-selection">Model selection notes: {selectionLinks.map(({ id, label }, i) => <span key={id}>{i > 0 && " · "}<a href={`/actuators/${id}`}>{label}</a></span>)}</p>}
         {snapshot.authored.length > 0 && <h2>Engineering comparison</h2>}
         {snapshot.authored.map(pair => <article className="comparison-feature" key={pair.path}>
             <h3><a href={pair.path}>{pair.title}</a></h3>
