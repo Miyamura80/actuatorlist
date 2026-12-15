@@ -238,6 +238,22 @@ export const SOURCES = {
         url: "https://www.engadget.com/apptroniks-apollo-is-the-latest-humanoid-robot-to-beat-tesla-to-market-164246161.html",
         reuse: "facts",
     },
+    // Walden Robotics
+    "walden-launch": {
+        title: "Walden Robotics: launch from stealth ($300M, Toyota plant since Feb 2026)",
+        url: "https://www.waldenrobotics.com/news/walden-robotics-launches-from-stealth",
+        reuse: "facts",
+    },
+    "walden-ieee": {
+        title: "IEEE Spectrum: Walden's two-armed humanoid on a wheeled base",
+        url: "https://spectrum.ieee.org/humanoid-robots-walden-robotics-toyota",
+        reuse: "facts",
+    },
+    "walden-trr": {
+        title: "The Robot Report: Walden Robotics launches at a $1.1B valuation",
+        url: "https://www.therobotreport.com/walden-robotics-launches-1-1b-valuation-general-purpose-robots/",
+        reuse: "facts",
+    },
     // 1X
     "neo-site": { title: "1X: NEO", url: "https://www.1x.tech/neo", reuse: "facts" },
     "neo-hands": {

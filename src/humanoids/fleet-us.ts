@@ -361,4 +361,54 @@ const apollo = robot({
     ],
 });
 
-export const US_FLEET: Humanoid[] = [optimus, figure, atlas, digit, apollo];
+const WALDEN_SRC = ["walden-ieee", "walden-launch"];
+const WALDEN_ARM =
+    "Walden has published no joint layout or actuator design; a 7-DOF arm (3 shoulder, elbow, 3 wrist) is assumed";
+
+const walden = robot({
+    id: "walden-robotics",
+    name: "Walden",
+    brand: "Walden Robotics",
+    country: "US",
+    dof: null,
+    height_m: null,
+    weight_kg: null,
+    price_usd: null,
+    price_max_usd: null,
+    product_url: "https://www.waldenrobotics.com/",
+    summary:
+        "Two-armed humanoid torso on a wheeled base with batteries low in the base and simple grippers instead of five-finger hands. Spun out of Toyota Research Institute; working at a Toyota plant in North America since February 2026.",
+    notCounted:
+        "Wheeled base, torso and any waist or lift joints: not published. Arm joints follow an assumed 7-DOF layout, so the totals are a rough floor.",
+    sources: [...WALDEN_SRC, "walden-trr"],
+    joints: [
+        {
+            at: ["shoulder-pitch", "shoulder-roll", "shoulder-yaw", "elbow"],
+            type: "other",
+            inferredFrom: WALDEN_ARM,
+            size: "m",
+            sizeFrom: "industrial arm, proximal joint (class estimated)",
+            src: WALDEN_SRC,
+        },
+        {
+            at: ["wrist"],
+            count: 3,
+            type: "other",
+            inferredFrom: WALDEN_ARM,
+            size: "s",
+            sizeFrom: "wrist (class estimated)",
+            src: WALDEN_SRC,
+        },
+        {
+            at: ["hand"],
+            type: "other",
+            inferredFrom:
+                "simple, rugged gripper per IEEE Spectrum; one motor per gripper is assumed",
+            size: "xs",
+            sizeFrom: "single-motor gripper (class estimated)",
+            src: WALDEN_SRC,
+        },
+    ],
+});
+
+export const US_FLEET: Humanoid[] = [optimus, figure, atlas, digit, apollo, walden];

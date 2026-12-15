@@ -98,6 +98,7 @@ const ROBOT_MAKERS: Row[] = [
 const HUMANOID_MAKERS: Row[] = [
     ["figure", "Figure AI", "figure.ai", ["Figure"]],
     ["apptronik", "Apptronik", "apptronik.com"],
+    ["walden", "Walden Robotics", "waldenrobotics.com", ["Walden"]],
     ["sanctuary", "Sanctuary AI", "sanctuary.ai", ["Sanctuary"]],
     ["kscale", "K-Scale Labs", "kscale.dev", ["K-Scale"]],
     ["xpeng", "XPeng", "xpeng.com", ["XPENG Robotics"]],
