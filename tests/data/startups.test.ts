@@ -16,4 +16,12 @@ describe("startups", () => {
             });
         }
     });
+
+    // Both /startups and its markdown twin render STARTUPS in array order, so
+    // the array itself must stay sorted: disclosed funding descending, then the
+    // undisclosed totals last.
+    test("records are ordered by disclosed funding, undisclosed last", () => {
+        const amounts = STARTUPS.map((s) => s.raisedUsd ?? -1);
+        expect(amounts).toEqual([...amounts].sort((a, b) => b - a));
+    });
 });

@@ -18,7 +18,7 @@ import { CompanyLogo } from "./CompanyLogo";
 
 const Y0 = 2017;
 const Y1 = 2027;
-const NOW = 2026.8; // October 2026
+const NOW = 2026.95; // December 2026
 const L = 190;
 const R = 110;
 const W = 1040;
