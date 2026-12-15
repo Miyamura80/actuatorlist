@@ -100,6 +100,7 @@ export const COMPANIES: Record<string, Company> = {
 };
 
 const SRC = {
+    westmagA: "https://x.com/lightspeedvp/status/2132517785959891218",
     westmag:
         "https://www.businesswire.com/news/home/20260602552448/en/Westmag-Emerges-With-$11-Million-Seed-Led-By-Andreessen-Horowitz-to-Build-Americas-Drone-Motor-and-Robot-Actuator-Industry",
     salient:
@@ -163,6 +164,7 @@ export const FUNDS: Fund[] = [
         name: "a16z",
         deals: [
             d("westmag", true, "Seed $11M", 2025, SRC.westmag),
+            d("westmag", true, "Series A $80M (co-lead)", 2026, SRC.westmagA),
             d("salient", false, "Seed ~$4M", 2024, SRC.salient),
             d("mind", true, "Series A $500M (co-lead)", 2026, SRC.mindA),
             d("mind", false, "$400M round (returning)", 2026, SRC.mind400),
@@ -187,6 +189,7 @@ export const FUNDS: Fund[] = [
     {
         name: "Lightspeed",
         deals: [
+            d("westmag", true, "Series A $80M (co-lead)", 2026, SRC.westmagA),
             d("robco", true, "Series B $42.5M", 2024, SRC.robco),
             d("robco", true, "Series C $100M (co-lead)", 2026, SRC.robco),
         ],

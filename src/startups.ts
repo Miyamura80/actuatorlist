@@ -364,16 +364,27 @@ export const STARTUPS: Startup[] = [
         logo: "/logos/startups/westmag.png",
         hq: "South San Francisco, CA",
         country: "US",
-        raisedUsd: 11_000_000,
-        round: "Seed (closed 2025, announced Jun 2026)",
+        // $11M seed (2025) plus the $80M Series A (Dec 2026).
+        raisedUsd: 91_000_000,
+        round: "Series A, $80M, co-led with Lightspeed (Dec 2026)",
         leadInvestor: "Andreessen Horowitz",
         unitsPerMonth: null,
         volumeNote:
-            "No shipped volume disclosed. Order book of hundreds of thousands of units, targeting tens of thousands a month by end of 2026.",
+            "Each line in South San Francisco now builds a motor every 45 seconds; the line count is not disclosed. About 60 staff.",
         source: {
-            label: "Business Wire, Jun 2026",
-            url: "https://www.businesswire.com/news/home/20260602552448/en/Westmag-Emerges-With-$11-Million-Seed-Led-By-Andreessen-Horowitz-to-Build-Americas-Drone-Motor-and-Robot-Actuator-Industry",
+            label: "David Hansen (CEO) on X, Dec 2026",
+            url: "https://x.com/boxcardavid/status/2132511378732880379",
         },
+        moreSources: [
+            {
+                label: "Lightspeed on X, Dec 2026",
+                url: "https://x.com/lightspeedvp/status/2132517785959891218",
+            },
+            {
+                label: "Business Wire, Jun 2026",
+                url: "https://www.businesswire.com/news/home/20260602552448/en/Westmag-Emerges-With-$11-Million-Seed-Led-By-Andreessen-Horowitz-to-Build-Americas-Drone-Motor-and-Robot-Actuator-Industry",
+            },
+        ],
     },
     {
         id: "bonsystems",
