@@ -9,7 +9,7 @@ import { MODEL_SELECTION_PAGES, comparisonDirectory } from "../../src/catalog/co
 import { renderToStaticMarkup } from "react-dom/server";
 import { ComparisonHub } from "../src/components/ComparisonHub";
 
-test("React hub keeps the model selection links after mount", () => {
+test("React hub renders the model selection links, and omits them for a subset", () => {
     const html = renderToStaticMarkup(<ComparisonHub />);
     for (const { id } of MODEL_SELECTION_PAGES) expect(html).toContain(`href="/actuators/${id}"`);
     const ids = new Set(MODEL_SELECTION_PAGES.map(({ id }) => id));

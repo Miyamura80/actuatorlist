@@ -2,12 +2,14 @@ import { describe, expect, test } from "bun:test";
 import { ACTUATORS } from "@/catalog";
 import { MODEL_SELECTION_PAGES } from "@/catalog/comparison-registry";
 import { comparisonHub } from "@/server/agent/comparison-hub";
-import { productSelectionNotes } from "@/server/agent/product-content";
+import { get } from "./agent-helpers";
 
 describe("comparison hub selection links", () => {
-    test("every linked model has selection notes on its product page", () => {
-        for (const { id } of MODEL_SELECTION_PAGES)
-            expect(productSelectionNotes[id]).toBeString();
+    test("every linked model has selection notes on its product page", async () => {
+        for (const { id } of MODEL_SELECTION_PAGES) {
+            const page = await (await get(`/actuators/${id}.md`)).text();
+            expect(page).toContain("## Selection notes");
+        }
     });
 
     test("html and markdown hubs link each selection page", () => {
