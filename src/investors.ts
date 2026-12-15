@@ -4,7 +4,7 @@
 // none exists (paid databases were not checked).
 
 export const INVESTORS_PATH = "/investors";
-export const INVESTORS_AS_OF = "October 2026";
+export const INVESTORS_AS_OF = "December 2026";
 
 // Ordered strongest bet first: an actuator maker outright, a robot maker that
 // builds its own actuators, then robot hardware with no confirmed actuator work.
