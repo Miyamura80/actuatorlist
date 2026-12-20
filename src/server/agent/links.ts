@@ -93,6 +93,7 @@ export function countryDataAccess(code: string): { mcp: string; rest: string } {
 // endpoint that serve the same dataset. Country pages are added from the live
 // country list where this is rendered.
 export const DATA_SURFACES: readonly DataSurface[] = [
+    { label: "Actuator supply chain", page: "/sc" },
     {
         label: "Magnet metals",
         page: "/metals",

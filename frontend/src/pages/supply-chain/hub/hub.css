@@ -1,0 +1,96 @@
+/* /sc hub: the chain as a rail of stops, then a row of country cards. */
+.hub-section { padding: 28px 0 8px; }
+.hub-label {
+    margin: 0 0 14px;
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.hub-rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--line);
+}
+/* The rail line runs through every node. */
+.hub-rail::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 45px;
+    border-top: 1px solid var(--line-strong);
+}
+.hub-rail li + li { border-left: 1px solid var(--line); }
+.hub-stop {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    height: 100%;
+    padding: 14px 14px 18px;
+    color: var(--text);
+    text-decoration: none;
+}
+.hub-stop:hover { background: var(--panel-2); }
+.hub-stop:focus-visible { outline: 2px solid #91b9ff; outline-offset: -2px; }
+.hub-stage {
+    display: flex;
+    gap: 8px;
+    font: 600 10px/1.6 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.hub-stage b { color: var(--cyan); font-weight: 600; }
+.hub-node {
+    width: 11px;
+    height: 11px;
+    margin: 6px 0 10px;
+    border: 1px solid var(--cyan);
+    background: var(--black);
+    transform: rotate(45deg);
+}
+.hub-stop:hover .hub-node { background: var(--cyan); }
+.hub-count { font: 500 32px/1 var(--mono); letter-spacing: -0.02em; }
+.hub-name { font-size: 14px; font-weight: 600; }
+.hub-unit { font: 11px/1.4 var(--mono); color: var(--muted); }
+
+.hub-countries {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    border: 1px solid var(--line);
+}
+.hub-country {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 16px;
+    color: var(--text);
+    text-decoration: none;
+}
+.hub-country + .hub-country { border-left: 1px solid var(--line); }
+.hub-country:hover { background: var(--panel-2); }
+.hub-flag { grid-row: span 2; font-size: 28px; line-height: 1; }
+.hub-meta { font: 11px/1.4 var(--mono); color: var(--muted); }
+.hub-meta b { color: var(--text); font-weight: 500; }
+
+@media (max-width: 860px) {
+    .hub-rail { grid-template-columns: minmax(0, 1fr); }
+    .hub-rail::before { top: 0; bottom: 0; left: 19px; right: auto; border-top: 0; border-left: 1px solid var(--line-strong); }
+    .hub-rail li + li { border-left: 0; border-top: 1px solid var(--line); }
+    .hub-stop { grid-template-columns: 24px auto 1fr; grid-template-areas: "node stage stage" "node count name" "node count unit"; column-gap: 14px; align-items: baseline; padding: 14px 14px 14px 14px; }
+    .hub-node { grid-area: node; align-self: center; margin: 0; }
+    .hub-stage { grid-area: stage; }
+    .hub-count { grid-area: count; font-size: 26px; min-width: 2ch; }
+    .hub-stop .hub-name { grid-area: name; }
+    .hub-unit { grid-area: unit; }
+    .hub-country + .hub-country { border-left: 0; border-top: 1px solid var(--line); }
+}
