@@ -133,26 +133,32 @@ export function supplyChainMenu(
     })).filter((g) => g.links.length > 0);
 }
 
-// The single "Explore" dropdown: market intel and supply chain, each under
-// one small icon heading. A group with no links is dropped, and so is the
-// menu if both are empty. `supplyChainPreview` lists every planned atlas page
+// Two header dropdowns: "Explore" (market intel) and a dedicated "Supply
+// chain" section with its own Chain and Countries columns. A menu with no
+// links is dropped. `supplyChainPreview` lists every planned atlas page
 // (/lab/supply-chain).
 export function headerMenus(supplyChainPreview = false): HeaderMenu[] {
-    const groups: HeaderMenuGroup[] = [
+    const menus: HeaderMenu[] = [
         {
-            label: "Market intel",
-            icon: "market-intel",
-            links: MARKET_INTEL_GROUPS.flatMap((g) =>
-                g.links.map(([href, label]) => ({ href, label, live: true })),
-            ),
+            id: "explore",
+            label: "Explore",
+            groups: [
+                {
+                    label: "Market intel",
+                    icon: "market-intel",
+                    links: MARKET_INTEL_GROUPS.flatMap((g) =>
+                        g.links.map(([href, label]) => ({ href, label, live: true })),
+                    ),
+                },
+            ],
         },
         {
+            id: "supply-chain",
             label: "Supply chain",
-            icon: "supply-chain",
-            links: supplyChainMenu(supplyChainPreview).flatMap((g) => g.links),
+            groups: supplyChainMenu(supplyChainPreview),
         },
-    ].filter((g) => g.links.length > 0);
-    return groups.length > 0 ? [{ id: "explore", label: "Explore", groups }] : [];
+    ];
+    return menus.filter((m) => m.groups.some((g) => g.links.length > 0));
 }
 
 const liveSupplyChain = supplyChainMenu().flatMap((g) =>
