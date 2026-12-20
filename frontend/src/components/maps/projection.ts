@@ -40,7 +40,7 @@ export function framedView(frame: { box: { type: "MultiPoint"; coordinates: [num
 const COUNTRY_WIDTH = 800;
 const PAD = 16;
 
-function baseProjection(code: Admin1Country): GeoProjection {
+export function baseProjection(code: Admin1Country): GeoProjection {
     if (code === "US") return geoAlbersUsa();
     if (code === "CN") return geoConicEqualArea().parallels([25, 47]).rotate([-105, 0]);
     return geoMercator();
