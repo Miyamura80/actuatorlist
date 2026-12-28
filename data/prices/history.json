@@ -101,6 +101,16 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "cubemars-ak10-9",
+            "date": "2026-12-28",
+            "priceUsd": 698.9,
+            "currency": "USD",
+            "originalPrice": 698.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "cubemars-ak60-6",
             "date": "2025-06-25",
             "priceUsd": 298.9,
@@ -193,6 +203,16 @@
         {
             "actuatorId": "cubemars-ak60-6",
             "date": "2026-12-07",
+            "priceUsd": 229.9,
+            "currency": "USD",
+            "originalPrice": 229.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak60-6",
+            "date": "2026-12-28",
             "priceUsd": 229.9,
             "currency": "USD",
             "originalPrice": 229.9,
@@ -301,6 +321,16 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "cubemars-ak70-10",
+            "date": "2026-12-28",
+            "priceUsd": 398.9,
+            "currency": "USD",
+            "originalPrice": 398.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "cubemars-ak80-6",
             "date": "2025-07-13",
             "priceUsd": 469.9,
@@ -383,6 +413,16 @@
         {
             "actuatorId": "cubemars-ak80-6",
             "date": "2026-12-07",
+            "priceUsd": 469.9,
+            "currency": "USD",
+            "originalPrice": 469.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak80-6",
+            "date": "2026-12-28",
             "priceUsd": 469.9,
             "currency": "USD",
             "originalPrice": 469.9,
@@ -501,6 +541,16 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "cubemars-ak80-9",
+            "date": "2026-12-28",
+            "priceUsd": 479.9,
+            "currency": "USD",
+            "originalPrice": 479.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "cubemars-r60-kv115",
             "date": "2026-11-23",
             "priceUsd": 177.9,
@@ -523,6 +573,16 @@
         {
             "actuatorId": "cubemars-r60-kv115",
             "date": "2026-12-07",
+            "priceUsd": 177.9,
+            "currency": "USD",
+            "originalPrice": 177.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/goods-943-R60+KV115.html",
+            "method": "selector"
+        },
+        {
+            "actuatorId": "cubemars-r60-kv115",
+            "date": "2026-12-28",
             "priceUsd": 177.9,
             "currency": "USD",
             "originalPrice": 177.9,
@@ -583,6 +643,16 @@
         {
             "actuatorId": "cubemars-ri60-kv120",
             "date": "2026-12-07",
+            "priceUsd": 98.9,
+            "currency": "USD",
+            "originalPrice": 98.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ri60-kv120-frameless-inrunner-torque-motor.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ri60-kv120",
+            "date": "2026-12-28",
             "priceUsd": 98.9,
             "currency": "USD",
             "originalPrice": 98.9,
@@ -681,6 +751,16 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "cubemars-ri80-v2-kv75",
+            "date": "2026-12-28",
+            "priceUsd": 132.9,
+            "currency": "USD",
+            "originalPrice": 132.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ri80-v2-0-kv75-frameless-inrunner-torque-motor.html",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "damiao-dm-j10010-2ec",
             "date": "2025-08-07",
             "priceUsd": 503,
@@ -733,6 +813,16 @@
         {
             "actuatorId": "damiao-dm-j10010-2ec",
             "date": "2026-12-07",
+            "priceUsd": 382,
+            "currency": "USD",
+            "originalPrice": 382,
+            "fxRate": 1,
+            "url": "https://store.foxtech.com/dm-j10010-2ec-mit-driven-brushless-servo-joint-motor/",
+            "method": "selector"
+        },
+        {
+            "actuatorId": "damiao-dm-j10010-2ec",
+            "date": "2026-12-28",
             "priceUsd": 382,
             "currency": "USD",
             "originalPrice": 382,
@@ -3222,6 +3312,16 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "ipower-gm8112-80t",
+            "date": "2026-12-28",
+            "priceUsd": 129.9,
+            "currency": "USD",
+            "originalPrice": 129.9,
+            "fxRate": 1,
+            "url": "https://shop.iflight.com/ipower-motor-gm8112-brushless-gimbal-motor-pro195",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "mjbots-moteus-c1",
             "date": "2024-05-21",
             "priceUsd": 69,
@@ -4802,6 +4902,16 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "waveshare-sc15",
+            "date": "2026-12-28",
+            "priceUsd": 17.99,
+            "currency": "USD",
+            "originalPrice": 17.99,
+            "fxRate": 1,
+            "url": "https://www.waveshare.com/sc15-servo.htm",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "waveshare-st3215",
             "date": "2022-08-16",
             "priceUsd": 21.99,
@@ -4934,6 +5044,16 @@
         {
             "actuatorId": "waveshare-st3215",
             "date": "2026-11-30",
+            "priceUsd": 16.99,
+            "currency": "USD",
+            "originalPrice": 16.99,
+            "fxRate": 1,
+            "url": "https://www.waveshare.com/st3215-servo.htm",
+            "method": "selector"
+        },
+        {
+            "actuatorId": "waveshare-st3215",
+            "date": "2026-12-28",
             "priceUsd": 16.99,
             "currency": "USD",
             "originalPrice": 16.99,
