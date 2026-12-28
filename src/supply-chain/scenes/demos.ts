@@ -115,9 +115,9 @@ export const QDD_JOINT: ExplodeSceneSpec = {
             id: "bolts",
             label: "Cover bolts",
             component: "bolt",
-            props: { diameter: 3, length: 12, count: 8, circle: 44 },
-            assembled: { position: z(22) },
-            explodedOffset: z(168),
+            props: { diameter: 3, length: 12, count: 8, circle: 48.5 },
+            assembled: { position: z(13) },
+            explodedOffset: z(177),
         },
     ],
 };

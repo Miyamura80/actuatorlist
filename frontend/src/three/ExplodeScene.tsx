@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useId, useRef, useState } from "react";
 import { nextSelection } from "../../../src/supply-chain/scenes/motion";
 import type { PartSpec } from "../../../src/supply-chain/scenes/spec";
+import { LOOKS, type LookId } from "./looks/types";
 import { AssembledIcon, CubeIcon, ExplodedIcon, Poster, posterUrl } from "./kit-ui";
 import { claimLive, hasWebGL, useInView, useLiveSlot, useReducedMotion, useScrollProgress } from "./support";
 import "./three.css";
@@ -31,6 +32,8 @@ export interface ExplodeSceneProps {
     labels?: "auto" | "all" | "selected";
     poster?: string;
     className?: string;
+    // Render in one of the four looks instead of the original drawing.
+    look?: LookId;
 }
 
 function useWide(ref: React.RefObject<HTMLElement | null>): boolean {
@@ -65,7 +68,7 @@ export function ExplodeScene(props: ExplodeSceneProps) {
 
     // Reduced motion opens at the exploded end state; the slider still moves
     // it, instantly.
-    const [ownExplode, setOwnExplode] = useState(reduced ? 1 : (props.defaultExplode ?? 1));
+    const [ownExplode, setOwnExplode] = useState(reduced && !props.look ? 1 : (props.defaultExplode ?? (props.look ? LOOKS[props.look].explode : 1)));
     const explode = props.explode ?? ownExplode;
     const { onExplodeChange } = props;
     const setExplode = useCallback(
@@ -120,6 +123,7 @@ export function ExplodeScene(props: ExplodeSceneProps) {
                             onSelect={select}
                             onHover={hover}
                             onReady={() => setReady(true)}
+                            look={props.look}
                         />
                     </Suspense>
                 ) : (

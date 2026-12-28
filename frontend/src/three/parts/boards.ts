@@ -3,6 +3,7 @@ import type { EncoderProps, PcbProps } from "../../../../src/supply-chain/scenes
 import {
     type Piece,
     TAU,
+    box,
     circleLine,
     extrude,
     polylines,
@@ -22,7 +23,7 @@ export function encoderPart(p: EncoderProps): Piece[] {
             s.lineTo(0, 0);
             return extrude(s, t, 24);
         };
-        const chip = new BoxGeometry(r * 0.9, r * 0.9, t * 0.35);
+        const chip = box(r * 0.9, r * 0.9, t * 0.35);
         chip.translate(0, 0, t * 0.9);
         const board = ringGeometry(p.radius, p.radius * 0.6, t * 0.3);
         board.translate(0, 0, t * 0.9);
@@ -44,7 +45,7 @@ export function encoderPart(p: EncoderProps): Piece[] {
             new Vector3(p.radius * 0.94 * c, p.radius * 0.94 * s, t / 2 + 0.05),
         ]);
     }
-    const head = new BoxGeometry(p.radius * 0.28, p.radius * 0.3, t * 3);
+    const head = box(p.radius * 0.28, p.radius * 0.3, t * 3);
     head.translate(p.radius * 0.86, 0, t * 2.4);
     return [
         { geometry: ringGeometry(p.radius, p.radius * 0.2, t), edges: 30 },
@@ -63,7 +64,7 @@ export function pcbPart(p: PcbProps): Piece[] {
     const round = p.shape === "round";
     const w = p.width;
     const h = round ? w : (p.height ?? w);
-    const board = round ? ringGeometry(w / 2, p.bore ?? 0, t) : new BoxGeometry(w, h, t);
+    const board = round ? ringGeometry(w / 2, p.bore ?? 0, t) : box(w, h, t);
     const chips = p.chips ?? 0;
     const chip = new BoxGeometry(1, 1, 1);
     const matrices: Matrix4[] = [];

@@ -30,6 +30,7 @@ import {
     Vector3,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { LookContext, type Look } from "../looks/types";
 import { INK } from "./look";
 
 // R3F's <Canvas> registers the whole THREE namespace, which defeats tree
@@ -44,6 +45,8 @@ export interface StageProps {
     visible: boolean;
     onReady?: () => void;
     onPointerMissed?: () => void;
+    // One of the four looks; without it the scene keeps the original drawing.
+    look?: Look;
     children: ReactNode;
 }
 
@@ -57,7 +60,7 @@ interface Size {
     left: number;
 }
 
-export function Stage({ animate, visible, onReady, onPointerMissed, children }: StageProps) {
+export function Stage({ animate, visible, onReady, onPointerMissed, look, children }: StageProps) {
     const wrap = useRef<HTMLDivElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const root = useRef<ReconcilerRoot<HTMLCanvasElement> | null>(null);
@@ -98,11 +101,14 @@ export function Stage({ animate, visible, onReady, onPointerMissed, children }: 
         if (!root.current) root.current = createRoot(el);
         const r = root.current;
         r.configure({
-            gl: { antialias: true, alpha: false },
+            gl: { antialias: true, alpha: false, localClippingEnabled: look?.id === "section" },
+            shadows: look?.id === "studio" || look?.id === "section" ? "percentage" : false,
+            flat: look?.id === "iso",
+            orthographic: look?.ortho ?? false,
             events,
             frameloop,
             dpr: [1, 2],
-            camera: { fov: 26, near: 1, far: 8000, position: [0, 0, 600] },
+            camera: look?.ortho ? { near: 0.1, far: 8000, position: [0, 0, 600], zoom: 1 } : { fov: 26, near: 1, far: 8000, position: [0, 0, 600] },
             size,
             onPointerMissed,
             onCreated: (state) => {
@@ -111,19 +117,19 @@ export function Stage({ animate, visible, onReady, onPointerMissed, children }: 
             },
         }).then(() =>
             r.render(
-                <>
-                    <color attach="background" args={[INK.background]} />
-                    <hemisphereLight args={["#d8fffd", "#000000", 2.2]} />
-                    <directionalLight position={[2, 3, 4]} intensity={2.4} />
+                <LookContext.Provider value={look ?? null}>
+                    <color attach="background" args={[look?.background ?? INK.background]} />
+                    {!look && <hemisphereLight args={["#d8fffd", "#000000", 2.2]} />}
+                    {!look && <directionalLight position={[2, 3, 4]} intensity={2.4} />}
                     {children}
                     <Controls />
-                </>,
+                </LookContext.Provider>,
             ),
         );
     });
 
     return (
-        <div ref={wrap} style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+        <div ref={wrap} className={look?.id === "iso" ? "x3-on-light" : undefined} style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
             <canvas ref={canvas} style={{ display: "block", width: "100%", height: "100%" }} />
         </div>
     );

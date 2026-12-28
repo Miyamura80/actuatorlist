@@ -58,6 +58,14 @@
 .x3-tag[data-dir="left"] .x3-tag-line { top: 0; right: 6px; height: 1px; width: var(--lead); }
 .x3-tag[data-dir="left"] .x3-tag-text { top: 0; right: calc(var(--lead) + 6px); transform: translateY(-50%); }
 
+/* The isometric look sits on a light ground. */
+.x3-on-light .x3-tag-text { background: rgba(232, 236, 232, 0.86); color: #33484d; }
+.x3-on-light .x3-tag-text b { color: #0d6f6b; }
+.x3-on-light .x3-tag-text i { color: #5b7075; }
+.x3-on-light .x3-tag-line { background: #7f9297; }
+.x3-on-light .x3-tag[data-state="selected"] .x3-tag-text,
+.x3-on-light .x3-tag[data-state="hover"] .x3-tag-text { color: #0a1719; }
+
 /* Control bar: explode slider, part index chips, the selected part's name. */
 .x3-bar {
     display: flex;

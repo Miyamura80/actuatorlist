@@ -1,12 +1,12 @@
-import { BoxGeometry, Shape, Vector3 } from "three";
+import { Shape, Vector3 } from "three";
 import type { ArcSegmentProps, BlockProps } from "../../../../src/supply-chain/scenes/spec";
-import { type Piece, alternatingPoles, extrude, polylines } from "./geometry";
+import { type Piece, alternatingPoles, box, extrude, polylines } from "./geometry";
 
 // Prismatic parts shared by /manufacturing vignettes and /bom explodes:
 // sintered blocks, tanks and trucks (block) and arc magnet segments.
 
 export function blockPart(p: BlockProps): Piece[] {
-    const pieces: Piece[] = [{ geometry: new BoxGeometry(p.width, p.height, p.depth), edges: 30 }];
+    const pieces: Piece[] = [{ geometry: box(p.width, p.height, p.depth), edges: 30 }];
     const n = Math.max(0, Math.round(p.slices ?? 0));
     if (n > 0) {
         const w = p.width / 2;

@@ -12,6 +12,10 @@ import {
     sceneBox,
 } from "../../../../src/supply-chain/scenes/motion";
 import type { ExplodeSceneSpec, PartSpec, Vec3 } from "../../../../src/supply-chain/scenes/spec";
+import { explodePoints } from "../looks/bounds";
+import { Rig } from "../looks/Rig";
+import { StyledPart } from "../looks/StyledPart";
+import { LOOKS, type Look, LookContext, type LookId, RunContext } from "../looks/types";
 import { ProceduralPart } from "../parts/Part";
 import type { PartLook, PartState } from "./look";
 import { Frame, Stage, boxCorners } from "./Stage";
@@ -29,6 +33,7 @@ export interface ExplodeCanvasProps {
     onSelect: (id: string | null) => void;
     onHover: (id: string | null) => void;
     onReady?: () => void;
+    look?: LookId;
 }
 
 type Layout = "wide" | "tall";
@@ -89,6 +94,7 @@ function PartNode({ spec, index, count, stagger, layout, state, showLabel, compa
     const group = useRef<Group>(null);
     const tag = useRef<HTMLDivElement>(null);
     const explode = useContext(ExplodeContext);
+    const styled = useContext(LookContext);
     const look = useMemo<PartLook>(() => ({ state, accent: spec.accent }), [state, spec.accent]);
     const { r } = partExtent(spec);
     // Alternate callouts above and below the axis, two leader lengths deep.
@@ -129,7 +135,11 @@ function PartNode({ spec, index, count, stagger, layout, state, showLabel, compa
                 document.body.style.cursor = "";
             }}
         >
-            <ProceduralPart shape={spec} look={look} />
+            {styled ? (
+                <StyledPart shape={spec} label={spec.label} accent={spec.accent} state={look} look={styled} />
+            ) : (
+                <ProceduralPart shape={spec} look={look} />
+            )}
             {showLabel !== "never" && (
                 <Html position={anchor} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
                     <div ref={tag} className="x3-tag" data-dir={dir} data-state={state} style={{ ["--lead" as string]: `${lead}px` }}>
@@ -146,28 +156,36 @@ function PartNode({ spec, index, count, stagger, layout, state, showLabel, compa
     );
 }
 
-function Scene(props: ExplodeCanvasProps) {
+function Scene({ frame, ...props }: ExplodeCanvasProps & { frame: Look | null }) {
     const { scene, selectedId, hoverId, labels } = props;
     const size = useThree((s) => s.size);
-    const layout: Layout = size.width >= size.height * 0.9 ? "wide" : "tall";
+    // A long screw stood on end would be a sliver of the frame; lay it down.
+    const upright = useMemo(() => {
+        if (!frame?.upright) return false;
+        const { min, max } = sceneBox(scene.parts, frame.explode, scene.stagger ?? 0);
+        return max[2] - min[2] < 1.7 * Math.max(max[0] - min[0], max[1] - min[1]);
+    }, [frame, scene]);
+    const layout: Layout = !upright && size.width >= size.height * 0.9 ? "wide" : "tall";
     const stagger = scene.stagger ?? 0;
     const corners = useMemo(() => {
         const box = sceneBox(scene.parts, 1, stagger);
         const rot = ROOT_ROTATION[layout];
         return boxCorners(new Vector3(...box.min), new Vector3(...box.max)).map((c) => c.applyEuler(rot));
     }, [scene, stagger, layout]);
+    const outline = useMemo(() => {
+        const turn = ROOT_ROTATION[layout];
+        return Array.from({ length: 13 }, (_, i) => explodePoints(scene.parts, i / 12, stagger, turn));
+    }, [scene, layout, stagger]);
+    const explode = useContext(ExplodeContext);
     const select = (id: string) => props.onSelect(nextSelection(selectedId, id));
-    return (
-        <>
-            <Frame corners={corners} dir={VIEW_DIR[layout]} />
-            <ExplodeDriver target={props.explode} instant={props.instant} />
+    const parts = (
             <group rotation={ROOT_ROTATION[layout]}>
                 {scene.parts.map((spec, i) => {
                     const state = stateOf(spec.id, selectedId, hoverId);
                     const showLabel =
                         state === "selected" || state === "hover"
                             ? "always"
-                            : labels === "all"
+                            : labels === "all" && frame?.callouts !== false
                               ? "exploded"
                               : "never";
                     return (
@@ -187,6 +205,20 @@ function Scene(props: ExplodeCanvasProps) {
                     );
                 })}
             </group>
+    );
+    return (
+        <>
+            <ExplodeDriver target={props.explode} instant={props.instant} />
+            {frame ? (
+                <Rig look={frame} dir={layout === "tall" && !upright && !frame.ortho ? [0.62, 0.42, 0.66] : frame.explodeDir} frames={outline} explode={explode} still={props.instant}>
+                    {parts}
+                </Rig>
+            ) : (
+                <>
+                    <Frame corners={corners} dir={VIEW_DIR[layout]} />
+                    {parts}
+                </>
+            )}
         </>
     );
 }
@@ -195,15 +227,20 @@ function Scene(props: ExplodeCanvasProps) {
 // pulls in three.js, so only pages that render a scene pay for it.
 export default function ExplodeCanvas(props: ExplodeCanvasProps) {
     const explode = useRef(props.instant ? props.explode : 0);
+    const run = useRef(0);
+    const look = props.look ? LOOKS[props.look] : undefined;
     return (
         <Stage
             animate={!props.instant}
             visible={props.visible}
             onReady={props.onReady}
             onPointerMissed={() => props.onSelect(null)}
+            look={look}
         >
             <ExplodeContext.Provider value={explode}>
-                <Scene {...props} />
+                <RunContext.Provider value={run}>
+                    <Scene {...props} frame={look ?? null} />
+                </RunContext.Provider>
             </ExplodeContext.Provider>
         </Stage>
     );

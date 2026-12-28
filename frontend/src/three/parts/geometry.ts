@@ -1,4 +1,5 @@
 import {
+    BoxGeometry,
     BufferGeometry,
     CylinderGeometry,
     EdgesGeometry,
@@ -31,6 +32,24 @@ export interface Piece {
 export const TAU = Math.PI * 2;
 const ARC = 72;
 
+// Chamfer size in mm for the part being built; 0 keeps the plain sharp-edged
+// geometry. The looks that render real materials need chamfers to catch light.
+let bevel = 0;
+
+export function withBevel<T>(size: number, build: () => T): T {
+    const before = bevel;
+    bevel = size;
+    try {
+        return build();
+    } finally {
+        bevel = before;
+    }
+}
+
+// True while a part is being built with the fine detail (real threads, wound
+// coils) that goes with chamfers.
+export const isDetailed = (): boolean => bevel > 0;
+
 export const polar = (r: number, a: number): Vector2 =>
     new Vector2(r * Math.cos(a), r * Math.sin(a));
 
@@ -58,9 +77,18 @@ export function polygonPath(points: Vector2[]): Path {
 }
 
 // Extrude a shape along +Z, centred on z = 0.
-export function extrude(shape: Shape | Shape[], depth: number, curveSegments = ARC): BufferGeometry {
-    const g = new ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments });
-    g.translate(0, 0, -depth / 2);
+export function extrude(shape: Shape | Shape[], depth: number, curveSegments = ARC, chamfer = bevel): BufferGeometry {
+    const b = Math.min(chamfer, depth * 0.35);
+    const g = new ExtrudeGeometry(shape, {
+        depth: depth - 2 * b,
+        bevelEnabled: b > 0,
+        bevelSize: b,
+        bevelOffset: -b,
+        bevelThickness: b,
+        bevelSegments: 1,
+        curveSegments,
+    });
+    g.translate(0, 0, b - depth / 2);
     return g;
 }
 
@@ -70,16 +98,90 @@ export function ringGeometry(outer: number, inner: number, length: number): Buff
 
 // Solid cylinder about Z.
 export function rod(radius: number, length: number, segments = 48): BufferGeometry {
+    if (bevel > 0) {
+        const h = length / 2;
+        return revolve([[0, -h], [radius, -h], [radius, h], [0, h]], segments);
+    }
     const g = new CylinderGeometry(radius, radius, length, segments, 1);
     g.rotateX(Math.PI / 2);
     return g;
 }
 
+// Cut every corner of a (r, z) profile by the current chamfer.
+function chamferProfile(profile: [number, number][]): [number, number][] {
+    if (bevel === 0 || profile.length < 3) return profile;
+    const first = profile[0] as [number, number];
+    const last = profile[profile.length - 1] as [number, number];
+    const closed = first[0] === last[0] && first[1] === last[1];
+    const ring = closed ? profile.slice(0, -1) : profile;
+    const out: [number, number][] = [];
+    ring.forEach((p, i) => {
+        if (!closed && (i === 0 || i === ring.length - 1)) {
+            out.push(p);
+            return;
+        }
+        for (const q of [ring[(i - 1 + ring.length) % ring.length], ring[(i + 1) % ring.length]] as [number, number][]) {
+            const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+            const k = Math.min(bevel, len * 0.3) / (len || 1);
+            out.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]);
+        }
+    });
+    if (closed) out.push(out[0] as [number, number]);
+    return out;
+}
+
 // Revolve a closed (r, z) profile about Z.
 export function revolve(profile: [number, number][], segments = ARC): BufferGeometry {
-    const pts = profile.map(([r, z]) => new Vector2(Math.max(r, 0.001), z));
+    const pts = chamferProfile(profile).map(([r, z]) => new Vector2(Math.max(r, 0.001), z));
     const g = new LatheGeometry(pts, segments);
     g.rotateX(Math.PI / 2);
+    return g;
+}
+
+// Rectangular block, chamfered when the part is built in detail.
+export function box(width: number, height: number, depth: number): BufferGeometry {
+    if (bevel === 0) return new BoxGeometry(width, height, depth);
+    const w = width / 2;
+    const h = height / 2;
+    const shape = new Shape([new Vector2(-w, -h), new Vector2(w, -h), new Vector2(w, h), new Vector2(-w, h)]);
+    return extrude(shape, depth, 1, Math.min(bevel, width * 0.2, height * 0.2));
+}
+
+// A shaft with a real helical groove. `lead` is the advance per turn of each
+// of `starts` threads; `round` cuts a ball track instead of a V form.
+export function threadedRod(radius: number, length: number, lead: number, starts: number, round = false, segments = 40): BufferGeometry {
+    const pitch = lead / starts;
+    const depth = Math.min(pitch * (round ? 0.24 : 0.38), radius * 0.3);
+    const rows = Math.min(900, Math.max(8, Math.ceil((length / pitch) * 8)));
+    const pos: number[] = [];
+    const index: number[] = [];
+    for (let j = 0; j <= rows; j++) {
+        const z = -length / 2 + (j / rows) * length;
+        for (let i = 0; i <= segments; i++) {
+            const a = (i / segments) * TAU;
+            const u = (((z / pitch - (a / TAU) * starts) % 1) + 1) % 1;
+            const v = Math.abs(u - 0.5) * 2;
+            const cut = round ? Math.sqrt(Math.max(0, 1 - (v / 0.62) ** 2)) : Math.min(1, Math.max(0, 1.25 - v * 1.5));
+            const r = radius - depth * cut;
+            pos.push(r * Math.cos(a), r * Math.sin(a), z);
+        }
+    }
+    const w = segments + 1;
+    for (let j = 0; j < rows; j++)
+        for (let i = 0; i < segments; i++) {
+            const a = j * w + i;
+            index.push(a, a + 1, a + w + 1, a, a + w + 1, a + w);
+        }
+    const ends = pos.length / 3;
+    pos.push(0, 0, -length / 2, 0, 0, length / 2);
+    for (let i = 0; i < segments; i++) {
+        index.push(ends, i + 1, i, ends + 1, rows * w + i, rows * w + i + 1);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+    g.setIndex(index);
+    g.computeVertexNormals();
     return g;
 }
 

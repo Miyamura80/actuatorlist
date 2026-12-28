@@ -1,5 +1,6 @@
 import { Suspense, lazy, useId, useRef, useState } from "react";
 import type { ProcessLoopSpec } from "../../../src/supply-chain/scenes/spec";
+import type { LookId } from "./looks/types";
 import { CubeIcon, PauseIcon, PlayIcon, Poster, posterUrl } from "./kit-ui";
 import { claimLive, hasWebGL, useInView, useLiveSlot, useReducedMotion } from "./support";
 import "./three.css";
@@ -10,12 +11,13 @@ export interface ProcessLoopProps {
     loop: ProcessLoopSpec;
     poster?: string;
     className?: string;
+    look?: LookId;
 }
 
 // A looping manufacturing vignette (a press closing in a field, a mill
 // spinning). Plays while on screen with a pause control; under reduced
 // motion it holds the poster frame until the viewer presses play.
-export function ProcessLoop({ loop, poster: posterSrc, className }: ProcessLoopProps) {
+export function ProcessLoop({ loop, poster: posterSrc, className, look }: ProcessLoopProps) {
     const root = useRef<HTMLElement>(null);
     const key = `${loop.id}:${useId()}`;
     const reduced = useReducedMotion();
@@ -48,6 +50,7 @@ export function ProcessLoop({ loop, poster: posterSrc, className }: ProcessLoopP
                             visible={visible}
                             onStep={setStep}
                             onReady={() => setReady(true)}
+                            look={look}
                         />
                     </Suspense>
                 ) : (

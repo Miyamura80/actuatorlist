@@ -12,14 +12,17 @@ import {
     extrude,
     gearPoints,
     helixLine,
+    isDetailed,
     mergeAll,
     polygonShape,
     polylines,
     ringGeometry,
     rod,
+    threadedRod,
 } from "./geometry";
 
 function threadedShaft(radius: number, length: number, lead: number, starts: number): Piece[] {
+    if (isDetailed()) return [{ geometry: threadedRod(radius, length, lead, starts, starts === 1) }];
     const h = length / 2;
     const helices = Array.from({ length: starts }, (_, i) =>
         helixLine(radius * 1.004, lead, -h, h, (i / starts) * TAU),
@@ -55,7 +58,9 @@ export function rollerScrewPart(p: RollerScrewProps): Piece[] {
     }
     if (piece === "assembly" || piece === "rollers") {
         const end = p.rollerLength * 0.1;
-        const body = rod(rr * 0.92, p.rollerLength - 2 * end, 16);
+        const body = isDetailed()
+            ? threadedRod(rr, p.rollerLength - 2 * end, p.lead / 5, 1, false, 20)
+            : rod(rr * 0.92, p.rollerLength - 2 * end, 16);
         const module = p.rollerDiameter / 12;
         const teeth = (z: number) => {
             const g = extrude(polygonShape(gearPoints(10, module)), end, 2);
@@ -65,6 +70,7 @@ export function rollerScrewPart(p: RollerScrewProps): Piece[] {
         const roller = mergeAll([body, teeth(-(p.rollerLength - end) / 2), teeth((p.rollerLength - end) / 2)]);
         const r = rs + rr;
         out.push({ geometry: roller, matrices: aroundZ(p.rollers, r), tone: "alt", edges: 30 });
+        if (isDetailed()) return rollerNut(p, piece, rs, rr, out);
         const grooves: Vector3[][] = [];
         const pitch = p.lead / 5;
         for (let i = 0; i < p.rollers; i++) {
@@ -75,6 +81,10 @@ export function rollerScrewPart(p: RollerScrewProps): Piece[] {
         }
         out.push({ geometry: polylines(grooves, true), tone: "lines" });
     }
+    return rollerNut(p, piece, rs, rr, out);
+}
+
+function rollerNut(p: RollerScrewProps, piece: string, rs: number, rr: number, out: Piece[]): Piece[] {
     if (piece === "assembly" || piece === "nut") {
         const outer = p.nutOuter ?? rs + p.rollerDiameter * 1.6;
         out.push({ geometry: ringGeometry(outer, rs + 2 * rr, p.rollerLength * 1.1), edges: 30 });

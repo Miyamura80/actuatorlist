@@ -89,6 +89,7 @@
 .sc-lab-tabs button b { color: var(--line-strong); }
 .sc-lab-tabs button:hover { color: var(--text); }
 .sc-lab-tabs button:focus-visible { outline: 1px solid var(--cyan); outline-offset: -1px; }
+.sc-lab-tabs button[aria-pressed="true"],
 .sc-lab-tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--cyan); }
 .sc-lab-tabs button[aria-selected="true"] b { color: var(--cyan); }
 

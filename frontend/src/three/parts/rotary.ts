@@ -1,4 +1,4 @@
-import { BoxGeometry, CylinderGeometry, Shape, Vector2, Vector3 } from "three";
+import { type BufferGeometry, CylinderGeometry, Shape, Vector2, Vector3 } from "three";
 import type {
     BoltProps,
     CylinderProps,
@@ -13,9 +13,11 @@ import {
     TAU,
     alternatingPoles,
     aroundZ,
+    box,
     circleLine,
     circlePath,
     extrude,
+    isDetailed,
     mergeAll,
     polar,
     polygonPath,
@@ -76,7 +78,7 @@ export function housingPart(p: HousingProps): Piece[] {
     const pieces: Piece[] = [{ geometry: revolve(housingProfile(p), 96), edges: 30 }];
     if (p.ribs) {
         const depth = p.wall * 0.9;
-        const rib = new BoxGeometry(depth, p.wall * 0.5, p.length * 0.62);
+        const rib = box(depth, p.wall * 0.5, p.length * 0.62);
         pieces.push({ geometry: rib, matrices: aroundZ(p.ribs, p.outer + depth / 2), edges: 30 });
     }
     const bolts = p.bolts ?? 0;
@@ -158,6 +160,19 @@ export function laminationPart(p: LaminationStackProps): Piece[] {
     return pieces;
 }
 
+// A coil as a stack of wire layers, so it reads as wound copper.
+function woundCoil(frame: Shape, height: number): BufferGeometry {
+    const layers = 6;
+    const t = height / layers;
+    return mergeAll(
+        Array.from({ length: layers }, (_, i) => {
+            const g = extrude(frame, t, 4, t * 0.32);
+            g.translate(0, 0, (i + 0.5) * t - height / 2);
+            return g;
+        }),
+    );
+}
+
 // One concentrated coil per tooth, a rectangular frame around the tooth body.
 export function windingPart(p: WindingCoilsProps): Piece[] {
     const span = p.outer - p.inner;
@@ -185,7 +200,7 @@ export function windingPart(p: WindingCoilsProps): Piece[] {
         ]),
     );
     // Frame lies in (axial, tangential); extrude it radially along +X.
-    const coil = extrude(frame, radial, 4);
+    const coil = isDetailed() ? woundCoil(frame, radial) : extrude(frame, radial, 4);
     coil.rotateY(Math.PI / 2);
     const shoe = tip + (yoke - tip) * 0.16;
     const r0 = (yoke + shoe) / 2;

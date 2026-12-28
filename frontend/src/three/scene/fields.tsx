@@ -5,6 +5,7 @@ import { createContext, type RefObject, useContext, useLayoutEffect, useMemo, us
 import {
     Box3,
     BoxGeometry,
+    IcosahedronGeometry,
     BufferGeometry,
     CatmullRomCurve3,
     Euler,
@@ -24,6 +25,7 @@ import type {
     ProcessLoopSpec,
     Vec3,
 } from "../../../../src/supply-chain/scenes/spec";
+import { LookContext } from "../looks/types";
 import { boxCorners } from "./Stage";
 import { INK } from "./look";
 
@@ -76,9 +78,10 @@ function fieldCurves(spec: FieldLinesSpec): Vector3[][] {
 export function FieldLines({ spec, still }: { spec: FieldLinesSpec; still: boolean }) {
     const phase = useContext(PhaseContext);
     const flow = useRef(0);
+    const onLight = useContext(LookContext)?.id === "iso";
     const material = useMemo(
-        () => new LineDashedMaterial({ color: INK.edge, dashSize: 5, gapSize: 3, transparent: true }),
-        [],
+        () => new LineDashedMaterial({ color: onLight ? "#0d6f6b" : INK.edge, dashSize: 5, gapSize: 3, transparent: true }),
+        [onLight],
     );
     const lines = useMemo(
         () =>
@@ -136,12 +139,43 @@ const tmpQ = new Quaternion();
 const tmpP = new Vector3();
 const tmpS = new Vector3(1, 1, 1);
 
+interface Grain {
+    color: string;
+    size: number;
+    long: number;
+    round?: boolean;
+    lit?: boolean;
+}
+
+// What each stream of particles is, for the looks that show materials.
+const GRAINS: [RegExp, Grain][] = [
+    [/rock/, { color: "#9a7f66", size: 0.09, long: 0.8 }],
+    [/droplet/, { color: "#ff8a3c", size: 0.045, long: 1, round: true, lit: true }],
+    [/spark/, { color: "#ffb347", size: 0.03, long: 5, lit: true }],
+    [/quench/, { color: "#5bb8d8", size: 0.035, long: 1, round: true }],
+    [/atoms/, { color: "#2fa8a4", size: 0.04, long: 1, round: true }],
+    [/balls|shot/, { color: "#d9dfe1", size: 0.05, long: 1, round: true }],
+    [/flakes/, { color: "#b4bcc0", size: 0.1, long: 1.4 }],
+];
+const POWDER: Grain = { color: "#a9b4b9", size: 0.045, long: 2.6 };
+const grainOf = (id: string): Grain => GRAINS.find(([re]) => re.test(id))?.[1] ?? POWDER;
+
 export function Particles({ spec }: { spec: ParticlesSpec }) {
     const phase = useContext(PhaseContext);
     const ref = useRef<InstancedMesh>(null);
     const size = Math.min(...spec.size);
-    const geometry = useMemo(() => new BoxGeometry(size * 0.04, size * 0.16, size * 0.04), [size]);
-    const material = useMemo(() => new MeshLambertMaterial({ color: INK.accent, transparent: true }), []);
+    const look = useContext(LookContext);
+    const grain = look ? grainOf(spec.id) : null;
+    const geometry = useMemo(() => {
+        if (grain?.round) return new IcosahedronGeometry(size * grain.size, 2);
+        if (grain) return new BoxGeometry(size * grain.size, size * grain.size * grain.long, size * grain.size * 0.8);
+        return new BoxGeometry(size * 0.04, size * 0.16, size * 0.04);
+    }, [size, grain]);
+    const material = useMemo(() => {
+        const m = new MeshLambertMaterial({ color: grain?.color ?? INK.accent, transparent: true });
+        if (grain?.lit) m.emissive.set(grain.color);
+        return m;
+    }, [grain]);
     const seeds = useMemo(() => {
         const r = rng(spec.seed ?? 1);
         return Array.from({ length: spec.count }, () => ({

@@ -1,4 +1,4 @@
-import { BoxGeometry, Matrix4, Shape, Vector3 } from "three";
+import { Matrix4, Shape, Vector3 } from "three";
 import type {
     BroachProps,
     FinishingStoneProps,
@@ -9,6 +9,7 @@ import type {
 import {
     type Piece,
     TAU,
+    box,
     circleLine,
     extrude,
     gearPoints,
@@ -49,7 +50,7 @@ export function hobPart(p: HobProps): Piece[] {
     const section = extrude(polygonShape(gearPoints(gashes, (2 * body) / (gashes + 2))), p.length, 4);
     // Cutting teeth: short blocks set on a single-start helix, one per
     // gash crossing, standing proud of the body.
-    const tooth = new BoxGeometry(p.radius * 0.3, p.radius * 0.18, p.lead * 0.45);
+    const tooth = box(p.radius * 0.3, p.radius * 0.18, p.lead * 0.45);
     const turns = p.length / p.lead;
     const count = Math.max(gashes, Math.floor(turns * gashes));
     const matrices: Matrix4[] = [];
