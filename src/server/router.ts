@@ -30,6 +30,16 @@ function methodMatches(route: Route, method: string): boolean {
     return allowed.includes(method) || (method === "HEAD" && allowed.includes("GET"));
 }
 
+// A malformed escape (e.g. "%E0") is kept as sent, so the lookup misses and the
+// request gets a normal 404.
+function decodeSegment(segment: string): string {
+    try {
+        return decodeURIComponent(segment);
+    } catch {
+        return segment;
+    }
+}
+
 export interface RouteMatch {
     route: Route;
     params: Record<string, string>;
@@ -46,7 +56,7 @@ export function createRouter(routes: Route[]): (req: Request) => RouteMatch[] {
             if (!m) continue;
             const params: Record<string, string> = {};
             c.keys.forEach((k, i) => {
-                params[k] = decodeURIComponent(m[i + 1] ?? "");
+                params[k] = decodeSegment(m[i + 1] ?? "");
             });
             out.push({ route: c.route, params });
         }

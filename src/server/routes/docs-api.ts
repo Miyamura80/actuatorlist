@@ -1,4 +1,5 @@
 import { renderDocsHtml, renderDocsMarkdown } from "@/api/docs/render";
+import { acceptsMarkdownOver } from "../agent/negotiate";
 import type { Route } from "../types";
 
 // Developer docs for the REST API: HTML at /docs/api, Markdown twin at
@@ -21,11 +22,6 @@ function markdownResponse(): Response {
     });
 }
 
-function prefersMarkdown(req: Request): boolean {
-    const accept = req.headers.get("accept") ?? "";
-    return accept.includes("text/markdown") && !accept.includes("text/html");
-}
-
 const redirect = (to: string) => () =>
     new Response(null, { status: 301, headers: { Location: to } });
 
@@ -34,7 +30,7 @@ export const routes: Route[] = [
         method: "GET",
         path: "/docs/api",
         handler: (req) => {
-            if (prefersMarkdown(req)) return markdownResponse();
+            if (acceptsMarkdownOver(req, "text/html")) return markdownResponse();
             html ??= renderDocsHtml();
             return new Response(html, {
                 headers: {

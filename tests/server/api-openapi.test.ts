@@ -136,6 +136,17 @@ describe("developer docs", () => {
         expect(res.headers.get("content-type")).toContain("text/markdown");
     });
 
+    test.each([
+        ["text/markdown, text/html;q=0.5", "text/markdown"],
+        ["text/html;q=0.5, text/markdown;q=0.9", "text/markdown"],
+        ["text/html, text/markdown;q=0.5", "text/html"],
+        ["text/markdown;q=0", "text/html"],
+        ["*/*", "text/html"],
+    ])("/docs/api ranks Accept %p by q-value", async (accept, type) => {
+        const res = await get("/docs/api", { Accept: accept });
+        expect(res.headers.get("content-type")).toStartWith(type);
+    });
+
     test("/developers and /docs redirect to /docs/api", async () => {
         for (const p of ["/developers", "/docs"]) {
             const res = await get(p);
