@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { PublicHeader } from "../../components/PublicHeader";
 import { PublicFooter } from "../../components/PublicFooter";
-import { BrandGlyph } from "../../components/BrandGlyph";
 import { FilterBar } from "../../components/FilterBar";
 import { Leaderboard } from "../../components/Leaderboard";
 import { DetailPanel } from "../../components/DetailPanel";
@@ -113,7 +112,6 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
 
             <section className="gallery-hero">
                 <h1>
-                    <BrandGlyph className="block-tag" />
                     Actuators <span className="gallery-hero-count">{ACTUATORS.length}</span>
                 </h1>
             </section>

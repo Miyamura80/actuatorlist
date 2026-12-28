@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from "react";
-import type { GalleryGrouping, GallerySection, GallerySize } from "../../../../src/catalog/gallery";
+import type { GalleryGrouping, GallerySection } from "../../../../src/catalog/gallery";
 import type { Actuator } from "../../types";
 import { num } from "../../lib/format";
 import { Link } from "../../lib/router";
@@ -15,21 +15,8 @@ interface Props {
     expandAll?: boolean;
 }
 
-// Grid columns at desktop width; a "wide" or "lg" card spans two.
-const ROW_UNITS = 4;
-const span = (size: GallerySize) => (size === "sm" ? 1 : 2);
-
-// How many leading cards fill the first desktop row.
-function firstRowCount(sizes: GallerySize[]): number {
-    let units = 0;
-    let n = 0;
-    for (const size of sizes) {
-        if (units >= ROW_UNITS) break;
-        units += span(size);
-        n++;
-    }
-    return n;
-}
+// Grid columns at desktop width: how many cards show before "Show all".
+const FIRST_ROW = 4;
 
 export function GalleryView({ sections, by, picked, pickReady, onPick, expandAll = false }: Props) {
     let index = 0;
@@ -37,15 +24,14 @@ export function GalleryView({ sections, by, picked, pickReady, onPick, expandAll
         <>
             {sections.map((s) => {
                 const id = `${by}-${s.key}`;
-                const firstRow = firstRowCount(s.cards.map((c) => c.size));
                 return (
-                    <GallerySectionBlock key={id} id={id} label={s.label} total={s.cards.length} firstRow={firstRow} expandAll={expandAll}>
-                        {s.cards.map(({ a, size }, i) => {
+                    <GallerySectionBlock key={id} id={id} label={s.label} total={s.cards.length} expandAll={expandAll}>
+                        {s.cards.map(({ a }, i) => {
                             const priority = index++ === 0;
                             const isPicked = picked.includes(a.id);
                             return (
-                                <div key={a.id} className="bento-pick" data-size={size} data-extra={i >= firstRow || undefined}>
-                                    <GalleryCard actuator={a} size={size} priority={priority} />
+                                <div key={a.id} className="bento-pick" data-extra={i >= FIRST_ROW || undefined}>
+                                    <GalleryCard actuator={a} priority={priority} />
                                     <label className="pick-control" title={isPicked ? "Remove from comparison" : "Add to comparison"}>
                                         <input
                                             type="checkbox"
@@ -72,21 +58,19 @@ function GallerySectionBlock({
     id,
     label,
     total,
-    firstRow,
     expandAll,
     children,
 }: {
     id: string;
     label: string;
     total: number;
-    firstRow: number;
     expandAll: boolean;
     children: ReactNode;
 }) {
     // Every card stays in the DOM (prerender and SEO); extras are hidden by CSS
     // until the section is opened.
     const [open, setOpen] = useState(false);
-    const hidden = total - firstRow;
+    const hidden = total - FIRST_ROW;
     const collapsed = !open && !expandAll && hidden > 0;
     const gridId = `${id}-cards`;
     return (
@@ -114,13 +98,12 @@ function GallerySectionBlock({
     );
 }
 
-function GalleryCard({ actuator, size, priority }: { actuator: Actuator; size: GallerySize; priority: boolean }) {
+function GalleryCard({ actuator, priority }: { actuator: Actuator; priority: boolean }) {
     const density = actuator.torque_density_nm_per_kg;
     return (
         <Link
             to={`/actuators/${encodeURIComponent(actuator.id)}`}
             className="bento-card"
-            data-size={size}
         >
             <div className="bento-thumb">
                 <ActuatorThumb actuator={actuator} className="thumb-svg" priority={priority} />

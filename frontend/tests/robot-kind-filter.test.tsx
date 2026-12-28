@@ -45,17 +45,17 @@ describe("robot kind filter", () => {
         expect(container.querySelectorAll(".robot-card").length).toBe(ROBOTS.length);
     });
 
-    test("a chart bar jumps to the card and keeps the kind filter", () => {
+    test("a chart row opens the card and keeps the kind filter", () => {
         window.history.replaceState({}, "", "/robots?kind=quadruped");
         const { container } = render(<RobotShowcase />);
-        const bar = container.querySelector(".bar-g");
+        const bar = container.querySelector(".rank-row");
         expect(bar).not.toBeNull();
         fireEvent.click(bar as Element);
         expect(window.location.search).toBe("?kind=quadruped");
         // The hash names a quadruped shown in the filtered view, and its card exists.
         const id = window.location.hash.slice(1);
         expect(quadrupeds.map((r) => r.id)).toContain(id);
-        expect(container.querySelector(`#robot-${id}`)).not.toBeNull();
+        expect(container.querySelector<HTMLDetailsElement>(`#robot-${id} .robot-more`)?.open).toBe(true);
     });
 
     test("unnamed joint motors read as such, with role and count", () => {

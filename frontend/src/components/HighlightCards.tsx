@@ -1,9 +1,7 @@
 import { isRankable } from "../../../src/catalog/evidence";
 import type { Actuator } from "../types";
-import { colorForBrand } from "../lib/brands";
-import { BarChart } from "./BarChart";
-import type { BarItem } from "./BarChart";
-import { BrandGlyph } from "./BrandGlyph";
+import { RankList } from "./RankList";
+import type { RankItem } from "./RankList";
 
 interface Props {
     actuators: Actuator[];
@@ -28,14 +26,12 @@ function topBy(
         .slice(0, n);
 }
 
-function toItems(list: Actuator[], metric: (a: Actuator) => number, fmt: (v: number) => string): BarItem[] {
+function toItems(list: Actuator[], metric: (a: Actuator) => number, fmt: (v: number) => string): RankItem[] {
     return list.map((a) => ({
         id: a.id,
         name: a.name,
         value: metric(a),
         display: fmt(metric(a)),
-        flag: a.country_flag,
-        color: colorForBrand(a.brand),
     }));
 }
 
@@ -60,19 +56,19 @@ export function HighlightCards({ actuators, onSelect }: Props) {
         {
             key: "density",
             title: "Torque density",
-            sub: "Peak N·m per kg · higher is better",
+            sub: "Peak N·m per kg",
             items: density,
         },
         {
             key: "peak",
             title: "Peak torque",
-            sub: "Output N·m · higher is better",
+            sub: "Output N·m",
             items: peak,
         },
         {
             key: "value",
             title: "Value",
-            sub: "USD per peak N·m · lower is better",
+            sub: "USD per peak N·m, lower is better",
             items: value,
         },
     ];
@@ -82,15 +78,10 @@ export function HighlightCards({ actuators, onSelect }: Props) {
             {cards.map((c) => (
                 <section className="hi-card" key={c.key}>
                     <div className="hi-head">
-                        <BrandGlyph className="hi-tag" />
-                        <div>
-                            <h3>{c.title}</h3>
-                            <p>{c.sub}</p>
-                        </div>
+                        <h3>{c.title}</h3>
+                        <p>{c.sub}</p>
                     </div>
-                    <div className="hi-chart">
-                        <BarChart items={c.items} onSelect={onSelect} />
-                    </div>
+                    <RankList items={c.items} onSelect={onSelect} />
                 </section>
             ))}
         </div>

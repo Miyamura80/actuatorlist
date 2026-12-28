@@ -1,7 +1,6 @@
 import type { Actuator, SortDir } from "../types";
 import { CATEGORY_MAP } from "../types";
 import { COLUMNS } from "../lib/columns";
-import { colorForBrand } from "../lib/brands";
 import { list } from "../lib/format";
 import { MetricBar } from "./MetricBar";
 import { CompanyLogo } from "./CompanyLogo";
@@ -88,10 +87,6 @@ export function Leaderboard({
                                 <td className="col-name">
                                     <div className="name-cell">
                                         <span className="rank">{i + 1}</span>
-                                        <span
-                                            className="brand-dot"
-                                            style={{ background: colorForBrand(a.brand) }}
-                                        />
                                         <span className="name-block">
                                             <a
                                                 className="name"
@@ -116,12 +111,7 @@ export function Leaderboard({
                                     </div>
                                 </td>
                                 <td className="col-cat">
-                                    <span
-                                        className="cat-chip"
-                                        style={{ ["--hue" as string]: String(cat?.hue ?? 210) }}
-                                    >
-                                        {cat?.label ?? a.category}
-                                    </span>
+                                    <span className="cat-chip">{cat?.label ?? a.category}</span>
                                 </td>
                                 <td className="col-country">
                                     {a.country ? <CountryFlag country={a.country} /> : "–"}

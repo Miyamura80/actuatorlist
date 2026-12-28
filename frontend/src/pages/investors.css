@@ -12,12 +12,11 @@
 }
 .inv-page h1 em { font-style: normal; color: var(--muted); }
 
-.inv-bench { border: 1px solid var(--line); margin: 24px 0 20px; }
-.inv-out { padding: 18px 20px; background: repeating-linear-gradient(135deg, var(--inv-out-dim) 0 2px, transparent 2px 9px); }
-.inv-n { font: 600 44px/1 var(--mono); color: var(--inv-out); font-variant-numeric: tabular-nums; }
+.inv-bench { margin: 8px 0 32px; }
+.inv-n { font: 400 44px/1 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
 .inv-out p { margin: 6px 0 12px; font-size: 14px; }
 .inv-names { display: flex; flex-wrap: wrap; gap: 8px; }
-.inv-names > span { font-weight: 600; font-size: 15px; padding: 4px 10px; border: 1px solid var(--inv-out); color: var(--inv-out); background: var(--black); }
+.inv-names > span { font-size: 14px; padding: 4px 16px 4px 0; color: var(--muted); }
 .inv-key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
 .inv-key span { display: inline-flex; align-items: center; gap: 7px; }
 .inv-key .inv-sep { padding-left: 18px; border-left: 1px solid var(--line-strong); }
@@ -37,7 +36,7 @@
 }
 .inv-note-line { margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
 
-.inv-scroll { overflow-x: auto; border: 1px solid var(--line); background: var(--panel); }
+.inv-scroll { overflow-x: auto; }
 .inv-scroll svg { display: block; width: 100%; min-width: 760px; }
 .inv-scroll text { font-family: var(--sans); }
 .inv-mono, .inv-scroll .inv-mono, .inv-scroll .inv-mono text { font-family: var(--mono); }
@@ -63,7 +62,7 @@
 .inv-sources { margin-top: 32px; border-top: 1px solid var(--line); }
 .inv-table { overflow-x: auto; }
 .inv-table table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
-.inv-table th { text-align: left; font: 600 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); }
+.inv-table th { text-align: left; font: 500 12px/1 var(--sans); color: var(--muted); padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); }
 .inv-table td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .inv-table a { color: var(--text); }
 .inv-lead { font: 600 10px/1 var(--mono); letter-spacing: 0.06em; padding: 2px 4px; margin-left: 6px; border: 1px solid currentColor; }

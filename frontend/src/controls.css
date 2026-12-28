@@ -1,0 +1,166 @@
+/* Every filter, tab, segment and legend toggle on the site is the same quiet
+   control: words at rest, a flat plate when pressed. No borders, no accent;
+   cyan stays with the data and the one primary action. The `:root :is()` prefix
+   outranks page stylesheets, which only place these controls. */
+:root :is(
+    .chip,
+    .su-pill,
+    .pr-tabs button,
+    .pt-scopes button,
+    .tr-toggle button,
+    .tr-legend button,
+    .inv-key button,
+    .os-filters button,
+    .os-toggle button,
+    .sc-lab-toggle button,
+    .mt-seg button,
+    .mt-chain,
+    .bm-toggle button,
+    .bm-toggle-one,
+    .cp-filter button,
+    .mf-switch button,
+    .hm-seg button,
+    .sdk-presets button,
+    .pp-filter button,
+    .bm-picks button,
+    .al-fam
+) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    height: auto;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 2px;
+    background: none;
+    box-shadow: none;
+    color: var(--muted);
+    font: 400 14px var(--sans);
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+}
+:root :is(
+    .chip,
+    .su-pill,
+    .pr-tabs button,
+    .pt-scopes button,
+    .tr-toggle button,
+    .tr-legend button,
+    .inv-key button,
+    .os-filters button,
+    .os-toggle button,
+    .sc-lab-toggle button,
+    .mt-seg button,
+    .mt-chain,
+    .bm-toggle button,
+    .bm-toggle-one,
+    .cp-filter button,
+    .mf-switch button,
+    .hm-seg button,
+    .sdk-presets button,
+    .pp-filter button,
+    .bm-picks button,
+    .al-fam
+):not(:disabled):hover {
+    color: var(--text);
+}
+:root :is(
+    .chip,
+    .su-pill,
+    .pr-tabs button,
+    .pt-scopes button,
+    .tr-toggle button,
+    .tr-legend button,
+    .inv-key button,
+    .os-filters button,
+    .os-toggle button,
+    .sc-lab-toggle button,
+    .mt-seg button,
+    .mt-chain,
+    .bm-toggle button,
+    .bm-toggle-one,
+    .cp-filter button,
+    .mf-switch button,
+    .hm-seg button,
+    .sdk-presets button,
+    .pp-filter button,
+    .bm-picks button,
+    .al-fam
+):is([data-on="true"], [aria-pressed="true"], [aria-checked="true"], [aria-expanded="true"], .is-on) {
+    background: var(--pressed);
+    color: var(--text);
+}
+:root :is(
+    .chip,
+    .su-pill,
+    .pr-tabs button,
+    .pt-scopes button,
+    .tr-toggle button,
+    .tr-legend button,
+    .inv-key button,
+    .os-filters button,
+    .os-toggle button,
+    .sc-lab-toggle button,
+    .mt-seg button,
+    .mt-chain,
+    .bm-toggle button,
+    .bm-toggle-one,
+    .cp-filter button,
+    .mf-switch button,
+    .hm-seg button,
+    .sdk-presets button,
+    .pp-filter button,
+    .bm-picks button,
+    .al-fam
+):focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+}
+/* Segments carry no frame of their own. */
+:root :is(.sc-lab-toggle, .mt-seg, .bm-toggle, .cp-filter, .mf-switch, .hm-seg, .sdk-presets) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    border: 0;
+}
+/* Legend toggles hug their chart's left edge. */
+:root .tr-legend button {
+    padding: 0 10px 0 0;
+    font-size: 13px;
+}
+:root .tr-legend button[aria-pressed="true"] {
+    padding-inline: 10px;
+}
+/* Investor keys start pressed: lit is the default, so only "off" is drawn. */
+:root .inv-key button[aria-pressed="true"] {
+    background: none;
+}
+@media (hover: none) {
+    :root :is(
+    .chip,
+    .su-pill,
+    .pr-tabs button,
+    .pt-scopes button,
+    .tr-toggle button,
+    .tr-legend button,
+    .inv-key button,
+    .os-filters button,
+    .os-toggle button,
+    .sc-lab-toggle button,
+    .mt-seg button,
+    .mt-chain,
+    .bm-toggle button,
+    .bm-toggle-one,
+    .cp-filter button,
+    .mf-switch button,
+    .hm-seg button,
+    .sdk-presets button,
+    .pp-filter button,
+    .bm-picks button,
+    .al-fam
+    ) {
+        min-height: 44px;
+    }
+}

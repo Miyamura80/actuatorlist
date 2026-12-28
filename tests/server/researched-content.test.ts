@@ -225,7 +225,9 @@ test("editorial layout is scoped, wider and responsive without changing product 
         const html = await (await get(path)).text();
         expect(html).toContain('<body class="ga-page ga-editorial">');
         expect(html).toContain('class="ga-editorial-grid"');
-        expect(html).toContain(".ga-page.ga-editorial .ga-main{max-width:75rem");
+        expect(html).toContain(
+            ".ga-page .ga-main{box-sizing:border-box;max-width:1240px",
+        );
     }
     const html = await (
         await get("/comparisons/cubemars-ak80-9-vs-xiaomi-cybergear")

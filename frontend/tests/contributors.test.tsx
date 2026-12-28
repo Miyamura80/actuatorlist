@@ -37,7 +37,7 @@ test("/contributors shows the core card first, then every contributor", () => {
 
 test("one CTA, a /contact route for changes, and the shared footer", () => {
     const view = render(<Contributors />);
-    expect(view.container.querySelectorAll(".req-cta")).toHaveLength(1);
+    expect(view.container.querySelectorAll(".cta-primary")).toHaveLength(1);
     expect(view.container.querySelector('main a[href="/contact"]')).not.toBeNull();
     for (const [href, label] of FOOTER_LINKS) {
         expect(view.container.querySelector(`footer a[href="${href}"]`)?.textContent).toBe(label);

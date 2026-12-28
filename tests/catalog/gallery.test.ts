@@ -50,13 +50,13 @@ test("sections rank by torque density with nulls last and a wide leader, without
     }));
     const copy = structuredClone(input);
     const [section] = galleryGroups(input);
-    expect(section?.cards.map(({ a, size }) => `${a.id}:${size}`)).toEqual([
-        "a5:wide",
-        "a4:sm",
-        "a3:sm",
-        "a2:sm",
-        "a0:sm",
-        "a1:sm",
+    expect(section?.cards.map(({ a }) => a.id)).toEqual([
+        "a5",
+        "a4",
+        "a3",
+        "a2",
+        "a0",
+        "a1",
     ]);
     expect(input).toEqual(copy);
     expect(galleryGroups([])).toEqual([]);

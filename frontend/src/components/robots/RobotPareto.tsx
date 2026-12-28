@@ -1,14 +1,15 @@
 import type { Robot } from "../../types";
 import { hours, usdShort } from "../../lib/format";
 import { frontierPath, paretoFront } from "../../lib/pareto";
-import { KIND_COLOR, robotCardHref, runtimeHours, totalPeakTorque } from "../../lib/robots";
+import { robotCardHref, runtimeHours, totalPeakTorque } from "../../lib/robots";
 import { navigate } from "../../lib/router";
 import { activation } from "../../lib/svg-link";
-import { BrandGlyph } from "../BrandGlyph";
 
-const W = 620;
-const H = 360;
-const M = { top: 22, right: 20, bottom: 44, left: 56 };
+// Drawn at about its display size (three plots share the page column), so the
+// labels stay readable.
+const W = 370;
+const H = 290;
+const M = { top: 34, right: 12, bottom: 44, left: 44 };
 
 interface Pt {
     r: Robot;
@@ -37,8 +38,20 @@ function linTicks(max: number): number[] {
     return out;
 }
 
-// One label per frontier position: robots that tie on both axes share a
-// label, and labels that would collide are nudged down a line.
+// Drops ticks that would crowd the one before them.
+function spaced(ticks: number[], at: (v: number) => number, gap: number): number[] {
+    const out: number[] = [];
+    for (const t of ticks) {
+        const last = out.at(-1);
+        if (last === undefined || Math.abs(at(t) - at(last)) >= gap) out.push(t);
+    }
+    return out;
+}
+
+// One label per frontier position: robots that tie on both axes share a label.
+// Labels sit up and to the left of their point: nothing beats a frontier robot,
+// so that side is clear of dots. A label with no room there hangs below its
+// point instead, since the line leaves upward. Collisions move up a line.
 function frontLabels(pts: Pt[], front: boolean[], sx: (v: number) => number, sy: (v: number) => number) {
     const groups = new Map<string, { x: number; y: number; names: string[] }>();
     pts.forEach((p, i) => {
@@ -49,11 +62,19 @@ function frontLabels(pts: Pt[], front: boolean[], sx: (v: number) => number, sy:
         groups.set(k, g);
     });
     const placed: { x: number; y: number; text: string; end: boolean }[] = [];
-    for (const g of [...groups.values()].sort((a, b) => a.y - b.y)) {
-        let y = g.y + 4;
-        while (placed.some((l) => Math.abs(l.y - y) < 12 && Math.abs(l.x - g.x) < 90)) y += 12;
-        const end = g.x > W - M.right - 110;
-        placed.push({ x: end ? g.x - 9 : g.x + 9, y, text: g.names.join(" / "), end });
+    const width = (text: string) => text.length * 6.4;
+    for (const g of [...groups.values()].sort((a, b) => b.y - a.y)) {
+        const text = g.names.join(" / ");
+        const end = g.x - 7 - width(text) > M.left;
+        const x = end ? g.x - 7 : g.x - 4;
+        const left = end ? x - width(text) : x;
+        let y = end ? g.y - 4 : g.y + 16;
+        const hits = (l: (typeof placed)[number]) => {
+            const from = l.end ? l.x - width(l.text) : l.x;
+            return Math.abs(l.y - y) < 13 && left < from + width(l.text) && from < left + width(text);
+        };
+        while (placed.some(hits)) y -= 13;
+        placed.push({ x, y, text, end });
     }
     return placed;
 }
@@ -77,7 +98,7 @@ function ParetoPlot({ pts, yLabel, yLog, fmtY }: Props) {
     const fy = (v: number) =>
         yLog ? (Math.log10(v) - Math.log10(minY)) / (Math.log10(maxY) - Math.log10(minY)) : v / maxY;
     const sy = (v: number) => H - M.bottom - fy(v) * (H - M.top - M.bottom);
-    const yTicks = yLog ? logTicks(minY, maxY) : linTicks(maxY);
+    const yTicks = yLog ? spaced(logTicks(minY, maxY), sy, 28) : linTicks(maxY);
     const front = paretoFront(
         pts,
         (p) => p.price,
@@ -87,11 +108,10 @@ function ParetoPlot({ pts, yLabel, yLog, fmtY }: Props) {
 
     return (
         <svg className="scatter robot-scatter" viewBox={`0 0 ${W} ${H}`} role="img">
-            {logTicks(minP, maxP)
+            {spaced(logTicks(minP, maxP), sx, 44)
                 .filter((t) => sx(t) <= W - M.right - 14)
                 .map((t) => (
                 <g key={t}>
-                    <line x1={sx(t)} x2={sx(t)} y1={M.top} y2={H - M.bottom} className="grid" />
                     <text x={sx(t)} y={H - M.bottom + 16} className="axis-tick" textAnchor="middle">
                         {usdShort(t)}
                     </text>
@@ -112,9 +132,8 @@ function ParetoPlot({ pts, yLabel, yLog, fmtY }: Props) {
                     <circle
                         cx={sx(p.price)}
                         cy={sy(p.y)}
-                        r={front[i] ? 6.5 : 5}
+                        r={front[i] ? 4.5 : 3.5}
                         className={front[i] ? "dot dot-front" : "dot"}
-                        style={{ fill: KIND_COLOR[p.r.kind] }}
                     />
                 </g>
             ))}
@@ -130,10 +149,10 @@ function ParetoPlot({ pts, yLabel, yLog, fmtY }: Props) {
                 </text>
             ))}
             <text x={M.left} y={H - 8} className="axis-label">
-                Entry price (USD, log) {"→"}
+                Entry price, USD (log)
             </text>
-            <text x={12} y={M.top - 8} className="axis-label">
-                {yLabel} {"↑"}
+            <text x={0} y={14} className="axis-label">
+                {yLabel}
             </text>
         </svg>
     );
@@ -187,13 +206,8 @@ export function RobotPareto({ robots }: { robots: readonly Robot[] }) {
             {shown.map((p) => (
                 <section className="hi-card" key={p.key}>
                     <div className="hi-head">
-                        <BrandGlyph className="hi-tag" />
-                        <div>
-                            <h3>{p.title}</h3>
-                            <p>
-                                {p.sub} · dashed line is the Pareto frontier · {p.pts.length} robots
-                            </p>
-                        </div>
+                        <h3>{p.title}</h3>
+                        <p>{p.sub}, {p.pts.length} robots. The lit line is the frontier.</p>
                     </div>
                     <div className="hi-chart">
                         <ParetoPlot pts={p.pts} yLabel={p.yLabel} yLog={p.yLog} fmtY={p.fmtY} />

@@ -8,24 +8,13 @@
     outline-offset: 2px;
 }
 .sdk-muted { color: var(--muted); font-size: 14px; }
-.sdk-sec { padding: 18px 0 4px; border-top: 1px solid var(--line); margin-top: 14px; }
+.sdk-sec { margin-top: 64px; }
 .sdk-pair .sdk-sec { min-width: 0; }
-.sdk-sec h2 { margin: 0 0 10px; font-size: 16px; }
+.sdk-sec h2 { margin: 0 0 14px; font-size: 26px; font-weight: 500; letter-spacing: -0.03em; }
 
 /* Presets */
-.sdk-presets { display: flex; flex-wrap: wrap; border: 1px solid var(--line-strong); margin-top: 18px; }
-.sdk-presets button {
-    flex: 1 1 auto;
-    min-height: 40px;
-    padding: 0 12px;
-    border: 0;
-    background: transparent;
-    color: var(--muted);
-    font: 500 13px var(--sans);
-    cursor: pointer;
-}
-.sdk-presets button + button { border-left: 1px solid var(--line-strong); }
-.sdk-presets button[aria-pressed="true"] { color: var(--black); background: var(--cyan); }
+.sdk-presets { margin-top: 8px; }
+
 .sdk-weights { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; font: 12px var(--mono); color: var(--muted); }
 .sdk-weights b { color: var(--text); font-weight: 600; }
 
@@ -67,7 +56,6 @@
 }
 .sdk-dim b { color: var(--text); text-align: right; }
 .sdk-dim:hover, .sdk-dim.is-open { color: var(--text); background: var(--line); }
-.sdk-dim .sdk-bar { height: 6px; }
 .sdk-profile-side { display: grid; gap: 10px; }
 .sdk-capchips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .sdk-capchips li { padding: 3px 8px; border: 1px solid var(--line-strong); font: 11px var(--mono); }
@@ -75,10 +63,11 @@
 .sdk-capchips li.sdk-cap-official span { color: var(--cyan); }
 .sdk-capchips .sdk-price { border-color: var(--cyan); color: var(--cyan); }
 .sdk-profile .sdk-timeline svg { max-height: 110px; }
-.sdk-bar { height: 8px; background: var(--line); }
-.sdk-bar span { display: block; height: 100%; background: var(--cyan); }
+.sdk-bar { height: 2px; background: var(--line); }
+.sdk-bar span { display: block; height: 100%; background: var(--ink); }
+.sdk-entry:first-child .sdk-row .sdk-bar span, .sdk-entry:is(:hover, .is-open) .sdk-bar span { background: var(--cyan); }
 .sdk-score { font: 600 14px var(--mono); text-align: right; }
-.sdk-conf { font: 11px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.sdk-conf { font: 500 12px var(--sans); color: var(--muted); }
 .sdk-conf small { color: var(--muted); opacity: 0.7; }
 .sdk-conf-high { color: var(--text); }
 .sdk-pick {
@@ -90,7 +79,7 @@
     font: 600 15px var(--mono);
     cursor: pointer;
 }
-.sdk-pick[aria-pressed="true"] { background: var(--cyan); color: var(--black); }
+.sdk-pick[aria-pressed="true"] { background: var(--pressed); }
 .sdk-pick:disabled { opacity: 0.3; cursor: not-allowed; }
 
 /* Heatmap and capability matrix */
@@ -125,7 +114,7 @@
 .sdk-close { border: 0; background: transparent; color: var(--muted); font-size: 20px; cursor: pointer; min-width: 44px; min-height: 44px; }
 .sdk-split { font: 12px var(--mono); color: var(--muted); margin: 6px 0 10px; }
 .sdk-checks { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; font-size: 14px; }
-.sdk-check > .sdk-check-v { display: inline-block; width: 4.5em; font: 600 11px var(--mono); text-transform: uppercase; }
+.sdk-check > .sdk-check-v { display: inline-block; width: 4.5em; font: 500 12px var(--sans); }
 .sdk-check-1 .sdk-check-v { color: var(--green); }
 .sdk-check-05 .sdk-check-v { color: var(--cyan-dim); }
 .sdk-check-0 .sdk-check-v { color: var(--red); }
@@ -172,7 +161,7 @@
 .sdk-pos { fill: var(--green); }
 .sdk-neg { fill: var(--red); }
 .sdk-select { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); margin-bottom: 12px; }
-.sdk-select span { padding: 0 10px; font: 600 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.sdk-select span { padding: 0 10px; font: 500 12px var(--sans); color: var(--muted); }
 .sdk-select select { min-height: 34px; padding: 0 10px; border: 0; background: transparent; color: var(--text); font: 13px var(--sans); }
 
 /* Pain points */

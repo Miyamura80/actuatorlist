@@ -2,7 +2,7 @@ import { CAUSATION_NOTE, INDEX_METHOD, metalsOverlay } from "../../../../src/pri
 import { Axes, frame, useWidth } from "./chart";
 
 const H = 260;
-const INDEX_COLOR = "#4dabf7";
+const INDEX_COLOR = "#4a9fd8";
 const METAL_COLOR = "#ffb547";
 
 // The actuator price index and NdPr oxide, both rebased to 100 in the first

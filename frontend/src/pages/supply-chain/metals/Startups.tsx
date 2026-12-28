@@ -22,7 +22,8 @@ import {
     type GroupPill,
     groupItems,
     PILL_ICONS,
-    paletteAt,
+    groupFill,
+    rankFill,
     type TreemapItem,
 } from "../../../components/treemap/FundingTreemap";
 import { PublicFooter } from "../../../components/PublicFooter";
@@ -45,11 +46,11 @@ const hasLogo = (id: string): boolean => {
 // Largest first, so the list reads like the map.
 const STARTUPS = [...METAL_STARTUPS].sort((a, b) => startupRaised(b) - startupRaised(a));
 
-const COMPANY_COLORS: Record<string, string> = Object.fromEntries(STARTUPS.map((s, i) => [s.id, paletteAt(i)]));
+const COMPANY_COLORS: Record<string, string> = Object.fromEntries(STARTUPS.map((s, i) => [s.id, rankFill(i)]));
 // Ore to magnet, then the two side routes.
 const SEGMENT_COLORS = SEGMENT_COLOR;
 const COUNTRY_COLORS: Record<string, string> = Object.fromEntries(
-    [...new Set(STARTUPS.map((s) => s.country))].map((c, i) => [c, paletteAt(i + 1)]),
+    [...new Set(STARTUPS.map((s) => s.country))].map((c, i) => [c, groupFill(i)]),
 );
 
 type Group = "company" | "segment" | "country";
@@ -62,8 +63,8 @@ const keyOf = (s: MetalStartup, g: Group): string => (g === "segment" ? s.segmen
 
 function colorOf(key: string, g: Group): string {
     if (g === "segment") return SEGMENT_COLORS[key as MetalStartupSegment];
-    if (g === "country") return COUNTRY_COLORS[key] ?? paletteAt(0);
-    return COMPANY_COLORS[key] ?? paletteAt(0);
+    if (g === "country") return COUNTRY_COLORS[key] ?? groupFill(7);
+    return COMPANY_COLORS[key] ?? rankFill(9);
 }
 
 const labelOf = (key: string, g: Group): string =>
@@ -106,7 +107,7 @@ function Row({ s, group, focus, setFocus }: { s: MetalStartup; group: Group; foc
         <details className={`su-row${focus === s.id ? " on" : ""}`} onMouseEnter={() => setFocus(s.id)} onMouseLeave={() => setFocus(null)}>
             <summary>
                 <span className="su-co">
-                    <i className="su-swatch" style={{ background: colorOf(keyOf(s, group), group) }} />
+                    {group !== "company" ? <i className="su-swatch" style={{ background: colorOf(keyOf(s, group), group) }} /> : null}
                     <CompanyLogo name={s.id} size={22} className="su-logo" />
                     {s.name}
                     <span className="su-flag" role="img" aria-label={countryLabel(s.country)} title={countryLabel(s.country)}>

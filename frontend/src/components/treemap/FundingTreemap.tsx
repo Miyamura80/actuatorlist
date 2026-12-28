@@ -109,6 +109,15 @@ function layout(items: TreemapItem[], W: number, H: number, grouped: boolean): T
     );
 }
 
+// Black on light fills, white on dark ones (WCAG relative luminance).
+export function darkText(hex: string): boolean {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+        const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    }) as [number, number, number];
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18;
+}
+
 // Shorten a label to the characters that fit `room` px at `charPx` per glyph.
 function fit(text: string, room: number, charPx: number): string {
     const max = Math.floor(room / charPx);
@@ -148,6 +157,7 @@ export function FundingTreemap({
                 </defs>
                 {tiles.map((t) => {
                     const known = t.value !== null;
+                    const ink = !known ? " muted" : darkText(t.color) ? " on-light" : "";
                     const dim = focus !== null && focus !== t.id;
                     const clip = `su-clip-${id}-${t.id}`;
                     const logo = t.logo && t.w > 120 && t.h > 70;
@@ -174,8 +184,7 @@ export function FundingTreemap({
                                 width={Math.max(0, t.w - 2)}
                                 height={Math.max(0, t.h - 2)}
                                 fill={known ? t.color : `url(#su-hatch-${id})`}
-                                fillOpacity={known ? 0.9 : 1}
-                                stroke={known ? "none" : "var(--line-strong)"}
+                                                                stroke={known ? "none" : "var(--line-strong)"}
                                 strokeDasharray={known ? undefined : "4 4"}
                             />
                             <clipPath id={clip}>
@@ -186,14 +195,14 @@ export function FundingTreemap({
                                     <CompanyLogo name={t.id} size={30} className="su-tile-logo" />
                                 </foreignObject>
                             )}
-                            <text clipPath={`url(#${clip})`} x={textX} y={t.y + 36} className={`su-name${known ? "" : " muted"}`}>
+                            <text clipPath={`url(#${clip})`} x={textX} y={t.y + 36} className={`su-name${ink}`}>
                                 {name}
                             </text>
                             <text
                                 clipPath={`url(#${clip})`}
                                 x={t.x + 16}
                                 y={t.y + (roomy ? 80 : 62)}
-                                className={`su-value${known ? "" : " muted"}${roomy ? " big" : ""}`}
+                                className={`su-value${ink}${roomy ? " big" : ""}`}
                             >
                                 {value}
                             </text>
@@ -270,10 +279,9 @@ export const PILL_ICONS = {
     globe: "M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3C9.5 5.5 8.2 8.5 8.2 12s1.3 6.5 3.8 9",
 } as const;
 
-// One pale fill per company, assigned in list order so neighbours differ.
-export const TILE_PALETTE = [
-    "#ffb3c7", "#8fb4ff", "#ffc48a", "#b9f2a1", "#d4b8ff", "#8de0d6",
-    "#ffe08a", "#f5a8e0", "#a8d8ff", "#c8e88f", "#ffb59e", "#b0c4ff",
-    "#9fe8b8", "#e8c8a0", "#c9b3ff", "#f0d0ff",
-];
-export const paletteAt = (i: number): string => TILE_PALETTE[i % TILE_PALETTE.length] as string;
+// Resting fills: the largest raise is lit, the rest step down the teal ramp.
+const RANK_RAMP = ["#c3fffd", "#2f5654", "#284a49", "#223f3e", "#1d3534", "#192d2c"];
+export const rankFill = (i: number): string => RANK_RAMP[Math.min(i, RANK_RAMP.length - 1)] as string;
+// Grouped fills name a segment or country, so they take the data palette.
+const GROUP_PALETTE = ["#4a9fd8", "#4fa877", "#8f7fe0", "#d9648c", "#c98f2e", "#2fa8a8", "#d9703f"];
+export const groupFill = (i: number): string => GROUP_PALETTE[i] ?? "#5c6366";

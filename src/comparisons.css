@@ -2,8 +2,8 @@
 .compare-page:has(.comparison-hub) > main,
 .ga-page:has(.comparison-document) .ga-main {
     box-sizing: border-box;
-    max-width: 1380px;
-    padding: 24px;
+    max-width: 1240px;
+    padding: 24px 32px;
     margin: 0 auto;
     min-width: 0;
 }
@@ -15,12 +15,13 @@
 }
 .comparison-hub > h2,
 .comparison-hub section > h2 {
-    font-size: 20px;
-    font-weight: 600;
-    margin: 32px 0 12px;
+    font-size: 26px;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    margin: 56px 0 16px;
 }
 .compare-caveats {
-    border-top: 1px solid #383838;
+    border-top: 1px solid #1c1f1f;
     margin: 16px 0;
     padding-top: 12px;
 }
@@ -37,14 +38,9 @@
     gap: 12px;
     margin: 24px 0;
 }
-.comparison-feature {
-    border: 1px solid #383838;
-    background: #0a0a0a;
-    padding: 20px;
-    border-radius: 6px;
-}
 .comparison-feature h3 {
-    font-size: 22px;
+    font-size: 17px;
+    font-weight: 500;
     margin: 0 0 16px;
 }
 .comparison-feature-photos,
@@ -56,8 +52,12 @@
 .comparison-feature-photos a {
     min-width: 0;
     display: grid;
-    justify-items: center;
     gap: 12px;
+}
+.comparison-feature-photos .compare-photo {
+    width: 100%;
+    height: auto;
+    background: #e6eaea;
 }
 .comparison-feature-photos img,
 .comparison-document .compare-products img {
@@ -65,20 +65,15 @@
     width: 100%;
     height: 320px;
     object-fit: contain;
-    background: #101010;
-    border-radius: 4px;
+    box-sizing: border-box;
+    padding: 24px;
+    mix-blend-mode: multiply;
 }
 .comparison-document .compare-products > article {
-    border: 1px solid #383838;
-    border-radius: 6px;
-    padding: 16px;
     min-width: 0;
-    background: #0a0a0a;
 }
 .comparison-document .compare-products h2 {
-    border: 0;
     margin: 12px 0;
-    padding: 0;
 }
 .comparison-document .compare-products p {
     font-size: 13px;
@@ -117,14 +112,12 @@
 }
 .comparison-links li {
     min-width: 0;
-    border: 1px solid #383838;
-    border-radius: 4px;
-    padding: 16px;
-    background: #0a0a0a;
+    border-top: 1px solid #1c1f1f;
+    padding: 16px 0;
 }
 .comparison-links li > a {
     display: block;
-    font-weight: 600;
+    font-weight: 500;
 }
 .comparison-links p {
     font-size: 12px;
@@ -133,7 +126,7 @@
     margin: 10px 0 0;
 }
 .comparison-method {
-    border-top: 1px solid #383838;
+    border-top: 1px solid #1c1f1f;
     padding: 16px 0;
 }
 .comparison-method summary {

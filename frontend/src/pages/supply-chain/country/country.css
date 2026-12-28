@@ -7,15 +7,7 @@
     position: absolute;
     right: 0;
     bottom: 20px;
-    padding: 8px 14px;
-    background: var(--cyan);
-    color: var(--black);
-    font: 600 12px/1 var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    text-decoration: none;
 }
-.cp-cta:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
 /* Overview strip: one cell per stage */
 .cp-strip { padding: 20px 0 8px; }
@@ -29,16 +21,16 @@
 }
 .cp-stage { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 12px 14px; }
 .cp-stage + .cp-stage { border-left: 1px solid var(--line); }
-.cp-stage-name { font: 600 10px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cp-stage-name { font: 500 12px/1.2 var(--sans); color: var(--muted); }
 .cp-stage-share { font-size: 22px; line-height: 1.1; }
 .cp-gap { font: 500 13px var(--mono); color: var(--muted); }
 .cp-stage-bar { height: 3px; background: var(--line); }
 .cp-stage-bar i { display: block; height: 100%; background: var(--cyan); }
 .cp-stage-of { font-size: 11px; line-height: 1.35; color: var(--muted); }
-.cp-stage-world { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 10px var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cp-stage-world { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font: 500 12px var(--sans); color: var(--muted); }
 
 .cp-policies { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
-.cp-policies-label { margin-right: 4px; font: 600 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cp-policies-label { margin-right: 4px; font: 500 12px var(--sans); color: var(--muted); }
 .cp-policy {
     max-width: 100%;
     padding: 4px 8px;
@@ -68,10 +60,8 @@
     font: 600 12px var(--mono);
     cursor: pointer;
 }
-.cp-filter button + button { border-left: 1px solid var(--line-strong); }
+
 .cp-filter button b { font-weight: 500; color: var(--muted); }
-.cp-filter button[aria-checked="true"] { box-shadow: inset 0 0 0 1px var(--text); color: var(--text); }
-.cp-filter button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
 
 .cp-regions { position: relative; }
 .cp-regions summary {
@@ -134,9 +124,7 @@
     border: 1px solid var(--line-strong);
     background: #000;
     color: var(--text);
-    font: 600 11px var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 500 12px var(--sans);
     cursor: pointer;
 }
 .cp-back svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.4; }
@@ -170,7 +158,7 @@
     .cp-stage:nth-child(2n) { border-left: 1px solid var(--line); }
 }
 @media (max-width: 600px) {
-    .cp-cta { position: static; display: inline-block; margin-top: 14px; }
+    .cp-cta { position: static; margin-top: 14px; }
     .cp-filter { width: 100%; }
     .cp-regions-list { right: auto; left: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cp-filter button { flex: 1 1 auto; justify-content: center; padding: 0 8px; }
@@ -180,7 +168,7 @@
 
 /* A region's links: one chip per partner place, drawn on hover or click */
 .cp-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0; }
-.cp-links-label { margin-right: 4px; font: 600 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cp-links-label { margin-right: 4px; font: 500 12px var(--sans); color: var(--muted); }
 .cp-links button {
     display: inline-flex;
     align-items: center;
@@ -218,7 +206,7 @@
 /* Cluster card (drill-down level 1) */
 .cp-ccard { display: grid; gap: 12px; }
 .cp-ccard-blurb { margin: 0; color: var(--muted); line-height: 1.45; }
-.cp-ccard-group h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font: 600 10px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cp-ccard-group h4 { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font: 500 12px/1.2 var(--sans); color: var(--muted); }
 .cp-ccard-group h4 span { margin-left: auto; }
 .cp-ccard-group ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .cp-ccard-group button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px 5px 5px; border: 1px solid var(--line-strong); background: none; color: var(--text); font-size: 12px; cursor: pointer; }

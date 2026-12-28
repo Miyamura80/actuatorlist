@@ -1,11 +1,9 @@
-import type { Robot, RobotKind } from "../../types";
+import type { Robot } from "../../types";
 import { hours, usdShort } from "../../lib/format";
-import { KIND_COLOR, liftRatio, robotCardHref, runtimeHours } from "../../lib/robots";
+import { liftRatio, robotCardHref, runtimeHours } from "../../lib/robots";
 import { navigate } from "../../lib/router";
-import { BarChart } from "../BarChart";
-import type { BarItem } from "../BarChart";
-import { BrandGlyph } from "../BrandGlyph";
-import { Legend } from "../Legend";
+import { RankList } from "../RankList";
+import type { RankItem } from "../RankList";
 import { RobotPareto } from "./RobotPareto";
 
 interface BarSpec {
@@ -18,7 +16,7 @@ interface BarSpec {
 
 // Bars for every robot the metric covers, sorted by value; the robots it
 // skips are named under the chart instead of silently dropped.
-function bars(robots: readonly Robot[], { metric, fmt, dir, label = (r) => r.name }: BarSpec): { items: BarItem[]; skipped: Robot[] } {
+function bars(robots: readonly Robot[], { metric, fmt, dir, label = (r) => r.name }: BarSpec): { items: RankItem[]; skipped: Robot[] } {
     const rows = robots.map((r) => ({ r, v: metric(r) }));
     const items = rows
         .filter((x): x is { r: Robot; v: number } => x.v != null)
@@ -28,8 +26,6 @@ function bars(robots: readonly Robot[], { metric, fmt, dir, label = (r) => r.nam
             name: label(r),
             value: v,
             display: fmt(v),
-            flag: r.country_flag,
-            color: KIND_COLOR[r.kind],
         }));
     return { items, skipped: rows.filter((x) => x.v == null).map((x) => x.r) };
 }
@@ -55,7 +51,7 @@ const cards = (robots: readonly Robot[]) => [
     {
         key: "price",
         title: "Price",
-        sub: "Entry USD · log scale · lower is cheaper",
+        sub: "Entry USD, log scale",
         log: true,
         skip: [{ label: "Price not published" }],
         ...bars(robots, { metric: (r) => r.price_usd, fmt: usdShort, dir: "asc" }),
@@ -63,7 +59,7 @@ const cards = (robots: readonly Robot[]) => [
     {
         key: "per-dof",
         title: "Price per DOF",
-        sub: "Entry USD per degree of freedom · log scale",
+        sub: "Entry USD each, log scale",
         log: true,
         skip: [{ label: "Price not published" }],
         ...bars(robots, { metric: (r) => (r.price_usd == null || !r.dof ? null : r.price_usd / r.dof), fmt: usdShort, dir: "asc" }),
@@ -71,7 +67,7 @@ const cards = (robots: readonly Robot[]) => [
     {
         key: "runtime",
         title: "Runtime",
-        sub: "Hours per charge, maker's best figure · higher is better",
+        sub: "Hours per charge, maker's best",
         log: false,
         skip: [
             { label: "Mains-powered, no runtime", has: (r: Robot) => r.power === "mains" },
@@ -82,7 +78,7 @@ const cards = (robots: readonly Robot[]) => [
     {
         key: "lift",
         title: "Payload ÷ own weight",
-        sub: "How much it lifts per kg of robot · higher is better",
+        sub: "Kilograms lifted per kilogram",
         log: false,
         skip: [{ label: "Payload or weight not published" }],
         ...bars(robots, {
@@ -97,36 +93,20 @@ const cards = (robots: readonly Robot[]) => [
     },
 ];
 
-const LEGEND: { kind: RobotKind; name: string }[] = [
-    { kind: "humanoid", name: "Humanoid" },
-    { kind: "robot_arm", name: "Robot arm" },
-    { kind: "quadruped", name: "Quadruped" },
-];
-
 // Charts over the robots on show (all of them, or one kind when filtered).
 export function RobotCharts({ robots }: { robots: readonly Robot[] }) {
-    const kinds = new Set(robots.map((r) => r.kind));
     return (
         <>
-            <Legend
-                entries={LEGEND.filter((l) => kinds.has(l.kind)).map((l) => ({
-                    name: l.name,
-                    color: KIND_COLOR[l.kind],
-                }))}
-            />
             <div className="highlights robot-costs">
                 {cards(robots).map((c) => (
                     <section className="hi-card" key={c.key}>
                         <div className="hi-head">
-                            <BrandGlyph className="hi-tag" />
-                            <div>
-                                <h3>{c.title}</h3>
-                                <p>{c.sub}</p>
-                            </div>
+                            <h3>{c.title}</h3>
+                            <p>{c.sub}</p>
                         </div>
                         <div className="hi-chart">
                             {c.items.length > 0 ? (
-                                <BarChart
+                                <RankList
                                     items={c.items}
                                     log={c.log}
                                     onSelect={(id) => navigate(robotCardHref(id))}
@@ -136,11 +116,12 @@ export function RobotCharts({ robots }: { robots: readonly Robot[] }) {
                             )}
                         </div>
                         {c.skipped.length > 0 && (
-                            <div className="robot-costs-note">
+                            <details className="robot-costs-note">
+                                <summary>{c.skipped.length} without a figure</summary>
                                 {skipNotes(c.skip, c.skipped).map((note) => (
                                     <p key={note}>{note}</p>
                                 ))}
-                            </div>
+                            </details>
                         )}
                     </section>
                 ))}

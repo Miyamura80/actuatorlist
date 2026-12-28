@@ -44,7 +44,7 @@
     bottom: 20px;
 }
 
-.al-label { margin: 0; font: 600 10px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.al-label { margin: 0; font: 500 12px/1.3 var(--sans); color: var(--muted); }
 .al-note { margin: 6px 0 0; font: 11px/1.5 var(--mono); color: var(--muted); }
 .al-dim { color: var(--muted); }
 .al-gap { color: var(--muted); font: italic 12px var(--mono); }
@@ -89,14 +89,14 @@
 .al-band-label { fill: var(--text); font: 600 11px var(--sans); text-anchor: end; }
 .al-band-sub { fill: var(--muted); font: 9px var(--mono); text-anchor: end; }
 .al-yaxis path { fill: var(--muted); }
-.al-yaxis text { fill: var(--muted); font: 600 10px var(--mono); letter-spacing: 0.08em; text-anchor: end; text-transform: uppercase; }
+.al-yaxis text { fill: var(--muted); font: 500 12px var(--sans); text-anchor: end; }
 .al-col line { stroke: var(--line); }
 .al-col-gap { fill: none; stroke: var(--line); stroke-dasharray: 2 4; }
 .al-trl-n { fill: var(--text); font: 600 12px var(--mono); text-anchor: middle; }
 .al-col.is-empty .al-trl-n { fill: var(--muted); font-weight: 400; }
 .al-trl-title { fill: var(--muted); font: 600 10px var(--mono); letter-spacing: 0.08em; text-anchor: end; }
 .al-stages path { stroke: var(--line-strong); fill: none; }
-.al-stages text { fill: var(--muted); font: 600 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-anchor: middle; }
+.al-stages text { fill: var(--muted); font: 500 12px var(--sans); text-anchor: middle; }
 
 .al-dot circle { fill: var(--fam); stroke: var(--fam); stroke-width: 1.5; }
 .al-dot .al-glyph { fill: none; stroke: var(--black); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
@@ -160,7 +160,7 @@
 .al-fold h3.al-label + .al-table-wrap { margin-top: 0; }
 .al-method { margin: 0 0 12px; padding: 0; list-style: none; display: grid; gap: 6px; max-width: 80ch; }
 .al-method li { font-size: 13px; line-height: 1.5; color: var(--muted); }
-.al-method li b { display: inline-block; min-width: 88px; color: var(--text); font: 600 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.al-method li b { display: inline-block; min-width: 88px; color: var(--text); font: 500 12px var(--sans); }
 
 /* Spec card, docked under the chart so the lit node stays in view */
 .al-scrim { display: none; border: 0; padding: 0; background: none; }
@@ -197,7 +197,7 @@
 .al-sp-principle { margin: 12px 0 10px; font-size: 14px; line-height: 1.5; }
 .al-sp-spec { margin: 0; border-top: 1px solid var(--line); }
 .al-sp-spec > div { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
-.al-sp-spec dt { font: 600 10px/1.6 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.al-sp-spec dt { font: 500 12px/1.6 var(--sans); color: var(--muted); }
 .al-sp-spec dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; font: 13px/1.4 var(--mono); }
 .al-sp-spec > div.is-gap { border-bottom-style: dashed; }
 .al-sp-spec > div.is-gap dd { color: var(--muted); font-style: italic; }
@@ -230,7 +230,7 @@
 .al-track-what { color: var(--muted); line-height: 1.35; }
 .al-track li.is-gap .al-track-what { font-style: italic; }
 
-.al-status { align-self: start; padding: 1px 4px; border: 1px solid var(--line-strong); font: 600 9px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; text-align: center; color: var(--muted); }
+.al-status { align-self: start; padding: 1px 4px; border: 1px solid var(--line-strong); font: 500 12px/1.4 var(--sans); text-align: center; color: var(--muted); }
 .al-status.is-shipping { border-color: var(--cyan-dim); color: var(--cyan); }
 .al-status.is-pilot { border-color: var(--al-amber); color: var(--al-amber); }
 .al-status.is-demo { border-style: dashed; }
@@ -262,7 +262,7 @@
     .al-rung::before { content: ""; position: absolute; left: 14px; top: 0; bottom: 0; border-left: 1px solid var(--line-strong); }
     .al-rung-n { position: relative; display: grid; align-content: start; gap: 2px; padding-left: 4px; }
     .al-rung-n b { display: grid; place-items: center; width: 22px; height: 22px; background: var(--black); border: 1px solid var(--line-strong); font: 600 12px var(--mono); }
-    .al-rung-n span { font: 600 8.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+    .al-rung-n span { font: 600 8.5px var(--mono); color: var(--muted); }
     .al-rung.is-empty { padding: 4px 0; }
     .al-rung.is-empty .al-rung-n b { color: var(--muted); font-weight: 400; }
     .al-rung.is-empty .al-rung-n span { display: none; }
@@ -324,7 +324,7 @@
 .al-table-wrap { overflow-x: auto; margin-top: 6px; }
 .al-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .al-table th, .al-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-.al-table thead th { font: 600 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.al-table thead th { font: 500 12px var(--sans); color: var(--muted); }
 .al-cell-ms { display: block; }
 .al-link { padding: 0; border: 0; background: none; color: var(--cyan); font: 600 13px var(--sans); cursor: pointer; text-align: left; }
 .al-link:hover { text-decoration: underline; }

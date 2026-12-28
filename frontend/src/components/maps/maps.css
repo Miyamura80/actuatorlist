@@ -116,8 +116,8 @@
     font: 500 11px var(--sans);
     color: #d4d9da;
 }
-.mk-label.is-cluster { font: 600 10.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text); background: #000; }
-.mk-label.is-city { padding: 0 3px; background: none; font: 500 9.5px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #737c7e; }
+.mk-label.is-cluster { font: 500 12px var(--sans); color: var(--text); background: #000; }
+.mk-label.is-city { padding: 0 3px; background: none; font: 500 12px var(--sans); color: #737c7e; }
 /* The box is the estimate the placer used; text hugs the marker side. */
 .mk-label.is-left { justify-content: flex-end; }
 .mk-label.is-top, .mk-label.is-bottom { justify-content: center; }
@@ -214,9 +214,7 @@
     border: 1px solid var(--line-strong);
     background: #000;
     color: var(--muted);
-    font: 600 10px/1.2 var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 500 12px/1.2 var(--sans);
     white-space: nowrap;
     cursor: pointer;
 }
@@ -230,9 +228,7 @@
     border: 1px solid var(--line-strong);
     background: none;
     color: var(--muted);
-    font: 600 10px/1 var(--mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 500 12px/1 var(--sans);
     cursor: pointer;
 }
 .mk-cluster-index svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.3; }
@@ -331,7 +327,7 @@ span.mk-chip { border-style: dashed; color: var(--muted); }
 
 /* Legends */
 .mk-legend { display: flex; align-items: center; gap: 8px; margin-top: 8px; font: 500 11px/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-.mk-legend-label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 10px; margin-right: 4px; }
+.mk-legend-label { font-size: 12px; margin-right: 4px; }
 .mk-ramp { display: inline-flex; }
 .mk-ramp i { display: block; width: 22px; height: 8px; }
 .mk-ramp i[data-step="1"] { background: color-mix(in srgb, var(--cyan-dim) 14%, #000); }
@@ -378,7 +374,7 @@ span.mk-chip { border-style: dashed; color: var(--muted); }
     padding: 12px 12px 10px 14px;
     border-bottom: 1px solid var(--line);
 }
-.mk-drawer-kicker { grid-column: 1; font: 600 10px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.mk-drawer-kicker { grid-column: 1; font: 500 12px/1.2 var(--sans); color: var(--muted); }
 .mk-drawer h3 { grid-column: 1; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3; }
 .mk-drawer-close { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--line); background: none; color: var(--text); cursor: pointer; }
 .mk-drawer-close:hover, .mk-drawer-close:focus-visible { color: var(--cyan); border-color: var(--cyan); outline: none; }

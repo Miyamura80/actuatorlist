@@ -191,7 +191,7 @@ export function CountryPage({ page, menuOpen = false, topology }: {
                     <p className="tool-kicker">Supply chain · as of {COUNTRY_AS_OF}</p>
                     <h1>{title}</h1>
                     <p className="tool-lede">{page.lede}</p>
-                    <a className="cp-cta" href={`/api/v1/countries/${page.code}`}>Get the data</a>
+                    <a className="cp-cta cta-primary" href={`/api/v1/countries/${page.code}`}>Get the data</a>
                 </header>
 
                 <StageStrip page={page} />

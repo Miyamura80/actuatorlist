@@ -3,12 +3,10 @@
 
 .su-maps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .su-maps.both { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.su-map { margin: 0; border: 1px solid var(--line); padding: 12px; min-width: 0; }
+.su-map { margin: 0; min-width: 0; }
 .su-map figcaption {
     margin-bottom: 10px;
-    font: 600 11px/1 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 500 12px/1 var(--sans);
     color: var(--muted);
 }
 .su-map svg { display: block; width: 100%; height: auto; }
@@ -16,9 +14,10 @@
 .su-tile.dim { opacity: 0.35; }
 .su-tile:focus-visible rect { stroke: var(--text); stroke-width: 2; }
 /* Sizes are viewBox units, so they scale with the map. */
-.su-name { font: 700 24px var(--sans); fill: #000; }
-.su-value { font: 500 20px var(--mono); fill: #000; }
-.su-value.big { font-size: 38px; font-weight: 600; }
+.su-name { font: 500 22px var(--sans); letter-spacing: -0.02em; fill: var(--text); }
+.su-value { font: 400 18px var(--mono); fill: var(--text); }
+.su-value.big { font-size: 38px; }
+.su-name.on-light, .su-value.on-light { fill: #000; }
 .su-name.muted, .su-value.muted { fill: var(--muted); }
 
 /* Startup details: one foldable row each, headline figures in the summary. */
@@ -39,22 +38,20 @@
 }
 .su-head {
     min-height: 32px;
-    font: 600 11px/1 var(--mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 500 12px/1 var(--sans);
     color: var(--muted);
     cursor: default;
     border-bottom: 1px solid var(--line);
 }
 .su-row summary::-webkit-details-marker { display: none; }
 .su-row summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
-.su-co { font-weight: 600; }
+.su-co { font-weight: 500; }
 .su-fig { font-family: var(--mono); font-size: 14px; }
 .su-chev { display: block; overflow: visible; color: var(--muted); transition: transform 0.15s; }
 .su-row[open] .su-chev { transform: rotate(180deg); }
 .su-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 10px; }
 .su-flag { margin-left: 8px; font-weight: 400; }
-.su-logo { display: inline-flex; width: 22px; height: 22px; margin-right: 10px; border-radius: 5px; vertical-align: -6px; background: #fff; }
+.su-logo { display: inline-flex; width: 22px; height: 22px; margin-right: 10px; border-radius: 2px; vertical-align: -6px; background: #fff; }
 .su-logo.company-logo-mono { background: var(--panel-2); font-size: 10px; vertical-align: middle; }
 .su-detail {
     display: grid;
@@ -64,7 +61,7 @@
     padding: 4px 12px 16px 32px;
     font-size: 14px;
 }
-.su-detail dt { font: 600 11px/20px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.su-detail dt { font: 500 12px/20px var(--sans); color: var(--muted); }
 .su-detail dd { margin: 0; line-height: 20px; }
 .su-detail a { color: var(--text); }
 .su-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
@@ -84,21 +81,7 @@
 .su-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
 /* Two quiet on/off pills; pressing the lit one returns to per-company colour. */
 .su-pills { display: flex; gap: 6px; margin-left: auto; }
-.su-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: none;
-    color: var(--muted);
-    font: 500 12px var(--sans);
-    cursor: pointer;
-}
-.su-pill:hover { color: var(--text); }
-.su-pill[aria-pressed="true"] { border-color: var(--cyan); color: var(--text); }
-.su-pill:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
 .su-legend li { display: inline-flex; align-items: center; }
 .su-legend .su-swatch { margin-right: 8px; }
 .su-legend-name { margin-right: 8px; font-weight: 600; }
@@ -109,9 +92,9 @@
     .su-pill { min-height: 36px; padding: 0 14px; }
 }
 /* Tile marks sit on a white plate so any logo reads on any fill. */
-.su-tile-logo { border-radius: 6px; background: #fff; border: 0; }
+.su-tile-logo { border-radius: 2px; background: #fff; border: 0; }
 /* Drive-type tags in the expanded row, followed by their source. */
-.su-drive { display: inline-block; margin: 0 6px 4px 0; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font: 500 12px var(--mono); }
+.su-drive { display: inline-block; margin: 0 6px 4px 0; padding: 1px 8px; border: 1px solid var(--line); border-radius: 2px; font: 500 12px var(--mono); }
 .su-drive-src { margin-left: 4px; font-size: 12px; color: var(--muted) !important; }
 /* Reported output, shown only where a figure exists. */
-.su-badge { display: inline-block; margin-left: 10px; padding: 1px 8px; border: 1px solid var(--cyan); border-radius: 999px; font: 500 11px/18px var(--mono); color: var(--cyan); vertical-align: 1px; }
+.su-badge { display: inline-block; margin-left: 10px; padding: 1px 8px; border: 1px solid var(--cyan); border-radius: 2px; font: 500 11px/18px var(--mono); color: var(--cyan); vertical-align: 1px; }

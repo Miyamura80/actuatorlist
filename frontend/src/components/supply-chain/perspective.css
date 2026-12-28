@@ -5,7 +5,7 @@
 /* Unit translation */
 .sc-units { border: 1px solid var(--line); padding: 16px; }
 .sc-units-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.sc-units-label { font: 600 10px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.sc-units-label { font: 500 12px/1.3 var(--sans); color: var(--muted); }
 .sc-units-qty { font-size: 26px; font-weight: 600; }
 .sc-units-rows { display: grid; gap: 12px; padding-top: 14px; }
 .sc-units-row { display: grid; grid-template-columns: 170px minmax(0, 1fr) 180px; align-items: center; gap: 14px; }
@@ -55,8 +55,8 @@
     gap: 6px;
     min-width: 0;
     padding: 0 10px;
-    border: 1px dashed #ff922b;
-    color: #ff922b;
+    border: 1px dashed #d9703f;
+    color: #d9703f;
     font: 12px var(--mono);
     white-space: nowrap;
     overflow: hidden;

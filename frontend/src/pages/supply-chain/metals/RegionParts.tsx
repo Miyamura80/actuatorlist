@@ -38,7 +38,7 @@ export function CompanyName({ id }: { id: string }) {
 }
 
 // Company colours, fixed per company across every region and stage.
-const COMPANY_PALETTE = ["#4dabf7", "#ff922b", "#f783ac", "#ffd43b", "#9775fa", "#38d9a9", "#a9e34b", "#e599f7"];
+const COMPANY_PALETTE = ["#4a9fd8", "#d9703f", "#d17a9c", "#c9a63a", "#8f7fe0", "#3fae94", "#8fb04a", "#b98ad0"];
 const LEADER_IDS = [...new Set(leaderCompanyIds())];
 const COMPANY_KEYS: WaffleKeys = {
     name: (id) => getCompany(id)?.name ?? id,

@@ -6,14 +6,14 @@ import { type LandscapeScope, TECHNOLOGY_LIST, seriesByCountry } from "../../../
 
 // The site's data palette, reordered so neighbouring bands stay apart under
 // colour-vision deficiency (validated: adjacent CVD delta E >= 15).
-export const BAND_COLORS = ["#4dabf7", "#51cf66", "#9775fa", "#ff6b9a", "#ffb547", "#66d9e8", "#ff922b"];
+export const BAND_COLORS = ["#4a9fd8", "#4fa877", "#8f7fe0", "#d9648c", "#c98f2e", "#2fa8a8", "#d9703f"];
 export const OTHER_COLOR = "#5c6366";
 // Bands a stack shows before the rest fold into "Other".
 export const MAX_BANDS = BAND_COLORS.length;
 
 // One fixed colour per technology, in catalogue order, so a technology keeps
 // its colour in every view and whatever the sort.
-const TECH_COLORS = ["#4dabf7", "#ff922b", "#51cf66", "#e599f7", "#ffe066", "#9775fa", "#66d9e8", "#ff6b9a", "#c08552", "#ced4da"];
+const TECH_COLORS = ["#4a9fd8", "#d9703f", "#4fa877", "#b98ad0", "#b5a642", "#8f7fe0", "#2fa8a8", "#d9648c", "#c08552", "#ced4da"];
 export const techColor = (id: string): string => TECH_COLORS[TECHNOLOGY_LIST.findIndex((t) => t.id === id)] ?? OTHER_COLOR;
 
 // The colour a country takes in the scope's stream (grey outside its bands),

@@ -8,7 +8,8 @@ import {
     type GroupPill,
     groupItems,
     PILL_ICONS,
-    paletteAt,
+    groupFill,
+    rankFill,
     type TreemapItem,
 } from "../components/treemap/FundingTreemap";
 import { resolveBrand } from "../../../src/brands";
@@ -39,20 +40,20 @@ const hasLogo = (id: string): boolean => {
 // Canvas per view: one wide map, or two squarer ones side by side.
 const SIZE = { single: { W: 1000, H: 440 }, both: { W: 640, H: 440 } };
 const COMPANY_COLORS: Record<string, string> = Object.fromEntries(
-    STARTUPS.map((s, i) => [s.id, s.id === "atlas-motion" ? "var(--cyan)" : paletteAt(i)]),
+    STARTUPS.map((s, i) => [s.id, rankFill(i)]),
 );
 const SEGMENT_COLORS: Record<StartupSegment, string> = {
-    joint: "#8fb4ff",
-    linear: "#b9f2a1",
-    reducer: "#ffe08a",
-    motor: "var(--cyan)",
-    soft: "#f5a8e0",
+    joint: groupFill(0),
+    linear: groupFill(1),
+    reducer: groupFill(2),
+    motor: groupFill(3),
+    soft: groupFill(4),
 };
 const COUNTRY_COLORS: Record<string, string> = Object.fromEntries(
-    [...new Set(STARTUPS.map((s) => s.country))].map((c, i) => [c, paletteAt(i)]),
+    [...new Set(STARTUPS.map((s) => s.country))].map((c, i) => [c, groupFill(i)]),
 );
 
-// How tiles are coloured and clustered: one colour per company, or nested
+// How tiles are coloured and clustered: ranked by raise, or nested
 // treemaps per segment or per country.
 type Group = "company" | "segment" | "country";
 // "company" is the resting state, so only the two groupings get a pill.
@@ -71,8 +72,8 @@ function groupKey(s: Startup, group: Group): string {
 
 function groupColor(key: string, group: Group): string {
     if (group === "segment") return SEGMENT_COLORS[key as StartupSegment];
-    if (group === "country") return COUNTRY_COLORS[key] ?? paletteAt(0);
-    return COMPANY_COLORS[key] ?? paletteAt(0);
+    if (group === "country") return COUNTRY_COLORS[key] ?? groupFill(7);
+    return COMPANY_COLORS[key] ?? rankFill(9);
 }
 
 function groupLabel(key: string, group: Group): string {
@@ -180,7 +181,7 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                         >
                             <summary>
                                 <span className="su-co">
-                                    <i className="su-swatch" style={{ background: groupColor(groupKey(s, group), group) }} />
+                                    {group !== "company" ? <i className="su-swatch" style={{ background: groupColor(groupKey(s, group), group) }} /> : null}
                                     <CompanyLogo name={s.id} size={22} className="su-logo" />
                                     {s.name}
                                     <span className="su-flag" role="img" aria-label={countryLabel(s.country)} title={countryLabel(s.country)}>
