@@ -50,7 +50,7 @@ function Tile({ row, on, onPick }: { row: MomentumRow; on: boolean; onPick: () =
     const end = PATENT_YEARS.length - 1;
     const lateFrom = PATENT_YEARS.indexOf(MOMENTUM_LATE[0]);
     return <li>
-        <button type="button" className={`pt-tile${on ? " is-on" : ""}`} aria-pressed={on} onClick={onPick}
+        <button type="button" className={`pt-tile${on ? " is-on" : ""}`} aria-pressed={on} onClick={onPick} style={{ "--tc": techColor(row.id) } as React.CSSProperties}
             aria-label={`${row.label}: ${row.early} families ${span(MOMENTUM_EARLY)}, ${row.late} in ${span(MOMENTUM_LATE)}, ${changeText(row.change)}`}>
             <span className="pt-tile-head"><b>{row.label}</b><em className={tone(row.change)}>{changeText(row.change)}</em></span>
             <svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">

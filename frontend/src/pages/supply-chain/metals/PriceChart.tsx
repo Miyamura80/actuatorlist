@@ -22,13 +22,13 @@ import { FootnoteRef, SourcedValue } from "../../../components/supply-chain/Sour
 type Group = PriceSeries["element"];
 
 const PRICE_GROUPS: { id: Group; label: string; color: string }[] = [
-    { id: "nd", label: "Nd", color: "#4a9fd8" },
+    { id: "nd", label: "Nd", color: "#4dabf7" },
     { id: "ndpr", label: "NdPr", color: "#99e9f2" },
-    { id: "pr", label: "Pr", color: "#8fb04a" },
-    { id: "dy", label: "Dy", color: "#d9703f" },
-    { id: "tb", label: "Tb", color: "#d17a9c" },
-    { id: "sm", label: "Sm", color: "#c9a63a" },
-    { id: "co", label: "Co", color: "#8f7fe0" },
+    { id: "pr", label: "Pr", color: "#a9e34b" },
+    { id: "dy", label: "Dy", color: "#ff922b" },
+    { id: "tb", label: "Tb", color: "#f783ac" },
+    { id: "sm", label: "Sm", color: "#ffd43b" },
+    { id: "co", label: "Co", color: "#9775fa" },
 ];
 const DEFAULT_GROUPS: Group[] = ["nd", "dy", "tb"];
 

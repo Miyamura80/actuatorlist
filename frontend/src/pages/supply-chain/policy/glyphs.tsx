@@ -10,9 +10,9 @@ import { ObjectTile } from "../../../components/glyphs/ObjectTile";
 // neither type nor status relies on colour alone.
 
 export const TYPE_COLOR: Record<MeasureType, string> = {
-    "export-control": "#d9703f",
-    tariff: "#c9a63a",
-    subsidy: "#4a9fd8",
+    "export-control": "#ff922b",
+    tariff: "#ffd43b",
+    subsidy: "#4dabf7",
     standard: "#b197fc",
 };
 

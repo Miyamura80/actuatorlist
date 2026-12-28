@@ -31,7 +31,7 @@ export function Contributors({ menuOpen = false }: { menuOpen?: boolean }) {
                 <PeopleGrid label="Contributors" people={CONTRIBUTORS.filter((p) => p.contributor === "member")} />
 
                 <div className="ctb-foot">
-                    <a className="cta-primary" href={REPO_URL} target="_blank" rel="noopener">
+                    <a className="req-cta" href={REPO_URL} target="_blank" rel="noopener">
                         <GitHubMark />
                         Contribute on GitHub
                     </a>

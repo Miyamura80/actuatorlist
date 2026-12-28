@@ -15,7 +15,7 @@ function fitText(t: ClassTrend): string {
 }
 
 // $/N·m over time, one colour per class; thin lines join one actuator's
-// prices and the bold line is the class's within-actuator fit.
+// prices and the dashed line is the class's within-actuator fit.
 export function TrendView() {
     const every = classTrends();
     // Classes without a fit have no trend to show; their points stay in the table.
@@ -71,18 +71,28 @@ export function TrendView() {
                         const byId = new Map<string, typeof t.points>();
                         for (const p of t.points) byId.set(p.point.actuatorId, [...(byId.get(p.point.actuatorId) ?? []), p]);
                         return (
-                            <g key={t.category} className={`tr-series${dim ? " is-dim" : ""}${focus === t.category ? " is-picked" : ""}`} style={{ color: colorAt(i) }}>
-                                <g className="pr-raw">
+                            <g key={t.category} className={`tr-series${dim ? " is-dim" : ""}`} style={{ color: colorAt(i) }}>
                                 {[...byId.entries()].map(([id, ps]) =>
                                     ps.length > 1 ? (
                                         <polyline
                                             key={id}
                                             fill="none"
                                             stroke="currentColor"
-                                                                                        strokeWidth={1}
+                                            strokeOpacity={0.45}
+                                            strokeWidth={1}
                                             points={ps.map((p) => `${f.x(p.year)},${f.y.at(p.usdPerNm)}`).join(" ")}
                                         />
                                     ) : null,
+                                )}
+                                {t.fit && (
+                                    <line
+                                        className="pr-fit-line"
+                                        x1={f.x(t.fit.line[0][0])}
+                                        y1={f.y.at(t.fit.line[0][1])}
+                                        x2={f.x(t.fit.line[1][0])}
+                                        y2={f.y.at(t.fit.line[1][1])}
+                                        stroke="currentColor"
+                                    />
                                 )}
                                 {t.points.map((p) => (
                                     <circle
@@ -95,17 +105,6 @@ export function TrendView() {
                                         <title>{`${getActuator(p.point.actuatorId)?.name ?? p.point.actuatorId}, ${p.point.date}: $${formatValue(p.usdPerNm)}/N·m (${p.point.method})`}</title>
                                     </circle>
                                 ))}
-                                </g>
-                                {t.fit && (
-                                    <line
-                                        className="pr-fit-line"
-                                        x1={f.x(t.fit.line[0][0])}
-                                        y1={f.y.at(t.fit.line[0][1])}
-                                        x2={f.x(t.fit.line[1][0])}
-                                        y2={f.y.at(t.fit.line[1][1])}
-                                        stroke="currentColor"
-                                    />
-                                )}
                             </g>
                         );
                     })}

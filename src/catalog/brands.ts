@@ -1,5 +1,5 @@
-// Provider (brand) identity: canonical names, and the color of a brand's
-// monogram tile. Charts do not encode the maker in color (BRAND.md).
+// Provider (brand) identity for chart colors, Artificial-Analysis style.
+// Colors live only on data marks; the UI chrome stays cyan/grey.
 
 const CANON: [string, string][] = [
     ["cubemars", "CubeMars"],
@@ -42,24 +42,44 @@ export function canonicalBrand(brand: string): string {
 
 export const OTHER_COLOR = "#8b95a1";
 
-// Distinct mid-tone colors for the brands that appear more than once.
+// Distinct, bright-on-black colors for the brands that appear more than once.
 export const BRAND_COLORS: Record<string, string> = {
-    Robotis: "#4a9fd8",
-    CubeMars: "#d9703f",
-    MyActuator: "#8f7fe0",
-    RobStride: "#4fa877",
-    Steadywin: "#c9a63a",
-    Feetech: "#d46a63",
-    "Harmonic Drive": "#3aa5bd",
-    mjbots: "#d17a9c",
-    ODrive: "#8fb04a",
-    Leaderdrive: "#3fae94",
-    Unitree: "#b98ad0",
-    Waveshare: "#6fa6cf",
-    DAMIAO: "#d08a45",
-    Nidec: "#cf8580",
+    Robotis: "#4dabf7",
+    CubeMars: "#ff922b",
+    MyActuator: "#9775fa",
+    RobStride: "#51cf66",
+    Steadywin: "#ffd43b",
+    Feetech: "#ff6b6b",
+    "Harmonic Drive": "#22d3ee",
+    mjbots: "#f783ac",
+    ODrive: "#a9e34b",
+    Leaderdrive: "#38d9a9",
+    Unitree: "#e599f7",
+    Waveshare: "#74c0fc",
+    DAMIAO: "#ffa94d",
+    Nidec: "#ff8787",
 };
 
 export function colorForBrand(brand: string): string {
     return BRAND_COLORS[canonicalBrand(brand)] ?? OTHER_COLOR;
+}
+
+export interface LegendEntry {
+    name: string;
+    color: string;
+}
+
+// Legend for a set of actuators: the colored brands that appear, in a stable
+// order, plus an "Other" swatch when any long-tail brand is present.
+export function legendFor(brands: string[]): LegendEntry[] {
+    const present = new Set(brands.map(canonicalBrand));
+    const entries: LegendEntry[] = [];
+    for (const name of Object.keys(BRAND_COLORS)) {
+        if (present.has(name))
+            entries.push({ name, color: BRAND_COLORS[name] ?? OTHER_COLOR });
+    }
+    if ([...present].some((b) => !(b in BRAND_COLORS))) {
+        entries.push({ name: "Other", color: OTHER_COLOR });
+    }
+    return entries;
 }

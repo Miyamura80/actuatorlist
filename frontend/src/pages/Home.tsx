@@ -4,6 +4,8 @@ import { useMemo } from "react";
 import { ACTUATORS } from "../lib/data";
 import { num } from "../lib/format";
 import { Link } from "../lib/router";
+import { BrandMark } from "../components/BrandMark";
+import { BrandGlyph } from "../components/BrandGlyph";
 import { RobotArt } from "../components/RobotArt";
 import type { RobotKind } from "../components/RobotArt";
 import { RobotShowcase } from "../components/RobotShowcase";
@@ -12,7 +14,9 @@ interface Cat {
     key: RobotKind;
     label: string;
     useCase: string;
+    hue: number;
     blurb: string;
+    feature?: boolean;
 }
 
 const CATS: Cat[] = [
@@ -20,18 +24,22 @@ const CATS: Cat[] = [
         key: "robot_arm",
         label: "Robot arms",
         useCase: "robot_arm",
+        hue: 210,
         blurb: "Precision joints for cobots, manipulators and pick-and-place cells.",
+        feature: true,
     },
     {
         key: "humanoid",
         label: "Humanoids",
         useCase: "humanoid_joint",
+        hue: 262,
         blurb: "Hip, knee and shoulder joints for bipedal robots.",
     },
     {
         key: "quadruped",
         label: "Quadrupeds",
         useCase: "quadruped_leg",
+        hue: 152,
         blurb: "High-torque proprioceptive legs for legged robots.",
     },
 ];
@@ -49,16 +57,24 @@ export function Home({ menuOpen = false }: { menuOpen?: boolean }) {
             <PublicHeader path="/robots" initialOpen={menuOpen} />
 
             <section className="home-hero">
+                <BrandMark size={54} className="hero-mark" />
                 <h1>
-                    Robots, by what
+                    Independent analysis
                     <br />
-                    moves them
+                    of actuators
                 </h1>
-                <p className="home-hero-sub">Pick a robot type and see the joints that fit it.</p>
+                <p className="home-hero-sub">
+                    Compare rotary actuators for robot builders. Pick a robot type to
+                    jump straight to the joints that fit, or browse the full ranked
+                    dataset.
+                </p>
             </section>
 
             <section className="home-cats">
-                <h2 className="sr-only">Browse by robot type</h2>
+                <h2 className="block-title">
+                    <BrandGlyph className="block-tag" />
+                    Browse by robot type
+                </h2>
                 <div className="cat-bento">
                     {CATS.map((cat) => (
                         <CatCard
@@ -85,18 +101,20 @@ function CatCard({ cat, count }: { cat: Cat; count: number }) {
     return (
         <Link
             to={`/actuators?view=list&use=${cat.useCase}`}
-            className="cat-card"
+            className={`cat-card${cat.feature ? " cat-card-lg" : ""}`}
             aria-label={`${cat.label}: ${count} actuators`}
         >
             <div className="cat-thumb">
-                <RobotArt kind={cat.key} framing="plain" />
+                <RobotArt kind={cat.key} framing={cat.feature ? "card-lg" : "card"} />
+                <span className="cat-scrim" />
             </div>
-            <div className="cat-meta">
+            <div className="cat-meta" style={{ ["--hue" as string]: String(cat.hue) }}>
                 <div className="cat-meta-top">
                     <h3 className="cat-name">{cat.label}</h3>
                     <span className="cat-count">{num(count)}</span>
                 </div>
                 <p className="cat-blurb">{cat.blurb}</p>
+                <span className="cat-go">Explore {cat.label.toLowerCase()} →</span>
             </div>
         </Link>
     );

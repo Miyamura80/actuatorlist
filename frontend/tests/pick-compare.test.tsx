@@ -60,8 +60,10 @@ test("gallery restores silently, caps at four, preserves other query state and f
         expect(events[1]).toEqual({ action: "update", productIds: [] });
     } finally { window.removeEventListener("actuatorlist:compare", listener); }
 });
-test("the compare tray is sticky", () => {
+test("pick wrapper owns the grid spans and tray is sticky", () => {
     const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
+    expect(css).toContain('.bento-pick[data-size="lg"]');
+    expect(css).toContain('.bento-pick[data-size="wide"]');
     expect(css).toContain('.pick-tray');
     expect(css).toContain('position: sticky');
     expect(css.includes('.compare-products { display: grid;')).toBe(true);

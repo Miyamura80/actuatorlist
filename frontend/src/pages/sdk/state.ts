@@ -41,6 +41,6 @@ export function writeState(preset: SdkPreset, focus: Focus): void {
 }
 
 // Compare slots: fixed colours so a brand keeps its colour across charts.
-export const SLOT_COLORS = ["#c3fffd", "#d9703f", "#b197fc", "#69db7c"] as const;
+export const SLOT_COLORS = ["#c3fffd", "#ff922b", "#b197fc", "#69db7c"] as const;
 
 export const scoreText = (n: number | undefined) => (n === undefined ? "n/a" : String(Math.round(n)));

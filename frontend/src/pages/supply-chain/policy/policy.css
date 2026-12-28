@@ -49,7 +49,7 @@
 .pl-more .fold-body { padding-top: 8px; }
 .pl-latest .topn-more { justify-self: start; margin-top: 8px; }
 .pl-select { display: inline-flex; align-items: center; border: 1px solid var(--line-strong); }
-.pl-select span { padding: 0 10px; font: 500 12px var(--sans); color: var(--muted); }
+.pl-select span { padding: 0 10px; font: 600 10px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .pl-select select {
     min-height: 34px;
     padding: 0 10px;
@@ -158,10 +158,10 @@
 .pl-close:focus-visible { outline: 2px solid var(--cyan); }
 .pl-card-summary { max-width: 70ch; margin: 14px 0 0; font-size: 15px; line-height: 1.55; }
 .pl-card-facts, .pl-card-more { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 16px 0 0; }
-.pl-card-facts dt, .pl-card-more dt { font: 500 12px/1.4 var(--sans); color: var(--muted); }
+.pl-card-facts dt, .pl-card-more dt { font: 600 10px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .pl-card-facts dd, .pl-card-more dd { margin: 2px 0 0; font-size: 14px; }
 .pl-status-in-force { color: var(--green); }
-.pl-status-suspended { color: #c9a63a; }
+.pl-status-suspended { color: #ffd43b; }
 .pl-status-expired { color: var(--muted); }
 .pl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; }
 .pl-chips li { padding: 3px 8px; border: 1px solid var(--line-strong); font: 11px var(--mono); color: var(--muted); }
@@ -175,7 +175,7 @@
 
 /* Latest changes and list */
 .pl-sec { padding-top: 32px; }
-.pl-sec > h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font: 500 12px/1 var(--sans); color: var(--muted); }
+.pl-sec > h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font: 600 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .pl-feed { display: inline-grid; place-items: center; width: 28px; height: 28px; color: var(--muted); }
 .pl-feed:hover { color: var(--cyan); }
 .pl-latest { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
@@ -188,7 +188,7 @@
 .pl-list { margin-top: 28px; }
 .pl-list summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; color: var(--muted); font: 12px var(--mono); }
 .pl-list table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.pl-list th { padding: 6px 8px; border-bottom: 1px solid var(--line-strong); text-align: left; font: 500 12px var(--sans); color: var(--muted); }
+.pl-list th { padding: 6px 8px; border-bottom: 1px solid var(--line-strong); text-align: left; font: 600 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .pl-list td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .pl-list td .pl-glyph { margin-right: 8px; vertical-align: -2px; }
 .pl-list td:first-child { white-space: nowrap; color: var(--muted); }

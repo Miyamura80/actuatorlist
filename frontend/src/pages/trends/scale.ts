@@ -5,8 +5,8 @@ export interface Scale {
     ticks: number[];
 }
 
-// Series colours: the site's mid-tone data palette.
-export const SERIES_COLORS = ["#4a9fd8", "#4fa877", "#c98f2e", "#8f7fe0", "#d9648c", "#2fa8a8", "#d9703f", "#b5a642"];
+// Series colours: the site's bright-on-black data palette.
+export const SERIES_COLORS = ["#4dabf7", "#51cf66", "#ffb547", "#9775fa", "#ff6b9a", "#66d9e8", "#ff922b", "#ffe066"];
 
 export function colorAt(i: number): string {
     return SERIES_COLORS[i % SERIES_COLORS.length] as string;

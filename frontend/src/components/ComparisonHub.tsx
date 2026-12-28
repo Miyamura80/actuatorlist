@@ -48,7 +48,7 @@ export function ComparisonHub({ records = ACTUATORS }: { records?: typeof ACTUAT
                 const a = records.find(a => a.id === id);
                 if (!a) return null;
                 return <a href={`/actuators/${id}`} key={id}>
-                    <div className="compare-photo">{a.image_url ? <img src={a.image_url} alt={comparisonPhotoAlt(a)} width={320} height={320} loading="lazy" /> : <ActuatorThumb actuator={a} />}</div>
+                    {a.image_url ? <img src={a.image_url} alt={comparisonPhotoAlt(a)} width={320} height={320} loading="lazy" /> : <ActuatorThumb actuator={a} />}
                     <span>{a.name}</span>
                 </a>;
             })}</div>

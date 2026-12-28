@@ -38,7 +38,9 @@
     align-items: baseline;
     padding: 2px 4px;
     background: rgba(0, 0, 0, 0.72);
-    font: 500 12px/1.2 var(--sans);
+    font: 500 11px/1.2 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     white-space: nowrap;
     color: var(--muted);
 }
@@ -92,7 +94,9 @@
 .x3-chip[aria-pressed="true"] { border-color: var(--cyan); color: var(--black); background: var(--cyan); }
 .x3-readout {
     min-height: 1em;
-    font: 500 12px/1.2 var(--sans);
+    font: 600 11px/1.2 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--text);
 }
 .x3-readout:empty { display: none; }
@@ -116,7 +120,9 @@
 .x3-steps li {
     position: relative;
     padding: 8px 12px;
-    font: 500 12px/1 var(--sans);
+    font: 600 10px/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--muted);
     counter-increment: x3-step;
 }

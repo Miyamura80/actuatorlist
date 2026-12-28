@@ -9,6 +9,7 @@ interface GalleryActuator {
     image_url?: string | null;
 }
 
+export type GallerySize = "lg" | "wide" | "sm";
 export type GalleryGrouping = "type" | "application";
 
 interface GroupDef {
@@ -136,7 +137,7 @@ export interface GallerySection<T> {
     key: string;
     label: string;
     blurb: string;
-    cards: { a: T }[];
+    cards: { a: T; size: GallerySize }[];
 }
 
 // Strongest torque density first; parts without a figure keep catalog order last.
@@ -161,9 +162,13 @@ export function galleryGroups<T extends GalleryActuator>(
     return defs
         .map((def) => ({
             ...def,
-            cards: byDensity(actuators.filter((a) => member(a, def.key))).map((a) => ({
-                a,
-            })),
+            // The section leader gets a double-width tile; the rest are uniform.
+            cards: byDensity(actuators.filter((a) => member(a, def.key))).map(
+                (a, i): { a: T; size: GallerySize } => ({
+                    a,
+                    size: i === 0 ? "wide" : "sm",
+                }),
+            ),
         }))
         .filter((s) => s.cards.length > 0);
 }

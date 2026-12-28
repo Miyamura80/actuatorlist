@@ -223,7 +223,7 @@ export function People({ menuOpen = false }: { menuOpen?: boolean }) {
                     <p>{EXCLUSIONS} Photos appear only with a clear licence; everyone else gets initials.</p>
                 </details>
                 <div className="ctb-foot">
-                    <a className="cta-primary" href="/contact">Suggest someone</a>
+                    <a className="req-cta" href="/contact">Suggest someone</a>
                     <p>Listed and want a change? <a href="/contact">Contact</a> · <a href={`${PEOPLE_PATH}.md`}>Markdown</a> · <a href="/api/v1/people">JSON</a></p>
                 </div>
             </section>

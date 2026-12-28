@@ -4,16 +4,30 @@
 
 .pp-page {
     --pp-research: var(--cyan);
-    --pp-industry: #4fa877;
-    --pp-magnets: #c98f2e;
-    --pp-policy: #8f7fe0;
+    --pp-industry: var(--green);
+    --pp-magnets: #ffb547;
+    --pp-policy: #c9b3ff;
     --pp-panel-w: 340px;
 }
 .pp-lede { margin: 8px 0 0; color: var(--muted); font: 12px/1.4 var(--mono); }
 
 .pp-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 12px; }
-
+.pp-filter button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--muted);
+    font: 500 12px/1 var(--mono);
+    cursor: pointer;
+}
 .pp-filter button span { color: var(--line-strong); font-variant-numeric: tabular-nums; }
+.pp-filter button[aria-pressed="true"] { border-color: var(--cyan); color: var(--text); }
+.pp-filter button[aria-pressed="true"] span { color: var(--cyan-dim); }
+.pp-filter button:focus-visible { outline: 1px solid var(--cyan); outline-offset: 1px; }
 
 .pp-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .pp-dot.pp-research { background: var(--pp-research); }
@@ -22,7 +36,7 @@
 .pp-dot.pp-policy { background: var(--pp-policy); }
 
 /* Network */
-.pp-net { margin: 0; }
+.pp-net { margin: 0; border: 1px solid var(--line); background: var(--panel); }
 /* The plot alone is the tooltip's positioning box, so the caption below
    does not skew its percentage offsets. */
 .pp-net-plot { position: relative; }
@@ -32,7 +46,8 @@
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px 16px;
-    padding: 12px 0 0;
+    padding: 10px 12px;
+    border-top: 1px solid var(--line);
     color: var(--muted);
     font: 12px/1 var(--mono);
 }
@@ -176,13 +191,13 @@
 .pp-panel .pc::after { display: none; }
 .pp-panel .pc-face img { filter: none; }
 .pp-panel .pc-name { font-size: 18px; }
-.pp-panel h4 { margin: 8px 0 0; color: var(--muted); font: 500 12px/1 var(--sans); }
+.pp-panel h4 { margin: 8px 0 0; color: var(--muted); font: 600 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
 .pp-role { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .pp-why { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
 .pp-folds { display: grid; align-self: stretch; border-bottom: 1px solid var(--line); }
 .pp-folds .fold { margin: 0; }
 .pp-folds .fold-summary { padding: 8px 0; }
-.pp-folds .fold-title { font: 500 12px/1.2 var(--sans); color: var(--muted); }
+.pp-folds .fold-title { font: 600 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .pp-folds .fold-body { padding: 0 0 8px; }
 .pp-works { margin: 0; padding-left: 16px; font-size: 14px; }
 .pp-works li { margin: 4px 0; }
@@ -212,7 +227,7 @@
 .pp-chip:focus-visible { border-color: var(--cyan); text-decoration: none; outline: none; }
 
 @media (min-width: 861px) {
-    .pp-page.has-panel .tool-main { padding-right: calc(var(--pp-panel-w) + 24px); max-width: calc(var(--page) + var(--pp-panel-w)); }
+    .pp-page.has-panel .tool-main { padding-right: calc(var(--pp-panel-w) + 24px); max-width: calc(1120px + var(--pp-panel-w)); }
 }
 
 @media (max-width: 860px) {

@@ -25,16 +25,16 @@ export const ACTUATOR_TYPE_LABEL: Record<ActuatorType, string> = {
     other: "Undisclosed",
 };
 
-// Data colors (one per type), mid-tone on black; "other" stays neutral grey.
+// Data colors (one per type), bright on black; "other" stays neutral grey.
 export const ACTUATOR_TYPE_COLOR: Record<ActuatorType, string> = {
-    qdd: "#4fa877",
-    planetary: "#4a9fd8",
-    harmonic: "#8f7fe0",
-    cycloidal: "#c98f2e",
-    "linear-roller-screw": "#d9648c",
-    "linear-ball-screw": "#d9703f",
-    hydraulic: "#b5a642",
-    tendon: "#2fa8a8",
+    qdd: "#51cf66",
+    planetary: "#4dabf7",
+    harmonic: "#9775fa",
+    cycloidal: "#ffb547",
+    "linear-roller-screw": "#ff6b9a",
+    "linear-ball-screw": "#ff922b",
+    hydraulic: "#ffe066",
+    tendon: "#66d9e8",
     other: "#5b6466",
 };
 

@@ -200,7 +200,7 @@ export function Benchmarks({ menuOpen = false }: { menuOpen?: boolean }) {
                 <p className="tool-kicker">Measured · as of {BENCHMARKS_AS_OF}</p>
                 <h1>{TITLE}</h1>
                 <p className="tool-lede">What actuators do on a dyno, next to what the datasheet claims.</p>
-                <a className="bm-cta cta-primary" href={SUBMIT_URL}>Submit a run</a>
+                <a className="bm-cta" href={SUBMIT_URL}>Submit a run</a>
                 <div className="bm-stats">
                     <div><b>{BENCHMARK_RUNS.length}</b><span>runs</span></div>
                     <div><b>{benchmarkedIds().length}</b><span>actuators</span></div>

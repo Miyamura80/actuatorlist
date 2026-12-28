@@ -3,6 +3,7 @@ import type { Robot, RobotKind } from "../types";
 import { ROBOTS, ROBOT_CREDIT, ROBOT_MOTORS, liftRatio, motorCount, runtimeHours } from "../lib/robots";
 import { hours, num, price } from "../lib/format";
 import { navigate, useLocationKey } from "../lib/router";
+import { BrandGlyph } from "./BrandGlyph";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { RobotArt } from "./RobotArt";
 import { CompanyLogo } from "./CompanyLogo";
@@ -98,6 +99,7 @@ function RobotThumb({ robot }: { robot: Robot }) {
             ) : (
                 <RobotArt kind={robot.kind} framing="plain" />
             )}
+            {robot.dof != null && <span className="robot-dof">{robot.dof}-DOF</span>}
         </div>
     );
 }
@@ -106,13 +108,6 @@ function RobotCard({ robot, active }: { robot: Robot; active: boolean }) {
     const joints = robot.joints.map((j) => ({ ...j, motor: j.motor ? ROBOT_MOTORS[j.motor] : undefined }));
     const total = motorCount(robot);
     const lift = liftRatio(robot);
-    const [open, setOpen] = useState(active);
-    const [wasActive, setWasActive] = useState(active);
-    // A jump to this card opens it: the reader came for the details.
-    if (active !== wasActive) {
-        setWasActive(active);
-        if (active) setOpen(true);
-    }
     return (
         <article id={`robot-${robot.id}`} className="robot-card" data-active={active}>
             <RobotThumb robot={robot} />
@@ -132,16 +127,7 @@ function RobotCard({ robot, active }: { robot: Robot; active: boolean }) {
                     <CompanyLogo name={robot.brand} size={20} />
                     <CountryFlag country={robot.country} />
                     {robot.brand}
-                    {robot.dof != null && <span className="robot-dof">{robot.dof}-DOF</span>}
                 </p>
-                <details className="robot-more" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
-                <summary>
-                    {total > 0 ? `${total} actuators` : "Details"}
-                    <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-                        <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                    </svg>
-                </summary>
-                <div className="robot-more-body">
                 <p className="robot-summary">{robot.summary}</p>
 
                 <dl className="robot-stats">
@@ -240,8 +226,6 @@ function RobotCard({ robot, active }: { robot: Robot; active: boolean }) {
                         Product page →
                     </a>
                 )}
-                </div>
-                </details>
             </div>
         </article>
     );
@@ -330,9 +314,13 @@ export function RobotShowcase() {
     return (
         <section className="home-robots">
             <h2 className="block-title">
+                <BrandGlyph className="block-tag" />
                 Robots, down to their actuators
             </h2>
-            <p className="block-sub">Every joint links to the actuator that drives it.</p>
+            <p className="block-sub">
+                Real robots mapped to the parts that move them. Every joint links to
+                the actuator that drives it.
+            </p>
 
             <KindFilter kind={kind} />
 

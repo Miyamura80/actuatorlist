@@ -17,7 +17,9 @@ shadows. The object itself is the logo.
 
 - Keep the geometry concentric and centered; the rotation arc reads top-right.
 - The keyed shaft is the only solid cyan fill; everything else is stroked.
-- It appears in the site header. Do not repeat it beside headings.
+- It appears in the hero and the sidebar brand lockup. A compact version of the
+  same actuator (`frontend/src/components/BrandGlyph.tsx`) tags each section and
+  highlight-card heading, stripped down to stay legible at ~15px.
 - Implemented as `frontend/src/components/BrandMark.tsx`; the tab favicon is the
   same actuator on a black tile at `frontend/public/favicon.svg`.
 
@@ -36,10 +38,7 @@ if cyan starts to take over a view, pull it back.
 Surface and line tokens (as used in `frontend/src/index.css`):
 
 - Panels: `#0a0a0a`, `#121212`
-- Lines: `#1c1f1f`, `#343a3a`
-- Ink: `#4c5557` (an unlit data mark)
-- Pressed control: `#1b2020`
-- Plate: `#e6eaea` (behind product photos, which multiply into it)
+- Lines: `#242424`, `#383838`
 - Accent tint: `#7de6e2` (dimmer cyan for large fills)
 
 Status colors, used only for state, never as an accent:
@@ -53,41 +52,27 @@ Status colors, used only for state, never as an accent:
   humanist display faces.
 - **JetBrains Mono** for numbers, telemetry-style labels, axis ticks, and IDs.
   Use tabular figures wherever digits line up in a column.
-- White on black for primary text; Graphene Grey for secondary.
-- One headline voice: Inter 500, tracked to -0.045em on page titles and -0.03em
-  on section titles. Hierarchy comes from size, not from extra weight.
-- Small labels are sentence-case Inter. No uppercase micro labels.
+- White on black for primary text; Graphene Grey for secondary. Tight to normal
+  tracking; light letter-spacing only on small uppercase labels.
 
 ## Layout
 
-- One page column, 1240px, shared by header, content and footer.
-- Separate with space first, then a single hairline. Do not box a chart, a
-  section or a stat.
+- Grid first. Align every element to it; let negative space do work.
 - Square corners on containers and the mark. Inputs and buttons may use a 2px
   radius at most.
 - No gradients, glows, soft shadows, or glassmorphism. Flat fills and crisp thin
   strokes only.
-- One `.cta-primary` per view: a square cyan block. Every filter, tab and toggle
-  is the same quiet control (`frontend/src/controls.css`): words at rest, a flat
-  plate when pressed.
+- Prefer many small repeated units over one large hero element.
 
 ## Data visualization
 
-**Only the shaft is lit.** The mark has one solid cyan part in a drawing made of
-strokes, and charts work the same way: the field is ink, and the one thing the
-chart is about is Core Cyan.
+The UI chrome stays cyan and grey. Color on a chart carries meaning:
 
-- Ranked bars light the leader; scatters light the Pareto frontier; the treemap
-  lights the largest raise and steps the rest down a teal ramp.
-- Hover, focus or a pick moves the light. Choosing a maker lights that maker's
-  points and dims the frontier.
-- **Hue is for categories the reader must tell apart**, such as stacked countries
-  or overlaid trend lines. Those series take the mid-tone data palette
-  (`frontend/src/pages/patents/palette.ts`), in its fixed order, with a legend.
-  Never color by maker or drive type as decoration.
-- Rank with horizontal bars so names read straight. A log scale marks a position
-  with a dot, because a bar length would misstate the ratio.
-- Grids are solid hairlines, horizontal only where possible, with round ticks.
+- **Provider color**, Artificial-Analysis style: each maker that appears more
+  than once gets a distinct, bright-on-black color; the long tail is a single
+  grey "Other". The palette lives in `frontend/src/lib/brands.ts`.
+- Bars, scatter points, and the row dot in the table all encode the provider.
+- Pareto-frontier points keep their provider color and gain a white ring.
 - Green marks verified data; amber/red marks unverified.
 
 Keep one scale per chart, label the values a chart actually reaches, and take

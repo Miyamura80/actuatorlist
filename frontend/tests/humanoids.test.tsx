@@ -42,7 +42,7 @@ test("estimated types draw as rings, reported as filled dots", () => {
     setURL("/humanoids?robot=kscale-kbot");
     const kbot = render(<Humanoids />);
     const hip = kbot.container.querySelector('.hm-node[data-joint="r-hip-pitch"] .hm-dot');
-    expect(hip?.getAttribute("fill")).toBe("#4fa877");
+    expect(hip?.getAttribute("fill")).toBe("#51cf66");
 });
 
 test("compare mode puts two silhouettes and two panels side by side", () => {

@@ -1,4 +1,4 @@
-import type { Robot, RobotCredit, RobotData, RobotMotor } from "../types";
+import type { Robot, RobotCredit, RobotData, RobotKind, RobotMotor } from "../types";
 import raw from "../data/robots.json";
 
 const data = raw as unknown as RobotData;
@@ -35,6 +35,13 @@ export function robotsUsingActuator(actuatorId: string, robots: Robot[] = ROBOTS
 export function motorCount(robot: Robot): number {
     return robot.joints.reduce((n, j) => n + j.count, 0);
 }
+
+// Chart colour per robot type; same hues as the robot-type cards on the home page.
+export const KIND_COLOR: Record<RobotKind, string> = {
+    humanoid: "hsl(262 60% 66%)",
+    robot_arm: "hsl(210 70% 62%)",
+    quadruped: "hsl(152 55% 52%)",
+};
 
 // Runtime per charge for battery robots, or null for mains power and for
 // unpublished figures. Every chart and card reads runtime through this.
