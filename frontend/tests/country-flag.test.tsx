@@ -41,6 +41,13 @@ describe("CompanyLogo", () => {
         expect(mono?.getAttribute("aria-hidden")).toBe("true");
     });
 
+    test("a wordmark draws the company's initials until the tile is big enough to read it", () => {
+        const small = renderToString(<CompanyLogo name="DAMIAO (DMBots)" size={36} />);
+        expect(small).toContain(">DM<");
+        expect(small).not.toContain("<img");
+        expect(renderToString(<CompanyLogo name="DAMIAO (DMBots)" size={64} />)).toContain('src="/logos/brands/damiao.png"');
+    });
+
     test("a self-hosted logo wins, with explicit size and lazy loading", () => {
         // Prerendered markup, as the gallery build emits it.
         const html = renderToString(<CompanyLogo name="westmag" size={22} standalone />);
