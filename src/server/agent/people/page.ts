@@ -8,6 +8,7 @@ import {
     PEOPLE_AS_OF,
     PEOPLE_DOMAINS,
     PEOPLE_PATH,
+    PHOTO_NOTE,
     orgOf,
 } from "@/people";
 import { affiliations, crossLinks, orgHubs } from "@/people/views";
@@ -104,7 +105,7 @@ A person is listed when at least one of these holds, with a public source:
 
 ${criteria}
 
-${EXCLUSIONS} To suggest someone, or to change or remove an entry, use the ${mdLink("contact page", absoluteUrl("/contact"))}. Headshots are shown only with a clear licence; everyone else gets initials.
+${EXCLUSIONS} To suggest someone, or to change or remove an entry, use the ${mdLink("contact page", absoluteUrl("/contact"))}. ${PHOTO_NOTE}
 
 ${fn.section()}`;
 }

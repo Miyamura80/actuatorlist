@@ -13,9 +13,11 @@
 // src/people/assets.json. --source-url records where the image came from when
 // the bytes are read from a local copy.
 //
-// Only use images the person consented to or the organisation publishes for
-// identification. For a LinkedIn photo, download it first and pass the profile
-// URL as --source-url: the media.licdn.com link is signed and expires.
+// Use images the person consented to, the organisation publishes for
+// identification, or (--licence x-profile, --source-url https://x.com/<handle>)
+// the person's public X profile picture. For a LinkedIn photo, download it first
+// and pass the profile URL as --source-url: the media.licdn.com link is signed
+// and expires.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
