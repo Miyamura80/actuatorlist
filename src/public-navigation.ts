@@ -1,4 +1,5 @@
 // Dependency-neutral navigation shared by runtime HTML and the browser build.
+import { countryFlag } from "./country-flag";
 import {
     CODE_LICENSE,
     GITHUB_MARK_SVG,
@@ -7,7 +8,7 @@ import {
     isRepoHref,
 } from "./repo-link";
 import { SHORT_DOMAIN_TAIL } from "./short-domain";
-import { LIVE_COUNTRY_PATHS } from "./supply-chain/country-pages";
+import { COUNTRY_OF, LIVE_COUNTRY_PATHS } from "./supply-chain/country-pages";
 
 // Decorative 24 × 24 outline icons for the top-level navigation.
 export const HEADER_ICON_PATHS: Readonly<Record<string, string | undefined>> = {
@@ -107,6 +108,8 @@ export interface SupplyChainMenuLink {
     href: string;
     label: string;
     live: boolean;
+    // Decorative flag emoji before a country page's label.
+    flag?: string;
 }
 
 export interface HeaderMenuGroup {
@@ -124,6 +127,10 @@ export interface HeaderMenu {
     groups: HeaderMenuGroup[];
 }
 
+const FLAGS = new Map(
+    Object.entries(COUNTRY_OF).map(([slug, code]) => [`/${slug}`, countryFlag(code)]),
+);
+
 // Menu groups with live links only, or every planned link (flagged) when
 // previewing on /lab/supply-chain. Empty groups are dropped.
 export function supplyChainMenu(
@@ -133,7 +140,12 @@ export function supplyChainMenu(
     return SUPPLY_CHAIN_GROUPS.map((g) => ({
         label: g.label,
         links: g.links
-            .map(([href, label]) => ({ href, label, live: live.has(href) }))
+            .map(([href, label]) => ({
+                href,
+                label,
+                live: live.has(href),
+                flag: FLAGS.get(href),
+            }))
             .filter((l) => preview || l.live),
     })).filter((g) => g.links.length > 0);
 }
@@ -281,7 +293,7 @@ function menuHtml(menu: HeaderMenu, path: string): string {
     const summary = menu.href
         ? `<summary aria-label="${menu.label} pages"></summary>`
         : `<summary${cls}>${name}</summary>`;
-    const details = `<details class="site-sub" data-menu="${menu.id}">${summary}<div class="site-sub-panel">${menu.groups.map((g) => `<section${g.icon ? ` data-group="${g.icon}"` : ""}><h3>${g.icon ? headerIcon(g.icon) : ""}${g.label}</h3><div class="site-sub-links">${g.links.map((l) => `<a href="${l.href}"${path === l.href ? ' aria-current="page"' : ""}>${l.label}</a>`).join("")}</div></section>`).join("")}</div></details>`;
+    const details = `<details class="site-sub" data-menu="${menu.id}">${summary}<div class="site-sub-panel">${menu.groups.map((g) => `<section${g.icon ? ` data-group="${g.icon}"` : ""}><h3>${g.icon ? headerIcon(g.icon) : ""}${g.label}</h3><div class="site-sub-links">${g.links.map((l) => `<a href="${l.href}"${path === l.href ? ' aria-current="page"' : ""}>${l.flag ? `<span aria-hidden="true">${l.flag}</span>` : ""}${l.label}</a>`).join("")}</div></section>`).join("")}</div></details>`;
     return menu.href
         ? `<div class="site-split"><a href="${menu.href}"${cls}${path === menu.href ? ' aria-current="page"' : ""}>${name}</a>${details}</div>`
         : details;

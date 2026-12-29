@@ -37,7 +37,11 @@ test("Supply chain links to /sc and its arrow opens the list", () => {
     expect(menu.querySelector("summary")?.getAttribute("aria-label")).toBe("Supply chain pages");
     expect(menu.querySelector("summary a")).toBeNull();
     expect(view.container.querySelector("nav")!.lastElementChild?.getAttribute("data-menu")).toBe("explore");
+    const countries = [...menu.querySelectorAll("section:last-child a")];
+    expect(countries.map((a) => a.textContent)).toEqual(["🇯🇵Japan", "🇨🇳China", "🇰🇷Korea", "🇺🇸United States"]);
+    expect(countries.every((a) => a.querySelector('span[aria-hidden="true"]'))).toBe(true);
     // Server and client headers agree.
+    expect(publicHeader("/metals")).toContain('<a href="/japan"><span aria-hidden="true">🇯🇵</span>Japan</a>');
     expect(publicHeader("/metals")).toContain('<div class="site-split"><a href="/sc" class="is-current">');
 });
 

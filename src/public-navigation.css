@@ -477,6 +477,8 @@
     white-space: nowrap;
 }
 .site-menu .site-sub-panel a {
+    justify-content: flex-start;
+    gap: 8px;
     border-radius: 2px;
 }
 .site-sub-soon {
