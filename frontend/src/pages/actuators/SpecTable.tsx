@@ -2,13 +2,14 @@ import { memo, type ReactNode, useMemo, useState } from "react";
 import { ActuatorThumb } from "../../components/ActuatorThumb";
 import { CompanyLogo } from "../../components/CompanyLogo";
 import { CountryFlag } from "../../components/CountryFlag";
+import { isPlaceholder } from "../../../../src/catalog/evidence";
 import { makerOf } from "../../../../src/brands";
 import { COLUMN_MAP, type ColumnDef, tierOf } from "../../lib/columns";
 import { ACTUATORS } from "../../lib/data";
 import { robotsUsingActuator } from "../../lib/robots";
 import { type Actuator, CATEGORY_MAP, type SortDir } from "../../types";
 import type { CatalogSort } from "./catalog-state";
-import { buses, CONTROL_MODES, modeLetters } from "./facets";
+import { backdrivable, buses, CONTROL_MODES, modeLetters } from "./facets";
 import { PartLink } from "./PartLink";
 import { Tier } from "../../components/ui/Tier";
 
@@ -42,10 +43,10 @@ const TABLE: (ColumnDef | TextColumn)[] = [
     fig("power_w"),
     fig("backlash_arcmin"),
     { key: "integrated_driver", label: "Driver built in", sortable: true, cell: (a) => yesNo(a.integrated_driver) },
-    { key: "backdrivable", label: "Backdrivable", sortable: true, cell: (a) => yesNo(a.backdrivable) },
+    { key: "backdrivable", label: "Backdrivable", sortable: true, cell: (a) => yesNo(backdrivable(a)) },
     { key: "comm", label: "Bus", align: "left", cell: (a) => buses(a).join(", ") || null },
     { key: "control_modes", label: "Control", align: "left", cell: (a) => <Letters a={a} /> },
-    { key: "encoder", label: "Encoder", align: "left", cell: (a) => clipped(a.encoder) },
+    { key: "encoder", label: "Encoder", align: "left", cell: (a) => clipped(isPlaceholder(a, "encoder") ? null : a.encoder) },
     { key: "robots", label: "Used in", align: "left", cell: (a) => <UsedIn a={a} /> },
 ];
 const isFigure = (c: ColumnDef | TextColumn): c is ColumnDef => "display" in c;

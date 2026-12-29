@@ -68,6 +68,14 @@ export function isRankable(a: EvidenceRecord): boolean {
     return a.verified && !gearboxOnlyIds.has(a.id);
 }
 
+// A value the catalog only holds a place for: treat it as not published.
+export function isPlaceholder(a: { id: string }, field: string): boolean {
+    return (
+        reducerFamilies.has(a.id) &&
+        ["backdrivable", "backlash_arcmin", "encoder"].includes(field)
+    );
+}
+
 export function fieldCaveat(a: EvidenceRecord, field: string): string | undefined {
     if (
         a.id === "cubemars-ak80-9" &&
@@ -94,10 +102,7 @@ export function fieldCaveat(a: EvidenceRecord, field: string): string | undefine
         };
         return caveats[field];
     }
-    if (
-        reducerFamilies.has(a.id) &&
-        ["backdrivable", "backlash_arcmin", "encoder"].includes(field)
-    ) {
+    if (isPlaceholder(a, field)) {
         return "Legacy catalog placeholder; not measured. Confirm selected reducer variant.";
     }
     if (reducerFamilies.has(a.id)) {

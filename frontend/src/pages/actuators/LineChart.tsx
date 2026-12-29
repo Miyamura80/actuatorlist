@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { gearboxOnlyIds, isRankable } from "../../../../src/catalog/evidence";
 import { ActuatorThumb } from "../../components/ActuatorThumb";
 import { COLUMN_MAP, withUnit } from "../../lib/columns";
 import { ACTUATORS } from "../../lib/data";
@@ -12,6 +13,8 @@ interface Props {
     // The parts left after filtering, and the ones among them nothing beats.
     shown: Actuator[];
     line: Actuator[];
+    // The parts the table has a row for.
+    listed: Set<Actuator>;
     // A search fades the rest instead of moving the line.
     faded: (a: Actuator) => boolean;
     // The part pointed at here or in the table.
@@ -25,7 +28,7 @@ const TORQUE = COLUMN_MAP.peak_torque_nm;
 
 // Peak torque against weight, price or speed. The parts nothing else beats are
 // photos joined by a line; every other part is a dot.
-export function LineChart({ axis, shown, line, faded, hot, onHot, onOpen }: Props) {
+export function LineChart({ axis, shown, line, listed, faded, hot, onHot, onOpen }: Props) {
     const box = useRef<HTMLElement>(null);
     // Drawn once the width is known; the prerendered page holds its place.
     const [width, setWidth] = useState(0);
@@ -64,10 +67,9 @@ export function LineChart({ axis, shown, line, faded, hot, onHot, onOpen }: Prop
             {chart && (
                 <>
                     <Canvas chart={chart} axis={axis} tip={tip} />
-                    {chart.dots.map((a) => {
-                        const { x, y } = chart.place(a);
-                        // The table reaches every part by keyboard; dots would add a tab stop each.
-                        return <PartLink key={a.id} {...mark(a)} className="ac-dot" tabIndex={-1} style={{ ...hue(a), left: x, top: y, width: chart.dot, height: chart.dot }} />;
+                    {chart.dots.map(({ a, x, y }) => {
+                        // The table reaches its parts by keyboard, so only a dot with no row is a tab stop.
+                        return <PartLink key={a.id} {...mark(a)} className="ac-dot" tabIndex={listed.has(a) ? -1 : undefined} style={{ ...hue(a), left: x - chart.dot / 2, top: y - chart.dot / 2, width: chart.dot, height: chart.dot }} />;
                     })}
                     {chart.heroes.map(({ a, at }) => (
                         <i key={a.id} className="ac-pin" style={{ left: at.x, top: at.y }} />
@@ -87,7 +89,7 @@ export function LineChart({ axis, shown, line, faded, hot, onHot, onOpen }: Prop
 
 function Canvas({ chart, axis, tip }: { chart: ChartLayout; axis: Axis; tip: Actuator | null }) {
     const { width, height, margin, small } = chart;
-    const rival = tip && chart.rival(tip);
+    const rival = tip && isRankable(tip) ? chart.rival(tip) : null;
     const from = tip && chart.place(tip);
     const to = rival && chart.place(rival);
     return (
@@ -129,7 +131,7 @@ function Tip({ chart, axis, a }: { chart: ChartLayout; axis: Axis; a: Actuator }
         <div className="ac-tip" style={{ ...across, top: Math.min(chart.height - 90, y + 12) }}>
             <b>{a.name}</b>
             <span>{withUnit(TORQUE, a)} · {withUnit(axis.column, a)}</span>
-            {rival && <small>Beaten by {rival.name}</small>}
+            {isRankable(a) ? rival && <small>Beaten by {rival.name}</small> : <small>Not ranked: {gearboxOnlyIds.has(a.id) ? "gearbox only" : "specs not verified"}</small>}
         </div>
     );
 }

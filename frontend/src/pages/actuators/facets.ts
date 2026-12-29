@@ -1,6 +1,10 @@
+import { isPlaceholder } from "../../../../src/catalog/evidence";
 import { COLUMN_MAP, type ColumnDef, tierOf } from "../../lib/columns";
 import { ACTUATORS, allUseCases, countryCounts } from "../../lib/data";
 import { type Actuator, CATEGORIES, USE_CASE_LABELS } from "../../types";
+
+// Null when the catalog value is only a placeholder.
+export const backdrivable = (a: Actuator) => (isPlaceholder(a, "backdrivable") ? null : a.backdrivable);
 
 // The letter each control mode wears in the table, and its name in the panel.
 export const CONTROL_MODES: Record<string, string> = {
@@ -124,7 +128,7 @@ export const FLAG_FACETS: Facet[] = [
     {
         key: "backdrivable",
         title: "Backdrivable",
-        values: (a) => flag(a.backdrivable),
+        values: (a) => flag(backdrivable(a)),
         options: [{ value: "1", label: "Backdrivable" }],
     },
 ];

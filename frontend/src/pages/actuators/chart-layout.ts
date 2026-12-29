@@ -1,5 +1,5 @@
 import type { Actuator } from "../../types";
-import { across, type Axis, beatenBy, plottable, torque } from "./axes";
+import { across, type Axis, beatenBy, bestLine, plottable, torque } from "./axes";
 
 interface Point {
     x: number;
@@ -9,6 +9,10 @@ export interface Hero extends Point {
     a: Actuator;
     // Where the part really is; the photo sits beside it.
     at: Point;
+}
+
+export interface Dot extends Point {
+    a: Actuator;
 }
 
 export interface ChartLayout {
@@ -24,7 +28,8 @@ export interface ChartLayout {
     line: string;
     area: string;
     heroes: Hero[];
-    dots: Actuator[];
+    // Nudged apart where parts share a spot, so each can be pointed at.
+    dots: Dot[];
     // The part on the line that beats this one and sits closest to it.
     rival: (a: Actuator) => Actuator | null;
 }
@@ -51,6 +56,24 @@ function walk(steps: Point[]): Point[] {
             y: p.y + ((next.y - p.y) * j) / n,
         }));
     });
+}
+
+// Half-dot steps down and away from the line, nearest first.
+const STEPS = Array.from({ length: 64 }, (_, i) => ({ i: i % 8, j: Math.floor(i / 8) })).sort(
+    (a, b) => Math.hypot(a.i, a.j) - Math.hypot(b.i, b.j),
+);
+
+// Each part at its spot, or as near as it fits without covering another dot.
+// Parts only move to the side the line covers, so none looks unbeaten.
+function spread(parts: Actuator[], place: (a: Actuator) => Point, size: number, side: 1 | -1): Dot[] {
+    const out: Dot[] = [];
+    for (const a of parts) {
+        const at = place(a);
+        const spots = STEPS.map(({ i, j }) => ({ x: at.x - (side * i * size) / 2, y: at.y + (j * size) / 2 }));
+        const free = spots.find((p) => out.every((o) => Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y)) >= size * 0.8));
+        out.push({ a, ...(free ?? at) });
+    }
+    return out;
 }
 
 const ROUNDS = 500;
@@ -124,15 +147,22 @@ export function layoutChart(scope: Actuator[], shown: Actuator[], line: Actuator
 
     const side = higher ? 1 : -1;
     const lift = photo * 0.72;
+    // Spread over the whole catalog, so filtering never moves a dot. The
+    // catalog's own line goes first and keeps its exact spots.
+    const first = new Set(bestLine(scope, axis));
+    const spots = spread([...first, ...all.filter((a) => !first.has(a))], place, small ? 9 : 13, side);
+    const onLine = new Set(line);
+    const left = new Set(shown);
+    // Unranked parts can sit above the line, where the photos go.
+    const loose = spots.filter(({ a }) => left.has(a) && !onLine.has(a) && !beatenBy(a, line, axis).length);
     const heroes = line.map((a) => {
         const at = place(a);
         return { a, at, x: at.x + side * lift, y: at.y - lift * 0.8 };
     });
     const frame = { width, height, small, margin, photo, dot: small ? 9 : 13 };
     // Names sit under the photos on wide screens, so those boxes are taller.
-    settle(heroes, walk(steps), side, small ? { w: photo + 6, h: photo + 6, below: 8 } : { w: photo + 28, h: photo + 24, below: 26 }, frame);
+    settle(heroes, [...walk(steps), ...loose], side, small ? { w: photo + 6, h: photo + 6, below: 8 } : { w: photo + 28, h: photo + 24, below: 26 }, frame);
 
-    const onLine = new Set(line);
     const gap = (a: Actuator, b: Actuator) => Math.hypot(place(a).x - place(b).x, place(a).y - place(b).y);
     return {
         ...frame,
@@ -144,7 +174,7 @@ export function layoutChart(scope: Actuator[], shown: Actuator[], line: Actuator
         line: path,
         area: line.length ? path + close : "",
         heroes,
-        dots: plottable(shown, axis).filter((a) => !onLine.has(a)),
+        dots: spots.filter(({ a }) => left.has(a) && !onLine.has(a)),
         rival: (a) => beatenBy(a, line, axis).sort((p, q) => gap(p, a) - gap(q, a))[0] ?? null,
     };
 }

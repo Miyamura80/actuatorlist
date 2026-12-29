@@ -1,3 +1,4 @@
+import { isRankable } from "../../../../src/catalog/evidence";
 import { COLUMN_MAP, type ColumnDef } from "../../lib/columns";
 import { beats, paretoFront } from "../../lib/pareto";
 import type { Actuator } from "../../types";
@@ -28,9 +29,10 @@ export const plottable = (parts: Actuator[], axis: Axis) => parts.filter((a) => 
 
 const cost = (axis: Axis) => (a: Actuator) => (axis.column.higherIsBetter ? -1 : 1) * across(axis, a);
 
-// The parts nothing else beats, left to right.
+// The parts nothing else beats, left to right. Bare gearboxes and unchecked
+// specs are charted but never ranked, as in every other list.
 export function bestLine(parts: Actuator[], axis: Axis): Actuator[] {
-    const all = plottable(parts, axis);
+    const all = plottable(parts, axis).filter(isRankable);
     const on = paretoFront(all, cost(axis), torque);
     return all
         .filter((_, i) => on[i])

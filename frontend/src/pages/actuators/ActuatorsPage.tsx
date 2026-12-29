@@ -106,10 +106,11 @@ interface ResultsProps {
 function Results({ state, shown, line, rows, update, onOpen, selection }: ResultsProps) {
     const [hot, setHot] = useState<string | null>(null);
     const axis = axisOf(state.axis);
+    const listed = useMemo(() => new Set(rows), [rows]);
     const plotted = useMemo(() => ["peak_torque_nm", axis.column.key], [axis]);
     return (
         <>
-            <LineChart axis={axis} shown={shown} line={line} faded={(a) => !matchesSearch(a, state.search)} hot={hot} onHot={setHot} onOpen={onOpen} />
+            <LineChart axis={axis} shown={shown} line={line} listed={listed} faded={(a) => !matchesSearch(a, state.search)} hot={hot} onHot={setHot} onOpen={onOpen} />
             <SpecTable
                 rows={rows}
                 line={line}

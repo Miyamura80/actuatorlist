@@ -1,3 +1,4 @@
+import { isPlaceholder } from "../../../src/catalog/evidence";
 import type { Actuator } from "../types";
 import { num, price, upTo } from "./format";
 
@@ -107,7 +108,7 @@ export const COLUMNS: ColumnDef[] = [
         key: "backlash_arcmin",
         label: "Backlash",
         unit: "arcmin",
-        value: (a) => a.backlash_arcmin,
+        value: (a) => (isPlaceholder(a, "backlash_arcmin") ? null : a.backlash_arcmin),
         display: (a) => upTo(a.backlash_arcmin, 1),
         higherIsBetter: false,
     },
@@ -126,7 +127,10 @@ export function withUnit(c: ColumnDef, a: Actuator): string {
 // 1 to 4 for a published figure, null for a missing one or an untiered column.
 export function tierOf(c: ColumnDef, a: Actuator): number | null {
     const v = c.value(a);
-    return v == null || !c.tiers ? null : 1 + c.tiers.cuts.filter((cut) => v >= cut).length;
+    if (v == null || !c.tiers) return null;
+    // A price is judged as shown, so a part listed at $250 is in "$250 to $600".
+    const seen = c.key === "price_usd" ? Math.round(v) : v;
+    return 1 + c.tiers.cuts.filter((cut) => seen >= cut).length;
 }
 
 // What a level covers, e.g. "$100 to $250" or "50 N·m and up".

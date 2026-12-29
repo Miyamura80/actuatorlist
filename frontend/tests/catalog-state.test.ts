@@ -62,8 +62,8 @@ describe("filters", () => {
 });
 
 describe("the best line", () => {
-    const part = (id: string, price_usd: number, peak_torque_nm: number, max_speed_rpm: number) => makeActuator({ id, price_usd, peak_torque_nm, max_speed_rpm });
-    const parts = [part("cheap", 10, 5, 50), part("dear", 100, 50, 40), part("beaten", 20, 5, 30), makeActuator({ id: "unpriced", price_usd: null, peak_torque_nm: 99 })];
+    const part = (id: string, price_usd: number, peak_torque_nm: number, max_speed_rpm: number) => makeActuator({ id, price_usd, peak_torque_nm, max_speed_rpm, verified: true });
+    const parts = [part("cheap", 10, 5, 50), part("dear", 100, 50, 40), part("beaten", 20, 5, 30), makeActuator({ id: "unpriced", price_usd: null, peak_torque_nm: 99, verified: true })];
     test("cheaper and stronger wins; missing figures stay off", () => {
         const line = bestLine(parts, axisOf("price"));
         expect(line.map((a) => a.id)).toEqual(["cheap", "dear"]);

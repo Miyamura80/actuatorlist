@@ -70,8 +70,8 @@
 .ac-go, .ac-go:hover { border-color: var(--cyan); background: var(--cyan); color: var(--black); font-weight: 600; }
 
 /* ---- Chart ------------------------------------------------------------- */
-.ac-plot { position: relative; height: 602px; margin-top: 4px; border: 1px solid var(--line); background: var(--panel); touch-action: pan-y; }
-.ac-plot > svg { display: block; width: 100%; }
+.ac-plot { position: relative; isolation: isolate; height: 602px; margin-top: 4px; border: 1px solid var(--line); background: var(--panel); touch-action: pan-y; }
+.ac-plot > svg { display: block; width: 100%; pointer-events: none; }
 .ac-plot > svg text { fill: var(--muted); font: 12px var(--mono); }
 .ac-plot > svg .ac-axis { fill: var(--text); }
 .ac-grid { stroke: #1b1f20; }
@@ -79,11 +79,13 @@
 .ac-line { fill: none; stroke: var(--cyan); stroke-width: 2.5; }
 .ac-lead { stroke: var(--cyan-dim); }
 .ac-why { stroke: #fff; stroke-dasharray: 3 4; }
-.ac-dot, .ac-hero, .ac-pin { position: absolute; transform: translate(-50%, -50%); }
+.ac-dot, .ac-hero, .ac-pin { position: absolute; }
+.ac-hero, .ac-pin { transform: translate(-50%, -50%); }
 .ac-dot { border: 1px solid var(--black); background: hsl(var(--hue) 55% 60%); }
-/* A finger needs more than the dot itself. */
-.ac-dot::after { content: ""; position: absolute; inset: -7px; }
-.ac-dot:hover, .ac-dot[data-hot] { z-index: 9; transform: translate(-50%, -50%) scale(1.45); }
+/* A finger needs more than the dot itself. Below every dot, so none covers
+   its neighbour (a transform on the resting dot would undo that). */
+.ac-dot::after { content: ""; position: absolute; z-index: -1; inset: -7px; }
+.ac-dot:hover, .ac-dot[data-hot] { z-index: 9; transform: scale(1.45); }
 .ac-pin { z-index: 2; width: 11px; height: 11px; border-radius: 50%; background: var(--cyan); pointer-events: none; }
 .ac-hero { z-index: 3; color: var(--text); }
 .ac-hero:hover { z-index: 6; text-decoration: none; }

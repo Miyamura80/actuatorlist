@@ -2,7 +2,7 @@ import { COLUMN_MAP } from "../../lib/columns";
 import { ACTUATORS } from "../../lib/data";
 import type { Actuator, SortDir } from "../../types";
 import { AXES, type AxisKey, DEFAULT_AXIS } from "./axes";
-import { FACETS } from "./facets";
+import { backdrivable, FACETS } from "./facets";
 
 export interface CatalogSort {
     key: string;
@@ -37,7 +37,7 @@ export const DEFAULT_STATE: CatalogState = {
 const SORT_VALUES = new Map<string, (a: Actuator) => number | null>([
     ...Object.values(COLUMN_MAP).map((c) => [c.key, c.value] as const),
     ["integrated_driver", (a) => (a.integrated_driver == null ? null : Number(a.integrated_driver))],
-    ["backdrivable", (a) => (a.backdrivable == null ? null : Number(a.backdrivable))],
+    ["backdrivable", (a) => { const v = backdrivable(a); return v == null ? null : Number(v); }],
 ]);
 export const sortValue = (key: string) => SORT_VALUES.get(key) ?? (() => null);
 
@@ -69,7 +69,8 @@ export function stateFromQuery(query: string): CatalogState {
         const picked = new Set((p.get(key) ?? "").split(",").filter((v) => known.has(v)));
         if (picked.size) picks[key] = [...picked];
     }
-    const sort = p.get("sort") ?? "";
+    // Links from the old list left its default sort, torque density, out.
+    const sort = p.get("sort") ?? (p.has("dir") ? "torque_density_nm_per_kg" : "");
     const axis = AXES.find((x) => x.key === p.get("vs"))?.key;
     return {
         search: p.get("q") ?? "",
