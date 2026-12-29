@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { cleanup, render, within } from "@testing-library/react";
 import { JOINTS } from "../../src/server/agent/humanoid-joints";
 import { buildTools, type WebMcpTool } from "../src/lib/webmcp";
-import { HumanoidGuide } from "../src/pages/HumanoidGuide";
+import { HumanoidGuide, ScreenPips } from "../src/pages/HumanoidGuide";
 
 afterEach(() => {
     cleanup();
@@ -35,9 +35,18 @@ test("the guide draws the /robots humanoid with a numbered link per joint", () =
     }
     const knee = view.getByRole("row", { name: /Knee/ });
     expect(knee.textContent).toContain("69.1");
-    // No rated fit: every pip is hollow and the screen carries a warning mark.
-    expect(within(knee).getByRole("img", { name: /0 rated, \d+ peak only/ })).toBeTruthy();
-    expect(knee.querySelector(".jm-warn")).toBeTruthy();
+    // One rated fit: one filled pip and no warning mark.
+    expect(within(knee).getByRole("img", { name: /: 1 rated, \d+ peak only/ })).toBeTruthy();
+    expect(knee.querySelectorAll(".jm-pip.rated")).toHaveLength(1);
+    expect(knee.querySelector(".jm-warn")).toBeNull();
+});
+
+test("a joint with no rated fit gets hollow pips and a warning mark", () => {
+    const view = render(<ScreenPips total={3} rated={0} />);
+    expect(view.getByRole("img", { name: "3 pass: 0 rated, 3 peak only" })).toBeTruthy();
+    expect(view.container.querySelectorAll(".jm-pip")).toHaveLength(3);
+    expect(view.container.querySelector(".jm-pip.rated")).toBeNull();
+    expect(view.container.querySelector(".jm-warn")).toBeTruthy();
 });
 
 test("WebMCP: joint data site-wide, and a page tool that scrolls to a joint", async () => {
