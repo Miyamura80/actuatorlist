@@ -42,7 +42,7 @@ const getSdkScore = defineTool({
         if (!s)
             throw new ToolInputError(
                 noSdkScoreReason(key) === "unscored"
-                    ? `No SDK score for '${key}': a reducer or bare motor has no software of its own.`
+                    ? `No SDK score for '${key}': a reducer or bare motor with no software of its own, or a brand not reviewed yet.`
                     : `No SDK brand or catalog actuator '${key}'. Call get_sdk_score with no arguments to list brand ids.`,
             );
         return { leaderboard: null, brand: sdkBrandView(s) };

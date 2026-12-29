@@ -45,9 +45,14 @@ export function createRouter(routes: Route[]): (req: Request) => RouteMatch[] {
             const m = c.regex.exec(url.pathname);
             if (!m) continue;
             const params: Record<string, string> = {};
-            c.keys.forEach((k, i) => {
-                params[k] = decodeURIComponent(m[i + 1] ?? "");
-            });
+            try {
+                c.keys.forEach((k, i) => {
+                    params[k] = decodeURIComponent(m[i + 1] ?? "");
+                });
+            } catch {
+                // Malformed percent-encoding names nothing: no match.
+                continue;
+            }
             out.push({ route: c.route, params });
         }
         return out;

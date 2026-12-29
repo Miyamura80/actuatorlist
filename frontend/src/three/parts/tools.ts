@@ -1,4 +1,4 @@
-import { BoxGeometry, Matrix4, Shape, Vector3 } from "three";
+import { Matrix4, Shape } from "three";
 import type {
     BroachProps,
     FinishingStoneProps,
@@ -9,12 +9,11 @@ import type {
 import {
     type Piece,
     TAU,
-    circleLine,
+    aroundZ,
+    box,
     extrude,
     gearPoints,
-    helixLine,
     polygonShape,
-    polylines,
     revolve,
     ringGeometry,
     rod,
@@ -24,10 +23,10 @@ import {
 // thread-grinding wheel, gear hob, broach, superfinishing stone and a
 // graduated encoder disc. Rotary tools are built about local Z.
 
-export function grindingWheelPart(p: GrindingWheelProps): Piece[] {
+export function grindingWheelPart(p: GrindingWheelProps, chamfer: number): Piece[] {
     const bore = p.bore ?? p.radius * 0.25;
     const ribs = Math.max(0, Math.round(p.ribs ?? 0));
-    if (ribs === 0) return [{ geometry: ringGeometry(p.radius, bore, p.width), edges: 30 }];
+    if (ribs === 0) return [{ geometry: ringGeometry(p.radius, bore, p.width, chamfer) }];
     // A thread-grinding wheel: the rim carries `ribs` V ridges, the thread
     // form dressed into it. Revolve the (r, z) outline of the ridged rim.
     const tip = p.width * 0.1;
@@ -38,18 +37,18 @@ export function grindingWheelPart(p: GrindingWheelProps): Piece[] {
         profile.push([p.radius, z0], [p.radius + tip, z0 + pitch / 2]);
     }
     profile.push([p.radius, p.width / 2], [bore, p.width / 2], [bore, -p.width / 2]);
-    return [{ geometry: revolve(profile, 72), edges: 40 }];
+    return [{ geometry: revolve(profile, chamfer, 72) }];
 }
 
-export function hobPart(p: HobProps): Piece[] {
+export function hobPart(p: HobProps, chamfer: number): Piece[] {
     const gashes = Math.max(3, Math.round(p.gashes));
     const body = p.radius * 0.82;
-    const shank = rod(p.radius * 0.35, p.length * 1.3, 24);
+    const shank = rod(p.radius * 0.35, p.length * 1.3, chamfer, 24);
     // Gashed body: a gear-like section with `gashes` deep flutes.
-    const section = extrude(polygonShape(gearPoints(gashes, (2 * body) / (gashes + 2))), p.length, 4);
+    const section = extrude(polygonShape(gearPoints(gashes, (2 * body) / (gashes + 2))), p.length, chamfer, 4);
     // Cutting teeth: short blocks set on a single-start helix, one per
     // gash crossing, standing proud of the body.
-    const tooth = new BoxGeometry(p.radius * 0.3, p.radius * 0.18, p.lead * 0.45);
+    const tooth = box(p.radius * 0.3, p.radius * 0.18, p.lead * 0.45, chamfer);
     const turns = p.length / p.lead;
     const count = Math.max(gashes, Math.floor(turns * gashes));
     const matrices: Matrix4[] = [];
@@ -63,22 +62,17 @@ export function hobPart(p: HobProps): Piece[] {
                 .multiply(new Matrix4().makeTranslation(p.radius, 0, z)),
         );
     }
-    // The teeth start a quarter lead in at angle 0, so the guide helix
-    // (which starts at the body's end) is turned back a quarter turn to
-    // run through them.
-    const helix = helixLine(p.radius * 1.02, p.lead, -p.length / 2, p.length / 2, -Math.PI / 2);
     return [
-        { geometry: shank, edges: 30 },
-        { geometry: section, edges: 30 },
-        { geometry: tooth, matrices, tone: "alt", edges: 30 },
-        { geometry: polylines([helix]), tone: "lines" },
+        { geometry: shank },
+        { geometry: section },
+        { geometry: tooth, matrices, tone: "alt" },
     ];
 }
 
-export function broachPart(p: BroachProps): Piece[] {
+export function broachPart(p: BroachProps, chamfer: number): Piece[] {
     const teeth = Math.max(1, Math.round(p.teeth));
     const pitch = p.length / (teeth + 2);
-    const pieces: Piece[] = [{ geometry: rod(p.radius, p.length, 32), edges: 30 }];
+    const pieces: Piece[] = [{ geometry: rod(p.radius, p.length, chamfer, 32) }];
     const splines = Math.max(0, Math.round(p.splines ?? 0));
     for (let i = 0; i < teeth; i++) {
         const r = p.radius + (i + 1) * p.rise;
@@ -86,15 +80,15 @@ export function broachPart(p: BroachProps): Piece[] {
         // Each ring is a toothed disc when the broach cuts splines.
         const g =
             splines > 0
-                ? extrude(polygonShape(gearPoints(splines, (2 * r) / (splines + 2))), pitch * 0.4, 2)
-                : ringGeometry(r, 0, pitch * 0.4);
+                ? extrude(polygonShape(gearPoints(splines, (2 * r) / (splines + 2))), pitch * 0.4, chamfer, 2)
+                : ringGeometry(r, 0, pitch * 0.4, chamfer);
         g.translate(0, 0, z);
-        pieces.push({ geometry: g, tone: i === teeth - 1 ? "alt" : "body", edges: 30 });
+        pieces.push({ geometry: g, tone: i === teeth - 1 ? "alt" : "body" });
     }
     return pieces;
 }
 
-export function finishingStonePart(p: FinishingStoneProps): Piece[] {
+export function finishingStonePart(p: FinishingStoneProps, chamfer: number): Piece[] {
     // The X-Y section: a rectangle whose bottom face is hollowed into an arc
     // of `radius`, centred below the stone, extruded through the depth.
     const w = p.width / 2;
@@ -113,47 +107,31 @@ export function finishingStonePart(p: FinishingStoneProps): Piece[] {
     s.lineTo(w, -h);
     s.absarc(0, yc, r, a, Math.PI - a, false);
     s.closePath();
-    return [{ geometry: extrude(s, p.depth, 24), edges: 30 }];
+    return [{ geometry: extrude(s, p.depth, chamfer, 24) }];
 }
 
-export function gratingDiscPart(p: GratingDiscProps): Piece[] {
+// The marks on an encoder disc: a ring of ticks, and inside it dashes with gaps
+// that stand in for the absolute code. They stand proud of both faces.
+export function opticalScale(radius: number, thickness: number): Piece[] {
+    const deep = thickness + 0.16;
+    const ticks = 90;
+    const tick = box(radius * 0.15, ((TAU * radius) / ticks) * 0.34, deep, 0);
+    const dashes = 36;
+    const dash = box(radius * 0.07, ((TAU * radius * 0.7) / dashes) * 0.8, deep, 0);
+    return [
+        { geometry: tick, matrices: aroundZ(ticks, radius * 0.87), tone: "alt" },
+        { geometry: dash, matrices: aroundZ(dashes, radius * 0.7).filter((_, i) => (i * i) % 7 < 3), tone: "alt" },
+    ];
+}
+
+export function gratingDiscPart(p: GratingDiscProps, chamfer: number): Piece[] {
     const t = p.thickness;
     const hub = p.hub ?? p.radius * 0.2;
-    const tracks = Math.max(1, Math.round(p.tracks ?? 1));
-    const lines: Vector3[][] = [];
-    const z = t / 2 + 0.05;
-    // Outer incremental track: `lines` radial graduations.
-    const r0 = p.radius * 0.8;
-    const r1 = p.radius * 0.95;
-    for (let i = 0; i < p.lines; i++) {
-        const a = (i / p.lines) * TAU;
-        lines.push([
-            new Vector3(r0 * Math.cos(a), r0 * Math.sin(a), z),
-            new Vector3(r1 * Math.cos(a), r1 * Math.sin(a), z),
-        ]);
-    }
-    // Inner code tracks: arcs of varying length, a stand-in for the absolute
-    // code pattern, with a circle between tracks.
-    const span = (r0 - hub * 1.4) / Math.max(1, tracks);
-    for (let k = 1; k < tracks; k++) {
-        const ri = r0 - k * span;
-        const n = 8 * k + 3;
-        for (let i = 0; i < n; i++) {
-            if ((i * 7 + k) % 3 === 0) continue;
-            const a0 = (i / n) * TAU;
-            const a1 = a0 + (TAU / n) * 0.55;
-            const arc: Vector3[] = [];
-            for (let j = 0; j <= 6; j++) {
-                const a = a0 + ((a1 - a0) * j) / 6;
-                arc.push(new Vector3(ri * Math.cos(a), ri * Math.sin(a), z));
-            }
-            lines.push(arc);
-        }
-    }
-    return [
-        { geometry: ringGeometry(p.radius, hub, t), edges: 30 },
-        { geometry: ringGeometry(hub * 1.3, hub, t * 2.2), edges: 30, tone: "alt" },
-        { geometry: polylines(lines), tone: "lines" },
-        { geometry: polylines([circleLine(r0 * 0.99, z, 0, 0, 96)], true), tone: "lines" },
+    const glass: Piece[] = [
+        { geometry: ringGeometry(p.radius, hub, t, chamfer) },
+        { geometry: ringGeometry(hub * 1.3, hub, t * 2.2, chamfer), tone: "alt" },
     ];
+    if (p.face === "blank") return glass;
+    const scale = opticalScale(p.radius, t);
+    return p.face === "scale" ? scale : [...glass, ...scale];
 }

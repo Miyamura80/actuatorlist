@@ -121,7 +121,6 @@ const motor: BomNode = {
                                 inner: 22,
                                 length: 10,
                                 teeth: "outer",
-                                sheets: 7,
                             },
                             assembled: { position: z(-6) },
                             explodedOffset: z(0),
@@ -292,7 +291,7 @@ const gearbox: BomNode = {
                 note: "The output: the leg link bolts to it.",
                 part3d: {
                     component: "cylinder",
-                    props: { radius: 22, length: 3, bore: 5 },
+                    props: { radius: 22, length: 3, bore: 5, flange: true },
                     assembled: { position: z(16) },
                     explodedOffset: z(100),
                     accent: true,

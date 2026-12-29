@@ -32,4 +32,13 @@ export const routes: Route[] = [
         path: "/metals/investor.md",
         handler: (req) => moved(req, "/metals/investors.md"),
     },
+    // Scene posters were PNG until they became photographs.
+    {
+        method: "GET",
+        path: "/posters/:file",
+        handler: (req, { file = "" }) =>
+            /^[a-z0-9-]+\.png$/.test(file)
+                ? moved(req, `/posters/${file.replace(/png$/, "webp")}`)
+                : null,
+    },
 ];

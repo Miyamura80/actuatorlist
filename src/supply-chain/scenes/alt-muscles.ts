@@ -7,21 +7,39 @@ import type { LoopActor, ProcessLoopSpec, Vec3 } from "./spec";
 const UPRIGHT: Vec3 = [-Math.PI / 2, 0, 0];
 const TAU = Math.PI * 2;
 
-// A load hanging from the muscle, lifted by `lift` mm while contracted.
-function load(lift: number, on: number, off: number): LoopActor {
-    return {
-        id: "load",
-        label: "Load",
-        component: "block",
-        props: { width: 14, height: 10, depth: 14 },
-        assembled: { position: [0, -46, 0] },
-        track: [
-            { at: on, position: [0, 0, 0] },
-            { at: on + 0.18, position: [0, lift, 0] },
-            { at: off, position: [0, lift, 0] },
-            { at: Math.min(1, off + 0.15), position: [0, 0, 0] },
-        ],
-    };
+// A load on a rod, hanging from the muscle's free end at height `end` and
+// lifted by `lift` mm. `keys` are the phases the muscle starts and finishes
+// pulling, then starts and finishes letting go.
+function load(
+    end: number,
+    lift: number,
+    keys: [number, number, number, number],
+): LoopActor[] {
+    const [pull, up, release, down] = keys;
+    const track: LoopActor["track"] = [
+        { at: pull, position: [0, 0, 0] },
+        { at: up, position: [0, lift, 0] },
+        { at: release, position: [0, lift, 0] },
+        { at: down, position: [0, 0, 0] },
+    ];
+    return [
+        {
+            id: "load-rod",
+            label: "Load rod",
+            component: "cylinder",
+            props: { radius: 1.2, length: 9 },
+            assembled: { position: [0, end - 4, 0], rotation: UPRIGHT },
+            track,
+        },
+        {
+            id: "load",
+            label: "Load",
+            component: "block",
+            props: { width: 20, height: 14, depth: 20 },
+            assembled: { position: [0, end - 15, 0] },
+            track,
+        },
+    ];
 }
 
 const anchor: LoopActor = {
@@ -52,6 +70,7 @@ export const HASEL_LOOP: ProcessLoopSpec = {
         {
             id: "pouch",
             label: "Pouch with liquid dielectric",
+            material: "film",
             component: "block",
             props: { width: 30, height: 60, depth: 4 },
             assembled: { position: [0, 8, 0] },
@@ -67,6 +86,7 @@ export const HASEL_LOOP: ProcessLoopSpec = {
             (side): LoopActor => ({
                 id: side < 0 ? "electrode-front" : "electrode-back",
                 label: "Flexible electrode",
+                material: "ferrite",
                 component: "block",
                 props: { width: 30, height: 22, depth: 0.8 },
                 assembled: { position: [0, 30, side * 3] },
@@ -80,7 +100,7 @@ export const HASEL_LOOP: ProcessLoopSpec = {
                 ],
             }),
         ),
-        load(10, 0.22, 0.75),
+        ...load(-22, 11.4, [0.2, 0.45, 0.75, 0.92]),
     ],
 };
 
@@ -101,6 +121,7 @@ export const DEA_LOOP: ProcessLoopSpec = {
         return {
             id: `film-${i + 1}`,
             label: i % 2 === 0 ? "Elastomer film" : "Compliant electrode film",
+            material: i % 2 === 0 ? "film" : "ferrite",
             component: "cylinder",
             props: { radius: 22, length: 5 },
             assembled: { position: [0, y, 0], rotation: UPRIGHT },
@@ -133,18 +154,44 @@ export const TCP_LOOP: ProcessLoopSpec = {
         {
             id: "coil",
             label: "Twisted, coiled nylon fibre",
+            material: "fibre",
             component: "coil",
             props: { radius: 5, wire: 1.4, pitch: 4, turns: 14 },
             assembled: { position: [0, 8, 0], rotation: UPRIGHT },
             accent: true,
             track: [
-                { at: 0.2, rotation: [0, 0, 0], scale: 1, value: 0 },
-                { at: 0.45, rotation: [0, TAU / 3, 0], scale: 0.86, value: 1 },
-                { at: 0.75, rotation: [0, TAU / 3, 0], scale: 0.86, value: 1 },
-                { at: 0.95, rotation: [0, 0, 0], scale: 1, value: 0 },
+                // Shortens towards the mount it hangs from.
+                {
+                    at: 0.2,
+                    position: [0, 0, 0],
+                    rotation: [0, 0, 0],
+                    scale: 1,
+                    value: 0,
+                },
+                {
+                    at: 0.45,
+                    position: [0, 4, 0],
+                    rotation: [0, 0, TAU / 3],
+                    scale: 0.86,
+                    value: 1,
+                },
+                {
+                    at: 0.75,
+                    position: [0, 4, 0],
+                    rotation: [0, 0, TAU / 3],
+                    scale: 0.86,
+                    value: 1,
+                },
+                {
+                    at: 0.95,
+                    position: [0, 0, 0],
+                    rotation: [0, 0, 0],
+                    scale: 1,
+                    value: 0,
+                },
             ],
         },
-        load(8, 0.22, 0.75),
+        ...load(-20.5, 8, [0.2, 0.45, 0.75, 0.95]),
     ],
 };
 
@@ -166,18 +213,19 @@ export const SMA_LOOP: ProcessLoopSpec = {
         {
             id: "spring",
             label: "NiTi wire spring",
+            material: "spring",
             component: "coil",
             props: { radius: 8, wire: 0.9, pitch: 5, turns: 10 },
             assembled: { position: [0, 12, 0], rotation: UPRIGHT },
             accent: true,
             track: [
-                { at: 0.2, scale: 1, value: 0 },
-                { at: 0.4, scale: 0.75, value: 1 },
-                { at: 0.75, scale: 0.75, value: 1 },
-                { at: 0.95, scale: 1, value: 0 },
+                { at: 0.2, position: [0, 0, 0], scale: 1, value: 0 },
+                { at: 0.4, position: [0, 6.5, 0], scale: 0.75, value: 1 },
+                { at: 0.75, position: [0, 6.5, 0], scale: 0.75, value: 1 },
+                { at: 0.95, position: [0, 0, 0], scale: 1, value: 0 },
             ],
         },
-        load(12, 0.22, 0.75),
+        ...load(-13.5, 13, [0.2, 0.4, 0.75, 0.95]),
     ],
 };
 
@@ -211,6 +259,7 @@ function mckibben(
         {
             id: "bladder",
             label: `Rubber bladder (${medium} inside)`,
+            material: "rubber",
             component: "cylinder",
             props: { radius: 7, length: 56 },
             assembled: { position: [0, 8, 0], rotation: UPRIGHT },
@@ -219,6 +268,7 @@ function mckibben(
         {
             id: "bladder-full",
             label: "Pressurised bladder, wider and shorter",
+            material: "rubber",
             component: "cylinder",
             props: { radius: 9.5, length: 44 },
             assembled: { position: [0, 14, 0], rotation: UPRIGHT },
@@ -227,6 +277,7 @@ function mckibben(
         {
             id: "braid",
             label: "Braided sleeve",
+            material: "fibre",
             component: "coil",
             props: {
                 radius: 8,
@@ -243,6 +294,7 @@ function mckibben(
         {
             id: "braid-full",
             label: "Braid at a wider angle",
+            material: "fibre",
             component: "coil",
             props: {
                 radius: 10.5,
@@ -256,7 +308,7 @@ function mckibben(
             accent: true,
             track: contracted,
         },
-        load(12, 0.22, 0.75),
+        ...load(-20, 12, [0.2, 0.4, 0.75, 0.95]),
     ];
     if (withPump)
         actors.push({

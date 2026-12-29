@@ -79,7 +79,7 @@ export const processStepOut = z.object({
     animation_id: z
         .string()
         .nullable()
-        .describe("3D vignette id; poster at /posters/{id}.png."),
+        .describe("3D vignette id; poster at /posters/{id}.webp."),
     sources: z.array(sourceRefOut),
 });
 

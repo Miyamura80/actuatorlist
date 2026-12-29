@@ -128,7 +128,7 @@ function Callouts({
 
 // One pip per passing catalog entry: filled when its rated torque covers the
 // joint, hollow when only its peak does. No rated fit gets a warning mark.
-function ScreenPips({ total, rated }: { total: number; rated: number }) {
+export function ScreenPips({ total, rated }: { total: number; rated: number }) {
     const label = total
         ? `${total} pass: ${rated} rated, ${total - rated} peak only`
         : "No catalog entry documents this torque";
