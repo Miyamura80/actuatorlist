@@ -30,8 +30,10 @@ test("no dot covers another, and none moves toward the unbeaten side", () => {
             const chart = layoutChart(ACTUATORS, ACTUATORS, bestLine(ACTUATORS, axis), axis, width);
             for (const [i, d] of chart.dots.entries()) {
                 for (const o of chart.dots.slice(i + 1))
-                    expect(Math.max(Math.abs(d.x - o.x), Math.abs(d.y - o.y))).toBeGreaterThan(chart.dot * 0.75);
+                    expect(Math.max(Math.abs(d.x - o.x), Math.abs(d.y - o.y))).toBeGreaterThanOrEqual(chart.dot / 2 - 1e-6);
                 const at = chart.place(d.a);
+                expect(d.at).toEqual(at);
+                expect(Math.hypot(d.x - at.x, d.y - at.y)).toBeLessThan(chart.dot * 1.5);
                 expect(d.y).toBeGreaterThanOrEqual(at.y);
                 expect(axis.column.higherIsBetter ? at.x - d.x : d.x - at.x).toBeGreaterThanOrEqual(0);
             }

@@ -13,6 +13,8 @@ export interface Hero extends Point {
 
 export interface Dot extends Point {
     a: Actuator;
+    // Where the part really is, shown on pointing at a dot that had to move.
+    at: Point;
 }
 
 export interface ChartLayout {
@@ -58,20 +60,20 @@ function walk(steps: Point[]): Point[] {
     });
 }
 
-// Half-dot steps down and away from the line, nearest first.
-const STEPS = Array.from({ length: 64 }, (_, i) => ({ i: i % 8, j: Math.floor(i / 8) })).sort(
+// Quarter-dot steps down and away from the line, nearest first.
+const STEPS = Array.from({ length: 144 }, (_, i) => ({ i: i % 12, j: Math.floor(i / 12) })).sort(
     (a, b) => Math.hypot(a.i, a.j) - Math.hypot(b.i, b.j),
 );
 
-// Each part at its spot, or as near as it fits without covering another dot.
+// Each part at its spot, or as near as it fits with half of every dot in view.
 // Parts only move to the side the line covers, so none looks unbeaten.
 function spread(parts: Actuator[], place: (a: Actuator) => Point, size: number, side: 1 | -1): Dot[] {
     const out: Dot[] = [];
     for (const a of parts) {
         const at = place(a);
-        const spots = STEPS.map(({ i, j }) => ({ x: at.x - (side * i * size) / 2, y: at.y + (j * size) / 2 }));
-        const free = spots.find((p) => out.every((o) => Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y)) >= size * 0.8));
-        out.push({ a, ...(free ?? at) });
+        const spots = STEPS.map(({ i, j }) => ({ x: at.x - (side * i * size) / 4, y: at.y + (j * size) / 4 }));
+        const free = spots.find((p) => out.every((o) => Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y)) >= size / 2));
+        out.push({ a, at, ...(free ?? at) });
     }
     return out;
 }

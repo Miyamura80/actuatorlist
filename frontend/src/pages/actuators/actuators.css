@@ -78,6 +78,7 @@
 .ac-area { fill: #0c1717; }
 .ac-line { fill: none; stroke: var(--cyan); stroke-width: 2.5; }
 .ac-lead { stroke: var(--cyan-dim); }
+.ac-plot > .ac-moved { position: absolute; z-index: 10; inset: 0; stroke: #fff; stroke-width: 1.5; fill: var(--black); }
 .ac-why { stroke: #fff; stroke-dasharray: 3 4; }
 .ac-dot, .ac-hero, .ac-pin { position: absolute; }
 .ac-hero, .ac-pin { transform: translate(-50%, -50%); }

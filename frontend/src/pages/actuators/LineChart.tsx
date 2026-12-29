@@ -80,6 +80,7 @@ export function LineChart({ axis, shown, line, listed, faded, hot, onHot, onOpen
                             {!chart.small && <span className="ac-hero-name">{a.name}</span>}
                         </PartLink>
                     ))}
+                    {tip && <TrueSpot chart={chart} a={tip} />}
                     {tip && <Tip chart={chart} axis={axis} a={tip} />}
                 </>
             )}
@@ -119,6 +120,18 @@ function Canvas({ chart, axis, tip }: { chart: ChartLayout; axis: Axis; tip: Act
                 <path key={a.id} className="ac-lead" d={`M${x} ${y}L${at.x} ${at.y}`} />
             ))}
             {from && to && <path className="ac-why" d={`M${from.x} ${from.y}L${to.x} ${to.y}`} />}
+        </svg>
+    );
+}
+
+// A crowded dot sits beside its real place; pointing at it shows which.
+function TrueSpot({ chart, a }: { chart: ChartLayout; a: Actuator }) {
+    const dot = chart.dots.find((d) => d.a === a);
+    if (!dot || (dot.x === dot.at.x && dot.y === dot.at.y)) return null;
+    return (
+        <svg className="ac-moved" height={chart.height} viewBox={`0 0 ${chart.width} ${chart.height}`} aria-hidden="true">
+            <path d={`M${dot.x} ${dot.y}L${dot.at.x} ${dot.at.y}`} />
+            <circle cx={dot.at.x} cy={dot.at.y} r="3.5" />
         </svg>
     );
 }
