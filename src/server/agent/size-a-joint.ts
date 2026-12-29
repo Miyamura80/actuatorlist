@@ -29,7 +29,9 @@ function motorLine(a: Actuator): string | null {
     if (torque == null) return null;
     const which = a.rated_torque_nm != null ? "rated" : "peak";
     const rpm = a.max_speed_rpm;
-    if (rpm == null) {
+    // A peak (often stall) torque is not available at top speed, so the two
+    // never make a wattage.
+    if (rpm == null || a.rated_torque_nm == null) {
         return `- [Motor torque calculator](${MOTOR_TORQUE_PATH}?solve=power&t=${torque}): **${round(torque)} N·m** ${which}; add a speed for its shaft power.`;
     }
     const watts = (torque * rpm) / (60 / (2 * Math.PI));
