@@ -1,0 +1,86 @@
+{
+    "nd": {
+        "path": "/metal-photos/nd.webp",
+        "alt": "Neodymium: a cut block of silvery metal in a glass ampoule",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Neodymium_(60_Nd).jpg",
+        "author": "Hi-Res Images of Chemical Elements",
+        "authorUrl": "https://images-of-elements.com",
+        "licence": "CC BY 3.0",
+        "retrieved": "2026-12-29",
+        "crop": {
+            "left": 0.12,
+            "top": 0.115,
+            "size": 0.64
+        }
+    },
+    "pr": {
+        "path": "/metal-photos/pr.webp",
+        "alt": "Praseodymium: rough silvery chunks in a glass ampoule",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Praseodymium_(59_Pr).jpg",
+        "author": "Hi-Res Images of Chemical Elements",
+        "authorUrl": "https://images-of-elements.com",
+        "licence": "CC BY 3.0",
+        "retrieved": "2026-12-29",
+        "crop": {
+            "left": 0,
+            "top": 0.3,
+            "size": 0.7
+        }
+    },
+    "dy": {
+        "path": "/metal-photos/dy.webp",
+        "alt": "Dysprosium: dark silvery metal split into long strands",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dysprosium_(66_Dy).jpg",
+        "author": "Hi-Res Images of Chemical Elements",
+        "authorUrl": "https://images-of-elements.com",
+        "licence": "CC BY 3.0",
+        "retrieved": "2026-12-29",
+        "crop": {
+            "left": 0.075,
+            "top": 0.14,
+            "size": 0.745
+        }
+    },
+    "tb": {
+        "path": "/metal-photos/tb.webp",
+        "alt": "Terbium: a broken grey bar with one smooth, shiny face",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Terbium_(65_Tb).jpg",
+        "author": "Hi-Res Images of Chemical Elements",
+        "authorUrl": "https://images-of-elements.com",
+        "licence": "CC BY 3.0",
+        "retrieved": "2026-12-29",
+        "crop": {
+            "left": 0.12,
+            "top": 0.11,
+            "size": 0.78
+        }
+    },
+    "sm": {
+        "path": "/metal-photos/sm.webp",
+        "alt": "Samarium: a crumpled, fibrous piece of silvery metal in a glass ampoule",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Samarium_(62_Sm).jpg",
+        "author": "Hi-Res Images of Chemical Elements",
+        "authorUrl": "https://images-of-elements.com",
+        "licence": "CC BY 3.0",
+        "retrieved": "2026-12-29",
+        "crop": {
+            "left": 0.17,
+            "top": 0.02,
+            "size": 0.78
+        }
+    },
+    "co": {
+        "path": "/metal-photos/co.webp",
+        "alt": "Cobalt: a pitted silver-grey plate fragment",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cobalt_(27_Co).jpg",
+        "author": "Hi-Res Images of Chemical Elements",
+        "authorUrl": "https://images-of-elements.com",
+        "licence": "CC BY 3.0",
+        "retrieved": "2026-12-29",
+        "crop": {
+            "left": 0.05,
+            "top": 0.08,
+            "size": 0.86
+        }
+    }
+}
