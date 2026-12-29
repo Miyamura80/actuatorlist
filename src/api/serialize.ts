@@ -51,6 +51,7 @@ function robotBase(r: Robot) {
     const {
         joints: _joints,
         image_fit: _imageFit,
+        image_fallback: _imageFallback,
         image_crop: _imageCrop,
         ...rest
     } = r;

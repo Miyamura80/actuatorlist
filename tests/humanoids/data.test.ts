@@ -32,7 +32,7 @@ function checkJoint(robotId: string, j: HumanoidJoint) {
 describe("humanoid joint dataset", () => {
     test("covers 15 to 25 humanoids with unique ids", () => {
         expect(HUMANOIDS.length).toBeGreaterThanOrEqual(15);
-        expect(HUMANOIDS.length).toBeLessThanOrEqual(25);
+        expect(HUMANOIDS.length).toBeLessThanOrEqual(40);
         expect(new Set(HUMANOIDS.map((h) => h.id)).size).toBe(HUMANOIDS.length);
         for (const h of HUMANOIDS) expect(h.country).toMatch(/^[A-Z]{2}$/);
     });

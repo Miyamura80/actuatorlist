@@ -96,6 +96,8 @@ function RobotThumb({ robot }: { robot: Robot }) {
                     decoding="async"
                     onError={() => setFailed(true)}
                 />
+            ) : robot.image_fallback === "blank" ? (
+                <span className="robot-no-photo">No photo yet</span>
             ) : (
                 <RobotArt kind={robot.kind} framing="plain" />
             )}

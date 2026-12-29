@@ -261,8 +261,8 @@ export const SOURCES = {
         reuse: "open",
     },
     "taku-linkedin": {
-        title: "Dyna Robotics on LinkedIn: Taku semi-humanoid, hotel laundry shift",
-        url: "https://www.linkedin.com/company/dyna-robotics",
+        title: "Dyna Robotics on LinkedIn: Taku runs a full laundry shift",
+        url: "https://www.linkedin.com/posts/dyna-robotics_a-proud-moment-for-the-team-behind-taku-activity-7516356085587300352-ON0k",
         reuse: "facts",
     },
     // 1X

@@ -429,9 +429,9 @@ const taku = robot({
     price_max_usd: null,
     product_url: "https://github.com/dyna-robotics/dyna_robot_description",
     summary:
-        "Semi-humanoid on four steered wheels with a body that folds to reach low and high, two 7-DOF arms and parallel grippers. Shown running a hotel laundry shift. Joint torque limits come from Dyna's own MuJoCo model.",
+        "Semi-humanoid on four steered wheels with a body that folds to reach low and high, two 7-DOF arms and parallel grippers. Dyna has run it through a full laundry shift. Joint torque limits come from Dyna's own MuJoCo model.",
     notCounted:
-        "Eight wheel motors (four steer, four drive). The two body-fold joints are drawn at the waist.",
+        "Eight wheel motors (four steer, four drive). The 21 DOF leave out the two gripper actuators, which are mapped here. The two body-fold joints are drawn at the waist.",
     sources: [...TAKU_SRC, "taku-linkedin"],
     joints: [
         {

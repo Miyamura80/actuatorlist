@@ -743,7 +743,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.flexiv.com/product/rizon",
+            "product_url": "https://flexiv.com/product/rizon",
             "actuator_id": null
         },
         "flexiv-rizon4-j3-j4": {
@@ -756,7 +756,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.flexiv.com/product/rizon",
+            "product_url": "https://flexiv.com/product/rizon",
             "actuator_id": null
         },
         "flexiv-rizon4-j5-j7": {
@@ -769,7 +769,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.flexiv.com/product/rizon",
+            "product_url": "https://flexiv.com/product/rizon",
             "actuator_id": null
         },
         "flexiv-rizon10-j1-j2": {
@@ -782,7 +782,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.flexiv.com/product/rizon",
+            "product_url": "https://flexiv.com/product/rizon",
             "actuator_id": null
         },
         "flexiv-rizon10-j3-j4": {
@@ -795,7 +795,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.flexiv.com/product/rizon",
+            "product_url": "https://flexiv.com/product/rizon",
             "actuator_id": null
         },
         "flexiv-rizon10-j5-j7": {
@@ -808,7 +808,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.flexiv.com/product/rizon",
+            "product_url": "https://flexiv.com/product/rizon",
             "actuator_id": null
         },
         "flexiv-enlight-l-j1-j4": {
@@ -821,7 +821,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.flexiv.com/product/enlight",
+            "product_url": "https://flexiv.com/product/enlight",
             "actuator_id": null
         },
         "flexiv-enlight-l-j5-j7": {
@@ -834,7 +834,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.flexiv.com/product/enlight",
+            "product_url": "https://flexiv.com/product/enlight",
             "actuator_id": null
         },
         "flexiv-mico-torso": {
@@ -847,7 +847,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.flexiv.com/product/robot-system",
+            "product_url": "https://flexiv.com/product/robot-system",
             "actuator_id": null
         },
         "dyna-taku-fold": {
@@ -1476,14 +1476,13 @@
             "country": "United States",
             "country_flag": "🇺🇸",
             "dof": 16,
-            "payload_kg": 5,
-            "payload_basis": "per_arm",
-            "reach_mm": null,
+            "payload_kg": null,
+            "reach_mm": 752,
             "height_m": null,
             "weight_kg": null,
             "price_usd": null,
             "price_max_usd": null,
-            "product_url": "https://www.flexiv.com/product/robot-system",
+            "product_url": "https://flexiv.com/product/robot-system",
             "openness": {
                 "cad": false,
                 "urdf": true,
@@ -1491,8 +1490,8 @@
                 "bom": false
             },
             "actuator_sourcing": null,
-            "summary": "Two 5 kg Enlight L arms on a yaw and pitch torso over a mobile base, in differential (D) and omnidirectional (O) drive versions. Flexiv shows it on multi-station server assembly.",
-            "notes": "DOF counts the two 7-DOF arms and the 2-DOF torso, not the base wheels. Height is null: no figure was found. Weight and price are null: neither was found on a page we could open. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
+            "summary": "Two Enlight L arms on a yaw and pitch torso over a mobile base, in differential (D) and omnidirectional (O) drive versions. Flexiv shows it on multi-station server assembly.",
+            "notes": "DOF counts the two 7-DOF arms and the 2-DOF torso, not the base wheels. Payload is null because Flexiv's sources disagree: 10 kg an arm on the product page, 5 kg in its model repository. Weight is null because the product page's 79 kg equals the version without a base. Height and price are not published. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
             "joints": [
                 {
                     "role": "Torso (yaw + pitch)",
@@ -1511,6 +1510,7 @@
                 }
             ],
             "sources": [
+                "https://flexiv.com/product/robot-system",
                 "https://github.com/flexivrobotics/flexiv_sim_assets",
                 "https://github.com/flexivrobotics/flexiv_description",
                 "https://github.com/flexivrobotics/flexiv_rdk",
@@ -1541,7 +1541,7 @@
                 "bom": false
             },
             "actuator_sourcing": null,
-            "summary": "Semi-humanoid for hotel laundry and similar shifts: a torso that folds at two joints to reach low and high, two 7-DOF arms with parallel grippers and a base with four steered wheels. Dyna publishes a MuJoCo model with joint torque limits.",
+            "summary": "Semi-humanoid that Dyna has run through a full laundry shift: a torso that folds at two joints to reach low and high, two 7-DOF arms with parallel grippers and a base with four steered wheels. Dyna publishes a MuJoCo model with joint torque limits.",
             "notes": "DOF counts four fold and waist joints, three head joints and two 7-DOF arms; the grippers and the eight wheel motors are extra. Torques are the force limits in Dyna's model. Payload, height, weight and price are null: not found on a page we could open. Image is Dyna's Apache-2.0 model render.",
             "joints": [
                 {
@@ -1578,12 +1578,13 @@
             "sources": [
                 "https://github.com/dyna-robotics/dyna_robot_description",
                 "https://github.com/dyna-robotics/mujoco_playground",
-                "https://www.linkedin.com/company/dyna-robotics"
+                "https://www.linkedin.com/posts/dyna-robotics_a-proud-moment-for-the-team-behind-taku-activity-7516356085587300352-ON0k"
             ]
         },
         {
             "id": "weave-isaac-1",
             "image_url": null,
+            "image_fallback": "blank",
             "name": "Isaac 1",
             "brand": "Weave Robotics",
             "kind": "humanoid",
@@ -1601,7 +1602,7 @@
             "availability": "preorder",
             "lead_time": "Deliveries announced for fall 2026 in California, rest of the US in 2027",
             "summary": "Home robot for laundry and tidying: two arms and a telescopic torso on a wheeled base. Announced in July 2026 at $7,999, or $449 a month. It follows the stationary Isaac 0, a laundry folder Weave has shipped in California since February 2026.",
-            "notes": "DOF, payload, size, weight and joint motors are null: Weave's product page could not be opened and its public posts do not give them. The price comes from posts about the launch. The drawing is the site's generic humanoid; the real robot has wheels, not legs.",
+            "notes": "DOF, payload, size, weight and joint motors are null: Weave's product page could not be opened and its public posts do not give them. The price comes from posts about the launch.",
             "joints": [],
             "sources": [
                 "https://www.youtube.com/watch?v=m7pZr90BQw4",
@@ -2009,12 +2010,13 @@
             "dof": 7,
             "payload_kg": 4,
             "payload_basis": "per_arm",
-            "reach_mm": null,
+            "reach_mm": 876,
             "height_m": null,
-            "weight_kg": null,
+            "weight_kg": 20,
             "price_usd": null,
             "price_max_usd": null,
-            "product_url": "https://www.flexiv.com/product/rizon",
+            "product_url": "https://flexiv.com/product/rizon",
+            "power": "mains",
             "openness": {
                 "cad": false,
                 "urdf": true,
@@ -2023,7 +2025,7 @@
             },
             "actuator_sourcing": null,
             "summary": "7-axis arm with a 4 kg payload. Flexiv publishes URDF, MJCF and USD models with each joint's torque limit, listed below. The Rizon 4s variant adds a force-torque sensor at the wrist; the 4M is the medical version.",
-            "notes": "Reach is null because Flexiv's own posts give only a series range of 955 to 991 mm. Weight and price are null: neither was found on a page we could open. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
+            "notes": "Reach and weight are for the plain Rizon 4; the 4s is 919 mm and 21 kg. Flexiv's 2023 brochure gave 916 mm for the same arm; its current page and datasheet say 876 mm. Price is null: none published. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
             "joints": [
                 {
                     "role": "Shoulder (J1-J2)",
@@ -2042,11 +2044,12 @@
                 }
             ],
             "sources": [
+                "https://flexiv.com/product/rizon",
+                "https://flexiv.com/uploaded/en/resource/file/2026/08/11/ysvil0ypl.pdf",
                 "https://github.com/flexivrobotics/flexiv_sim_assets",
                 "https://github.com/flexivrobotics/flexiv_description",
                 "https://github.com/flexivrobotics/flexiv_rdk",
-                "https://www.linkedin.com/company/flexiv-robotics",
-                "https://www.linkedin.com/posts/flexiv-robotics_grav-enhanced-a-two-in-one-gripper-for-versatile-activity-7092222457679413248-Qgqb"
+                "https://www.linkedin.com/company/flexiv-robotics"
             ]
         },
         {
@@ -2061,12 +2064,13 @@
             "dof": 7,
             "payload_kg": 10,
             "payload_basis": "per_arm",
-            "reach_mm": null,
+            "reach_mm": 941,
             "height_m": null,
-            "weight_kg": null,
+            "weight_kg": 38,
             "price_usd": null,
             "price_max_usd": null,
-            "product_url": "https://www.flexiv.com/product/rizon",
+            "product_url": "https://flexiv.com/product/rizon",
+            "power": "mains",
             "openness": {
                 "cad": false,
                 "urdf": true,
@@ -2075,7 +2079,7 @@
             },
             "actuator_sourcing": null,
             "summary": "The 10 kg member of Flexiv's Rizon family: the same 7-axis layout as the Rizon 4 with about twice the joint torque at the shoulder. Models with joint torque limits are public in URDF, MJCF and USD.",
-            "notes": "Reach is null because Flexiv's figures disagree: 1,015 mm in the 2021 launch video, a series maximum of 991 mm in a later post. Weight and price are null: neither was found on a page we could open. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
+            "notes": "Reach and weight are for the plain Rizon 10; the 10s is 984 mm and 39 kg. Price is null: none published. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
             "joints": [
                 {
                     "role": "Shoulder (J1-J2)",
@@ -2094,12 +2098,12 @@
                 }
             ],
             "sources": [
+                "https://flexiv.com/product/rizon",
+                "https://flexiv.com/uploaded/en/resource/file/2026/08/11/ysvil0ypl.pdf",
                 "https://github.com/flexivrobotics/flexiv_sim_assets",
                 "https://github.com/flexivrobotics/flexiv_description",
                 "https://github.com/flexivrobotics/flexiv_rdk",
-                "https://www.linkedin.com/company/flexiv-robotics",
-                "https://www.youtube.com/watch?v=mppL4l7NsMQ",
-                "https://www.linkedin.com/posts/flexiv-robotics_grav-enhanced-a-two-in-one-gripper-for-versatile-activity-7092222457679413248-Qgqb"
+                "https://www.linkedin.com/company/flexiv-robotics"
             ]
         },
         {
@@ -2114,12 +2118,13 @@
             "dof": 7,
             "payload_kg": 5,
             "payload_basis": "per_arm",
-            "reach_mm": null,
+            "reach_mm": 752,
             "height_m": null,
-            "weight_kg": null,
+            "weight_kg": 15,
             "price_usd": null,
             "price_max_usd": null,
-            "product_url": "https://www.flexiv.com/product/enlight",
+            "product_url": "https://flexiv.com/product/enlight",
+            "power": "mains",
             "openness": {
                 "cad": false,
                 "urdf": true,
@@ -2128,7 +2133,7 @@
             },
             "actuator_sourcing": null,
             "summary": "7-axis arm with a 5 kg payload whose first four joints share one 100 N·m torque limit and last three share 21 N·m. Flexiv also uses it as the arm of its two-armed MICO robots.",
-            "notes": "Reach is null: no figure was found. Weight and price are null: neither was found on a page we could open. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
+            "notes": "Price is null: none published. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
             "joints": [
                 {
                     "role": "Shoulder + elbow (J1-J4)",
@@ -2142,10 +2147,42 @@
                 }
             ],
             "sources": [
+                "https://flexiv.com/product/enlight",
                 "https://github.com/flexivrobotics/flexiv_sim_assets",
                 "https://github.com/flexivrobotics/flexiv_description",
                 "https://github.com/flexivrobotics/flexiv_rdk",
                 "https://www.linkedin.com/company/flexiv-robotics"
+            ]
+        },
+        {
+            "id": "dexterity-mech",
+            "image_url": "/robot-images/dexterity-mech.webp",
+            "image_fit": "cover",
+            "image_crop": [0.19, 0.17, 0.54, 0.72],
+            "name": "Mech",
+            "brand": "Dexterity",
+            "kind": "robot_arm",
+            "country": "United States",
+            "country_flag": "🇺🇸",
+            "dof": null,
+            "payload_kg": 30,
+            "payload_basis": "per_arm",
+            "reach_mm": null,
+            "height_m": null,
+            "weight_kg": null,
+            "price_usd": null,
+            "price_max_usd": null,
+            "product_url": "https://dexterity.ai/platform",
+            "power": "battery",
+            "runtime_h": null,
+            "actuator_sourcing": null,
+            "availability": "shipping",
+            "summary": "Two industrial arms on a rover with four steerable wheels, built to load and unload trucks and stack pallets. The arms are made by Kawasaki, with more arm and motion parts from Hiwin. Together they lift 60 kg, span 5.4 m and reach 2.4 m high.",
+            "notes": "Reach is null because Dexterity gives a 5.4 m span across both arms, not the reach of one. DOF, weight, price, runtime and joint motors are not published. The 2025 launch post gives payload as 65 lb an arm, which matches 30 kg.",
+            "joints": [],
+            "sources": [
+                "https://dexterity.ai/platform",
+                "https://dexterity.ai/blog/meet-the-mech"
             ]
         },
         {

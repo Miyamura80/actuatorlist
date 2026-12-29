@@ -33,4 +33,12 @@ describe("RobotThumb fallback", () => {
         expect(thumb?.querySelector("canvas")).not.toBeNull();
         expect(thumb?.getAttribute("data-photo")).toBe("false");
     });
+
+    test("shows a plain tile when the drawing for its kind would mislead", () => {
+        const { container } = render(<RobotShowcase />);
+        // Isaac 1 rolls on wheels, so the legged humanoid drawing is wrong for it.
+        const thumb = container.querySelector("#robot-weave-isaac-1 .robot-thumb");
+        expect(thumb?.textContent).toBe("No photo yet");
+        expect(thumb?.querySelector("canvas")).toBeNull();
+    });
 });

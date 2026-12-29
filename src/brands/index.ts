@@ -95,6 +95,7 @@ const ROBOT_MAKERS: Row[] = [
     // GitHub and YouTube pages. "Flexiv" alone is also a Dutch property firm.
     ["flexiv", "Flexiv Robotics", "flexiv.com", ["Flexiv"]],
     ["weave", "Weave Robotics", "weaverobotics.com"],
+    ["dexterity", "Dexterity", "dexterity.ai"],
     // Domain from its own product page (yor.manmaruai.co.jp) in robots.json.
     ["manmaru", "ManmaruAI", "manmaruai.co.jp", ["Manmaru"]],
     // The Asimov 1 bill of materials, not a company: always a monogram.
