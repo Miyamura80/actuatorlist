@@ -1,4 +1,5 @@
 import { type PoliteFetcher, RateLimited } from "../fetch";
+import { AddressRefused } from "../public-url";
 import { extractJsonLd } from "./jsonld";
 import { extractSelector } from "./selector";
 import {
@@ -66,7 +67,7 @@ async function woo(fetcher: PoliteFetcher, url: string): Promise<Extraction | nu
 }
 
 // The shop JSON is optional: any error there (timeout, not JSON, robots
-// block on the API path) falls back on the page's HTML. A rate limit does not:
+// block on the API path) falls back on the page's HTML. A rate limit or a refused address does not:
 // the HTML may price only the default variant, which would pass as the match.
 async function optional(
     read: () => Promise<Extraction | null>,
@@ -74,7 +75,7 @@ async function optional(
     try {
         return await read();
     } catch (e) {
-        if (e instanceof RateLimited) throw e;
+        if (e instanceof RateLimited || e instanceof AddressRefused) throw e;
         return null;
     }
 }
