@@ -17,6 +17,36 @@
     white-space: nowrap;
     font-size: 18px;
 }
+/* Hover or keyboard focus shows the short domain: "actu" stays put and the rest
+   is hidden, not removed, so the header never reflows. The swap is instant, so
+   there is no motion to reduce. */
+.site-brand-tail {
+    position: relative;
+}
+.site-brand-tail::after {
+    content: attr(data-short);
+    position: absolute;
+    left: 0;
+    visibility: hidden;
+}
+/* The swap is the hover state; a link underline would only reach "actu". */
+.site-brand:hover {
+    text-decoration: none;
+}
+.site-brand:focus-visible .site-brand-tail {
+    visibility: hidden;
+}
+.site-brand:focus-visible .site-brand-tail::after {
+    visibility: visible;
+}
+@media (hover: hover) {
+    .site-brand:hover .site-brand-tail {
+        visibility: hidden;
+    }
+    .site-brand:hover .site-brand-tail::after {
+        visibility: visible;
+    }
+}
 .site-header .site-stage {
     font-size: 10px;
     color: #a1a1a1;

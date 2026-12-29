@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { PUBLIC_LINKS, SEARCH_LINK, headerMenus } from "../../../src/public-navigation";
 import { CODE_LICENSE } from "../../../src/repo-link";
+import { SHORT_DOMAIN_TAIL } from "../../../src/short-domain";
 import { BrandMark } from "./BrandMark";
 import { GitHubMark, GitHubStar } from "./GitHubMark";
 import { HeaderIcon } from "./nav/HeaderIcon";
@@ -23,7 +24,7 @@ export function PublicHeader({ path, initialOpen = false, supplyChainPreview = f
     return <header className="site-header">
         <a href="/" className="site-brand" aria-label="actuatorlist home">
             <BrandMark size={24} />
-            <span><b>actuator</b>list.com</span><span className="site-stage">beta</span>
+            <span><b>actu</b><span className="site-brand-tail" data-short={SHORT_DOMAIN_TAIL}><b>ator</b>list.com</span></span><span className="site-stage">beta</span>
         </a>
         <a href={CODE_LICENSE.href} className="open-source-link"><GitHubMark /><GitHubStar />{CODE_LICENSE.label}</a>
         <a href={SEARCH_LINK.href} className="site-search" aria-label={SEARCH_LINK.label} title={SEARCH_LINK.title}
