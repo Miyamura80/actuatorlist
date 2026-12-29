@@ -77,7 +77,7 @@ export const PersonSchema = named(
                 })
                 .nullable()
                 .describe(
-                    "Null when no clearly licensed photo exists (initials shown).",
+                    "Null when no photo is recorded (initials shown). Licence x-profile is the person's public X picture: not licensed for reuse.",
                 ),
             sources: z.array(
                 z.object({ id: z.string(), title: z.string(), url: z.string() }),

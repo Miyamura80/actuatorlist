@@ -1,7 +1,9 @@
 // Shared people registry: who appears on /contributors and /people, with a
 // headshot and the logo of their main affiliation.
 
-export const LICENCES = ["consent", "own", "press-kit"] as const;
+// x-profile: the picture the person shows publicly on their X account. Nobody
+// granted us a licence, so it is not ours to relicense and comes down on request.
+export const LICENCES = ["consent", "own", "press-kit", "x-profile"] as const;
 export type Licence = (typeof LICENCES)[number];
 
 // A self-hosted image. `path` is the served URL; the file lives under

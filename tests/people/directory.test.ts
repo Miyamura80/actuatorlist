@@ -61,6 +61,23 @@ describe("/people directory", () => {
         }
     });
 
+    test("LinkedIn and X links are personal profile URLs, one per person", () => {
+        const shape = {
+            linkedin: /^https:\/\/www\.linkedin\.com\/in\/(?:[\w-]|%[\dA-F]{2})+\/$/i,
+            x: /^https:\/\/x\.com\/\w{1,15}$/,
+        };
+        for (const [kind, re] of Object.entries(shape)) {
+            const urls = DIRECTORY.flatMap((p) => {
+                const own = p.links.filter((l) => l.kind === kind);
+                expect(own.length).toBeLessThanOrEqual(1);
+                return own.map((l) => l.url);
+            });
+            expect(urls.length).toBeGreaterThan(0);
+            expect(new Set(urls).size).toBe(urls.length);
+            for (const u of urls) expect(u).toMatch(re);
+        }
+    });
+
     test("no em dashes in any record or source", () => {
         const text = JSON.stringify([DIRECTORY, PEOPLE_SOURCES]);
         expect(text).not.toContain(String.fromCharCode(0x2014));
