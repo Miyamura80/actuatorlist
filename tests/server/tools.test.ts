@@ -159,6 +159,17 @@ test("actuator pages link each tool at that part's own numbers", async () => {
     expect(guide).toContain('href="/tools/robot-arm-torque-calculator"');
 });
 
+test("a stall torque is never paired with a no-load speed", async () => {
+    for (const [id, nm] of [
+        ["energize-lab-eps-5030", "2.94"],
+        ["energize-lab-exa-4060", "5.88"],
+    ]) {
+        const md = await (await getMarkdown(`/actuators/${id}`)).text();
+        expect(md).toContain(`?solve=power&t=${nm}): **${nm} N·m** peak`);
+        expect(md).not.toMatch(/\*\*[\d.]+ W\*\*/);
+    }
+});
+
 test("pilot product pages qualify conflicting specs in HTML and Markdown", async () => {
     const rs01 = "/actuators/robstride-01";
     const ak70 = "/actuators/cubemars-ak70-10";

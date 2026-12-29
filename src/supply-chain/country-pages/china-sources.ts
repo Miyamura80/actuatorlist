@@ -1,6 +1,7 @@
 import type { SourceReuse } from "../reuse";
 import { CHINA_EXTRA_SOURCES } from "./china-extra-sources";
 import { CHINA_MORE_SOURCES } from "./china-more-sources";
+import { CHINA_SHENZHEN_SOURCES } from "./china-shenzhen-sources";
 import { CHINA_THIRD_SOURCES } from "./china-third-sources";
 
 // Sources behind the /china dataset: trade press (Asian Metal, SMM, Yicai,
@@ -589,4 +590,5 @@ export const CHINA_SOURCES: ChinaSource[] = [
     ...CHINA_MORE_SOURCES,
     ...CHINA_EXTRA_SOURCES,
     ...CHINA_THIRD_SOURCES,
+    ...CHINA_SHENZHEN_SOURCES,
 ];
