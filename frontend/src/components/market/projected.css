@@ -1,0 +1,15 @@
+/* One look for every figure that has not happened yet, on both market pages:
+   dashed outline and diagonal hatching. Solid always means it happened. */
+:root { --pj-hatch: repeating-linear-gradient(135deg, rgb(249 249 249 / 0.13) 0 1px, transparent 1px 9px); }
+.pj-tag { display: inline-block; padding: 1px 7px; border: 1px dashed var(--text); border-radius: 2px; background: var(--black); color: var(--text); font: 600 11px/1.5 var(--sans); letter-spacing: 0.04em; white-space: nowrap; }
+/* A block that holds only projections. */
+.pj-zone { border: 1px dashed var(--muted); background: var(--pj-hatch); }
+/* A bar or swatch in its own `color`: solid, or projected with .is-projected. */
+.pj-fill { background: currentColor; }
+.pj-fill.is-projected { border: 1px dashed currentColor; background: repeating-linear-gradient(135deg, currentColor 0 2px, transparent 2px 5px); }
+/* The two states side by side, once per page. */
+.pj-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.pj-legend li { display: flex; align-items: center; gap: 8px; }
+.pj-legend i { width: 26px; height: 14px; }
+/* Text on a projected treemap tile. */
+.su-map .su-tile.is-projected text { fill: var(--text); paint-order: stroke; stroke: var(--black); stroke-width: 6px; stroke-linejoin: round; }

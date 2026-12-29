@@ -336,6 +336,30 @@ test("Sankey: click selects through onSelectNode; layout turns vertical when ask
     expect(vc.querySelector(".fk-sankey")?.classList.contains("is-vertical")).toBe(true);
 });
 
+test("Sankey: with linkText each band reads out on hover, focus and tap", () => {
+    const plain = render(<ValueSankey label="Chain" nodes={NODES} links={LINKS} />).container;
+    expect(plain.querySelectorAll(".fk-link-hit, .fk-link-key")).toHaveLength(0);
+    cleanup();
+    const c = render(<ValueSankey label="Chain" nodes={NODES} links={LINKS} linkText={(_s, _t, v) => `${v} here`} />).container;
+    const readout = () => c.querySelector(".fk-readout")?.textContent;
+    const rest = readout();
+    const keys = c.querySelectorAll<HTMLElement>(".fk-link-key");
+    expect(keys).toHaveLength(LINKS.length);
+    fireEvent.focus(keys[0]!);
+    expect(readout()).toContain(`${LINKS[0]!.value} here`);
+    expect(c.querySelectorAll(".fk-link.is-lit")).toHaveLength(1);
+    fireEvent.blur(keys[0]!);
+    expect(readout()).toBe(rest);
+    const band = c.querySelector(".fk-link-hit")!;
+    fireEvent.pointerEnter(band);
+    expect(readout()).toContain("here");
+    fireEvent.pointerLeave(band);
+    fireEvent.click(band);
+    expect(readout()).toContain("here");
+    fireEvent.click(band);
+    expect(readout()).toBe(rest);
+});
+
 test("SupplyGraph layers suppliers before buyers; badges and step chips render", () => {
     expect(layers(["c", "a", "b"], [{ from: "a", to: "b" }, { from: "b", to: "c" }])).toEqual([["a"], ["b"], ["c"]]);
     expect(monogram("JL MAG Rare-Earth")).toBe("JM");

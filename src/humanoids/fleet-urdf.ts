@@ -10,6 +10,7 @@ const UNITREE_REDUCER =
 
 const g1 = robot({
     id: "unitree-g1",
+    bodyGap: null,
     robotId: "unitree-g1",
     name: "G1",
     brand: "Unitree Robotics",
@@ -77,6 +78,7 @@ const H1_SRC = ["h1-urdf", "h1-site"];
 
 const h1 = robot({
     id: "unitree-h1",
+    bodyGap: null,
     name: "H1",
     brand: "Unitree Robotics",
     country: "CN",
@@ -149,6 +151,7 @@ const H2_LAYOUT =
 
 const h2 = robot({
     id: "unitree-h2",
+    bodyGap: null,
     robotId: "unitree-h2",
     name: "H2",
     brand: "Unitree Robotics",
@@ -233,6 +236,7 @@ const T1_SRC = ["t1-urdf", "t1-robocup"];
 
 const t1 = robot({
     id: "booster-t1",
+    bodyGap: null,
     robotId: "booster-t1",
     name: "T1",
     brand: "Booster Robotics",
@@ -311,6 +315,7 @@ const K1_SRC = ["k1-urdf"];
 
 const k1 = robot({
     id: "booster-k1",
+    bodyGap: null,
     robotId: "booster-k1",
     name: "K1",
     brand: "Booster Robotics",

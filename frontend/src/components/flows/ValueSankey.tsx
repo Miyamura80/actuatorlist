@@ -25,6 +25,9 @@ export interface ValueSankeyProps {
     label: string;
     unit?: string;
     format?: (v: number) => string;
+    // Makes each band readable on its own: hover, tap or focus one and the
+    // readout shows this text. Without it only nodes respond.
+    linkText?: (source: string, target: string, value: number) => string;
     selectedId?: string | null;
     onSelectNode?: (id: string) => void;
     // Hover or focus moved onto a node (null when it leaves), to light the
@@ -34,6 +37,8 @@ export interface ValueSankeyProps {
     renderNode?: (node: FlowNode, laid: LaidNode) => ReactNode;
     // Shared value scale across several Sankeys (see layoutSankey).
     valueMax?: number;
+    // Nodes stay in the given order, for charts whose values move.
+    keepOrder?: boolean;
     orientation?: "auto" | "horizontal" | "vertical";
     // Chart height when horizontal; vertical charts grow with their depth.
     height?: number;
@@ -43,6 +48,8 @@ export interface ValueSankeyProps {
 export const VERTICAL_BELOW = 600;
 const LABEL_MIN = 64;
 const SINK_LABEL = 44;
+// Thinnest band a pointer or finger can still hit.
+const LINK_HIT = 16;
 
 function usdFormat(unit: string) {
     return (v: number) => (unit === "USD" && Math.abs(v) < 1e5 ? `$${Math.round(v).toLocaleString("en-US")}` : formatValue(v, unit));
@@ -51,7 +58,7 @@ function usdFormat(unit: string) {
 // Value-added Sankey: band width is the value that flows, left to right
 // (top to bottom on narrow screens). Hover or focus a node to light its
 // upstream and downstream paths; click to select it (`onSelectNode`).
-export function ValueSankey({ nodes, links, label, unit = "USD", format, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, orientation = "auto", height = 400 }: ValueSankeyProps) {
+export function ValueSankey({ nodes, links, label, unit = "USD", format, linkText, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, keepOrder, orientation = "auto", height = 400 }: ValueSankeyProps) {
     const { ref, width } = useWidth<HTMLElement>(720);
     const fmt = format ?? usdFormat(unit);
     const vertical = orientation === "vertical" || (orientation === "auto" && width < VERTICAL_BELOW);
@@ -83,10 +90,18 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, selecte
         nodeWidth: vertical ? 8 : 10,
         nodePadding: vertical ? 10 : 18,
         valueMax,
-    }), [ids, links, width, h, vertical, valueMax]);
+        keepOrder,
+    }), [ids, links, width, h, vertical, valueMax, keepOrder]);
     const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
-    const focus = hover ?? selected ?? null;
-    const path = useMemo(() => (focus ? flowPath(links, focus) : null), [links, focus]);
+    const [hoverLink, setHoverLink] = useState<string | null>(null);
+    const [pickedLink, setPickedLink] = useState<string | null>(null);
+    const linkFocus = linkText && !hover ? (hoverLink ?? pickedLink) : null;
+    const activeLink = linkFocus ? layout.links.find((l) => l.key === linkFocus) : undefined;
+    const focus = activeLink ? null : (hover ?? selected ?? null);
+    const nodePath = useMemo(() => (focus ? flowPath(links, focus) : null), [links, focus]);
+    const path = activeLink ? { nodes: new Set([activeLink.source, activeLink.target]), links: new Set([activeLink.key]) } : nodePath;
+    const linkName = (l: { source: string; target: string }) => `${byId.get(l.source)?.label ?? l.source} to ${byId.get(l.target)?.label ?? l.target}`;
+    const pickLink = (key: string) => setPickedLink((k) => (k === key ? null : key));
     const lit = (id: string) => !path || path.nodes.has(id);
     const sinks = layout.nodes.filter((n) => n.outflow === 0);
     const total = sinks.reduce((s, n) => s + n.value, 0);
@@ -94,13 +109,17 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, selecte
     const activeNode = active ? byId.get(active.id) : undefined;
     const select = (id: string) => {
         const next = selected === id ? null : id;
+        setPickedLink(null);
         if (selectedId === undefined) setPicked(next);
         onSelectNode?.(next ?? id);
     };
     const labelSide = (n: LaidNode) => (vertical ? "below" : n.x0 < width / 2 ? "right" : "left");
     return <figure className={`fk-sankey${vertical ? " is-vertical" : ""}${path ? " has-focus" : ""}`} ref={ref}>
         <div className="fk-readout" aria-live="polite">
-            {active && activeNode ? <>
+            {activeLink && linkText ? <>
+                <span className="fk-readout-name">{linkName(activeLink)}</span>
+                <b>{linkText(activeLink.source, activeLink.target, activeLink.value)}</b>
+            </> : active && activeNode ? <>
                 <span className="fk-readout-name">{activeNode.label}</span>
                 <b>{fmt(active.value)}</b>
                 {active.inflow > 0 && valueAdded(active) > 0 ? <span className="fk-readout-sub">+{fmt(valueAdded(active))} added</span> : null}
@@ -115,6 +134,8 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, selecte
                     d={l.d} strokeWidth={Math.max(1, l.width)} />)}
                 {layout.nodes.map((n) => <rect key={n.id} className={`fk-node${lit(n.id) ? " is-lit" : ""}${n.id === selected ? " is-selected" : ""}${byId.get(n.id)?.tone === "value" ? " is-value" : ""}`}
                     x={n.x0} y={n.y0} width={Math.max(1, n.x1 - n.x0)} height={Math.max(1, n.y1 - n.y0)} />)}
+                {linkText ? [...layout.links].sort((a, b) => b.width - a.width).map((l) => <path key={l.key} className="fk-link-hit" d={l.d} strokeWidth={Math.max(LINK_HIT, l.width)}
+                    onPointerEnter={() => setHoverLink(l.key)} onPointerLeave={() => setHoverLink(null)} onClick={() => pickLink(l.key)} />) : null}
             </svg>
             {layout.nodes.map((n) => {
                 const node = byId.get(n.id);
@@ -145,6 +166,9 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, selecte
                     </div> : null}
                 </div>;
             })}
+            {linkText ? layout.links.map((l) => <button key={l.key} type="button" className="fk-link-key" style={{ left: l.mid.x, top: l.mid.y }}
+                aria-label={`${linkName(l)}: ${linkText(l.source, l.target, l.value)}`} aria-pressed={l.key === pickedLink}
+                onFocus={() => setHoverLink(l.key)} onBlur={() => setHoverLink(null)} onClick={() => pickLink(l.key)} />) : null}
         </div>
         <div className="fk-sr">
             <table>
