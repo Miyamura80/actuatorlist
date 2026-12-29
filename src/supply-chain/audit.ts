@@ -25,7 +25,10 @@ import { SUPPLY_LINKS } from "./links";
 import { SEGMENT_MARKETS } from "./market-share";
 import {
     BORON_FRACTION,
+    COBALT_FRACTION,
     GBD_DY,
+    HUMANOID_DY_FRACTION,
+    HUMANOID_SAMARIUM,
     MAGNET_GRADES,
     METALS,
     METAL_EVENTS,
@@ -95,6 +98,9 @@ const DATASETS: Record<string, unknown> = {
         BORON_FRACTION,
         TB_FRACTION,
         ND_IN_NDPR,
+        COBALT_FRACTION,
+        HUMANOID_DY_FRACTION,
+        HUMANOID_SAMARIUM,
     ],
     "metals-stage-shares": STAGE_SHARES,
     "metals-reserves": RESERVES,

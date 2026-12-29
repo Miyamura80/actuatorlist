@@ -64,41 +64,39 @@
 .mt-tile b { font: 600 30px/1 var(--mono); }
 .mt-tile-text > span { font-size: 13px; }
 .mt-price { margin-top: 6px; }
-.mt-signs { font: 600 14px/1 var(--mono); letter-spacing: 0.08em; color: #4a4a4a; }
-.mt-signs .is-lit { color: var(--text); }
+.mt-mass { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.mt-grams { font: 12px/1.2 var(--sans); white-space: nowrap; }
+/* Dollar signs and weights share one box per step, so the two rows line up. */
+.mt-marks { display: inline-flex; gap: 1px; font: 600 14px/16px var(--mono); color: #4a4a4a; }
+.mt-marks > span { display: inline-grid; place-items: center; width: 12px; height: 16px; }
+.mt-marks .is-lit { color: var(--text); }
 .mt-tile-heavy b { color: #ff922b; }
 .mt-tile-transition b { color: #9775fa; }
 .mt-tile.is-on { box-shadow: inset 0 -2px 0 var(--text); background: var(--panel); }
 .mt-tile:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
-.mt-under { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; margin-top: 10px; }
-.mt-role { margin: 0; font-size: 14px; color: var(--muted); }
+.mt-role { position: relative; margin: 10px 0 0; font-size: 14px; color: var(--muted); }
 .mt-role b { color: var(--text); font-weight: 600; }
 
-/* What the dollar signs stand for: hover, keyboard focus or a tap. */
-/* Footnote cards hang from the row, so they stay inside the page edge. */
-.mt-legend .sc-ref { position: static; }
-.mt-legend .sc-tip { left: auto; right: 0; }
-.mt-legend { position: relative; display: inline-flex; align-items: baseline; font: 12px var(--mono); }
-.mt-legend-box { position: relative; }
-.mt-legend button { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
-.mt-legend button:hover, .is-open > button { color: var(--text); }
-.mt-legend button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.mt-legend-tip { position: absolute; top: 100%; right: 0; z-index: 20; display: none; gap: 6px; width: 250px; padding: 10px 12px; border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); }
-.mt-legend-box:hover .mt-legend-tip, .mt-legend button:focus-visible + .mt-legend-tip, .is-open > .mt-legend-tip { display: grid; }
-.mt-legend-tip b { font-weight: 600; color: var(--muted); }
-.mt-legend-row { display: flex; justify-content: space-between; gap: 12px; }
-.mt-legend-note { padding-top: 8px; border-top: 1px solid var(--line); font: 11px/1.45 var(--sans); color: var(--muted); }
+/* What the marks stand for. Cards open rightwards from triggers kept at the
+   left, one per row on narrow pages, so they stay on the page. */
+.mt-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 0 28px; margin-top: 6px; font: 12px var(--mono); }
+.mt-keys > a { margin-left: auto; color: var(--cyan); }
+.mt-key { position: relative; display: inline-flex; align-items: center; }
+.mt-key-box { position: relative; }
+.mt-key button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--muted); font: inherit; cursor: pointer; }
+.mt-key button b { font-size: 14px; }
+.mt-key button:hover, .mt-key button[aria-expanded="true"] { color: var(--text); }
+.mt-key button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.mt-key-tip { position: absolute; top: 100%; left: 0; z-index: 20; display: grid; gap: 6px; width: 250px; padding: 10px 12px; border: 1px solid var(--line-strong); background: var(--panel-2); color: var(--text); }
+.mt-key-tip[hidden] { display: none; }
+.mt-key-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mt-key-note { padding-top: 8px; border-top: 1px solid var(--line); font: 11px/1.45 var(--sans); color: var(--muted); }
+.mt-key .sc-ref, .mt-role .sc-ref { position: static; }
+.mt-key .sc-tip, .mt-role .sc-tip { left: 0; }
 
 .mt-credits { margin: 10px 0 0; font: 11px/1.5 var(--mono); color: var(--muted); }
 .mt-credits a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .mt-credits a:hover, .mt-credits a:focus-visible { color: var(--cyan); }
-
-.mt-humanoid { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin: 18px 0 0; padding: 12px 14px; border: 1px solid var(--line); }
-.mt-humanoid dt { font: 600 10px/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.mt-humanoid dd { display: inline-flex; align-items: baseline; gap: 8px; margin: 0; font-size: 15px; }
-.mt-humanoid dd > span:first-child { color: var(--muted); font: 12px var(--mono); }
-.mt-humanoid .mt-more { margin-left: auto; font-size: 13px; }
-.mt-humanoid a { color: var(--cyan); }
 
 /* 02 Where it comes from */
 /* Each stage spans two rows, the split and its companies, so the folded
@@ -257,11 +255,12 @@
     .mt-tile:nth-child(4) { border-left: 0; }
     .mt-tile:nth-child(n + 4) { border-top: 1px solid var(--line); }
     .mt-tile b { font-size: 24px; }
-    .mt-tile-text { padding: 10px; }
-    .mt-legend-tip, .mt-legend .sc-tip { right: auto; left: 0; }
-    .mt-humanoid dd { position: relative; }
-    .mt-humanoid .sc-ref { position: static; }
-    .mt-humanoid .sc-tip { left: 0; }
+    .mt-tile-text { padding: 10px 8px; }
+    .mt-tile-text > span { font-size: 12px; }
+    .mt-mass { gap: 2px; }
+    .mt-grams { width: 100%; }
+    .mt-key, .mt-keys > a { width: 100%; margin-left: 0; }
+    .mt-keys > a { padding: 8px 0; }
     .mt-res-list li { grid-template-columns: minmax(0, 1fr) 66px 66px 80px; gap: 8px; }
     .mt-res-num .sc-tag { display: none; }
     .mt-res-bars, .mt-res-head > span:nth-child(2), .mt-res-world > span:nth-child(2) { display: none; }
@@ -275,7 +274,6 @@
     .mt-flow, .mt-drivers, .mt-stages { grid-template-columns: 1fr; }
     .mt-flow li, .mt-driver, .mt-link { border-left: 0 !important; }
     .mt-flow li + li, .mt-driver + .mt-driver, .mt-link + .mt-link { border-top: 1px solid var(--line); }
-    .mt-humanoid .mt-more { margin-left: 0; }
 }
 
 /* A company with its flag, linked when its page is live. */

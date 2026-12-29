@@ -430,6 +430,14 @@ export const SOURCES: SourceRef[] = [
         "industry-report",
         "facts",
     ),
+    searched(
+        "humanoid-guide-magnets",
+        "Humanoid.guide",
+        "Rare-earth magnets in humanoid joints",
+        "https://humanoid.guide/rare-earth-magnets-humanoid-robot-joints/",
+        "press",
+        "facts",
+    ),
     {
         ...src(
             "thundersaid-ev-magnets",

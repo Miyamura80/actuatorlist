@@ -1,7 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { HUMANOIDS, humanoidTotals } from "@/humanoids";
 import { METAL_IDS, getMetal } from "@/supply-chain/metals/elements";
+import { MAGNET_GRADES } from "@/supply-chain/metals/grades";
+import {
+    HUMANOID_DY_FRACTION,
+    MASS_TIERS,
+    humanoidMass,
+    massRangeText,
+    massText,
+    massTier,
+} from "@/supply-chain/metals/humanoid-mass";
 import { METAL_PHOTOS, PHOTO_LICENCES } from "@/supply-chain/metals/photos";
 import {
     PRICE_TIERS,
@@ -59,6 +69,68 @@ describe("price tiers", () => {
         expect(new Set(rare.map(like)).size).toBe(1);
         expect(like("co")).toStartWith("metal lme annual-average");
         expect(tierEvidence().sources.length).toBeGreaterThan(0);
+    });
+});
+
+describe("grams in one humanoid", () => {
+    test("steps start at zero and rise; only none has no step", () => {
+        expect(MASS_TIERS[0]?.from).toBe(0);
+        MASS_TIERS.forEach((b, i) => {
+            expect(b.tier).toBe((i + 1) as typeof b.tier);
+            if (i > 0) expect(b.from).toBeGreaterThan(MASS_TIERS[i - 1]?.from ?? 0);
+        });
+        expect([0, 1, 19, 20, 40, 99, 100, 499, 500].map(massTier)).toEqual([
+            null,
+            1,
+            1,
+            2,
+            3,
+            3,
+            4,
+            4,
+            5,
+        ]);
+    });
+
+    test("tiers and text follow the model", () => {
+        expect(
+            METAL_IDS.map((id) => [
+                humanoidMass(id).tier,
+                massText(id),
+                massRangeText(id),
+            ]),
+        ).toEqual([
+            [5, "~750 g", "450 to 1,100 g"],
+            [4, "~200 g", "100 to 350 g"],
+            [3, "~55 g", "35 to 80 g"],
+            [1, "~15 g", "0 to 45 g"],
+            [null, "none typical", "none typical"],
+            [2, "~30 g", "10 to 70 g"],
+        ]);
+        for (const id of METAL_IDS) {
+            const { grams } = humanoidMass(id);
+            expect(grams.sources.length).toBeGreaterThan(0);
+            if (!grams.range) continue;
+            expect(grams.confidence).toBe("modeled");
+            expect(grams.range[0]).toBeLessThan(grams.value);
+            expect(grams.range[1]).toBeGreaterThan(grams.value);
+        }
+    });
+
+    test("Dy is half of the mean of the H and SH grades, as the source assumes", () => {
+        const dy = (id: string) =>
+            MAGNET_GRADES.find((g) => g.id === id)?.dy.value ?? 0;
+        expect(HUMANOID_DY_FRACTION.value).toBeCloseTo((dy("h") + dy("sh")) / 4, 6);
+        expect(humanoidMass("dy").grams.range).toEqual([35, 79]);
+    });
+
+    test("joint-by-joint totals run lower, as the note says", () => {
+        const nd = HUMANOIDS.map((h) => humanoidTotals(h).reeKg.nd.value * 1000).sort(
+            (a, b) => a - b,
+        );
+        expect(nd[Math.floor(nd.length / 2)]).toBeLessThan(
+            humanoidMass("nd").grams.value,
+        );
     });
 });
 

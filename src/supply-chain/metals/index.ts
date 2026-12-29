@@ -10,6 +10,7 @@ export * from "./drivers";
 export * from "./elements";
 export * from "./events";
 export * from "./grades";
+export * from "./humanoid-mass";
 export * from "./market";
 export * from "./price-tier";
 export * from "./prices";

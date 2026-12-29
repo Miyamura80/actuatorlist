@@ -1,24 +1,16 @@
 import { METAL_CLASS_LABEL, METALS, type MetalId } from "../../../../../src/supply-chain/metals/elements";
-import { humanoidElementMass } from "../../../../../src/supply-chain/metals/grades";
 import { METAL_PHOTOS, PHOTO_LICENCES } from "../../../../../src/supply-chain/metals/photos";
-import type { Sourced } from "../../../../../src/supply-chain/sourced";
-import { FootnoteRef, SourcedValue } from "../../../components/supply-chain/SourcedValue";
-import { PriceLegend, PriceMark } from "./PriceTier";
+import { FootnoteRef } from "../../../components/supply-chain/SourcedValue";
+import { MassKey, MassMark, PriceKey, PriceMark } from "./TileMarks";
 
-// 1. What goes in: six element tiles (what each metal looks like and how
-// pricey it is) and what one humanoid's magnets hold.
-
-const grams = (s: Sourced<number>) =>
-    s.range ? `${s.range[0]}-${s.range[1]} g` : `${s.value} g`;
+// 1. What goes in: six element tiles, each with what the metal looks like, how
+// pricey it is and how much of it one humanoid holds.
 
 export function WhatGoesIn({ element, onElement }: {
     element: MetalId;
     onElement: (id: MetalId) => void;
 }) {
     const picked = METALS.find((m) => m.id === element) ?? METALS[0]!;
-    // Robot joints run warm, so assume the high-temperature motor magnet; each
-    // figure's tooltip says so.
-    const mass = humanoidElementMass("sh");
     return <div className="mt-in">
         <div className="mt-tiles" role="group" aria-label="Element">
             {METALS.map((m) => <button key={m.id} type="button" data-element={m.id}
@@ -30,25 +22,19 @@ export function WhatGoesIn({ element, onElement }: {
                     <b>{m.symbol}</b>
                     <span>{m.name}</span>
                     <PriceMark metal={m.id} />
+                    <MassMark metal={m.id} />
                 </span>
             </button>)}
         </div>
-        <div className="mt-under">
-            <p className="mt-role" title={METAL_CLASS_LABEL[picked.class]}>
-                <b>{picked.name}</b> · {picked.role}
-                <FootnoteRef sources={picked.sources} asOf="2026" confidence="reported" />
-            </p>
-            <PriceLegend />
+        <p className="mt-role" title={METAL_CLASS_LABEL[picked.class]}>
+            <b>{picked.name}</b> · {picked.role}
+            <FootnoteRef sources={picked.sources} asOf="2026" confidence="reported" />
+        </p>
+        <div className="mt-keys">
+            <PriceKey />
+            <MassKey />
+            <a href="/humanoids">Per joint, by robot</a>
         </div>
-
-        <dl className="mt-humanoid">
-            <dt>Magnets in one humanoid</dt>
-            {(["nd", "pr", "dy"] as const).map((k) => <dd key={k}>
-                <span>{METALS.find((m) => m.id === k)!.symbol}</span>
-                <SourcedValue value={mass[k]} format={grams} />
-            </dd>)}
-            <dd className="mt-more"><a href="/humanoids">Per joint, 21 robots</a></dd>
-        </dl>
         <PhotoCredits />
     </div>;
 }

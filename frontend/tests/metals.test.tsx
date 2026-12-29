@@ -127,24 +127,32 @@ test("no grade picker: old ?grade= links open and drop the param on the next pic
     expect(window.location.search).toBe("?element=tb");
 });
 
-test("one humanoid reads in plain words, with the assumption in the tooltip", () => {
+test("each tile shows how much of the metal one humanoid holds, as rough grams and five weights", () => {
     setURL("/metals");
     const c = render(<Metals />).container;
-    const line = c.querySelector(".mt-humanoid")!;
-    expect(line.querySelector("dt")?.textContent).toBe("Magnets in one humanoid");
-    expect([...line.querySelectorAll("dd > span:first-child")].map((e) => e.textContent)).toEqual([
-        "Nd",
-        "Pr",
-        "Dy",
+    const mass = [...c.querySelectorAll(".mt-tile .mt-mass")];
+    expect(mass.map((m) => [m.querySelectorAll(".is-lit").length, m.querySelector(".mt-grams")?.textContent])).toEqual([
+        [5, "~750 g"],
+        [4, "~200 g"],
+        [3, "~55 g"],
+        [1, "~15 g"],
+        [0, "none typical"],
+        [2, "~30 g"],
     ]);
-    expect(line.textContent).toContain("4.2% Dy, typical of magnets for high-performance motors");
+    for (const m of mass) expect(m.querySelectorAll(".mt-weight")).toHaveLength(5);
+    expect(mass[0]?.getAttribute("aria-label")).toBe("In one humanoid: about 750 g, 5 out of 5");
+    expect(mass[4]?.getAttribute("aria-label")).toBe("In one humanoid: none typical");
+    // The old text row and its tags are gone; the link and the cue stay.
+    expect(c.querySelector(".mt-humanoid, #what-goes-in .sc-tag")).toBeNull();
+    expect(c.querySelector('.mt-keys a[href="/humanoids"]')).not.toBeNull();
+    expect(c.querySelector(".mt-keys")?.textContent).toContain("in one humanoid, estimate");
 });
 
 test("each tile shows a photo and a price tier, never a price", () => {
     setURL("/metals");
     const c = render(<Metals />).container;
     const tiles = [...c.querySelectorAll(".mt-tile")];
-    const lit = (root: Element) => root.querySelectorAll(".is-lit").length;
+    const lit = (root: Element) => root.querySelectorAll(".mt-price .is-lit").length;
     expect(tiles.map((t) => [t.getAttribute("data-element"), lit(t)])).toEqual([
         ["nd", 3],
         ["pr", 3],
@@ -155,29 +163,52 @@ test("each tile shows a photo and a price tier, never a price", () => {
     ]);
     for (const t of tiles) {
         // All five signs are drawn, so the scale shows.
-        expect(t.querySelector(".mt-signs")?.textContent).toBe("$$$$$");
-        expect(t.textContent).not.toMatch(/\d/);
+        expect(t.querySelector(".mt-price")?.textContent).toBe("$$$$$");
+        expect(t.textContent).not.toMatch(/\$\d|kg/);
         expect(t.querySelector("img.mt-photo")?.getAttribute("alt")).not.toBe("");
     }
     expect(tiles[3]?.querySelector(".mt-price")?.getAttribute("aria-label")).toBe("Price: 5 out of 5, very expensive");
 });
 
-test("price legend opens on tap, closes on Escape or a tap elsewhere", () => {
+test.each([
+    ["price", 0, 5, "$150 to $500"],
+    ["mass", 1, 6, "450 to 1,100 g"],
+] as const)("%s key opens on hover, focus and press, and Escape closes it however it opened", (_, i, rows, text) => {
     setURL("/metals");
     const c = render(<Metals />).container;
-    const button = c.querySelector<HTMLButtonElement>(".mt-legend button")!;
-    const tip = c.querySelector(".mt-legend-tip")!;
+    const box = c.querySelectorAll(".mt-key-box")[i]!;
+    const button = box.querySelector("button")!;
+    const tip = box.querySelector<HTMLElement>(".mt-key-tip")!;
     expect(button.getAttribute("aria-describedby")).toBe(tip.id);
-    expect(tip.querySelectorAll(".mt-legend-row")).toHaveLength(5);
-    expect(tip.textContent).toContain("$150 to $500");
-    const open = () => button.getAttribute("aria-expanded");
-    act(() => { fireEvent.click(button); });
-    expect(open()).toBe("true");
-    act(() => { fireEvent.keyDown(button, { key: "Escape" }); });
-    expect(open()).toBe("false");
-    act(() => { fireEvent.click(button); });
+    expect(tip.querySelectorAll(".mt-key-row")).toHaveLength(rows);
+    expect(tip.textContent).toContain(text);
+    const shown = () => !tip.hidden && button.getAttribute("aria-expanded") === "true";
+    const hover = () => act(() => { fireEvent.pointerEnter(box, { pointerType: "mouse" }); });
+    const leave = () => act(() => { fireEvent.pointerLeave(box, { pointerType: "mouse" }); });
+    const focus = () => act(() => { fireEvent.focus(button); });
+    const press = () => act(() => {
+        fireEvent.pointerDown(button);
+        fireEvent.focus(button);
+        fireEvent.click(button);
+    });
+    expect(shown()).toBe(false);
+    for (const open of [hover, press, focus]) {
+        open();
+        expect(shown()).toBe(true);
+        act(() => { fireEvent.keyDown(document.body, { key: "Escape" }); });
+        expect(shown()).toBe(false);
+        act(() => { fireEvent.blur(button); });
+    }
+    // A pressed key outlives the pointer; hover alone does not.
+    hover();
+    leave();
+    expect(shown()).toBe(false);
+    hover();
+    press();
+    leave();
+    expect(shown()).toBe(true);
     act(() => { fireEvent.pointerDown(document.body); });
-    expect(open()).toBe("false");
+    expect(shown()).toBe(false);
 });
 
 test("photo credit names author and licence of every photo and links each original", () => {
