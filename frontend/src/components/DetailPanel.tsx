@@ -4,6 +4,7 @@ import type { Actuator } from "../types";
 import { CATEGORY_MAP } from "../types";
 import { bool, dash, list, num, price, voltage } from "../lib/format";
 import { robotsUsingActuator } from "../lib/robots";
+import { ActuatorThumb } from "./ActuatorThumb";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { makerOf } from "../../../src/brands";
 import { CompanyLogo } from "./CompanyLogo";
@@ -155,6 +156,11 @@ export function DetailPanel({ actuator, onClose }: Props) {
                         </button>
                     </div>
                 </header>
+
+                {/* Keyed, so one part's failed photo never hides the next one's. */}
+                <div className="drawer-photo">
+                    <ActuatorThumb key={a.id} actuator={a} />
+                </div>
 
                 <p className={evidenceClass}>{evidence.label}</p>
 

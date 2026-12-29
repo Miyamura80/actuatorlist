@@ -37,3 +37,16 @@ test("drawer copies the dedicated canonical product path instead of list selecti
         copy.mockRestore();
     }
 });
+
+test("the drawer shows the part's photo, or its schematic when there is none", () => {
+    const pictured = ACTUATORS.find((a) => a.image_url)!;
+    const { container, rerender } = render(<DetailPanel actuator={pictured} onClose={() => {}} />);
+    expect(container.querySelector(".drawer-photo img")?.getAttribute("src")).toBe(pictured.image_url);
+    fireEvent.error(container.querySelector(".drawer-photo img")!);
+    expect(container.querySelector(".drawer-photo svg")).not.toBeNull();
+    const other = ACTUATORS.find((a) => a.image_url && a.id !== pictured.id)!;
+    rerender(<DetailPanel actuator={other} onClose={() => {}} />);
+    expect(container.querySelector(".drawer-photo img")?.getAttribute("src")).toBe(other.image_url);
+    rerender(<DetailPanel actuator={{ ...other, image_url: null }} onClose={() => {}} />);
+    expect(container.querySelector(".drawer-photo svg")).not.toBeNull();
+});
