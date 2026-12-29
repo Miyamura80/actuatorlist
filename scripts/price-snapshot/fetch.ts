@@ -1,3 +1,10 @@
+import {
+    AddressRefused,
+    type Resolve,
+    assertPublicUrl,
+    assertWebUrl,
+    resolveHost,
+} from "./public-url";
 import { type Robots, parseRobots } from "./robots";
 
 // Polite HTTP: a User-Agent naming the bot and its repo, robots.txt checked per
@@ -5,7 +12,8 @@ import { type Robots, parseRobots } from "./robots";
 // a 4xx means "allow", as RFC 9309 says; its redirects are followed), one
 // request per site at a time with a minimum delay between them, and a timeout.
 // Page redirects are followed by hand, so each hop gets its own robots.txt
-// check and delay.
+// check and delay. Every request, redirect hops and robots.txt included, goes to
+// a public http(s) host only (public-url.ts).
 //
 // HTTP 429 is retried at most MAX_RETRIES times, after the wait the site asks
 // for in Retry-After or a growing default. When that fails, when the wait is
@@ -45,6 +53,8 @@ export interface FetcherOptions {
     delayMs?: number;
     timeoutMs?: number;
     fetchImpl?: FetchImpl;
+    // Addresses of a host name, for the public-host check.
+    resolve?: Resolve;
     sleep?: (ms: number) => Promise<void>;
 }
 
@@ -82,12 +92,14 @@ export class PoliteFetcher {
     private readonly delayMs: number;
     private readonly timeoutMs: number;
     private readonly fetchImpl: FetchImpl;
+    private readonly resolve: Resolve;
     private readonly sleep: (ms: number) => Promise<void>;
 
     constructor(opts: FetcherOptions = {}) {
         this.delayMs = opts.delayMs ?? 5000;
         this.timeoutMs = opts.timeoutMs ?? 20000;
         this.fetchImpl = opts.fetchImpl ?? ((u, i) => fetch(u, i));
+        this.resolve = opts.resolve ?? resolveHost;
         this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
     }
 
@@ -139,6 +151,7 @@ export class PoliteFetcher {
         const start = Math.max(this.nextAt.get(site) ?? 0, now);
         this.nextAt.set(site, start + (this.crawlDelay.get(site) ?? this.delayMs));
         if (start > now) await this.sleep(start - now);
+        await assertPublicUrl(url, this.resolve);
         return this.fetchImpl(url, {
             headers: { "user-agent": USER_AGENT, accept },
             redirect: "manual",
@@ -176,7 +189,7 @@ export class PoliteFetcher {
         try {
             return await this.raw(url, "text/plain");
         } catch (e) {
-            if (e instanceof RateLimited) throw e;
+            if (e instanceof RateLimited || e instanceof AddressRefused) throw e;
             throw new RobotsUnreachable(origin, String(e));
         }
     }
@@ -193,6 +206,8 @@ export class PoliteFetcher {
     }
 
     private async once(url: string, accept: string): Promise<Response> {
+        // Before robots.txt, which is asked for at the origin alone.
+        assertWebUrl(url);
         const u = new URL(url);
         const robots = await this.robotsFor(u.origin);
         if (!robots.allowed(u.pathname + u.search)) throw new RobotsDenied(url);

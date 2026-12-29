@@ -36,6 +36,7 @@ const count = (n: number, one: string, many = `${one}s`) =>
 // What a failure means for the reader: wait, find another source, fix a link
 // or look at the extractor. The first match wins.
 const CAUSES: [RegExp, string][] = [
+    [/^request not sent to/, "Unsafe address (request not sent)"],
     [
         /bot challenge|HTTP 40[13]\b|robots\.txt disallows/,
         "Refused by the site (do not work around)",
