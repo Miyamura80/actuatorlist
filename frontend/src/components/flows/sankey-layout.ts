@@ -30,6 +30,8 @@ export interface LaidLink {
     value: number;
     width: number;
     d: string;
+    // Middle of the band.
+    mid: { x: number; y: number };
 }
 
 export interface SankeyLayout {
@@ -115,6 +117,8 @@ export function layoutSankey(ids: readonly string[], links: readonly FlowLink[],
     const out = g.links.map((l) => {
         const s = l.source as SNode;
         const t = l.target as SNode;
+        const along = ((s.x1 ?? 0) + (t.x0 ?? 0)) / 2;
+        const across = ((l.y0 ?? 0) + (l.y1 ?? 0)) / 2;
         return {
             key: linkKey({ source: s.id, target: t.id }),
             source: s.id,
@@ -122,6 +126,7 @@ export function layoutSankey(ids: readonly string[], links: readonly FlowLink[],
             value: l.value,
             width: l.width ?? 0,
             d: curve(s.x1 ?? 0, l.y0 ?? 0, t.x0 ?? 0, l.y1 ?? 0, vertical),
+            mid: vertical ? { x: across, y: along } : { x: along, y: across },
         };
     });
     return { nodes, links: out, width, height };
