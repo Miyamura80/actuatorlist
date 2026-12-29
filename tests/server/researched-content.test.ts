@@ -2,23 +2,47 @@ import { expect, test } from "bun:test";
 import { findPage } from "@/server/agent/pages";
 import { get } from "./agent-helpers";
 
-// Backend CI does not build frontend/dist. Exercise the same asset route in
-// an isolated process using checked-in public assets, without mutating the
+// Checked-in files from frontend/public that the pages link to.
+const isPublicAsset = (path: string) => /^\/(actuator-images|logos)\//.test(path);
+
+// Status of each path from the real server. Backend CI does not build
+// frontend/dist, so public assets go through the same asset route in an
+// isolated process that serves the checked-in files, without mutating the
 // cached DIST_DIR in the rest of the server tests.
-async function targetStatus(path: string): Promise<number> {
-    if (!path.startsWith("/actuator-images/")) return (await get(path)).status;
+async function targetStatuses(paths: string[]): Promise<Map<string, number>> {
+    const statuses = new Map<string, number>();
+    const assets = paths.filter(isPublicAsset);
+    for (const path of paths) {
+        if (!isPublicAsset(path)) statuses.set(path, (await get(path)).status);
+    }
+    if (assets.length === 0) return statuses;
     const child = Bun.spawnSync({
         cmd: [
             process.execPath,
             "--eval",
-            `import { get } from "./tests/server/agent-helpers"; console.log((await get(${JSON.stringify(path)})).status);`,
+            `import { get } from "./tests/server/agent-helpers"; const out = []; for (const p of ${JSON.stringify(assets)}) out.push([p, (await get(p)).status]); console.log(JSON.stringify(out));`,
         ],
         cwd: process.cwd(),
         env: { ...process.env, DIST_DIR: "frontend/public" },
     });
     expect(child.exitCode, child.stderr.toString()).toBe(0);
-    return Number(child.stdout.toString().trim());
+    for (const [path, status] of JSON.parse(child.stdout.toString()) as [
+        string,
+        number,
+    ][]) {
+        statuses.set(path, status);
+    }
+    return statuses;
 }
+
+test("a public asset that is not checked in is a 404", async () => {
+    const statuses = await targetStatuses([
+        "/logos/brands/cubemars.png",
+        "/logos/brands/no-such-maker.png",
+        "/actuator-images/no-such-part.webp",
+    ]);
+    expect([...statuses.values()]).toEqual([200, 404, 404]);
+});
 
 test("all root-relative editorial links and images resolve through the real server", async () => {
     const targets = new Set<string>();
@@ -38,9 +62,9 @@ test("all root-relative editorial links and images resolve through the real serv
     expect(targets.size).toBeGreaterThan(10);
     // The footer's MCP endpoint answers POST only; its own tests cover it.
     targets.delete("/mcp");
-    for (const target of targets) {
-        expect(await targetStatus(target), target).toBe(200);
-    }
+    const statuses = await targetStatuses([...targets]);
+    expect(statuses.size).toBe(targets.size);
+    for (const [target, status] of statuses) expect(status, target).toBe(200);
 });
 
 test("AK product page qualifies retained catalog values against reviewed model documents", async () => {
@@ -272,8 +296,9 @@ test("editorial product photos use correct local assets, descriptive alt text an
             const photo = photos.find((p) => p.src === `/actuator-images/${id}.webp`);
             expect(photo?.alt).toMatch(/product photo/i);
             expect(links).toContain(`/actuators/${id}`);
-            expect(await targetStatus(`/actuator-images/${id}.webp`)).toBe(200);
         }
+        const images = ids.map((id) => `/actuator-images/${id}.webp`);
+        expect([...(await targetStatuses(images)).values()]).toEqual([200, 200]);
         expect(html).toContain("Manufacturer/distributor product image");
         expect(html).toContain("not a measured test");
         expect(html).toContain("object-fit:contain");
