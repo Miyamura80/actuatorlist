@@ -239,6 +239,12 @@ describe("MCP tools/call", () => {
         );
     });
 
+    test("get_robot says a two-armed robot's payload is per arm", async () => {
+        const r = await callTool("get_robot", { id: "dexterity-mech" });
+        const out = r.structuredContent as { robot: Record<string, unknown> };
+        expect(out.robot).toMatchObject({ payload_kg: 30, payload_basis: "per_arm" });
+    });
+
     test("robot tools resolve joints to motors", async () => {
         const list = (await callTool("list_robots")).structuredContent as {
             total: number;

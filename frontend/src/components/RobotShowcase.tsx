@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Robot, RobotKind } from "../types";
-import { ROBOTS, ROBOT_CREDIT, ROBOT_MOTORS, liftRatio, motorCount, runtimeHours } from "../lib/robots";
+import { ROBOTS, ROBOT_CREDIT, ROBOT_MOTORS, liftRatio, motorCount, payloadNote, runtimeHours } from "../lib/robots";
 import { hours, num, price } from "../lib/format";
 import { navigate, useLocationKey } from "../lib/router";
 import { BrandGlyph } from "./BrandGlyph";
@@ -112,6 +112,7 @@ function RobotCard({ robot, active }: { robot: Robot; active: boolean }) {
     const joints = robot.joints.map((j) => ({ ...j, motor: j.motor ? ROBOT_MOTORS[j.motor] : undefined }));
     const total = motorCount(robot);
     const lift = liftRatio(robot);
+    const basis = payloadNote(robot);
     return (
         <article id={`robot-${robot.id}`} className="robot-card" data-active={active}>
             <RobotThumb robot={robot} />
@@ -139,9 +140,7 @@ function RobotCard({ robot, active }: { robot: Robot; active: boolean }) {
                         <dt>Payload</dt>
                         <dd>
                             {robot.payload_kg == null ? "–" : `${num(robot.payload_kg, 1)} kg`}
-                            {robot.payload_basis === "whole_body" && robot.kind !== "quadruped" && (
-                                <small className="robot-stat-note">whole body</small>
-                            )}
+                            {basis && <small className="robot-stat-note">{basis}</small>}
                         </dd>
                     </div>
                     <SizeStat robot={robot} />
@@ -159,7 +158,10 @@ function RobotCard({ robot, active }: { robot: Robot; active: boolean }) {
                     </div>
                     <div>
                         <dt>Payload ÷ wt</dt>
-                        <dd>{lift == null ? "–" : lift.toFixed(2)}</dd>
+                        <dd>
+                            {lift == null ? "–" : lift.toFixed(2)}
+                            {lift != null && basis && <small className="robot-stat-note">{basis}</small>}
+                        </dd>
                     </div>
                 </dl>
 
