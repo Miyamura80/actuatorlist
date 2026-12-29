@@ -24,6 +24,9 @@ export interface MarketSeries {
     unit: string;
     // What the figure counts, shown beside the series.
     scope: string;
+    // The part of the scope that the chart note does not already say, for the
+    // chart's info popup. Empty when the note covers it; default is `scope`.
+    brief?: string;
     // When the figures were published, "YYYY" or "YYYY-MM".
     published?: string;
     points: readonly MarketPoint[];
