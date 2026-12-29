@@ -411,4 +411,97 @@ const walden = robot({
     ],
 });
 
-export const US_FLEET: Humanoid[] = [optimus, figure, atlas, digit, apollo, walden];
+const TAKU_SRC = ["taku-mjcf"];
+const TAKU_TYPE =
+    "Dyna's MuJoCo model gives each joint's force limit; motor and reducer types are not published";
+const TAKU_LIMIT = "Joint force limit in Dyna's MuJoCo model";
+
+const taku = robot({
+    id: "dyna-taku",
+    robotId: "dyna-taku",
+    name: "Taku",
+    brand: "Dyna Robotics",
+    country: "US",
+    dof: 21,
+    height_m: null,
+    weight_kg: null,
+    price_usd: null,
+    price_max_usd: null,
+    product_url: "https://github.com/dyna-robotics/dyna_robot_description",
+    summary:
+        "Semi-humanoid on four steered wheels with a body that folds to reach low and high, two 7-DOF arms and parallel grippers. Shown running a hotel laundry shift. Joint torque limits come from Dyna's own MuJoCo model.",
+    notCounted:
+        "Eight wheel motors (four steer, four drive). The two body-fold joints are drawn at the waist.",
+    sources: [...TAKU_SRC, "taku-linkedin"],
+    joints: [
+        {
+            at: ["waist"],
+            count: 3,
+            type: "other",
+            inferredFrom: TAKU_TYPE,
+            torque: 180,
+            figureNote: `${TAKU_LIMIT}: two body folds and waist pitch`,
+            src: TAKU_SRC,
+        },
+        {
+            at: ["waist"],
+            type: "other",
+            inferredFrom: TAKU_TYPE,
+            torque: 53,
+            figureNote: `${TAKU_LIMIT}: waist yaw`,
+            src: TAKU_SRC,
+        },
+        {
+            at: ["neck"],
+            count: 3,
+            type: "other",
+            inferredFrom: TAKU_TYPE,
+            torque: 3.6,
+            figureNote: TAKU_LIMIT,
+            src: TAKU_SRC,
+        },
+        {
+            at: ["shoulder-pitch", "shoulder-roll"],
+            type: "other",
+            inferredFrom: TAKU_TYPE,
+            torque: 55.6,
+            figureNote: TAKU_LIMIT,
+            src: TAKU_SRC,
+        },
+        {
+            at: ["shoulder-yaw", "elbow"],
+            type: "other",
+            inferredFrom: TAKU_TYPE,
+            torque: 21.4,
+            figureNote: TAKU_LIMIT,
+            src: TAKU_SRC,
+        },
+        {
+            at: ["wrist"],
+            count: 3,
+            type: "other",
+            inferredFrom: TAKU_TYPE,
+            torque: 15,
+            figureNote: TAKU_LIMIT,
+            src: TAKU_SRC,
+        },
+        {
+            at: ["hand"],
+            type: "other",
+            inferredFrom: "the model drives each parallel gripper with one actuator",
+            size: "xs",
+            sizeFrom: "single-actuator gripper (class estimated)",
+            src: TAKU_SRC,
+        },
+    ],
+});
+
+export const US_FLEET: Humanoid[] = [
+    optimus,
+    figure,
+    atlas,
+    digit,
+    apollo,
+    walden,
+    taku,
+];

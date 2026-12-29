@@ -733,6 +733,201 @@
             "product_url": "https://franka.de/franka-research-3",
             "actuator_id": null
         },
+        "flexiv-rizon4-j1-j2": {
+            "id": "flexiv-rizon4-j1-j2",
+            "name": "Rizon 4 joint drive J1-J2",
+            "brand": "Flexiv Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 123,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://www.flexiv.com/product/rizon",
+            "actuator_id": null
+        },
+        "flexiv-rizon4-j3-j4": {
+            "id": "flexiv-rizon4-j3-j4",
+            "name": "Rizon 4 joint drive J3-J4",
+            "brand": "Flexiv Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 64,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://www.flexiv.com/product/rizon",
+            "actuator_id": null
+        },
+        "flexiv-rizon4-j5-j7": {
+            "id": "flexiv-rizon4-j5-j7",
+            "name": "Rizon 4 joint drive J5-J7",
+            "brand": "Flexiv Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 39,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://www.flexiv.com/product/rizon",
+            "actuator_id": null
+        },
+        "flexiv-rizon10-j1-j2": {
+            "id": "flexiv-rizon10-j1-j2",
+            "name": "Rizon 10 joint drive J1-J2",
+            "brand": "Flexiv Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 261,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://www.flexiv.com/product/rizon",
+            "actuator_id": null
+        },
+        "flexiv-rizon10-j3-j4": {
+            "id": "flexiv-rizon10-j3-j4",
+            "name": "Rizon 10 joint drive J3-J4",
+            "brand": "Flexiv Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 123,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://www.flexiv.com/product/rizon",
+            "actuator_id": null
+        },
+        "flexiv-rizon10-j5-j7": {
+            "id": "flexiv-rizon10-j5-j7",
+            "name": "Rizon 10 joint drive J5-J7",
+            "brand": "Flexiv Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 57,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://www.flexiv.com/product/rizon",
+            "actuator_id": null
+        },
+        "flexiv-enlight-l-j1-j4": {
+            "id": "flexiv-enlight-l-j1-j4",
+            "name": "Enlight L joint drive J1-J4",
+            "brand": "Flexiv Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 100,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://www.flexiv.com/product/enlight",
+            "actuator_id": null
+        },
+        "flexiv-enlight-l-j5-j7": {
+            "id": "flexiv-enlight-l-j5-j7",
+            "name": "Enlight L joint drive J5-J7",
+            "brand": "Flexiv Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 21,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://www.flexiv.com/product/enlight",
+            "actuator_id": null
+        },
+        "flexiv-mico-torso": {
+            "id": "flexiv-mico-torso",
+            "name": "MICO Ultra torso drive",
+            "brand": "Flexiv Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 400,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://www.flexiv.com/product/robot-system",
+            "actuator_id": null
+        },
+        "dyna-taku-fold": {
+            "id": "dyna-taku-fold",
+            "name": "Taku fold and waist pitch drive",
+            "brand": "Dyna Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 180,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "actuator_id": null
+        },
+        "dyna-taku-waist-yaw": {
+            "id": "dyna-taku-waist-yaw",
+            "name": "Taku waist yaw drive",
+            "brand": "Dyna Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 53,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "actuator_id": null
+        },
+        "dyna-taku-head": {
+            "id": "dyna-taku-head",
+            "name": "Taku head drive",
+            "brand": "Dyna Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 3.6,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "actuator_id": null
+        },
+        "dyna-taku-shoulder": {
+            "id": "dyna-taku-shoulder",
+            "name": "Taku shoulder pitch and roll drive",
+            "brand": "Dyna Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 55.6,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "actuator_id": null
+        },
+        "dyna-taku-elbow": {
+            "id": "dyna-taku-elbow",
+            "name": "Taku shoulder yaw and elbow drive",
+            "brand": "Dyna Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 21.4,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "actuator_id": null
+        },
+        "dyna-taku-wrist": {
+            "id": "dyna-taku-wrist",
+            "name": "Taku wrist drive",
+            "brand": "Dyna Robotics",
+            "rated_torque_nm": null,
+            "peak_torque_nm": 15,
+            "rated_speed_rpm": null,
+            "gear_ratio": null,
+            "weight_g": null,
+            "torque_density_nm_per_kg": null,
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "actuator_id": null
+        },
         "unitree-go-m8010-6": {
             "id": "unitree-go-m8010-6",
             "name": "Unitree GO-M8010-6",
@@ -1272,6 +1467,149 @@
             ]
         },
         {
+            "id": "flexiv-mico-ultra",
+            "image_url": "/robot-images/flexiv-mico-ultra.webp",
+            "image_fit": "cover",
+            "name": "MICO Ultra",
+            "brand": "Flexiv Robotics",
+            "kind": "humanoid",
+            "country": "United States",
+            "country_flag": "🇺🇸",
+            "dof": 16,
+            "payload_kg": 5,
+            "payload_basis": "per_arm",
+            "reach_mm": null,
+            "height_m": null,
+            "weight_kg": null,
+            "price_usd": null,
+            "price_max_usd": null,
+            "product_url": "https://www.flexiv.com/product/robot-system",
+            "openness": {
+                "cad": false,
+                "urdf": true,
+                "sdk": false,
+                "bom": false
+            },
+            "actuator_sourcing": null,
+            "summary": "Two 5 kg Enlight L arms on a yaw and pitch torso over a mobile base, in differential (D) and omnidirectional (O) drive versions. Flexiv shows it on multi-station server assembly.",
+            "notes": "DOF counts the two 7-DOF arms and the 2-DOF torso, not the base wheels. Height is null: no figure was found. Weight and price are null: neither was found on a page we could open. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
+            "joints": [
+                {
+                    "role": "Torso (yaw + pitch)",
+                    "motor": "flexiv-mico-torso",
+                    "count": 2
+                },
+                {
+                    "role": "Shoulders + elbows (J1-J4)",
+                    "motor": "flexiv-enlight-l-j1-j4",
+                    "count": 8
+                },
+                {
+                    "role": "Forearms + wrists (J5-J7)",
+                    "motor": "flexiv-enlight-l-j5-j7",
+                    "count": 6
+                }
+            ],
+            "sources": [
+                "https://github.com/flexivrobotics/flexiv_sim_assets",
+                "https://github.com/flexivrobotics/flexiv_description",
+                "https://github.com/flexivrobotics/flexiv_rdk",
+                "https://www.linkedin.com/company/flexiv-robotics"
+            ]
+        },
+        {
+            "id": "dyna-taku",
+            "image_url": "/robot-images/dyna-taku.webp",
+            "image_fit": "cover",
+            "name": "Taku",
+            "brand": "Dyna Robotics",
+            "kind": "humanoid",
+            "country": "United States",
+            "country_flag": "🇺🇸",
+            "dof": 21,
+            "payload_kg": null,
+            "reach_mm": null,
+            "height_m": null,
+            "weight_kg": null,
+            "price_usd": null,
+            "price_max_usd": null,
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "openness": {
+                "cad": false,
+                "urdf": true,
+                "sdk": false,
+                "bom": false
+            },
+            "actuator_sourcing": null,
+            "summary": "Semi-humanoid for hotel laundry and similar shifts: a torso that folds at two joints to reach low and high, two 7-DOF arms with parallel grippers and a base with four steered wheels. Dyna publishes a MuJoCo model with joint torque limits.",
+            "notes": "DOF counts four fold and waist joints, three head joints and two 7-DOF arms; the grippers and the eight wheel motors are extra. Torques are the force limits in Dyna's model. Payload, height, weight and price are null: not found on a page we could open. Image is Dyna's Apache-2.0 model render.",
+            "joints": [
+                {
+                    "role": "Body folds + waist pitch",
+                    "motor": "dyna-taku-fold",
+                    "count": 3
+                },
+                {
+                    "role": "Waist yaw",
+                    "motor": "dyna-taku-waist-yaw",
+                    "count": 1
+                },
+                {
+                    "role": "Head",
+                    "motor": "dyna-taku-head",
+                    "count": 3
+                },
+                {
+                    "role": "Shoulder pitch + roll",
+                    "motor": "dyna-taku-shoulder",
+                    "count": 4
+                },
+                {
+                    "role": "Shoulder yaw + elbow",
+                    "motor": "dyna-taku-elbow",
+                    "count": 4
+                },
+                {
+                    "role": "Wrists",
+                    "motor": "dyna-taku-wrist",
+                    "count": 6
+                }
+            ],
+            "sources": [
+                "https://github.com/dyna-robotics/dyna_robot_description",
+                "https://github.com/dyna-robotics/mujoco_playground",
+                "https://www.linkedin.com/company/dyna-robotics"
+            ]
+        },
+        {
+            "id": "weave-isaac-1",
+            "image_url": null,
+            "name": "Isaac 1",
+            "brand": "Weave Robotics",
+            "kind": "humanoid",
+            "country": "United States",
+            "country_flag": "🇺🇸",
+            "dof": null,
+            "payload_kg": null,
+            "reach_mm": null,
+            "height_m": null,
+            "weight_kg": null,
+            "price_usd": 7999,
+            "price_max_usd": null,
+            "product_url": "https://www.weaverobotics.com/isaac-1",
+            "actuator_sourcing": null,
+            "availability": "preorder",
+            "lead_time": "Deliveries announced for fall 2026 in California, rest of the US in 2027",
+            "summary": "Home robot for laundry and tidying: two arms and a telescopic torso on a wheeled base. Announced in July 2026 at $7,999, or $449 a month. It follows the stationary Isaac 0, a laundry folder Weave has shipped in California since February 2026.",
+            "notes": "DOF, payload, size, weight and joint motors are null: Weave's product page could not be opened and its public posts do not give them. The price comes from posts about the launch.",
+            "joints": [],
+            "sources": [
+                "https://www.youtube.com/watch?v=m7pZr90BQw4",
+                "https://www.linkedin.com/company/weave-robotics",
+                "https://www.youtube.com/watch?v=VxP6Hadxnyg"
+            ]
+        },
+        {
             "id": "i2rt-yam",
             "name": "YAM",
             "brand": "i2RT Robotics",
@@ -1657,6 +1995,157 @@
                 "https://frankarobotics.github.io/docs/",
                 "https://github.com/frankarobotics/franka_description",
                 "https://vention.io/parts/franka-robotics-fr3-4193"
+            ]
+        },
+        {
+            "id": "flexiv-rizon-4",
+            "image_url": "/robot-images/flexiv-rizon-4.webp",
+            "image_fit": "cover",
+            "name": "Rizon 4",
+            "brand": "Flexiv Robotics",
+            "kind": "robot_arm",
+            "country": "United States",
+            "country_flag": "🇺🇸",
+            "dof": 7,
+            "payload_kg": 4,
+            "payload_basis": "per_arm",
+            "reach_mm": null,
+            "height_m": null,
+            "weight_kg": null,
+            "price_usd": null,
+            "price_max_usd": null,
+            "product_url": "https://www.flexiv.com/product/rizon",
+            "openness": {
+                "cad": false,
+                "urdf": true,
+                "sdk": false,
+                "bom": false
+            },
+            "actuator_sourcing": null,
+            "summary": "7-axis arm with a 4 kg payload. Flexiv publishes URDF, MJCF and USD models with each joint's torque limit, listed below. The Rizon 4s variant adds a force-torque sensor at the wrist; the 4M is the medical version.",
+            "notes": "Reach is null because Flexiv's own posts give only a series range of 955 to 991 mm. Weight and price are null: neither was found on a page we could open. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
+            "joints": [
+                {
+                    "role": "Shoulder (J1-J2)",
+                    "motor": "flexiv-rizon4-j1-j2",
+                    "count": 2
+                },
+                {
+                    "role": "Upper arm + elbow (J3-J4)",
+                    "motor": "flexiv-rizon4-j3-j4",
+                    "count": 2
+                },
+                {
+                    "role": "Forearm + wrist (J5-J7)",
+                    "motor": "flexiv-rizon4-j5-j7",
+                    "count": 3
+                }
+            ],
+            "sources": [
+                "https://github.com/flexivrobotics/flexiv_sim_assets",
+                "https://github.com/flexivrobotics/flexiv_description",
+                "https://github.com/flexivrobotics/flexiv_rdk",
+                "https://www.linkedin.com/company/flexiv-robotics",
+                "https://www.linkedin.com/posts/flexiv-robotics_grav-enhanced-a-two-in-one-gripper-for-versatile-activity-7092222457679413248-Qgqb"
+            ]
+        },
+        {
+            "id": "flexiv-rizon-10",
+            "image_url": "/robot-images/flexiv-rizon-10.webp",
+            "image_fit": "cover",
+            "name": "Rizon 10",
+            "brand": "Flexiv Robotics",
+            "kind": "robot_arm",
+            "country": "United States",
+            "country_flag": "🇺🇸",
+            "dof": 7,
+            "payload_kg": 10,
+            "payload_basis": "per_arm",
+            "reach_mm": null,
+            "height_m": null,
+            "weight_kg": null,
+            "price_usd": null,
+            "price_max_usd": null,
+            "product_url": "https://www.flexiv.com/product/rizon",
+            "openness": {
+                "cad": false,
+                "urdf": true,
+                "sdk": false,
+                "bom": false
+            },
+            "actuator_sourcing": null,
+            "summary": "The 10 kg member of Flexiv's Rizon family: the same 7-axis layout as the Rizon 4 with about twice the joint torque at the shoulder. Models with joint torque limits are public in URDF, MJCF and USD.",
+            "notes": "Reach is null because Flexiv's figures disagree: 1,015 mm in the 2021 launch video, a series maximum of 991 mm in a later post. Weight and price are null: neither was found on a page we could open. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
+            "joints": [
+                {
+                    "role": "Shoulder (J1-J2)",
+                    "motor": "flexiv-rizon10-j1-j2",
+                    "count": 2
+                },
+                {
+                    "role": "Upper arm + elbow (J3-J4)",
+                    "motor": "flexiv-rizon10-j3-j4",
+                    "count": 2
+                },
+                {
+                    "role": "Forearm + wrist (J5-J7)",
+                    "motor": "flexiv-rizon10-j5-j7",
+                    "count": 3
+                }
+            ],
+            "sources": [
+                "https://github.com/flexivrobotics/flexiv_sim_assets",
+                "https://github.com/flexivrobotics/flexiv_description",
+                "https://github.com/flexivrobotics/flexiv_rdk",
+                "https://www.linkedin.com/company/flexiv-robotics",
+                "https://www.youtube.com/watch?v=mppL4l7NsMQ",
+                "https://www.linkedin.com/posts/flexiv-robotics_grav-enhanced-a-two-in-one-gripper-for-versatile-activity-7092222457679413248-Qgqb"
+            ]
+        },
+        {
+            "id": "flexiv-enlight-l",
+            "image_url": "/robot-images/flexiv-enlight-l.webp",
+            "image_fit": "cover",
+            "name": "Enlight L",
+            "brand": "Flexiv Robotics",
+            "kind": "robot_arm",
+            "country": "United States",
+            "country_flag": "🇺🇸",
+            "dof": 7,
+            "payload_kg": 5,
+            "payload_basis": "per_arm",
+            "reach_mm": null,
+            "height_m": null,
+            "weight_kg": null,
+            "price_usd": null,
+            "price_max_usd": null,
+            "product_url": "https://www.flexiv.com/product/enlight",
+            "openness": {
+                "cad": false,
+                "urdf": true,
+                "sdk": false,
+                "bom": false
+            },
+            "actuator_sourcing": null,
+            "summary": "7-axis arm with a 5 kg payload whose first four joints share one 100 N·m torque limit and last three share 21 N·m. Flexiv also uses it as the arm of its two-armed MICO robots.",
+            "notes": "Reach is null: no figure was found. Weight and price are null: neither was found on a page we could open. Image rendered from Flexiv's Apache-2.0 model. SDK marked no because the RDK core ships as a prebuilt library.",
+            "joints": [
+                {
+                    "role": "Shoulder + elbow (J1-J4)",
+                    "motor": "flexiv-enlight-l-j1-j4",
+                    "count": 4
+                },
+                {
+                    "role": "Forearm + wrist (J5-J7)",
+                    "motor": "flexiv-enlight-l-j5-j7",
+                    "count": 3
+                }
+            ],
+            "sources": [
+                "https://github.com/flexivrobotics/flexiv_sim_assets",
+                "https://github.com/flexivrobotics/flexiv_description",
+                "https://github.com/flexivrobotics/flexiv_rdk",
+                "https://www.linkedin.com/company/flexiv-robotics"
             ]
         },
         {

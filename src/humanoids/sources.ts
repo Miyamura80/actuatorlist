@@ -254,6 +254,17 @@ export const SOURCES = {
         url: "https://www.therobotreport.com/walden-robotics-launches-1-1b-valuation-general-purpose-robots/",
         reuse: "facts",
     },
+    // Dyna Robotics Taku
+    "taku-mjcf": {
+        title: "Dyna Robotics: Taku MuJoCo model (31 actuators, joint force limits, Apache-2.0)",
+        url: `${GH}/dyna-robotics/dyna_robot_description`,
+        reuse: "open",
+    },
+    "taku-linkedin": {
+        title: "Dyna Robotics on LinkedIn: Taku semi-humanoid, hotel laundry shift",
+        url: "https://www.linkedin.com/company/dyna-robotics",
+        reuse: "facts",
+    },
     // 1X
     "neo-site": { title: "1X: NEO", url: "https://www.1x.tech/neo", reuse: "facts" },
     "neo-hands": {

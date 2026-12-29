@@ -86,6 +86,10 @@ const ROBOT_MAKERS: Row[] = [
     ["therobotstudio", "TheRobotStudio", "therobotstudio.com"],
     ["hello-robot", "Hello Robot", "hello-robot.com"],
     ["franka", "Franka Robotics", "franka.de", ["Franka"]],
+    // Bay Area makers added Dec 2026; domains as linked from the makers' own
+    // GitHub and YouTube pages. "Flexiv" alone is also a Dutch property firm.
+    ["flexiv", "Flexiv Robotics", "flexiv.com", ["Flexiv"]],
+    ["weave", "Weave Robotics", "weaverobotics.com"],
     // Domain from its own product page (yor.manmaruai.co.jp) in robots.json.
     ["manmaru", "ManmaruAI", "manmaruai.co.jp", ["Manmaru"]],
     // The Asimov 1 bill of materials, not a company: always a monogram.
