@@ -48,6 +48,7 @@ import {
     METAL_DEMAND_RECORDS,
     UNSPLIT_METALS,
 } from "./metals/demand";
+import { MAGNET_PRICE } from "./metals/demand-value";
 import { METAL_INVESTORS } from "./metals/investors";
 import { REGION_LEADERS } from "./metals/region-leaders";
 import { METAL_STARTUPS } from "./metals/startups";
@@ -111,7 +112,7 @@ const DATASETS: Record<string, unknown> = {
     "metals-reserves": RESERVES,
     "metals-region-leaders": REGION_LEADERS,
     "metals-startups": METAL_STARTUPS,
-    "metals-demand": METAL_DEMAND_RECORDS,
+    "metals-demand": { ...METAL_DEMAND_RECORDS, magnetPrice: MAGNET_PRICE },
     "metals-prices": [PRICE_SERIES, NDPR_PRICE_FLOOR],
     policy: POLICY_MEASURES,
     // Key numbers only: map positions and 3D vignette geometry are layout.

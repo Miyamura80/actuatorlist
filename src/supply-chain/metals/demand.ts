@@ -45,6 +45,42 @@ function fig(
 const KT = 1e3;
 const BN = 1e9;
 
+// ------------------------------------------------------------ tonnes to dollars
+
+// The IEA puts 1 kg of magnet rare earth oxide at 0.86 to 0.87 kg of element.
+const ELEMENT_PER_OXIDE = 0.865;
+
+export function price2024(id: string): Sourced<number> {
+    const p = getSeries(id)?.points.find((x) => x.date === "2024");
+    if (!p) throw new Error(`no 2024 price for ${id}`);
+    return p.value;
+}
+
+// Converted dollars to the nearest $10M, or $1M for the small ones.
+export const usdStep = (usd: number) => (usd < 2e8 ? 1e6 : 1e7);
+export const roundUsd = (usd: number) => Math.round(usd / usdStep(usd)) * usdStep(usd);
+
+// Tonnes times one price. `toOxide` turns tonnes of element into the oxide
+// the price is quoted for.
+export function atPrice(
+    tonnes: Sourced<number>,
+    price: Sourced<number>,
+    asOf: string,
+    toOxide = false,
+): Sourced<number> {
+    const kg = (tonnes.value * 1000) / (toOxide ? ELEMENT_PER_OXIDE : 1);
+    const usd = kg * price.value;
+    const how = toOxide ? ` / ${ELEMENT_PER_OXIDE} (element to oxide)` : "";
+    return fig(
+        roundUsd(usd),
+        "USD",
+        [...new Set([...tonnes.sources, ...(toOxide ? IEA : []), ...price.sources])],
+        asOf,
+        `Our estimate: ${Number((tonnes.value / KT).toFixed(3))} kt${how} x $${price.value.toFixed(price.value < 100 ? 1 : 0)}/kg, to the nearest $${usdStep(usd) / 1e6}M.`,
+        "modeled",
+    );
+}
+
 // ---------------------------------------------------------------- size today
 
 export const MARKET_SIZE = {
@@ -118,11 +154,22 @@ const at = (
     value: Sourced<number>,
 ): Dated => ({ year, kind, value });
 
+const COBALT_IEA = {
+    2025: fig(259 * KT, "t", COBALT, "2025"),
+    2040: fig(343 * KT, "t", COBALT, "2026"),
+    2050: fig(401 * KT, "t", COBALT, "2026"),
+} as const;
+
+// Tonnes of cobalt at the 2024 average price, whatever the year.
+function cobaltUsd(tonnes: Sourced<number>): Sourced<number> {
+    return atPrice(tonnes, price2024("co-metal"), "2024 prices");
+}
+
 // Dollars first in each group: the first view is the one a chart opens on.
 export const DEMAND_VIEWS: readonly DemandView[] = [
     {
         id: "ree-value",
-        label: "Value",
+        label: "Rare earths, $",
         group: "metals",
         title: "Value of magnet rare earth oxides consumed",
         note: "Same firm, one edition apart: the later one starts and ends lower.",
@@ -160,8 +207,37 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
         ],
     },
     {
+        id: "cobalt-value",
+        label: "Cobalt, $",
+        group: "metals",
+        title: "Cobalt demand at 2024 prices",
+        note: "Our estimate: published tonnes times the 2024 average price, held constant. A price forecast is not included.",
+        series: [
+            {
+                id: "iea-cobalt-usd",
+                label: "On IEA tonnes",
+                unit: "USD",
+                scope: "All uses. IEA tonnes on today's policies.",
+                own: true,
+                points: [
+                    at(2025, "estimate", cobaltUsd(COBALT_IEA[2025])),
+                    at(2040, "projection", cobaltUsd(COBALT_IEA[2040])),
+                    at(2050, "projection", cobaltUsd(COBALT_IEA[2050])),
+                ],
+            },
+            {
+                id: "cobalt-institute-usd",
+                label: "On Cobalt Institute tonnes",
+                unit: "USD",
+                scope: "All uses.",
+                own: true,
+                points: [at(2025, "estimate", cobaltUsd(MARKET_SIZE.cobaltVolume))],
+            },
+        ],
+    },
+    {
         id: "ree-tonnes",
-        label: "Tonnes",
+        label: "Rare earths, t",
         group: "metals",
         title: "Demand for the magnet rare earths",
         series: [
@@ -209,7 +285,7 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
     },
     {
         id: "cobalt-tonnes",
-        label: "Cobalt",
+        label: "Cobalt, t",
         group: "metals",
         title: "Cobalt demand",
         note: "Batteries take about three quarters of this; magnets are not itemised.",
@@ -221,9 +297,9 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
                 scope: "All uses, cobalt content.",
                 published: "2026",
                 points: [
-                    at(2025, "estimate", fig(259 * KT, "t", COBALT, "2025")),
-                    at(2040, "projection", fig(343 * KT, "t", COBALT, "2026")),
-                    at(2050, "projection", fig(401 * KT, "t", COBALT, "2026")),
+                    at(2025, "estimate", COBALT_IEA[2025]),
+                    at(2040, "projection", COBALT_IEA[2040]),
+                    at(2050, "projection", COBALT_IEA[2050]),
                 ],
             },
             {
@@ -238,7 +314,7 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
     },
     {
         id: "magnet-value",
-        label: "Value",
+        label: "Magnets, $",
         group: "magnets",
         title: "Rare earth magnet sales",
         series: [
@@ -257,7 +333,7 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
     },
     {
         id: "magnet-tonnes",
-        label: "Tonnes",
+        label: "Magnets, t",
         group: "magnets",
         title: "NdFeB magnets in products sold",
         note: "A high-growth case that assumes fast decarbonisation.",
@@ -461,7 +537,7 @@ export const METAL_USES: readonly MetalUseSplit[] = [
     },
 ];
 
-// Metals left off the diagram, and why.
+// Metals with no split of their own, and why.
 export const UNSPLIT_METALS: readonly {
     metal: MetalId;
     text: string;
@@ -469,7 +545,7 @@ export const UNSPLIT_METALS: readonly {
 }[] = [
     {
         metal: "pr",
-        text: "Pr is not drawn: the one split we found contradicts itself.",
+        text: "Pr is sold with Nd, so the two share a band and Nd's uses. The one split we found for Pr contradicts itself.",
         sources: EU,
     },
 ];
@@ -530,15 +606,6 @@ export interface TreemapSlice {
     robots?: boolean;
 }
 
-// The IEA puts 1 kg of magnet rare earth oxide at 0.86 to 0.87 kg of element.
-const ELEMENT_PER_OXIDE = 0.865;
-
-function price2024(id: string): Sourced<number> {
-    const p = getSeries(id)?.points.find((x) => x.date === "2024");
-    if (!p) throw new Error(`no 2024 price for ${id}`);
-    return p.value;
-}
-
 function worth(
     id: string,
     label: string,
@@ -546,21 +613,7 @@ function worth(
     series: string,
     oxide: boolean,
 ): TreemapSlice {
-    const price = price2024(series);
-    const kg = (tonnes.value * 1000) / (oxide ? ELEMENT_PER_OXIDE : 1);
-    const how = oxide ? ` / ${ELEMENT_PER_OXIDE} (element to oxide)` : "";
-    return {
-        id,
-        label,
-        value: fig(
-            Math.round((kg * price.value) / 1e7) * 1e7,
-            "USD",
-            [...tonnes.sources, ...(oxide ? IEA : []), ...price.sources],
-            "2024",
-            `Our estimate: ${tonnes.value / KT} kt${how} x $${price.value.toFixed(price.value < 100 ? 1 : 0)}/kg, to the nearest $10M.`,
-            "modeled",
-        ),
-    };
+    return { id, label, value: atPrice(tonnes, price2024(series), "2024", oxide) };
 }
 
 export const COBALT_2024_TONNES = fig(
@@ -656,7 +709,8 @@ export const VALUE_BASIS =
 
 export const MARKET_GAPS: readonly string[] = [
     "World NdFeB tonnage after 2020: no open source found, so the magnet tonnes start in 2020.",
-    "Samarium and SmCo magnet tonnes and value for 2024: not published openly, so both are off the treemap.",
+    "Samarium and SmCo magnet tonnes and value for 2024: not published openly, so the diagram marks them as not priced and the treemap leaves them out.",
+    "An average price for finished magnets: none on a page we could open, so magnet dollars use a price for uncut block and run low.",
     "Cobalt in magnets: inside the unsplit remainder.",
     "Robots in the DOE magnet split: it has no robotics line. The neodymium treemap does.",
 ];
@@ -665,7 +719,9 @@ export const MARKET_GAPS: readonly string[] = [
 export const METAL_DEMAND_RECORDS = {
     size: MARKET_SIZE,
     metals2024: [NDPR_2024, DY_2024, TB_2024, COBALT_2024_TONNES],
-    series: DEMAND_VIEWS.flatMap((v) =>
+    // cobalt-value restates the cobalt tonnes counted here at a USGS price also
+    // counted here (value), so it takes no new fact from a source.
+    series: DEMAND_VIEWS.filter((v) => v.id !== "cobalt-value").flatMap((v) =>
         v.series.flatMap((s) => s.points.map((p) => p.value)),
     ),
     growth: ADAMAS_MAGNET_CAGR,

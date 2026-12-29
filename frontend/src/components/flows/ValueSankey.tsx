@@ -16,7 +16,8 @@ export interface FlowNode {
     steps?: string[];
     // "value": a source of value added rather than a part (labour and
     // overhead, gross profit); drawn in its own tone with its links tinted.
-    tone?: "value";
+    // "unpriced": hatched with its links, for a flow whose size is not known.
+    tone?: "value" | "unpriced";
     // Tints the node and its links (a link takes its source's colour, else
     // its target's).
     color?: string;
@@ -139,9 +140,9 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, linkTex
         </div>
         <div className="fk-sankey-stage" style={{ height: h }}>
             <svg width={width} height={h} viewBox={`0 0 ${width} ${h}`} aria-hidden="true">
-                {layout.links.map((l) => <path key={l.key} style={tint(byId.get(l.source)?.color ?? byId.get(l.target)?.color)} className={`fk-link${!path || path.links.has(l.key) ? " is-lit" : ""}${byId.get(l.source)?.tone === "value" ? " is-value" : ""}`}
+                {layout.links.map((l) => <path key={l.key} style={tint(byId.get(l.source)?.color ?? byId.get(l.target)?.color)} className={`fk-link${!path || path.links.has(l.key) ? " is-lit" : ""}${byId.get(l.source)?.tone ? ` is-${byId.get(l.source)?.tone}` : ""}`}
                     d={l.d} strokeWidth={Math.max(1, l.width)} />)}
-                {layout.nodes.map((n) => <rect key={n.id} style={tint(byId.get(n.id)?.color)} className={`fk-node${lit(n.id) ? " is-lit" : ""}${n.id === selected ? " is-selected" : ""}${byId.get(n.id)?.tone === "value" ? " is-value" : ""}`}
+                {layout.nodes.map((n) => <rect key={n.id} style={tint(byId.get(n.id)?.color)} className={`fk-node${lit(n.id) ? " is-lit" : ""}${n.id === selected ? " is-selected" : ""}${byId.get(n.id)?.tone ? ` is-${byId.get(n.id)?.tone}` : ""}`}
                     x={n.x0} y={n.y0} width={Math.max(1, n.x1 - n.x0)} height={Math.max(1, n.y1 - n.y0)} />)}
                 {linkText ? [...layout.links].sort((a, b) => b.width - a.width).map((l) => <path key={l.key} className="fk-link-hit" d={l.d} strokeWidth={Math.max(LINK_HIT, l.width)}
                     onPointerEnter={() => setHoverLink(l.key)} onPointerLeave={() => setHoverLink(null)} onClick={() => pickLink(l.key)} />) : null}

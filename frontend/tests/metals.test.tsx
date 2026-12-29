@@ -266,5 +266,5 @@ test("the end-use section links to the market page and says when a metal has no 
     setURL("/metals?element=pr");
     const uses = render(<Metals />).container.querySelector(".mt-uses");
     expect(uses?.querySelector('a[href="/metals/market"]')).not.toBeNull();
-    expect(uses?.textContent).toContain("Pr is not drawn");
+    expect(uses?.textContent).toContain("Pr is sold with Nd");
 });

@@ -12,6 +12,14 @@ import {
     chartSeries,
     magnetMetalValue2024,
 } from "@/supply-chain/metals/demand";
+import {
+    MAGNET_PRICE,
+    MAGNET_TOTALS,
+    METAL_FLOWS,
+    METAL_USD,
+    ND_USE_VALUE,
+    ROBOT_VALUES,
+} from "@/supply-chain/metals/demand-value";
 import { METAL_IDS } from "@/supply-chain/metals/elements";
 import { getMetalRegion } from "@/supply-chain/metals/regions";
 import { get } from "./agent-helpers";
@@ -73,5 +81,55 @@ describe("/metals/market", () => {
                 expect(years).toEqual([...years].sort((a, b) => a - b));
             }
         }
+    });
+
+    test("dollars per use add up to each metal, and samarium is never priced", () => {
+        for (const [metal, value] of Object.entries(METAL_USD)) {
+            const flows = METAL_FLOWS.filter((f) => f.metal === metal);
+            // Each flow is rounded to the nearest $10M or finer.
+            expect(
+                Math.abs(sum(flows.map((f) => f.usd ?? 0)) - (value?.value ?? 0)),
+            ).toBeLessThanOrEqual(2e7);
+        }
+        const sm = METAL_FLOWS.filter((f) => f.metal === "sm");
+        expect(sm.length).toBeGreaterThan(0);
+        expect(sm.every((f) => f.usd === undefined)).toBe(true);
+        expect(METAL_USD.sm).toBeUndefined();
+    });
+
+    test("every converted figure is marked as ours, at one constant price", () => {
+        expect(MAGNET_TOTALS.map((t) => t.usd / t.tonnes / 1000)).toEqual(
+            MAGNET_TOTALS.map(() => expect.closeTo(MAGNET_PRICE.value, 6)),
+        );
+        const cobalt = DEMAND_VIEWS.find((v) => v.id === "cobalt-value");
+        expect(cobalt?.series.every((s) => s.own)).toBe(true);
+        const converted = [
+            ...ROBOT_VALUES.map((r) => r.usd),
+            ...ND_USE_VALUE.map((s) => s.value),
+            ...(cobalt?.series.flatMap((s) => s.points.map((p) => p.value)) ?? []),
+        ];
+        for (const v of converted) {
+            expect(v.unit).toBe("USD");
+            expect(v.confidence).toBe("modeled");
+            expect(v.note).toContain("Our estimate");
+        }
+        // Robot rows: oxide tonnes are priced as they stand, element is converted.
+        expect(ROBOT_VALUES.map((r) => r.usd.value / 1e6)).toEqual([
+            84, 570, 1320, 5530,
+        ]);
+    });
+
+    test("the markdown twin gives dollars and tonnes side by side", async () => {
+        const md = await (await get(`${METAL_MARKET_PATH}.md`)).text();
+        expect(md).toContain("| Nd + Pr | NdFeB magnets | $4.42B |");
+        expect(md).toContain("| Samarium | SmCo magnets | not priced |");
+        expect(md).toMatch(/\| EV motors \| sintered \| \$240M \(~7\.3 kt/);
+        expect(md).toContain("Cobalt demand at 2024 prices");
+    });
+
+    test("is listed on /index", async () => {
+        expect(await (await get("/index")).text()).toContain(
+            `href="${METAL_MARKET_PATH}"`,
+        );
     });
 });

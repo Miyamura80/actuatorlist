@@ -1,4 +1,4 @@
-import { formatValue, percent } from "@/supply-chain/format";
+import { formatValue } from "@/supply-chain/format";
 import { METALS_PATH } from "@/supply-chain/metals";
 import {
     ADAMAS_MAGNET_CAGR,
@@ -13,15 +13,24 @@ import {
     METAL_MARKET_PATH,
     METAL_USES,
     METAL_VALUE_2024,
-    ND_BY_USE,
-    ROBOT_NDPR,
     type TreemapSlice,
     UNSPLIT_METALS,
     USE_LABEL,
     VALUE_BASIS,
     magnetMetalValue2024,
 } from "@/supply-chain/metals/demand";
+import {
+    MAGNET_PRICE,
+    MAGNET_TOTALS,
+    MAGNET_USD_NOTES,
+    METAL_FLOWS,
+    METAL_FLOW_NOTES,
+    ND_USE_VALUE,
+    ROBOT_VALUES,
+    magnetUsd,
+} from "@/supply-chain/metals/demand-value";
 import { getMetal } from "@/supply-chain/metals/elements";
+import type { Sourced } from "@/supply-chain/sourced";
 import { DATA_LICENSE, SITE_URL, absoluteUrl } from "../../site";
 import * as ld from "../jsonld";
 import { mdTable, mdText } from "../md";
@@ -60,8 +69,14 @@ function outlook(fn: Footnotes): string {
 ${mdTable(["Source", "Year", "Kind", "Value", "Scope"], rows)}${v.note ? `\n\n${mdText(v.note)}` : ""}`;
     });
     const robots = mdTable(
-        ["Demand", "NdPr per year", "Basis"],
-        ROBOT_NDPR.map((r) => [r.label, fn.value(r.value), r.basis]),
+        ["Demand", "NdPr per year, at 2024 prices", "Tonnes", "Basis", "Arithmetic"],
+        ROBOT_VALUES.map((r) => [
+            r.label,
+            fn.value(r.usd),
+            fn.value(r.value),
+            r.basis,
+            mdText(r.usd.note ?? ""),
+        ]),
     );
     return `## Where demand is heading
 
@@ -76,38 +91,50 @@ Adamas expects NdFeB demand to grow ${(ADAMAS_MAGNET_CAGR.value * 100).toFixed(1
 ${robots}`;
 }
 
+const usd = (v: number) => formatValue(v, "USD");
+
+function flowUsd(share: Sourced<number>): string {
+    const v = METAL_FLOWS.find((f) => f.share === share)?.usd;
+    return v === undefined ? "not priced" : usd(v);
+}
+
 function uses(fn: Footnotes): string {
     const metals = METAL_USES.flatMap((m) =>
         m.shares.map((s) => [
-            getMetal(m.metal)?.name ?? m.metal,
+            m.metal === "nd" ? "Nd + Pr" : (getMetal(m.metal)?.name ?? m.metal),
             USE_LABEL[s.use],
+            flowUsd(s.share),
             fn.value(s.share),
             `${m.basis}. ${mdText(s.share.note ?? "")}`.trim(),
         ]),
     );
-    const total = (y: (typeof MAGNET_YEARS)[number]) =>
-        MAGNET_APPLICATIONS.reduce((t, a) => t + a.tonnes[y].value, 0);
     const magnets = MAGNET_APPLICATIONS.map((a) => [
         a.label,
         a.type,
         ...MAGNET_YEARS.map(
-            (y) =>
-                `${formatValue(a.tonnes[y].value, "t")} (${percent(a.tonnes[y].value / total(y))})${fn.ref(a.tonnes[y].sources)}`,
+            (y) => `${usd(magnetUsd(a, y).value)} (${fn.value(a.tonnes[y])})`,
         ),
     ]);
+    const totals = [
+        "Total",
+        "",
+        ...MAGNET_TOTALS.map((t) => `${usd(t.usd)} (${formatValue(t.tonnes, "t")})`),
+    ];
     return `## What it goes into
 
-### The metals
+### The metals, in 2024 dollars
 
-${mdTable(["Metal", "Use", "Share", "Basis"], metals)}
+${METAL_FLOW_NOTES.map(mdText).join(" ")}
+
+${mdTable(["Metal", "Use", "Value, our estimate", "Share", "Basis of the share"], metals)}
 
 ${UNSPLIT_METALS.map((u) => `${mdText(u.text)}${fn.ref(u.sources)}`).join("\n")}
 
-### NdFeB magnets
+### NdFeB magnets, in dollars
 
-US Department of Energy, published February 2022. 2030 and 2050 are its high-growth case.
+${MAGNET_USD_NOTES.map(mdText).join(" ")} Price: ${fn.value(MAGNET_PRICE)}. ${mdText(MAGNET_PRICE.note ?? "")}
 
-${mdTable(["Use", "Type", "2020", "2030 projected", "2050 projected"], magnets)}`;
+${mdTable(["Use", "Type", "2020", "2030 projected", "2050 projected"], [...magnets, totals])}`;
 }
 
 function slices(fn: Footnotes, list: readonly TreemapSlice[]): string[][] {
@@ -136,9 +163,11 @@ Our estimate, tonnes times average price. The four magnet rare earths add up to 
 
 ${mdTable(["Metal", "Value", "Arithmetic"], slices(fn, METAL_VALUE_2024))}
 
-### Neodymium demand by use, 2020 to 2050 summed
+### Nd and Pr sold in 2024, by use
 
-${mdTable(["Use", "Share", "Note"], slices(fn, ND_BY_USE))}
+Our estimate. The shares cover all neodymium demand from 2020 to 2050, projections included, so they are not a 2024 split.
+
+${mdTable(["Use", "Value", "Arithmetic"], slices(fn, ND_USE_VALUE))}
 
 ## Where sources disagree
 

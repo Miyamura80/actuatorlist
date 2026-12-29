@@ -29,17 +29,28 @@
 .mm-page .mk-end { paint-order: stroke; stroke: var(--panel); stroke-width: 5px; }
 .mm-robots { margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); }
 .mm-robots ul { display: grid; gap: 12px; margin: 0 0 14px; padding: 0; list-style: none; }
-.mm-robots li { display: grid; grid-template-columns: 250px minmax(60px, 1fr) 130px; align-items: center; gap: 14px; font-size: 14px; }
-.mm-robot-name small { display: block; font-size: 12px; color: var(--muted); }
+.mm-robots li { display: grid; grid-template-columns: 200px minmax(60px, 1fr) 190px; align-items: center; gap: 14px; font-size: 14px; }
+.mm-robot-value { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
+.mm-robot-value > b, .mm-figures li > b { font: 600 14px var(--mono); color: var(--text); }
 .mm-robots i { height: 12px; }
 .mm-robots em { display: block; min-width: 2px; height: 100%; background: var(--line-strong); }
 .mm-robots .is-robots em { background: var(--cyan); }
+
+/* 03 magnets: one Sankey a year, on one scale */
+.mm-years { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 28px; align-items: start; }
+.mm-years .fk-readout b { font-size: 14px; }
+.mm-scroll { overflow-x: auto; }
+.mm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.mm-table th, .mm-table td { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; white-space: nowrap; }
+.mm-table thead th, .mm-table td { color: var(--muted); }
+.mm-table td > b { margin-right: 6px; font: 600 13px var(--mono); color: var(--text); }
 
 /* 04 treemap and folds */
 .mm-readout { min-height: 40px; margin: 10px 0 14px; font: 13px/1.5 var(--mono); }
 .mm-readout span { color: var(--muted); }
 .mm-figures { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
 .mm-figures li { display: grid; grid-template-columns: 200px 130px minmax(0, 1fr); align-items: baseline; gap: 4px 14px; }
+.mm-figures.is-flows li { grid-template-columns: 220px 90px 120px minmax(0, 1fr); }
 .mm-figures small { font-size: 12px; color: var(--muted); }
 .mm-folds { margin-top: 32px; }
 .mm-notes { display: grid; gap: 14px; margin: 0; font-size: 13px; }
@@ -48,7 +59,7 @@
 .mm-gaps { display: grid; gap: 6px; margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
 
 @media (max-width: 960px) {
-    .mm-outlooks { grid-template-columns: minmax(0, 1fr); }
+    .mm-outlooks, .mm-years { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
     .mm-sizes { grid-template-columns: minmax(0, 1fr); }
@@ -57,5 +68,6 @@
     .mm-robots li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
     .mm-robots li > i { grid-column: 1 / -1; grid-row: 2; }
     .mm-figures li { grid-template-columns: minmax(0, 1fr) auto; }
+    .mm-figures.is-flows li { grid-template-columns: minmax(0, 1fr) auto auto; }
     .mm-figures small { grid-column: 1 / -1; }
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { formatSourced, formatValue } from "../../../../../src/supply-chain/format";
-import { METAL_VALUE_2024, ND_BY_USE, VALUE_BASIS, type TreemapSlice, magnetMetalValue2024 } from "../../../../../src/supply-chain/metals/demand";
+import { METAL_VALUE_2024, VALUE_BASIS, type TreemapSlice, magnetMetalValue2024, roundUsd } from "../../../../../src/supply-chain/metals/demand";
+import { METAL_USD, ND_USE_VALUE } from "../../../../../src/supply-chain/metals/demand-value";
 import { useWidth } from "../../../components/flows/use-width";
 import { SourcedValue } from "../../../components/supply-chain/SourcedValue";
 import { FundingTreemap } from "../../../components/treemap/FundingTreemap";
@@ -9,13 +10,16 @@ import { InfoTip } from "../../../components/ui/InfoTip";
 import { USE_COLOR } from "./market-colors";
 import { Segments } from "./Segments";
 
-const robotShare = ND_BY_USE.filter((s) => s.robots).reduce((t, s) => t + s.value.value, 0);
+const robots = ND_USE_VALUE.filter((s) => s.robots);
+const robotShare = robots.reduce((t, s) => t + s.share, 0);
+const robotValue = roundUsd(robotShare * (METAL_USD.ndpr?.value ?? 0));
+const shareOf = (s: TreemapSlice): string => ("share" in s ? ` · ${formatValue(s.share as number, "fraction")}` : "");
 
 const COBALT_VALUE = METAL_VALUE_2024.find((s) => s.id === "co")?.value.value ?? 0;
 
 const MAPS = {
     value: {
-        label: "By metal, $",
+        label: "By metal",
         caption: "What a year of each metal is worth, 2024, our estimate at USGS prices",
         rest: `Four magnet rare earths ${formatValue(magnetMetalValue2024(), "USD")}, cobalt ${formatValue(COBALT_VALUE, "USD")}. Not the IEA's price basis, so not comparable with its $6.4B.`,
         about: `Tonnes sold in 2024 times the average 2024 price. The arithmetic below cites both inputs. ${VALUE_BASIS}`,
@@ -23,10 +27,10 @@ const MAPS = {
     },
     neodymium: {
         label: "Neodymium by use",
-        caption: "Neodymium demand by use, 2020 to 2050 summed",
-        rest: `Robots take ${formatValue(robotShare, "fraction")}, our estimate`,
-        about: "Each use as a share of neodymium demand added up over 2020 to 2050. The robot total adds industrial and service robots.",
-        slices: ND_BY_USE,
+        caption: "Nd and Pr sold in 2024, by use, our estimate",
+        rest: `Robots take ${formatValue(robotValue, "USD")}, ${formatValue(robotShare, "fraction")}, our estimate`,
+        about: "The $5.53B of Nd and Pr sold in 2024, divided by published neodymium shares. Those shares cover all demand from 2020 to 2050, projections included, so they are not a 2024 split. The robot total adds industrial and service robots.",
+        slices: ND_USE_VALUE,
     },
 } as const;
 type MapId = keyof typeof MAPS;
@@ -36,7 +40,8 @@ function Readout({ slice, rest }: { slice: TreemapSlice | undefined; rest: strin
         <p className="mm-readout" aria-live="polite">
             {slice ? (
                 <>
-                    <b>{slice.label}</b> {formatSourced(slice.value)} <span>{slice.value.note}</span>
+                    <b>{slice.label}</b> {formatSourced(slice.value)}
+                    {shareOf(slice)} <span>{slice.value.note}</span>
                 </>
             ) : (
                 rest
@@ -85,7 +90,7 @@ export function MarketTreemap() {
                 setFocus={setFocus}
             />
             <Readout slice={map.slices.find((s) => s.id === focus)} rest={map.rest} />
-            <Fold title={id === "value" ? "The arithmetic" : "Every share"} count={map.slices.length}>
+            <Fold title="The arithmetic" count={map.slices.length}>
                 <ul className="mm-figures">
                     {map.slices.map((s) => (
                         <li key={s.id}>

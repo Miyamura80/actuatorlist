@@ -15,13 +15,13 @@ import {
     METAL_MARKET_AS_OF,
     METAL_MARKET_PATH,
     METAL_USES,
-    ROBOT_NDPR,
     UNSPLIT_METALS,
     USE_LABEL,
     VALUE_BASIS,
     chartSeries,
     magnetMetalValue2024,
 } from "../../../../../src/supply-chain/metals/demand";
+import { MAGNET_PRICE, MAGNET_USD_NOTES, METAL_FLOWS, METAL_FLOW_NOTES, METAL_USD, ROBOT_VALUES } from "../../../../../src/supply-chain/metals/demand-value";
 import { getMetal } from "../../../../../src/supply-chain/metals/elements";
 import { type Sourced, isSourced } from "../../../../../src/supply-chain/sourced";
 import { ProjectionChart } from "../../../components/market/ProjectionChart";
@@ -48,7 +48,7 @@ function allSources(x: unknown): string[] {
     if (isSourced(x)) return x.sources;
     return x && typeof x === "object" ? Object.values(x).flatMap(allSources) : [];
 }
-const SOURCES_USED = [...new Set([...allSources(METAL_DEMAND_RECORDS), ...MARKET_DISAGREEMENTS.flatMap((d) => d.sources), ...UNSPLIT_METALS.flatMap((u) => u.sources)])];
+const SOURCES_USED = [...new Set([...allSources(METAL_DEMAND_RECORDS), ...MAGNET_PRICE.sources, ...MARKET_DISAGREEMENTS.flatMap((d) => d.sources), ...UNSPLIT_METALS.flatMap((u) => u.sources)])];
 
 // Numbers every source up front, so figures behind a tab are listed too.
 function NumberSources() {
@@ -164,30 +164,32 @@ function Outlook({ group, title }: { group: DemandView["group"]; title: string }
 }
 
 function Robots() {
-    const max = Math.max(...ROBOT_NDPR.map((r) => r.value.value));
+    const max = Math.max(...ROBOT_VALUES.map((r) => r.usd.value));
     return (
         <section className="mm-robots">
             <div className="mm-head">
                 <h3>What robots add, NdPr per year</h3>
                 <InfoTip label="About what robots add">
-                    {ROBOT_NDPR.map((r) => (
+                    <span>Our estimate: published tonnes times the 2024 average price of $55/kg of oxide, held constant to 2050.</span>
+                    {ROBOT_VALUES.map((r) => (
                         <span key={r.id}>
                             {r.label}: {r.basis}.
                         </span>
                     ))}
                 </InfoTip>
+                <small>our estimate, at 2024 prices</small>
             </div>
             <ul>
-                {ROBOT_NDPR.map((r) => (
+                {ROBOT_VALUES.map((r) => (
                     <li key={r.id} className={r.robots ? "is-robots" : undefined}>
-                        <span className="mm-robot-name">
-                            {r.label}
-                            {r.value.confidence === "modeled" ? <small>our estimate</small> : null}
-                        </span>
+                        <span className="mm-robot-name">{r.label}</span>
                         <i aria-hidden="true">
-                            <em style={{ width: `${(r.value.value / max) * 100}%` }} />
+                            <em style={{ width: `${(r.usd.value / max) * 100}%` }} />
                         </i>
-                        <SourcedValue value={r.value} />
+                        <span className="mm-robot-value">
+                            <b>{formatValue(r.usd.value, "USD")}</b>
+                            <SourcedValue value={r.value} />
+                        </span>
                     </li>
                 ))}
             </ul>
@@ -201,27 +203,31 @@ function Robots() {
 
 function UseFigures() {
     return (
-        <Fold title="Every share" count={METAL_USES.reduce((n, m) => n + m.shares.length, 0)}>
-            <ul className="mm-figures">
+        <Fold title="Every flow" count={METAL_FLOWS.length}>
+            <ul className="mm-figures is-flows">
                 {METAL_USES.flatMap((m) =>
-                    m.shares.map((s) => (
-                        <li key={`${m.metal}-${s.use}`}>
-                            <span>
-                                {getMetal(m.metal)?.symbol} to {USE_LABEL[s.use]}
-                            </span>
-                            <SourcedValue value={s.share} />
-                            <small>
-                                {m.basis}. {s.share.note}
-                            </small>
-                        </li>
-                    )),
+                    m.shares.map((s) => {
+                        const flow = METAL_FLOWS.find((f) => f.share === s.share);
+                        return (
+                            <li key={`${m.metal}-${s.use}`}>
+                                <span>
+                                    {m.metal === "nd" ? "Nd + Pr" : getMetal(m.metal)?.symbol} to {USE_LABEL[s.use]}
+                                </span>
+                                <b>{flow?.usd === undefined ? "not priced" : formatValue(flow.usd, "USD")}</b>
+                                <SourcedValue value={s.share} />
+                                <small>
+                                    {m.basis}. {s.share.note}
+                                </small>
+                            </li>
+                        );
+                    }),
                 )}
             </ul>
         </Fold>
     );
 }
 
-const USE_SOURCES = [...new Set([...METAL_USES.flatMap((m) => m.shares.flatMap((s) => s.share.sources)), ...UNSPLIT_METALS.flatMap((u) => u.sources)])];
+const USE_SOURCES = [...new Set([...Object.values(METAL_USD).flatMap((v) => v?.sources ?? []), ...METAL_USES.flatMap((m) => m.shares.flatMap((s) => s.share.sources)), ...UNSPLIT_METALS.flatMap((u) => u.sources)])];
 const DOE_REF = MAGNET_APPLICATIONS[0]?.tonnes[2020];
 
 export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
@@ -265,14 +271,15 @@ export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
                         <div className="mm-head">
                             <h3>The metals</h3>
                             <InfoTip label="About the uses of each metal">
-                                <span>Each metal is drawn at the same size. Rare earths: EU end uses, 2016 to 2020. Cobalt: world, 2025.</span>
-                                <span>Cobalt shares and the parts that are not split are our arithmetic on the published figures.</span>
+                                {METAL_FLOW_NOTES.map((n) => (
+                                    <span key={n}>{n}</span>
+                                ))}
                                 {UNSPLIT_METALS.map((u) => (
                                     <span key={u.metal}>{u.text}</span>
                                 ))}
                             </InfoTip>
-                            <FootnoteRef sources={USE_SOURCES} asOf="2025" confidence="estimated" />
-                            <small>partly our estimate</small>
+                            <FootnoteRef sources={USE_SOURCES} asOf="2024 prices" confidence="modeled" />
+                            <small>our estimate, at 2024 prices</small>
                         </div>
                         <div className="mt-flows">
                             <MetalUseSankey />
@@ -281,13 +288,14 @@ export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
                         <div className="mm-head is-next">
                             <h3>The magnets</h3>
                             <InfoTip label="About the uses of NdFeB magnets">
-                                US Department of Energy, published February 2022. The projections are its high-growth case. Robots have no line of their own in it.
+                                {MAGNET_USD_NOTES.map((n) => (
+                                    <span key={n}>{n}</span>
+                                ))}
                             </InfoTip>
-                            {DOE_REF ? <FootnoteRef sources={DOE_REF.sources} asOf="2022-02" confidence="estimated" /> : null}
+                            {DOE_REF ? <FootnoteRef sources={[...DOE_REF.sources, ...MAGNET_PRICE.sources]} asOf={MAGNET_PRICE.asOf} confidence="modeled" /> : null}
+                            <small>our estimate, at August 2026 prices</small>
                         </div>
-                        <div className="mt-flows">
-                            <MagnetUseSankey />
-                        </div>
+                        <MagnetUseSankey />
                     </Section>
 
                     <Section n="04" id="share" title="Who takes the most">

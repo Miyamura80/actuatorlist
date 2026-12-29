@@ -50,6 +50,9 @@
 .fk-sankey.has-focus .fk-link[style] { stroke-opacity: 0.1; }
 .fk-sankey.has-focus .fk-link[style].is-lit { stroke: var(--fk-tint); stroke-opacity: 0.75; }
 .fk-sankey.has-focus .fk-node[style].is-lit { fill: var(--fk-tint); }
+/* Size not known: hatched, so it never reads as an amount. */
+.fk-link.is-unpriced { stroke-dasharray: 3 4; }
+.fk-node.is-unpriced, .fk-sankey.has-focus .fk-node.is-unpriced.is-lit { fill: #000; stroke: var(--fk-tint, var(--muted)); stroke-dasharray: 2 2; }
 /* Bands that answer on their own (linkText): a wide unseen stroke for the
    pointer, and a dot that only a keyboard reaches. */
 .fk-link-hit { fill: none; stroke: transparent; pointer-events: stroke; cursor: pointer; }

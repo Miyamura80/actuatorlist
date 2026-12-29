@@ -319,7 +319,7 @@ export function listed(
 }
 
 // SMM's NdFeB N52(Ce) blank quote, 7 August 2026: US$32.82 to 34.13 per kg.
-const BLANK_USD_KG: [number, number] = [32.82, 34.13];
+export const BLANK_USD_KG: [number, number] = [32.82, 34.13];
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 // A magnet's grams at the N52(Ce) blank price, as a cross-check.
