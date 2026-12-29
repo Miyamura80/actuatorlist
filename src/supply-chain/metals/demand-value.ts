@@ -1,8 +1,11 @@
 import { BLANK_USD_KG } from "../bom/make";
+import { formatValue } from "../format";
 import type { Sourced } from "../sourced";
 import {
+    DEMAND_VIEWS,
     MAGNET_APPLICATIONS,
     MAGNET_YEARS,
+    MARKET_SIZE,
     METAL_TONNES_2024,
     METAL_USES,
     METAL_VALUE_2024,
@@ -110,9 +113,19 @@ export const MAGNET_TOTALS: readonly MagnetTotal[] = MAGNET_YEARS.map((year) => 
     return { year, tonnes, usd: tonnes * 1000 * MAGNET_PRICE.value };
 });
 
+const MAGNET_SALES_2030 =
+    DEMAND_VIEWS.find((v) => v.id === "magnet-value")?.series[0]?.points.find(
+        (p) => p.year === 2030,
+    )?.value.value ?? 0;
+
+// Shown where the magnet dollars start, so nobody reads them against the
+// forecast chart; the note below has the reason.
+export const MAGNET_USD_CUE =
+    "At raw block prices, so lower than the sales forecast above.";
+
 export const MAGNET_USD_NOTES: readonly string[] = [
     `Our estimate: US Department of Energy tonnes times $${MAGNET_PRICE.value.toFixed(1)}/kg, one August 2026 price held for every year.`,
-    "That price is for uncut magnet block. Finished magnets cost more, so these totals run low and do not compare with the $22B of magnet sales above.",
+    `Lower than the sales forecast above, which has ${formatValue(MARKET_SIZE.magnetValue.value, "USD")} in 2025 and ${formatValue(MAGNET_SALES_2030, "USD")} in 2030. That forecast counts sales of finished NdFeB and SmCo magnets. Ours counts NdFeB only, at the price of uncut block without dysprosium. Cutting, coating and dysprosium all add to the price. The two also rest on different publishers' volumes, so neither is scaled to match the other.`,
     "2030 and 2050 are the department's high-growth case, published in 2022. Robots have no line of their own in it.",
 ];
 

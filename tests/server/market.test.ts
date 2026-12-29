@@ -37,6 +37,11 @@ describe("/market", () => {
         expect(md).not.toContain(String.fromCharCode(0x2014));
         const api = await (await get("/api/v1/market.md")).text();
         expect(api).toStartWith("# Robot actuator market");
+        // The API twin carries every input of the JSON, note and all.
+        const json = MarketSchema.parse(await (await get("/api/v1/market")).json());
+        const inputs = api.split("## Inputs")[1] ?? "";
+        expect(json.inputs.length).toBeGreaterThan(10);
+        for (const i of json.inputs) expect(inputs).toContain(`| ${i.id} |`);
     });
 
     test("is in llms.txt, the sitemap and the navigation", async () => {

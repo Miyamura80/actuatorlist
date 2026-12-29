@@ -18,7 +18,7 @@ test("renders four sections, the Sankeys, a treemap, the charts and one call to 
     const { container: c } = render(<MetalMarket />);
     expect(c.querySelector("h1")?.textContent).toBe("Magnet metal market");
     expect(c.querySelectorAll(".mt-sec")).toHaveLength(4);
-    expect(c.querySelectorAll(".mk-chart")).toHaveLength(2);
+    expect(c.querySelectorAll(".pch-chart")).toHaveLength(2);
     expect(c.querySelectorAll(".fk-sankey")).toHaveLength(4);
     expect(c.querySelectorAll(".mm-maps .su-map")).toHaveLength(3);
     expect(c.querySelectorAll("main details[open], main details details")).toHaveLength(0);
@@ -30,7 +30,7 @@ test("dollars lead everywhere, and one switch turns the page to tonnes", () => {
     for (const big of c.querySelectorAll(".mm-big")) expect(big.textContent).toContain("$");
     const groups = [...c.querySelectorAll(".mt-seg")].map((g) => [...g.querySelectorAll("button")].map((b) => b.textContent));
     expect(groups).toEqual([["Dollars", "Tonnes"], ["Rare earths", "Cobalt"], ["By metal", "Neodymium by use"]]);
-    const titles = () => [...c.querySelectorAll(".mk-head h3")].map((h) => h.textContent);
+    const titles = () => [...c.querySelectorAll(".pch-head h3")].map((h) => h.textContent);
     expect(titles()).toEqual(["Value of magnet rare earth oxides consumed", "Rare earth magnet sales"]);
     press(c, "Tonnes");
     expect(titles()[0]).toBe("Demand for the magnet rare earths");
@@ -98,6 +98,36 @@ test("magnet treemaps share one scale: area per dollar is the same in every year
     for (const x of perUnit) expect(x / (perUnit[0] ?? 0)).toBeCloseTo(1, 6);
 });
 
+test("the treemaps say why they sit below the sales forecast, in dollars only", () => {
+    const { container: c } = render(<MetalMarket />);
+    expect(c.querySelector("#share .mm-cue")?.textContent).toBe("At raw block prices, so lower than the sales forecast above.");
+    press(c, "Tonnes");
+    expect(c.querySelector(".mm-cue")).toBeNull();
+});
+
+test("robot bars keep one basis: oxide and element tonnes are never drawn against each other", () => {
+    const { container: c } = render(<MetalMarket />);
+    const widths = () => [...c.querySelectorAll<HTMLElement>(".mm-robots em")].map((e) => e.style.width);
+    const dollars = widths();
+    press(c, "Tonnes");
+    expect(widths()).toEqual(dollars);
+});
+
+test("the cobalt share names the batteries it counts", () => {
+    const { container: c } = render(<MetalMarket />);
+    expect([...c.querySelectorAll(".mm-part")].map((p) => p.textContent)).toContain("EV and device batteries, by weight, our estimate75%");
+});
+
+test("the magnet Sankeys' hidden tables stay in the unit on show", () => {
+    const { container: c } = render(<MetalMarket />);
+    const cells = () => [...c.querySelectorAll(".mm-years .fk-sr td:not(:last-child)")].map((d) => d.textContent ?? "");
+    expect(cells().every((t) => t.startsWith("$"))).toBe(true);
+    expect(cells().slice(0, 2)).toEqual(["$3.99B", "$3.99B"]);
+    press(c, "Tonnes");
+    expect(cells().every((t) => !t.includes("$"))).toBe(true);
+    expect(cells().slice(0, 2)).toEqual(["119.2 kt", "119.2 kt"]);
+});
+
 test("everything still ahead is tagged and hatched, and the past is solid", () => {
     const { container: c } = render(<MetalMarket />);
     const tagged = (selector: string) => [...c.querySelectorAll(selector)].map((x) => x.querySelector(".pj-tag") !== null);
@@ -108,11 +138,11 @@ test("everything still ahead is tagged and hatched, and the past is solid", () =
     expect([...c.querySelectorAll(".mm-maps li")].map((x) => x.querySelectorAll(".su-tile.is-projected").length)).toEqual([0, 7, 7]);
     expect([...c.querySelectorAll(".mm-years .fk-sankey")].map((s) => s.closest(".pj-zone") !== null)).toEqual([false, true, true]);
     expect(tagged(".mm-robots li")).toEqual([false, true, true, false]);
-    expect(c.querySelectorAll(".mk-zone-tag")).toHaveLength(2);
+    expect(c.querySelectorAll(".pch-zone-tag")).toHaveLength(2);
     press(c, "Cobalt");
-    expect(c.querySelectorAll(".mk-zone-tag")).toHaveLength(2);
+    expect(c.querySelectorAll(".pch-zone-tag")).toHaveLength(2);
     press(c, "Tonnes");
-    expect(c.querySelectorAll(".mk-zone-tag")).toHaveLength(2);
+    expect(c.querySelectorAll(".pch-zone-tag")).toHaveLength(2);
 });
 
 test("robots and the neodymium treemap show dollars first", () => {

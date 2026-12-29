@@ -11,9 +11,9 @@ import {
     MARKET_SIZE,
     METAL_MARKET_AS_OF,
     METAL_MARKET_PATH,
+    METAL_TONNES_2024,
     METAL_USES,
     METAL_VALUE_2024,
-    type TreemapSlice,
     UNSPLIT_METALS,
     USE_LABEL,
     VALUE_BASIS,
@@ -93,9 +93,12 @@ ${robots}`;
 
 const usd = (v: number) => formatValue(v, "USD");
 
-function flowUsd(share: Sourced<number>): string {
-    const v = METAL_FLOWS.find((f) => f.share === share)?.usd;
-    return v === undefined ? "not priced" : usd(v);
+function flowAmounts(share: Sourced<number>): [string, string] {
+    const f = METAL_FLOWS.find((x) => x.share === share);
+    return [
+        f?.usd === undefined ? "not priced" : usd(f.usd),
+        f?.t === undefined ? "not published" : formatValue(f.t, "t"),
+    ];
 }
 
 function uses(fn: Footnotes): string {
@@ -103,7 +106,7 @@ function uses(fn: Footnotes): string {
         m.shares.map((s) => [
             m.metal === "nd" ? "Nd + Pr" : (getMetal(m.metal)?.name ?? m.metal),
             USE_LABEL[s.use],
-            flowUsd(s.share),
+            ...flowAmounts(s.share),
             fn.value(s.share),
             `${m.basis}. ${mdText(s.share.note ?? "")}`.trim(),
         ]),
@@ -122,11 +125,11 @@ function uses(fn: Footnotes): string {
     ];
     return `## What it goes into
 
-### The metals, in 2024 dollars
+### The metals, 2024
 
 ${METAL_FLOW_NOTES.map(mdText).join(" ")}
 
-${mdTable(["Metal", "Use", "Value, our estimate", "Share", "Basis of the share"], metals)}
+${mdTable(["Metal", "Use", "Value, our estimate", "Tonnes, our estimate", "Share", "Basis of the share"], metals)}
 
 ${UNSPLIT_METALS.map((u) => `${mdText(u.text)}${fn.ref(u.sources)}`).join("\n")}
 
@@ -135,10 +138,6 @@ ${UNSPLIT_METALS.map((u) => `${mdText(u.text)}${fn.ref(u.sources)}`).join("\n")}
 ${MAGNET_USD_NOTES.map(mdText).join(" ")} Price: ${fn.value(MAGNET_PRICE)}. ${mdText(MAGNET_PRICE.note ?? "")}
 
 ${mdTable(["Use", "Type", "2020", "2030 projected", "2050 projected"], [...magnets, totals])}`;
-}
-
-function slices(fn: Footnotes, list: readonly TreemapSlice[]): string[][] {
-    return list.map((s) => [s.label, fn.value(s.value), mdText(s.value.note ?? "")]);
 }
 
 export function metalMarketBody(): string {
@@ -161,13 +160,32 @@ ${uses(fn)}
 
 Our estimate, tonnes times average price. The four magnet rare earths add up to ${formatValue(magnetMetalValue2024(), "USD")}. ${mdText(VALUE_BASIS)}
 
-${mdTable(["Metal", "Value", "Arithmetic"], slices(fn, METAL_VALUE_2024))}
+${mdTable(
+    ["Metal", "Value", "Tonnes sold", "Arithmetic"],
+    METAL_VALUE_2024.map((s) => {
+        const t = METAL_TONNES_2024[s.id];
+        return [
+            s.label,
+            fn.value(s.value),
+            t ? fn.value(t) : "not published",
+            mdText(s.value.note ?? ""),
+        ];
+    }),
+)}
 
 ### Nd and Pr sold in 2024, by use
 
 Our estimate. The shares cover all neodymium demand from 2020 to 2050, projections included, so they are not a 2024 split.
 
-${mdTable(["Use", "Value", "Arithmetic"], slices(fn, ND_USE_VALUE))}
+${mdTable(
+    ["Use", "Value", "Tonnes, our estimate", "Arithmetic"],
+    ND_USE_VALUE.map((s) => [
+        s.label,
+        fn.value(s.value),
+        formatValue(s.share * (METAL_TONNES_2024.ndpr?.value ?? 0), "t"),
+        mdText(s.value.note ?? ""),
+    ]),
+)}
 
 ## Where sources disagree
 

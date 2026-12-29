@@ -21,7 +21,7 @@ import {
     chartSeries,
     magnetMetalValue2024,
 } from "../../../../../src/supply-chain/metals/demand";
-import { MAGNET_PRICE, MAGNET_USD_NOTES, METAL_FLOWS, METAL_FLOW_NOTES, METAL_USD, type Metric, ROBOT_VALUES } from "../../../../../src/supply-chain/metals/demand-value";
+import { MAGNET_PRICE, MAGNET_USD_CUE, MAGNET_USD_NOTES, METAL_FLOWS, METAL_FLOW_NOTES, METAL_USD, type Metric, ROBOT_VALUES } from "../../../../../src/supply-chain/metals/demand-value";
 import { getMetal } from "../../../../../src/supply-chain/metals/elements";
 import { type Sourced, isSourced } from "../../../../../src/supply-chain/sourced";
 import { ProjectedTag } from "../../../components/market/Projected";
@@ -133,7 +133,7 @@ function Sizes() {
                 <p className="mm-sub">
                     <SourcedValue value={s.cobaltVolume} /> used, 2025
                 </p>
-                <PartBar label="Batteries, by weight, our estimate" share={COBALT_BATTERIES} />
+                <PartBar label="EV and device batteries, by weight, our estimate" share={COBALT_BATTERIES} />
             </section>
         </div>
     );
@@ -175,8 +175,9 @@ function Outlook({ group, title, metric }: { group: DemandView["group"]; title: 
 }
 
 function Robots({ metric }: { metric: Metric }) {
-    const size = (r: (typeof ROBOT_VALUES)[number]) => (metric === "usd" ? r.usd.value : r.value.value);
-    const max = Math.max(...ROBOT_VALUES.map(size));
+    // Some published tonnes are oxide and some element. The dollars put both on
+    // one basis at one price, so they size the bars in either unit.
+    const max = Math.max(...ROBOT_VALUES.map((r) => r.usd.value));
     return (
         <section className="mm-robots">
             <div className="mm-head">
@@ -198,7 +199,7 @@ function Robots({ metric }: { metric: Metric }) {
                             {r.label} {r.projected && <ProjectedTag />}
                         </span>
                         <i aria-hidden="true">
-                            <em className={r.projected ? "pj-fill is-projected" : "pj-fill"} style={{ width: `${(size(r) / max) * 100}%` }} />
+                            <em className={r.projected ? "pj-fill is-projected" : "pj-fill"} style={{ width: `${(r.usd.value / max) * 100}%` }} />
                         </i>
                         <span className="mm-robot-value">
                             <b>{both(metric, r.usd.value, r.value.value)[0]}</b>
@@ -309,6 +310,7 @@ export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
                             <h3>NdFeB magnets by use</h3>
                             <MagnetNotes />
                         </div>
+                        {metric === "usd" ? <p className="mm-cue">{MAGNET_USD_CUE}</p> : null}
                         <MagnetYears metric={metric} />
                     </Section>
 

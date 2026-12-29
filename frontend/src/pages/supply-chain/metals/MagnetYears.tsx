@@ -25,7 +25,8 @@ export function MagnetYears({ metric }: { metric: Metric }) {
     const [focus, setFocus] = useState<string | null>(null);
     const { ref, width } = useWidth<HTMLDivElement>(1000);
     // Drawing units per map side: fewer on phones, so tile text stays legible.
-    const box = width < 640 ? 300 : 460;
+    const narrow = width < 640;
+    const box = narrow ? 300 : 460;
     const map = (t: MagnetTotal) => {
         const [first, second] = both(metric, t.usd, t.tonnes);
         return (
@@ -41,7 +42,8 @@ export function MagnetYears({ metric }: { metric: Metric }) {
                         const text = pairOf(metric, a, t.year);
                         return {
                             id: a.id,
-                            name: TILE[a.id] ?? a.label,
+                            // No name beats a cut-off one; the table below has it.
+                            name: narrow && a.id === "industrial" ? "" : (TILE[a.id] ?? a.label),
                             value: a.tonnes[t.year].value,
                             valueText: text[0],
                             color: USE_COLOR[a.id] ?? "#9ba4a6",

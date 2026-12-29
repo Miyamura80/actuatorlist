@@ -25,10 +25,10 @@
 .mm-outlook { min-width: 0; }
 .mm-outlook-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 40px; }
 .mm-outlook-head h3, .mm-outlook-head .mt-controls { margin: 0; }
-.mm-page .mk-head { margin-top: 12px; }
-.mm-page .mk-head h3 { margin: 0; font-weight: 500; }
+.mm-page .pch-head { margin-top: 12px; }
+.mm-page .pch-head h3 { margin: 0; font-weight: 500; }
 /* An end label may cross another line. */
-.mm-page .mk-end { paint-order: stroke; stroke: var(--panel); stroke-width: 5px; }
+.mm-page .pch-end { paint-order: stroke; stroke: var(--panel); stroke-width: 5px; }
 .mm-robots { margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); }
 .mm-robots ul { display: grid; gap: 12px; margin: 0 0 14px; padding: 0; list-style: none; }
 .mm-robots li { display: grid; grid-template-columns: 270px minmax(60px, 1fr) 190px; align-items: center; gap: 14px; font-size: 14px; }
@@ -37,6 +37,8 @@
 .mm-robots i { height: 12px; }
 .mm-robots em { display: block; min-width: 2px; height: 100%; color: var(--line-strong); }
 .mm-robots .is-robots em { color: var(--cyan); }
+
+.mm-cue { margin: -4px 0 14px; font-size: 14px; }
 
 /* 03 magnets: one treemap a year, equal area for equal money. --gaps is all
    the room between and around the maps. */

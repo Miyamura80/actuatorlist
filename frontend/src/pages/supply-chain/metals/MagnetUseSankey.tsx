@@ -28,7 +28,8 @@ function YearSankey({ total, metric }: { total: MagnetTotal; metric: Metric }) {
         <ValueSankey
             nodes={nodes}
             links={links}
-            unit="t"
+            unit={metric === "usd" ? "USD" : "t"}
+            format={(v) => amountText(metric, metric === "usd" ? (v / total.tonnes) * total.usd : v)}
             label={String(year)}
             headline={all[0]}
             nodeValue={(id) => (id === "all" ? all[0] : (pairs.get(id)?.[0] ?? ""))}

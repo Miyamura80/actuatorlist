@@ -15,6 +15,7 @@ import {
 import {
     MAGNET_PRICE,
     MAGNET_TOTALS,
+    MAGNET_USD_NOTES,
     METAL_FLOWS,
     METAL_USD,
     ND_USE_VALUE,
@@ -131,5 +132,23 @@ describe("/metals/market", () => {
         expect(await (await get("/index")).text()).toContain(
             `href="${METAL_MARKET_PATH}"`,
         );
+    });
+
+    test("the download gives tonnes beside dollars for every metal and use", async () => {
+        const md = await (await get(`${METAL_MARKET_PATH}.md`)).text();
+        const rows = md.split("\n");
+        const row = (start: string) => rows.find((r) => r.startsWith(start));
+        expect(row("| Nd + Pr | NdFeB magnets")).toContain("| $4.42B | 69.6 kt |");
+        expect(row("| Samarium | SmCo magnets")).toContain(
+            "| not priced | not published |",
+        );
+        expect(row("| Cobalt | ~$") ?? row("| Cobalt | $")).toContain("222 kt");
+        expect(row("| Industrial robots |")).toContain("6.96 kt");
+    });
+
+    test("says why our magnet dollars sit below the published sales forecast", () => {
+        const note = MAGNET_USD_NOTES.find((n) => n.startsWith("Lower than"));
+        expect(note).toContain("$22B in 2025 and $30B in 2030");
+        expect(note).toContain("uncut block");
     });
 });
