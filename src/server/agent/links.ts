@@ -27,6 +27,9 @@ export const PATHS = {
     agentCard: "/.well-known/agent-card.json",
     skillsIndex: "/.well-known/agent-skills/index.json",
     skill: "/.well-known/agent-skills/actuatorlist/SKILL.md",
+    siteIndex: "/index",
+    // "/index.md" is the homepage's twin, so the site index has its own name.
+    siteIndexMd: "/site-index.md",
     agentsPage: "/agents",
     agentsMd: "/agents.md",
     authMd: "/auth.md",

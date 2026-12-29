@@ -134,6 +134,7 @@ ${link("Privacy", "/privacy.md", "no accounts, cookies or analytics")}
 
 ## Optional
 
+${link("Site index", PATHS.siteIndexMd, "every page with its title and one-line description, grouped by section")}
 ${link("Sitemap", PATHS.sitemap, "every indexable URL")}
 ${link("JSON Lines feed", PATHS.feed, "one actuator object per line")}
 - [Source repository](${REPO_URL}): dataset (${DATA_LICENSE.name}), site code (${CODE_LICENSE.name}) and AGENTS.md

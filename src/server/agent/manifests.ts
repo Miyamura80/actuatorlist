@@ -86,7 +86,7 @@ export function agentsBody(): string {
         `## Supply chain and market data\n\nEach page has a markdown twin and the same data over MCP and REST. Companies, plants and supply links behind the atlas: MCP list_companies, get_company and list_sites, REST \`/api/v1/companies\` and \`/api/v1/sites\`.\n\n${dataSurfaceTable()}`,
         `## Markdown and discovery\n\n${bullets([
             `Index: ${u(PATHS.llms)}; full catalog in one file: ${u(PATHS.llmsFull)}`,
-            `Every page has a markdown twin: append .md (for example ${u("/index.md")}) or send Accept: text/markdown.`,
+            `Every page has a markdown twin: append .md (for example ${u("/index.md")}, the homepage) or send Accept: text/markdown. The one other name is ${u(PATHS.siteIndexMd)}, the twin of ${u(PATHS.siteIndex)}, which lists every page.`,
             `Agent skill: ${u(PATHS.skill)}`,
             `Catalogs: ${u(PATHS.ard)}, ${u(PATHS.apiCatalog)}, ${u(PATHS.agentCard)}`,
             `Structured feed (JSON Lines, one actuator per line): ${u(PATHS.feed)}`,

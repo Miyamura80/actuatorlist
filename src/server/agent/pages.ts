@@ -36,6 +36,7 @@ import { PEOPLE_PAGE } from "./people/page";
 import { PRICES_PAGE } from "./prices/page";
 import { SDK_PAGE } from "./sdk";
 import { actuatorSeoTitle } from "./seo-titles";
+import { siteIndexBody, siteIndexHtml } from "./site-index/render";
 import { startupsBody } from "./startups";
 import { ALTS_PAGE } from "./supply-chain/alts";
 import { BOM_CASE_PAGES, BOM_INDEX_PAGE } from "./supply-chain/bom";
@@ -192,6 +193,16 @@ const STATIC_PAGES: Page[] = [
         agentsBody,
         "WebPage",
     ),
+    {
+        ...sub(
+            PATHS.siteIndex,
+            "static",
+            "Site index",
+            "Every page on actuatorlist in one list: spec sheets, market data, supply chain, guides, tools and agent docs.",
+            () => siteIndexBody(allPages()),
+        ),
+        visual: () => siteIndexHtml(allPages()),
+    },
     sub(
         "/about",
         "static",
@@ -290,8 +301,18 @@ export function allPages(): Page[] {
     return [...STATIC_PAGES, ...actuators];
 }
 
+// Twins that are not `<path>.md`. "/index.md" is the homepage's, as a directory
+// index, so the page at /index needs a name of its own.
+const MARKDOWN_PATHS: Record<string, string> = {
+    "/": "/index.md",
+    [PATHS.siteIndex]: PATHS.siteIndexMd,
+};
+const byMarkdownPath = new Map(
+    Object.entries(MARKDOWN_PATHS).map(([path, twin]) => [twin, path]),
+);
+
 export function markdownPath(page: Page): string {
-    return page.path === "/" ? "/index.md" : `${page.path}.md`;
+    return MARKDOWN_PATHS[page.path] ?? `${page.path}.md`;
 }
 
 export function pageMarkdown(page: Page): string {
@@ -306,9 +327,8 @@ export function pageMarkdown(page: Page): string {
     );
 }
 
-// The page a `.md` URL is the twin of ("/index.md" is the homepage).
+// The page a `.md` URL is the twin of.
 export function findPageForMarkdown(pathname: string): Page | null {
     if (!pathname.endsWith(".md")) return null;
-    const base = pathname.slice(0, -".md".length);
-    return findPage(base === "/index" ? "/" : base);
+    return findPage(byMarkdownPath.get(pathname) ?? pathname.slice(0, -".md".length));
 }

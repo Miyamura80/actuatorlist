@@ -6,27 +6,31 @@ import {
     htmlResponse,
     jsonResponse,
     markdownResponse,
+    textResponse,
     wantsMarkdown,
 } from "./negotiate";
+import { allPages } from "./pages";
+import { missingPageHtml } from "./site-index/render";
 
-// A real 404 for every unknown path (no soft-404 SPA shell): JSON problem
-// details for API and well-known paths, markdown for agents, HTML otherwise.
-// The body tells the caller where to go next instead of just failing.
+// A real 404 for every unknown path (no soft-404 SPA shell). People get the
+// whole site index under a short heading, agents a few links in markdown, and
+// API and well-known paths JSON problem details. A missing image or script is
+// never read as a page, so it gets one line of text.
 
 const TITLE = "Page not found";
 const DESCRIPTION = "There is no page at this address on actuatorlist.";
 
+const ASSET =
+    /\.(avif|css|gif|ico|jpe?g|js|json|map|mjs|mp4|pdf|png|svg|ttf|webmanifest|webp|woff2?|xml)$/i;
+
 function body(pathname: string): string {
     return [
         `# ${TITLE}`,
-        `Nothing lives at \`${pathname.replace(/`/g, "")}\` on actuatorlist. The catalog pages, API and agent documents are listed below.`,
+        `Nothing lives at \`${pathname.replace(/`/g, "")}\` on actuatorlist.`,
         bullets([
-            mdLink("Leaderboard (home)", absoluteUrl("/")),
-            mdLink("All actuators", absoluteUrl("/actuators")),
-            mdLink("Robots", absoluteUrl("/robots")),
+            mdLink("Every page", absoluteUrl(PATHS.siteIndexMd)),
             mdLink("llms.txt index for agents", absoluteUrl(PATHS.llms)),
-            mdLink("Sitemap", absoluteUrl(PATHS.sitemap)),
-            mdLink("REST API reference", absoluteUrl(PATHS.apiDocs)),
+            mdLink("REST API reference", absoluteUrl(PATHS.apiDocsMd)),
         ]),
     ].join("\n\n");
 }
@@ -37,7 +41,7 @@ function problem(pathname: string): Response {
             type: "about:blank",
             title: "Not Found",
             status: 404,
-            detail: `No resource at ${pathname}. See ${absoluteUrl(PATHS.apiIndex)} for the API index and ${absoluteUrl(PATHS.llms)} for every agent surface.`,
+            detail: `No resource at ${pathname}. See ${absoluteUrl(PATHS.apiIndex)} for the API index, ${absoluteUrl(PATHS.llms)} for every agent surface and ${absoluteUrl(PATHS.siteIndex)} for every page.`,
             instance: pathname,
         },
         "application/problem+json",
@@ -48,9 +52,17 @@ function problem(pathname: string): Response {
 export function notFound(req: Request): Response {
     const pathname = new URL(req.url).pathname;
     if (/^\/(api|\.well-known)(\/|$)/.test(pathname)) return problem(pathname);
-    const meta = { title: TITLE, description: DESCRIPTION, canonical: pathname };
+    if (ASSET.test(pathname))
+        return textResponse(
+            `Not found: ${pathname}\n`,
+            "text/plain; charset=utf-8",
+            404,
+        );
     const md = body(pathname);
-    if (wantsMarkdown(req)) return markdownResponse(mdDocument(meta, md), 404);
+    if (wantsMarkdown(req) || /\.(md|txt)$/.test(pathname)) {
+        const meta = { title: TITLE, description: DESCRIPTION, canonical: pathname };
+        return markdownResponse(mdDocument(meta, md), 404);
+    }
     return htmlResponse(
         renderStandalone({
             meta: {
@@ -60,6 +72,7 @@ export function notFound(req: Request): Response {
                 noindex: true,
             },
             markdown: md,
+            visual: missingPageHtml(TITLE, pathname, allPages()),
         }),
         404,
     );
