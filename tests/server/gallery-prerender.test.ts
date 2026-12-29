@@ -13,7 +13,7 @@ test("only the gallery serves the built React markup in its initial root", async
             '<html><head><title></title><meta name="description"></head><body><div id="root"></div></body></html>',
         );
         const gallery =
-            '<div class="gallery-page"><a class="bento-card" href="/actuators/nabtesco-rv-42n"><img src="/actuator-images/nabtesco-rv-42n.webp"></a></div>';
+            '<div class="gallery-page"><a class="ac-hero" href="/actuators/nabtesco-rv-42n"><img src="/actuator-images/nabtesco-rv-42n.webp"></a></div>';
         await writeFile(join(dir, "actuators.html"), gallery);
         const proc = Bun.spawn(
             [
@@ -43,7 +43,7 @@ test("only the gallery serves the built React markup in its initial root", async
         expect(pages[0]).not.toContain('<details class="ga-page">');
         for (const page of pages.slice(1)) {
             expect(page).not.toContain("data-gallery-prerender");
-            expect(page).not.toContain('class="bento-card"');
+            expect(page).not.toContain('class="ac-hero"');
         }
     } finally {
         await rm(dir, { recursive: true, force: true });

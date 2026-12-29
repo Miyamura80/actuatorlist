@@ -53,7 +53,7 @@ export const SOURCES = {
     // Method: gear ratio and reducer efficiency (motor-side sizing)
     "catalog-ratios": {
         title: "actuatorlist catalog: published gear ratios of QDD, integrated and planetary joints",
-        url: "/actuators?view=list",
+        url: "/actuators",
         reuse: "open",
     },
     "catalog-harmonic": {
@@ -109,7 +109,7 @@ export const SOURCES = {
     // Actuator cost
     "catalog-fit": {
         title: "actuatorlist catalog: price and mass against peak torque, QDD, integrated and cycloidal actuators",
-        url: "/actuators?view=list",
+        url: "/actuators",
         reuse: "open",
     },
     "huibo-optimus-bom": {

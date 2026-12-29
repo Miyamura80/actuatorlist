@@ -6,7 +6,6 @@ import { spyOn } from "bun:test";
 import { mountApp } from "../src/startup";
 import type { Root } from "react-dom/client";
 import { GalleryRoot } from "../src/GalleryRoot";
-import { galleryCards } from "../../src/catalog/gallery";
 import { ACTUATORS } from "../src/lib/data";
 
 // Exercise the same command Docker runs, not a test-only renderer.
@@ -30,21 +29,14 @@ test("production frontend build emits the exact initial gallery tree without dup
     expect(html).toContain('class="gallery-page"');
     const root = document.createElement("div");
     root.innerHTML = html;
-    const cards = [...root.querySelectorAll<HTMLAnchorElement>(".bento-card")];
-    const expected = galleryCards(ACTUATORS);
-    expect(cards).toHaveLength(100);
-    expect(cards.map((card) => card.getAttribute("href"))).toEqual(
-        expected.map(({ a }) => `/actuators/${encodeURIComponent(a.id)}`),
+    const cards = [...root.querySelectorAll<HTMLAnchorElement>("tr[data-id] .ac-part a")];
+    // Every part is in the HTML, with its photo and a link to its own page.
+    expect(cards.map((card) => card.getAttribute("href")).sort()).toEqual(
+        ACTUATORS.map((a) => `/actuators/${encodeURIComponent(a.id)}`).sort(),
     );
     expect(
-        [...root.querySelectorAll(".bento-thumb img")].map((img) => img.getAttribute("src")),
-    ).toEqual(expected.flatMap(({ a }) => (a.image_url ? [a.image_url] : [])));
-    expect(
-        root.querySelectorAll('img[fetchpriority="high"][loading="eager"]'),
-    ).toHaveLength(1);
-    expect(root.querySelectorAll('.bento-thumb img[loading="lazy"][decoding="async"]')).toHaveLength(
-        expected.filter(({ a }) => a.image_url).length - 1,
-    );
+        root.querySelectorAll('.ac-part img[loading="lazy"][decoding="async"]'),
+    ).toHaveLength(ACTUATORS.filter((a) => a.image_url).length);
     expect(root.querySelectorAll("link[rel=preload]")).toHaveLength(0);
     const rendered = document.createElement("div");
     rendered.innerHTML = renderToString(<GalleryRoot />);
@@ -56,7 +48,7 @@ test("production frontend build emits the exact initial gallery tree without dup
     window.localStorage.clear();
     root.dataset.galleryPrerender = "true";
     document.body.append(root);
-    const photos = [...root.querySelectorAll(".bento-thumb img")];
+    const photos = [...root.querySelectorAll(".ac-part img")];
     photos.forEach((image) =>
         Object.defineProperty(image, "complete", { value: false }),
     );
@@ -66,10 +58,10 @@ test("production frontend build emits the exact initial gallery tree without dup
         await act(async () => {
             mounted = mountApp(root);
         });
-        const after = [...root.querySelectorAll(".bento-card")];
+        const after = [...root.querySelectorAll("tr[data-id] .ac-part a")];
         expect(after.length).toBe(cards.length);
         expect(after.every((node, index) => node === cards[index])).toBe(true);
-        const afterPhotos = [...root.querySelectorAll(".bento-thumb img")];
+        const afterPhotos = [...root.querySelectorAll(".ac-part img")];
         expect(afterPhotos.length).toBe(photos.length);
         expect(afterPhotos.every((node, index) => node === photos[index])).toBe(true);
         expect(errors).not.toHaveBeenCalled();

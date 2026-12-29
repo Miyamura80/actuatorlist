@@ -1,4 +1,4 @@
-// Pure logic tests for applyFilters: search AND-matching, category and use-case
+// Pure logic tests for applyFilters: search AND-matching, category
 // filters, sort direction, and the null-to-bottom sort invariant. No DOM, no
 // network, no data/actuators.json import (fixtures are built in-test).
 import { describe, expect, test } from "bun:test";
@@ -10,8 +10,6 @@ function filters(overrides: Partial<FilterState> = {}): FilterState {
     return {
         search: "",
         categories: new Set(),
-        useCases: new Set(),
-        countries: new Set(),
         // No sort by default here so tests that only exercise the predicate keep
         // input order and read plainly; sort tests set sortKey explicitly.
         sortKey: "",
@@ -59,7 +57,7 @@ describe("applyFilters search", () => {
     });
 });
 
-describe("applyFilters category and use-case", () => {
+describe("applyFilters category", () => {
     const list = [
         makeActuator({ id: "a", category: "qdd_proprioceptive", use_cases: ["quadruped_leg", "humanoid"] }),
         makeActuator({ id: "b", category: "smart_servo", use_cases: ["robot_arm"] }),
@@ -71,39 +69,8 @@ describe("applyFilters category and use-case", () => {
         expect(ids(applyFilters(list, f))).toEqual(["a", "b"]);
     });
 
-    test("use-case filter matches when any of a row's use_cases is selected", () => {
-        const f = filters({ useCases: new Set(["humanoid"]) });
-        expect(ids(applyFilters(list, f))).toEqual(["a"]);
-    });
-
-    test("category and use-case combine as AND", () => {
-        const f = filters({
-            categories: new Set(["qdd_proprioceptive"]),
-            useCases: new Set(["robot_arm"]),
-        });
-        // Row a is the only qdd row, but it has no robot_arm use case.
-        expect(applyFilters(list, f)).toHaveLength(0);
-    });
-
     test("empty filter sets match everything", () => {
         expect(applyFilters(list, filters())).toHaveLength(3);
-    });
-});
-
-describe("applyFilters country", () => {
-    const list = [
-        makeActuator({ id: "cn", country: "China" }),
-        makeActuator({ id: "jp", country: "Japan" }),
-        makeActuator({ id: "none", country: null }),
-    ];
-
-    test("country filter keeps only selected countries", () => {
-        const f = filters({ countries: new Set(["China", "Japan"]) });
-        expect(ids(applyFilters(list, f))).toEqual(["cn", "jp"]);
-    });
-
-    test("rows without a country drop out once a country is chosen", () => {
-        expect(ids(applyFilters(list, filters({ countries: new Set(["Japan"]) })))).toEqual(["jp"]);
     });
 });
 
@@ -163,6 +130,5 @@ describe("DEFAULT_FILTERS", () => {
         expect(DEFAULT_FILTERS.sortDir).toBe("desc");
         expect(DEFAULT_FILTERS.search).toBe("");
         expect(DEFAULT_FILTERS.categories.size).toBe(0);
-        expect(DEFAULT_FILTERS.useCases.size).toBe(0);
     });
 });

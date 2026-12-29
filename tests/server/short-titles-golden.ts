@@ -39,7 +39,7 @@ async function expectCatalogPage(
     const actuator = ACTUATORS.find((a) => actuatorPath(a.id) === page.path);
     const html = await expectTitles(page.path, documentTitle(page.title));
     // The approved gallery replaces its transient Markdown fallback with
-    // real cards: require the served tree.
+    // real rows: require the served tree.
     const builtGallery =
         page.path === "/actuators" && html.includes('data-gallery-prerender="true"');
     if (builtGallery) {
@@ -48,9 +48,7 @@ async function expectCatalogPage(
         const live = await Bun.file(
             `${import.meta.dir}/../../frontend/src/data/actuators.json`,
         ).json();
-        expect([...html.matchAll(/class="bento-card(?: [^"]*)?"/g)]).toHaveLength(
-            live.length,
-        );
+        expect([...html.matchAll(/<tr data-id=/g)]).toHaveLength(live.length);
         expect(html).not.toContain("<summary>Catalog details</summary>");
     }
     const contentPattern =

@@ -1,5 +1,3 @@
-import { ACTUATORS } from "@/catalog";
-import { galleryCards } from "@/catalog/gallery";
 import { publicFooter } from "../../../public-navigation";
 import { DIST_DIR } from "../../static";
 import { graph } from "../jsonld";
@@ -96,14 +94,13 @@ function persistentSection(page: Page, content: string): string {
     return `<section class="ga-page" id="catalog-content" tabindex="-1" aria-label="${esc(label)}"><div class="ga-main">${html}</div></section>${foldScript}${publicFooter()}`;
 }
 
-// React owns #root: only the built gallery is hydrated; other fallbacks mount.
+// React owns #root: only the built /actuators page is hydrated; other fallbacks mount.
 // Catalog facts and homepage FAQ live in visible siblings, rendered from the
 // same markdown as the agent twins (FAQ answers also supply JSON-LD). React's
 // visuals stay intact without discarding that substantive content.
 export async function renderSpaPage(
     page: Page,
     visual?: string,
-    search = "",
     noindex = page.noindex ?? false,
 ): Promise<string> {
     const meta = headMeta(page, noindex);
@@ -143,25 +140,6 @@ export async function renderSpaPage(
         })
         .on("head", {
             element: (el) => {
-                // One tiny, already optimized photo: discover the leading gallery
-                // image while the application bundle is still downloading. Do not
-                // preload later cards (especially on a narrow mobile viewport).
-                // The application grouping reorders cards after hydration and
-                // the list view shows no photos, so skip the hint there rather
-                // than fetch the wrong image early.
-                const params = new URLSearchParams(search);
-                const firstPhoto =
-                    page.path === "/actuators" &&
-                    params.get("by") !== "application" &&
-                    params.get("view") !== "list"
-                        ? galleryCards(ACTUATORS)[0]?.a.image_url
-                        : null;
-                if (firstPhoto) {
-                    el.append(
-                        `<link rel="preload" as="image" href="${esc(firstPhoto)}" fetchpriority="high">\n`,
-                        { html: true },
-                    );
-                }
                 el.append(`${headTags(meta)}\n<style>${PAGE_CSS}</style>\n`, {
                     html: true,
                 });

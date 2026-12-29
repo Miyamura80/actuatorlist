@@ -1,5 +1,5 @@
 import { parseRatio } from "../humanoids/drive";
-import { APPLICATION_GROUPS, applicationsOf } from "./gallery";
+import { APPLICATION_GROUPS, applicationsOf } from "./applications";
 import type { Actuator } from "./types";
 
 // The compliance vs precision trade-off. Reduction ratio is the axis it
@@ -15,7 +15,7 @@ export interface TradeoffRow {
     id: string;
     name: string;
     category: Actuator["category"];
-    // Application group keys from the gallery (legged, humanoid, ...).
+    // Application group keys (legged, humanoid, ...).
     applications: string[];
     price: number;
     ratio: number;
@@ -66,7 +66,7 @@ export function tradeoffRows(list: readonly TradeoffSource[]): TradeoffRow[] {
     return rows;
 }
 
-// Application filters worth offering, in gallery order: groups shared by at
+// Application filters worth offering, in group order: groups shared by at
 // least `min` plotted rows.
 export function tradeoffApplications(
     rows: readonly TradeoffRow[],

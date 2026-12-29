@@ -58,7 +58,7 @@ export function website(): Node {
             "@type": "SearchAction",
             target: {
                 "@type": "EntryPoint",
-                urlTemplate: `${SITE_URL}/actuators?view=list&q={search_term_string}`,
+                urlTemplate: `${SITE_URL}/actuators?q={search_term_string}`,
             },
             "query-input": "required name=search_term_string",
         },

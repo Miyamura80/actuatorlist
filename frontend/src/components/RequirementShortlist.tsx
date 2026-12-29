@@ -184,7 +184,7 @@ export function RequirementShortlist({
                         {all ? "Show fewer" : `Show all ${list.rows.length}`}
                     </button>
                 )}
-                <a href="/actuators?view=list">Browse all {ACTUATORS.length} actuators</a>
+                <a href="/actuators">Browse all {ACTUATORS.length} actuators</a>
             </p>
         </section>
     );

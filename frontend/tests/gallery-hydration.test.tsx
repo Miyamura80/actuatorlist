@@ -23,8 +23,8 @@ test("gallery startup reuses every initial card and photo instead of replacing t
     const root = document.getElementById("root")!;
     const menu = root.querySelector<HTMLDetailsElement>(".site-menu")!;
     menu.open = true; // Native interaction before the application script arrives.
-    const cards = [...root.querySelectorAll(".bento-card")];
-    const photos = [...root.querySelectorAll(".bento-thumb img")];
+    const cards = [...root.querySelectorAll("tr[data-id] .ac-part a")];
+    const photos = [...root.querySelectorAll(".ac-part img")];
     // Happy DOM reports complete=true/zero dimensions without loading images.
     // Model pending requests; the separate regression models a completed failure.
     photos.forEach((image) =>
@@ -37,8 +37,8 @@ test("gallery startup reuses every initial card and photo instead of replacing t
         await act(async () => {
             mounted = mountApp(root);
         });
-        const afterCards = [...root.querySelectorAll(".bento-card")];
-        const afterPhotos = [...root.querySelectorAll(".bento-thumb img")];
+        const afterCards = [...root.querySelectorAll("tr[data-id] .ac-part a")];
+        const afterPhotos = [...root.querySelectorAll(".ac-part img")];
         expect(afterCards.length).toBe(cards.length);
         expect(afterCards.every((node, i) => node === cards[i])).toBe(true);
         expect(afterPhotos.length).toBe(photos.length);
@@ -53,8 +53,16 @@ test("gallery startup reuses every initial card and photo instead of replacing t
             cancelable: true,
             button: 0,
         });
-        cards[0].dispatchEvent(click);
-        expect(click.defaultPrevented).toBe(false);
+        // Hydrated: a plain click opens the spec sheet in place of the page.
+        await act(async () => {
+            cards[0].dispatchEvent(click);
+        });
+        expect(click.defaultPrevented).toBe(true);
+        expect(root.querySelector(".drawer")).not.toBeNull();
+        await act(async () => {
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        });
+        expect(root.querySelector(".drawer")).toBeNull();
         await act(async () => {
             window.dispatchEvent(
                 new KeyboardEvent("keydown", {
@@ -87,7 +95,7 @@ test("a photo that failed before hydration falls back to its schematic", async (
     window.localStorage.clear();
     document.body.innerHTML = `<div id="root" data-gallery-prerender="true">${renderToString(<GalleryRoot />)}</div>`;
     const container = document.getElementById("root")!;
-    const card = container.querySelector(".bento-card")!;
+    const card = container.querySelector("tr[data-id] .ac-part a")!;
     const image = card.querySelector("img")!;
     Object.defineProperty(image, "complete", { value: true });
     Object.defineProperty(image, "currentSrc", { value: image.src });
@@ -100,7 +108,7 @@ test("a photo that failed before hydration falls back to its schematic", async (
         });
         expect(card.querySelector("img") === null).toBe(true);
         expect(card.querySelector('svg[role="img"]')).not.toBeNull();
-        expect(container.querySelector(".bento-card") === card).toBe(true);
+        expect(container.querySelector("tr[data-id] .ac-part a") === card).toBe(true);
     } finally {
         await act(async () => {
             mounted?.unmount();

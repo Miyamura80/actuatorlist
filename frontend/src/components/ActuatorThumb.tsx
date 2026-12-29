@@ -6,7 +6,6 @@ import { colorForBrand } from "../lib/brands";
 interface Props {
     actuator: Actuator;
     className?: string;
-    priority?: boolean;
 }
 
 // Deterministic small hash so every actuator gets a stable, distinct render
@@ -22,8 +21,8 @@ function hash(s: string): number {
 
 // A stylised actuator seen end-on, drawn in the brand's thin-cyan-on-black
 // line style. Detail counts (slots, bolts, gear teeth) vary per actuator so
-// the gallery reads as a set of distinct parts rather than one repeated icon.
-export function ActuatorThumb({ actuator, className, priority = false }: Props) {
+// the catalog reads as a set of distinct parts rather than one repeated icon.
+export function ActuatorThumb({ actuator, className }: Props) {
     const [failed, setFailed] = useState(false);
     const photo = useRef<HTMLImageElement>(null);
     useEffect(() => {
@@ -53,9 +52,8 @@ export function ActuatorThumb({ actuator, className, priority = false }: Props) 
                 src={actuator.image_url}
                 className="actuator-photo"
                 alt={`${actuator.name} product photo`}
-                loading={priority ? "eager" : "lazy"}
-                fetchPriority={priority ? "high" : undefined}
-                decoding={priority ? "auto" : "async"}
+                loading="lazy"
+                decoding="async"
                 onError={() => setFailed(true)}
             />
         );

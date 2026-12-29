@@ -49,15 +49,12 @@ for asset in assets:
     assert "site-stage" in bundle and "sidebar-source" in bundle, "Missing current header or sidebar UI"
     assert "hero-content" in get(re.search(r'href="(/assets/[^" ]+\.css)"', home).group(1))[0]
 gallery, _ = get("/actuators")
-assert 'rel="preload" as="image" href="/actuator-images/steadywin-gim8108-8.webp"' in gallery
 # These are raw HTTP bytes, before the application bundle can run.
 assert 'data-gallery-prerender="true"' in gallery, "Missing gallery hydration marker"
-assert gallery.count('class="bento-card"') == len(rows), "Missing initial gallery cards"
+assert gallery.count('<tr data-id=') == len(rows), "Missing initial spec rows"
 photos = re.findall(r'<img\b[^>]*class="actuator-photo"[^>]*>', gallery)
 assert len(photos) == with_photo, "Missing initial gallery product photos"
-assert sum('loading="eager"' in photo and 'fetchPriority="high"' in photo for photo in photos) == 1
-assert sum('loading="lazy"' in photo and 'decoding="async"' in photo for photo in photos) == with_photo - 1
-assert len(re.findall(r'<link\b[^>]*rel="preload"[^>]*as="image"', gallery)) == 1, "Duplicate gallery preload"
+assert sum('loading="lazy"' in photo and 'decoding="async"' in photo for photo in photos) == with_photo
 with urlopen(base + "/actuator-images/nabtesco-rv-42n.webp", timeout=10) as response:
     assert response.status == 200 and response.headers.get_content_type() == "image/webp"
     assert response.read(), "Empty leading gallery photo"
@@ -72,4 +69,4 @@ except HTTPError as error:
     missing = error.read().decode()
     assert "Page not found: <code>/not-a-real-route-smoke-test</code></h1>" in missing and "Filter pages" in missing, "404 must show the site index"
     assert 'href="/actuators/cubemars-ak80-9"' in missing
-print(f"Production Docker smoke passed: startup, homepage/FAQ, built JS/CSS, initial gallery ({len(rows)} cards/{with_photo} photos, one preload), product, measurement asset, Markdown and genuine 404.")
+print(f"Production Docker smoke passed: startup, homepage/FAQ, built JS/CSS, initial spec table ({len(rows)} rows/{with_photo} photos), product, measurement asset, Markdown and genuine 404.")

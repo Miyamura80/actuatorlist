@@ -12,7 +12,7 @@ afterEach(cleanup);
 test("detail publishes bounded evidence for every unchanged record", () => {
     const original = JSON.stringify(ACTUATORS);
     for (const a of ACTUATORS) {
-        const detail = render(<DetailPanel actuator={a} onClose={() => {}} />);
+        const detail = render(<DetailPanel actuator={a} onClose={() => {}} raw={false} onRaw={() => {}} />);
         expect(detail.container.textContent).toContain(evidenceFor(a).label);
         cleanup();
     }
@@ -23,7 +23,7 @@ test("conflicting fields and reducer placeholders are qualified beside their val
     const ids = ["cubemars-ak80-9", "leaderdrive-lcs", "leaderdrive-lhd", "leaderdrive-lhs", "nidec-flexwave-wpg", "nidec-smart-flexwave-srh"];
     for (const id of ids) {
         const a = ACTUATORS.find((record) => record.id === id)!;
-        const detail = render(<DetailPanel actuator={a} onClose={() => {}} />);
+        const detail = render(<DetailPanel actuator={a} onClose={() => {}} raw={false} onRaw={() => {}} />);
         const fields = Array.from(detail.container.querySelectorAll('.spec'));
         for (const label of id === 'cubemars-ak80-9' ? ['Weight', 'Encoder', 'Torque density'] : ['Backdrivable', 'Backlash', 'Encoder']) {
             expect(fields.find((field) => field.querySelector('dt')?.textContent === label)?.querySelector('dd')?.textContent).toMatch(id === 'cubemars-ak80-9' ? /Revision conflict/ : /Legacy catalog placeholder; not measured/);

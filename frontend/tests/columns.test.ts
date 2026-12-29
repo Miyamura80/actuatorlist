@@ -11,7 +11,6 @@ describe("COLUMN_MAP numeric columns", () => {
         const a = makeActuator({ torque_density_nm_per_kg: 12.34 });
         expect(col.value(a)).toBe(12.34);
         expect(col.display(a)).toBe("12.3");
-        expect(col.numeric).toBe(true);
     });
 
     test("price column value() reads price_usd and display() renders a dollar amount", () => {

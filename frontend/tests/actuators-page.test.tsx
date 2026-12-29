@@ -1,10 +1,10 @@
 import "./happydom";
 import { afterEach, expect, spyOn, test } from "bun:test";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import { ActuatorsPage } from "../src/pages/actuators/ActuatorsPage";
 import { ACTUATORS } from "../src/lib/data";
-import { CATEGORIES } from "../src/types";
+import { axisOf, bestLine } from "../src/pages/actuators/axes";
 
 const ids = ACTUATORS.slice(0, 5).map(a => a.id);
 const setURL = (path: string) => (window as unknown as { happyDOM: { setURL: (url: string) => void } }).happyDOM.setURL(`http://localhost${path}`);
@@ -16,54 +16,106 @@ afterEach(() => {
     window.localStorage.clear();
 });
 
-test("gallery is the default view and the switch moves to the list, remembering the choice", () => {
+const rows = (view: ReturnType<typeof render>) => [...view.container.querySelectorAll<HTMLElement>("tr[data-id]")].map(r => r.dataset.id!);
+const openFilter = (view: ReturnType<typeof render>) => fireEvent.click(view.getByRole("button", { name: /^Filter/ }));
+const choose = (view: ReturnType<typeof render>, group: string, option: string | RegExp) => fireEvent.click(within(view.getByRole("group", { name: group })).getByRole("button", { name: option }));
+
+test("the table lists every part, the line first", () => {
     setURL("/actuators");
     const view = render(<ActuatorsPage />);
-    expect(view.getByRole("button", { name: "Gallery view" }).getAttribute("aria-pressed")).toBe("true");
-    expect(view.container.querySelectorAll("a.bento-card")).toHaveLength(ACTUATORS.length);
-    expect(view.container.querySelector("#table")).toBeNull();
-    fireEvent.click(view.getByRole("button", { name: "List view" }));
-    expect(params().get("view")).toBe("list");
-    expect(view.container.querySelector("#table table")).not.toBeNull();
-    expect(view.container.querySelector("a.bento-card")).toBeNull();
-    expect(view.queryByRole("group", { name: "Group actuators by" })).toBeNull();
+    expect(rows(view)).toHaveLength(ACTUATORS.length);
+    const line = bestLine(ACTUATORS, axisOf("price")).map(a => a.id);
+    expect(rows(view).slice(0, line.length)).toEqual(line);
+    expect(view.container.querySelectorAll("tr[data-best]")).toHaveLength(line.length);
+    expect(view.getByRole("heading", { level: 1 }).textContent).toBe(`The ${line.length} actuators nothing beats`);
+});
+
+test("filters live behind one button and write to the URL", () => {
+    setURL("/actuators");
+    const view = render(<ActuatorsPage />);
+    expect(view.queryByRole("dialog", { name: "Filter" })).toBeNull();
+    openFilter(view);
+    choose(view, "Price", /under \$100/);
+    const cheap = ACTUATORS.filter(a => a.price_usd != null && a.price_usd < 100).map(a => a.id).sort();
+    expect(params().get("price")).toBe("1");
+    expect(rows(view).sort()).toEqual(cheap);
+    expect(view.getByRole("button", { name: "Filter, 1 on" })).toBeTruthy();
+    expect(view.getByRole("button", { name: `Show ${cheap.length} parts` })).toBeTruthy();
+    choose(view, "Country", /China/);
+    expect(params().get("country")).toBe("China");
+    choose(view, "Show specs as", "Numbers");
+    choose(view, "Torque against", "Weight");
+    expect(params().get("raw")).toBe("1");
+    expect(params().get("vs")).toBe("weight");
+    fireEvent.click(view.getByRole("button", { name: "Clear" }));
+    expect(window.location.search).toBe("?vs=weight&raw=1");
+    expect(rows(view)).toHaveLength(ACTUATORS.length);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(view.queryByRole("dialog", { name: "Filter" })).toBeNull();
+    expect(document.activeElement).toBe(view.getByRole("button", { name: "Filter" }));
+});
+
+test("On the line shortens the table without moving the line", () => {
+    setURL("/actuators?line=1");
+    const view = render(<ActuatorsPage />);
+    expect(rows(view)).toEqual(bestLine(ACTUATORS, axisOf("price")).map(a => a.id));
+});
+
+test("a search shortens the table without moving the line, and says so when nothing is left", () => {
+    setURL("/actuators");
+    const plain = render(<ActuatorsPage />).getByRole("heading", { level: 1 }).textContent;
     cleanup();
-    // A later visit without ?view opens the remembered list.
+    setURL(`/actuators?q=${encodeURIComponent(ACTUATORS[0].name)}`);
+    const view = render(<ActuatorsPage />);
+    expect((view.getByRole("searchbox") as HTMLInputElement).value).toBe(ACTUATORS[0].name);
+    expect(rows(view)).toContain(ids[0]);
+    expect(rows(view).length).toBeLessThan(ACTUATORS.length);
+    expect(view.getByRole("heading", { level: 1 }).textContent).toBe(plain);
+    act(() => {
+        setURL("/actuators?q=zzzz-no-such-part");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(view.getByText(/^Nothing matches\. Clear/)).toBeTruthy();
+});
+
+test("a header sorts the useful way round, then flips, then resets", () => {
     setURL("/actuators");
-    const again = render(<ActuatorsPage />);
-    expect(again.getByRole("button", { name: "List view" }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(again.getByRole("button", { name: "Gallery view" }));
-    expect(params().has("view")).toBe(false);
-    expect(window.localStorage.getItem("actuatorlist:view")).toBe("gallery");
-});
-
-test("filters apply to the gallery and survive switching views", () => {
-    const cat = CATEGORIES.find(c => ACTUATORS.some(a => a.category === c.slug))!;
-    const inCat = ACTUATORS.filter(a => a.category === cat.slug).length;
-    setURL(`/actuators?cat=${cat.slug}`);
     const view = render(<ActuatorsPage />);
-    expect(view.container.querySelectorAll("a.bento-card")).toHaveLength(inCat);
-    fireEvent.click(view.getByRole("button", { name: "List view" }));
-    expect(params().get("cat")).toBe(cat.slug);
-    expect(view.container.querySelectorAll("#table tbody tr")).toHaveLength(inCat);
+    const start = rows(view);
+    const weight = () => view.getByRole("columnheader", { name: /^Weight/ });
+    const press = () => fireEvent.click(within(weight()).getByRole("button"));
+    press();
+    expect(weight().getAttribute("aria-sort")).toBe("ascending");
+    const lightest = Math.min(...ACTUATORS.flatMap(a => a.weight_g ?? []));
+    expect(ACTUATORS.find(a => a.id === rows(view)[0])?.weight_g).toBe(lightest);
+    press();
+    expect(weight().getAttribute("aria-sort")).toBe("descending");
+    press();
+    expect(rows(view)).toEqual(start);
+    expect(params().has("sort")).toBe(false);
 });
 
-test("a gallery with no matches says so instead of rendering empty sections", () => {
-    setURL("/actuators?q=zzzz-no-such-part");
+test("icon levels carry their figure, and a tap uncovers it", () => {
+    setURL("/actuators");
     const view = render(<ActuatorsPage />);
-    expect(view.getByText("No actuators match these filters.")).toBeTruthy();
-    expect(view.container.querySelector(".gallery-section")).toBeNull();
+    const priced = ACTUATORS.find(a => a.price_usd === 399)!;
+    const cell = [...view.container.querySelectorAll(`tr[data-id="${priced.id}"] td`)].find(td => td.textContent === "$399")!;
+    expect(cell.querySelector(".tier")?.getAttribute("data-n")).toBe("3");
+    fireEvent.click(cell);
+    expect(cell.hasAttribute("data-open")).toBe(true);
+    fireEvent.click(cell);
+    expect(cell.hasAttribute("data-open")).toBe(false);
 });
 
-test("a prerendered mount starts as the default gallery and applies the URL after hydration", () => {
-    setURL(`/actuators?view=list&by=application`);
+test("a prerendered mount starts from defaults and applies the URL after hydration", () => {
+    setURL("/actuators?view=list&price=1&raw=1");
     const view = render(<ActuatorsPage prerendered />);
-    expect(view.container.querySelector("#table table")).not.toBeNull();
-    expect(params().get("by")).toBe("application");
+    expect(view.container.querySelector("#table[data-raw]")).not.toBeNull();
+    expect(rows(view).length).toBeLessThan(ACTUATORS.length);
 });
 
 test("restores the shared validated compare selection without measurement or URL writes", () => {
-    setURL(`/actuators?view=list&compare=${ids.slice(0, 2).join(",")}&sel=${ids[0]}#table`);
+    setURL(`/actuators?compare=${ids.slice(0, 2).join(",")}&sel=${ids[0]}#table`);
     const original = window.location.href;
     const events: unknown[] = [];
     const listener = (e: Event) => events.push((e as CustomEvent).detail);
@@ -86,7 +138,7 @@ test("restores the shared validated compare selection without measurement or URL
 });
 
 test("picks and unpicks write comparison URLs preserving filters, detail selection and hash", () => {
-    setURL(`/actuators?view=list&sort=price_usd&dir=asc&sel=${ids[0]}&extra=keep#table`);
+    setURL(`/actuators?sort=price_usd&dir=asc&sel=${ids[0]}&extra=keep#table`);
     const view = render(<ActuatorsPage />);
     const pick = (id: string) => fireEvent.click(view.getByRole("checkbox", { name: `Compare ${ACTUATORS.find(a => a.id === id)!.name}` }));
     pick(ids[0]);
@@ -96,7 +148,6 @@ test("picks and unpicks write comparison URLs preserving filters, detail selecti
     expect(params().get("sel")).toBe(ids[0]);
     expect(params().get("sort")).toBe("price_usd");
     expect(params().get("dir")).toBe("asc");
-    expect(params().get("view")).toBe("list");
     expect(params().get("extra")).toBe("keep");
     expect(window.location.hash).toBe("#table");
     pick(ids[0]);
@@ -107,25 +158,23 @@ test("picks and unpicks write comparison URLs preserving filters, detail selecti
     expect(window.location.hash).toBe("#table");
 });
 
-test("filter, view and drawer actions retain comparison state in their URL writes", () => {
-    setURL(`/actuators?view=list&compare=${ids.slice(0, 2).join(",")}#table`);
+test("filter and drawer actions retain comparison state in their URL writes", () => {
+    setURL(`/actuators?compare=${ids.slice(0, 2).join(",")}#table`);
     const view = render(<ActuatorsPage />);
-    fireEvent.click(view.getByRole("button", { name: "Filters" }));
-    fireEvent.click(view.container.querySelector('[aria-label="Category filter"] button')!);
-    expect(params().get("cat")).toBeTruthy();
-    expect(params().get("compare")).toBe(ids.slice(0, 2).sort().join(","));
-    fireEvent.click(view.container.querySelector(".filterbar button.reset")!);
-    fireEvent.click(view.getByRole("checkbox", { name: `Compare ${ACTUATORS[0].name}` }).closest("tr")!);
+    openFilter(view);
+    choose(view, "Type", "Smart Servo");
+    expect(params().get("cat")).toBe("smart_servo");
+    expect(params().get("compare")).toBe(ids.slice(0, 2).join(","));
+    fireEvent.click(within(view.getByRole("dialog", { name: "Filter" })).getByRole("button", { name: "Clear" }));
+    fireEvent.click(view.container.querySelector(`tr[data-id="${ids[0]}"] .ac-part a`)!);
     expect(params().get("sel")).toBe(ids[0]);
-    expect(params().get("compare")).toBe(ids.slice(0, 2).sort().join(","));
-    fireEvent.click(view.getByRole("button", { name: "Gallery view" }));
-    expect(params().get("compare")).toBe(ids.slice(0, 2).sort().join(","));
+    expect(params().get("compare")).toBe(ids.slice(0, 2).join(","));
     expect(checkedIds()).toEqual(ids.slice(0, 2).sort());
     expect(window.location.hash).toBe("#table");
 });
 
-test("popstate restores view, filters, detail and comparison without history writes or measurement", () => {
-    setURL(`/actuators?view=list&compare=${ids.slice(0, 2).join(",")}`);
+test("popstate restores filters, detail and comparison without history writes or measurement", () => {
+    setURL(`/actuators?compare=${ids.slice(0, 2).join(",")}`);
     const view = render(<StrictMode><ActuatorsPage /></StrictMode>);
     const push = spyOn(window.history, "pushState");
     const replace = spyOn(window.history, "replaceState");
@@ -136,11 +185,11 @@ test("popstate restores view, filters, detail and comparison without history wri
         // Happy DOM does not emulate native history traversal: deliver the same
         // URL/popstate boundary that browser back and forward provide.
         act(() => {
-            setURL(`/actuators?view=list&compare=${ids[2]}&q=${encodeURIComponent(ACTUATORS[2].name)}&sel=${ids[2]}#table`);
+            setURL(`/actuators?compare=${ids[2]}&q=${encodeURIComponent(ACTUATORS[2].name)}&sel=${ids[2]}#table`);
             window.dispatchEvent(new PopStateEvent("popstate"));
         });
         expect(checkedIds()).toEqual([ids[2]]);
-        expect((view.getByPlaceholderText("Search actuators, brands...") as HTMLInputElement).value).toBe(ACTUATORS[2].name);
+        expect((view.getByPlaceholderText("Find a part or maker") as HTMLInputElement).value).toBe(ACTUATORS[2].name);
         expect(view.container.querySelector(".drawer")).not.toBeNull();
         expect(view.queryByRole("link", { name: "Compare selected actuators" })).toBeNull();
         const target = window.location.href;
@@ -151,7 +200,6 @@ test("popstate restores view, filters, detail and comparison without history wri
             window.dispatchEvent(new PopStateEvent("popstate"));
         });
         expect(checkedIds()).toEqual(ids.slice(0, 2).sort());
-        expect(view.container.querySelector("a.bento-card")).not.toBeNull();
         expect(push).not.toHaveBeenCalled();
         expect(replace).not.toHaveBeenCalled();
         expect(events).toEqual([]);
@@ -170,7 +218,7 @@ for (const query of [
     "compare=",
 ]) {
     test(`rejects malformed shared selection: ${query}`, () => {
-        setURL(`/actuators?view=list&${query}`);
+        setURL(`/actuators?${query}`);
         const view = render(<ActuatorsPage />);
         expect(checkedIds()).toEqual([]);
         expect(tray(view)).toBeNull();
@@ -178,7 +226,7 @@ for (const query of [
 }
 
 test("four-selection limit and tray removals keep the same URL-backed selection", () => {
-    setURL(`/actuators?view=list&compare=${ids.slice(0, 4).join(",")}&sel=${ids[0]}#table`);
+    setURL(`/actuators?compare=${ids.slice(0, 4).join(",")}&sel=${ids[0]}#table`);
     const view = render(<ActuatorsPage />);
     const original = window.location.href;
     fireEvent.click(view.getByRole("checkbox", { name: `Compare ${ACTUATORS[4].name}` }));
@@ -193,58 +241,4 @@ test("four-selection limit and tray removals keep the same URL-backed selection"
     }
     expect(params().has("compare")).toBe(false);
     expect(tray(view)).toBeNull();
-});
-
-test("the filters popover writes country choices to the URL and shows them as removable pills", () => {
-    setURL("/actuators");
-    const view = render(<ActuatorsPage />);
-    expect(view.container.querySelector('[aria-label="Country filter"]')).toBeNull();
-    fireEvent.click(view.getByRole("button", { name: "Filters" }));
-    const country = ACTUATORS.find(a => a.country)!.country!;
-    fireEvent.click(view.container.querySelector(`[aria-label="Country filter"] button[title="${country}"]`)!);
-    expect(params().get("country")).toBe(country);
-    expect(view.getByRole("button", { name: "Filters, 1 active" })).toBeTruthy();
-    expect(view.container.querySelectorAll("a.bento-card")).toHaveLength(ACTUATORS.filter(a => a.country === country).length);
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(view.container.querySelector('[aria-label="Country filter"]')).toBeNull();
-    fireEvent.click(view.getByRole("button", { name: `Clear filter: ${country}` }));
-    expect(params().has("country")).toBe(false);
-});
-
-test("each gallery section shows its first row, then a Show all button that expands it", () => {
-    setURL("/actuators");
-    const view = render(<ActuatorsPage />);
-    // Every card stays in the DOM for prerender and SEO; extras are folded by CSS.
-    expect(view.container.querySelectorAll("a.bento-card")).toHaveLength(ACTUATORS.length);
-    const section = [...view.container.querySelectorAll(".gallery-section")].find(s => s.querySelector("[data-extra]"))!;
-    const grid = section.querySelector(".bento")!;
-    const more = section.querySelector<HTMLButtonElement>("button.gallery-more")!;
-    const total = grid.querySelectorAll(".bento-pick").length;
-    expect(more.textContent).toBe(`Show all ${total}`);
-    expect(more.getAttribute("aria-expanded")).toBe("false");
-    expect(more.getAttribute("aria-controls")).toBe(grid.id);
-    expect(grid.getAttribute("data-collapsed")).toBe("true");
-    fireEvent.click(more);
-    expect(more.getAttribute("aria-expanded")).toBe("true");
-    expect(grid.getAttribute("data-collapsed")).toBe("false");
-    // Cards carry one big stat and no hover-only copy or use chips.
-    expect(view.container.querySelector(".bento-go, .use-chip")).toBeNull();
-    expect(view.container.querySelector(".pick-control")?.textContent).toBe("");
-});
-
-test("a search shows every match without a Show all button", () => {
-    setURL(`/actuators?q=${encodeURIComponent(ACTUATORS[0].brand)}`);
-    const view = render(<ActuatorsPage />);
-    expect(view.container.querySelector("button.gallery-more")).toBeNull();
-    expect(view.container.querySelector('.bento[data-collapsed="true"]')).toBeNull();
-});
-
-test("Group by lives in the filter panel", () => {
-    setURL("/actuators");
-    const view = render(<ActuatorsPage />);
-    expect(view.queryByRole("group", { name: "Group actuators by" })).toBeNull();
-    fireEvent.click(view.getByRole("button", { name: "Filters" }));
-    const group = view.getByRole("group", { name: "Group actuators by" });
-    fireEvent.click(group.querySelectorAll("button")[1]!);
-    expect(params().get("by")).toBe("application");
 });

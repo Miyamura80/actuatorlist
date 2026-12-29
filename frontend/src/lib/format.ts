@@ -12,6 +12,11 @@ export function num(v: number | null | undefined, dp = 0): string {
     });
 }
 
+// Like num, without padding zeros: 48 stays "48", 2.35 becomes "2.4".
+export function upTo(v: number | null | undefined, dp: number): string {
+    return v == null || Number.isNaN(v) ? DASH : v.toLocaleString("en-US", { maximumFractionDigits: dp });
+}
+
 export function price(v: number | null | undefined): string {
     if (v == null) return "Quote";
     return `$${num(v)}`;

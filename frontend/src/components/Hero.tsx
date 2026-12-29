@@ -15,7 +15,7 @@ export function Hero({ count }: { count: number }) {
                     of actuators
                 </h1>
                 <p className="hero-sub">Ranked on the specs that decide a build.</p>
-                <Link to="/actuators?view=list" className="cta-primary hero-cta">
+                <Link to="/actuators" className="cta-primary hero-cta">
                     Browse {count} actuators <span aria-hidden="true">→</span>
                 </Link>
             </div>

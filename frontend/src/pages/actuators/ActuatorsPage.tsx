@@ -1,64 +1,42 @@
-import { useEffect, useMemo, useState } from "react";
-import { PublicHeader } from "../../components/PublicHeader";
-import { PublicFooter } from "../../components/PublicFooter";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrandGlyph } from "../../components/BrandGlyph";
-import { FilterBar } from "../../components/FilterBar";
-import { Leaderboard } from "../../components/Leaderboard";
-import { DetailPanel } from "../../components/DetailPanel";
 import { CompareTray } from "../../components/CompareTray";
-import { galleryGroups, type GalleryGrouping } from "../../../../src/catalog/gallery";
-import type { Actuator } from "../../types";
-import { ACTUATORS, allUseCases, categoryCounts, countryCounts, maxValue } from "../../lib/data";
-import { COLUMNS } from "../../lib/columns";
-import { applyFilters, DEFAULT_FILTERS, filtersFromQuery, type FilterState } from "../../lib/filter";
+import { DetailPanel } from "../../components/DetailPanel";
+import { PublicFooter } from "../../components/PublicFooter";
+import { PublicHeader } from "../../components/PublicHeader";
 import { useCompareSelection } from "../../lib/compare-selection";
+import { ACTUATORS } from "../../lib/data";
+import { matchesSearch, sortNullsLast } from "../../lib/filter";
 import { useLocationKey } from "../../lib/router";
-import { GalleryView } from "./GalleryView";
-import { ViewSwitch } from "./ViewSwitch";
-import {
-    actuatorFromQuery,
-    buildUrl,
-    type CatalogUrlState,
-    type CatalogView,
-    groupingFromQuery,
-    rememberView,
-    viewFromQuery,
-} from "./url-state";
+import type { Actuator } from "../../types";
+import { axisOf, bestLine, plottable, torque } from "./axes";
+import { CatalogFilter } from "./CatalogFilter";
+import { type CatalogState, DEFAULT_STATE, matchesPicks, sortValue, stateFromQuery, urlFor } from "./catalog-state";
+import { LineChart } from "./LineChart";
+import { SpecTable } from "./SpecTable";
+import "./actuators.css";
 
-const GROUPINGS: { key: GalleryGrouping; label: string }[] = [
-    { key: "type", label: "Actuator type" },
-    { key: "application", label: "Application" },
-];
-
-const DEFAULT_STATE: CatalogUrlState = {
-    filters: DEFAULT_FILTERS,
-    view: "gallery",
-    by: "type",
-    selected: null,
-};
-
-function stateFromUrl(): CatalogUrlState {
-    const search = window.location.search;
-    return {
-        filters: filtersFromQuery(search),
-        view: viewFromQuery(search),
-        by: groupingFromQuery(search),
-        selected: actuatorFromQuery(search),
-    };
+function heading(n: number): string {
+    if (n === 0) return "Nothing matches";
+    return n === 1 ? "The one actuator nothing beats" : `The ${n} actuators nothing beats`;
 }
 
-// One catalog page with switchable views, like a Finder window: the Gallery
-// (photo cards grouped by type or application) and the List (sortable spec
-// table). Search and filters apply to both. All of it lives in the URL so a
-// view is shareable; the last view picked is remembered for the next visit.
+// The catalog as one chart and one table under one filter: the parts nothing
+// else beats, then the specs of every part. All of it lives in the URL, so a
+// view is shareable.
 //
-// The prerendered document is always the default gallery, so a hydrating
-// mount starts from defaults and applies the URL after hydration.
+// The prerendered document is always the default state, so a hydrating mount
+// starts from defaults and applies the URL after hydration.
 export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuOpen?: boolean; prerendered?: boolean }) {
-    const [state, setState] = useState<CatalogUrlState>(() =>
-        prerendered || typeof window === "undefined" ? DEFAULT_STATE : stateFromUrl(),
+    const [state, setState] = useState<CatalogState>(() =>
+        prerendered || typeof window === "undefined" ? DEFAULT_STATE : stateFromQuery(window.location.search),
     );
-    const { filters, view, by, selected } = state;
+    // The newest state for handlers, which stay stable so rows can skip renders.
+    const latest = useRef(state);
+    const show = useCallback((next: CatalogState) => {
+        latest.current = next;
+        setState(next);
+    }, []);
     const selection = useCompareSelection();
     const locKey = useLocationKey();
 
@@ -66,134 +44,87 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
     // while already here). User-action writers do not emit navigation events.
     // biome-ignore lint/correctness/useExhaustiveDependencies: locKey is the trigger; we intentionally read live location.
     useEffect(() => {
-        setState(stateFromUrl());
-    }, [locKey]);
+        show(stateFromQuery(window.location.search));
+    }, [locKey, show]);
 
-    const counts = useMemo(() => categoryCounts(), []);
-    const useCases = useMemo(() => allUseCases(), []);
-    const countries = useMemo(() => countryCounts(), []);
-    const maxes = useMemo(() => {
-        const m: Record<string, number> = {};
-        for (const c of COLUMNS) if (c.bar) m[c.key] = maxValue(ACTUATORS, c.value);
-        return m;
-    }, []);
+    const update = useCallback((patch: Partial<CatalogState>) => {
+        const next = { ...latest.current, ...patch };
+        window.history.replaceState(window.history.state, "", urlFor(next, window.location));
+        show(next);
+    }, [show]);
+    const onOpen = useCallback((a: Actuator) => update({ selected: a }), [update]);
 
-    const rows = useMemo(() => applyFilters(ACTUATORS, filters), [filters]);
-    // A search or filter shows every match; the plain catalog starts folded.
-    const filtered = rows.length < ACTUATORS.length;
-    // The gallery orders its own sections; keep catalog order for stable ties.
-    const sections = useMemo(() => {
-        const shown = new Set(rows.map((a) => a.id));
-        return galleryGroups(ACTUATORS.filter((a) => shown.has(a.id)), by);
-    }, [rows, by]);
-
-    const update = (patch: Partial<CatalogUrlState>) => {
-        const next = { ...state, ...patch };
-        const url = buildUrl(next);
-        if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
-            window.history.replaceState(window.history.state, "", url);
-        }
-        setState(next);
-    };
-    const onView = (next: CatalogView) => {
-        rememberView(next);
-        update({ view: next });
-    };
-    const onFilters = (next: FilterState) => update({ filters: next });
-    const onSelect = (next: Actuator | null) => update({ selected: next });
-    const onSort = (key: string) => onFilters({
-        ...filters,
-        sortKey: key,
-        sortDir: filters.sortKey === key ? (filters.sortDir === "asc" ? "desc" : "asc") : "desc",
-    });
+    const { search, picks, lineOnly, sort } = state;
+    const axis = axisOf(state.axis);
+    // Filters move the line; a search only shortens the table and fades the chart.
+    const shown = useMemo(() => ACTUATORS.filter((a) => matchesPicks(a, picks)), [picks]);
+    const line = useMemo(() => bestLine(shown, axis), [shown, axis]);
+    const rows = useMemo(() => {
+        const list = (lineOnly ? line : shown).filter((a) => matchesSearch(a, search));
+        if (sort) return sortNullsLast(list, sortValue(sort.key), sort.dir);
+        // The line from left to right, then the rest of the chart by torque,
+        // then the parts missing one of the two figures.
+        const rank = new Map(line.map((a, i) => [a, i]));
+        const charted = new Set(plottable(shown, axis));
+        const group = (a: Actuator) => (rank.has(a) ? 0 : charted.has(a) ? 1 : 2);
+        return [...list].sort((a, b) => group(a) - group(b) || (rank.get(a) ?? 0) - (rank.get(b) ?? 0) || torque(b) - torque(a));
+    }, [shown, line, axis, lineOnly, search, sort]);
 
     return (
         <div className="gallery-page">
             <PublicHeader path="/actuators" initialOpen={menuOpen} />
-
             <section className="gallery-hero">
                 <h1>
                     <BrandGlyph className="block-tag" />
-                    Actuators <span className="gallery-hero-count">{ACTUATORS.length}</span>
+                    {heading(line.length)}
                 </h1>
             </section>
-
-            <div className="catalog" data-view={view}>
-                <div className="gallery-toolbar">
-                    <FilterBar
-                        filters={filters}
-                        counts={counts}
-                        countries={countries}
-                        useCases={useCases}
-                        total={ACTUATORS.length}
-                        shown={rows.length}
-                        onChange={onFilters}
-                        panelExtra={view === "gallery" && (
-                            <fieldset>
-                                <legend>Group by</legend>
-                                <div className="chips" role="group" aria-label="Group actuators by">
-                                    {GROUPINGS.map((g) => (
-                                        <button
-                                            key={g.key}
-                                            type="button"
-                                            className="chip"
-                                            aria-pressed={by === g.key}
-                                            data-on={by === g.key}
-                                            onClick={() => update({ by: g.key })}
-                                        >
-                                            {g.label}
-                                        </button>
-                                    ))}
-                                </div>
-                            </fieldset>
-                        )}
-                    >
-                        <ViewSwitch view={view} onChange={onView} />
-                    </FilterBar>
-                    {view === "gallery" && (
-                        <nav className="gallery-jump" aria-label="Jump to section">
-                            {sections.map((s) => (
-                                <a key={s.key} href={`#${by}-${s.key}`}>
-                                    {s.label} <b>{s.cards.length}</b>
-                                </a>
-                            ))}
-                        </nav>
-                    )}
-                </div>
-
-                {view === "gallery" ? (
-                    sections.length ? (
-                        <GalleryView
-                            sections={sections}
-                            by={by}
-                            picked={selection.ids}
-                            pickReady={selection.ready}
-                            onPick={selection.toggle}
-                            expandAll={filtered}
-                        />
-                    ) : (
-                        <p className="catalog-empty">No actuators match these filters.</p>
-                    )
-                ) : (
-                    <section id="table" className="block">
-                        <Leaderboard
-                            rows={rows}
-                            sortKey={filters.sortKey}
-                            sortDir={filters.sortDir}
-                            maxes={maxes}
-                            compare={new Set(selection.ids)}
-                            onSort={onSort}
-                            onToggleCompare={selection.toggle}
-                            onSelect={onSelect}
-                        />
-                    </section>
-                )}
-            </div>
+            <CatalogFilter state={state} count={rows.length} onChange={update} />
+            <Results state={state} shown={shown} line={line} rows={rows} update={update} onOpen={onOpen} selection={selection} />
             <CompareTray rows={selection.rows} remove={selection.toggle} clear={() => selection.update([])} />
-            <noscript>Picking requires JavaScript. Open product links for specifications, or use a shared /compare?compare=id,id URL.</noscript>
+            <noscript>
+                <style>{".ac-plot, .ac-bar { display: none; }"}</style>
+                Picking requires JavaScript. Open product links for specifications, or use a shared /compare?compare=id,id URL.
+            </noscript>
             <PublicFooter />
-
-            <DetailPanel actuator={selected} onClose={() => onSelect(null)} />
+            <DetailPanel actuator={state.selected} onClose={() => update({ selected: null })} raw={state.raw} onRaw={(raw) => update({ raw })} />
         </div>
+    );
+}
+
+interface ResultsProps {
+    state: CatalogState;
+    shown: Actuator[];
+    line: Actuator[];
+    rows: Actuator[];
+    update: (patch: Partial<CatalogState>) => void;
+    onOpen: (a: Actuator) => void;
+    selection: ReturnType<typeof useCompareSelection>;
+}
+
+// Holds the part being pointed at, so moving the mouse never re-renders the page.
+function Results({ state, shown, line, rows, update, onOpen, selection }: ResultsProps) {
+    const [hot, setHot] = useState<string | null>(null);
+    const axis = axisOf(state.axis);
+    const listed = useMemo(() => new Set(rows), [rows]);
+    const plotted = useMemo(() => ["peak_torque_nm", axis.column.key], [axis]);
+    return (
+        <>
+            <LineChart axis={axis} shown={shown} line={line} listed={listed} faded={(a) => !matchesSearch(a, state.search)} hot={hot} onHot={setHot} onOpen={onOpen} />
+            <SpecTable
+                rows={rows}
+                line={line}
+                plotted={plotted}
+                raw={state.raw}
+                sort={state.sort}
+                onSort={(sort) => update({ sort })}
+                hot={hot}
+                onHot={setHot}
+                onOpen={onOpen}
+                picked={selection.ids}
+                pickReady={selection.ready}
+                onPick={selection.toggle}
+            />
+        </>
     );
 }

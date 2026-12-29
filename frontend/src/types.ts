@@ -189,15 +189,3 @@ export interface RobotData {
 
 export type SortDir = "asc" | "desc";
 
-export interface ColumnDef {
-    key: string;
-    label: string;
-    unit?: string;
-    // numeric value for sorting/bars; null when not applicable
-    value: (a: Actuator) => number | null;
-    // how it renders as text
-    display: (a: Actuator) => string;
-    higherIsBetter: boolean;
-    bar?: boolean; // draw an inline metric bar
-    numeric: boolean;
-}
