@@ -15,7 +15,7 @@ import {
     regionMeasures,
     regionSites,
 } from "../../../../../src/supply-chain/metals/regions";
-import { METAL_STAGES, type MetalStage } from "../../../../../src/supply-chain/metals/stage-shares";
+import { METAL_STAGES, type MetalStage, metalStageLabel } from "../../../../../src/supply-chain/metals/stage-shares";
 import type { Site } from "../../../../../src/supply-chain/sites";
 import { STAGE_LABEL } from "../../../../../src/supply-chain/stages";
 import { Pins } from "../../../components/maps/Pins";
@@ -132,7 +132,7 @@ export function MetalRegionPage({ region, menuOpen = false }: { region: MetalReg
                 <div className="mt-rg-controls" role="toolbar" aria-label="View">
                     <Seg label="Stage" caption="Stage" options={["all", ...METAL_STAGES] as const} value={state.stage}
                         onChange={(stage) => update({ stage, site: null })}
-                        text={(v) => (v === "all" ? "All stages" : STAGE_LABEL[v])} />
+                        text={(v) => (v === "all" ? "All stages" : metalStageLabel(state.metal, v))} />
                     <Seg label="Metal for world share" caption="World share of" options={REGION_METALS.map((m) => m.id)} value={state.metal}
                         onChange={(metal) => update({ metal })} text={(v) => METAL_LABEL[v]} />
                     <Seg label="Site status" caption="Sites" options={SITE_STATUS_FILTERS} value={state.status}
@@ -143,7 +143,7 @@ export function MetalRegionPage({ region, menuOpen = false }: { region: MetalReg
 
                 <RegionMap r={region} sites={sites} selected={state.site} onSelect={pick} />
 
-                <Section n="01" id="stages" title={state.stage === "all" ? "By stage" : STAGE_LABEL[state.stage]}
+                <Section n="01" id="stages" title={state.stage === "all" ? "By stage" : metalStageLabel(state.metal, state.stage)}
                     aside={state.stage === "all" ? null : <button type="button" className="mt-rg-back" onClick={() => update({ stage: "all", site: null })}>All stages</button>}>
                     <StageOverview r={region} metal={state.metal} stage={state.stage} sites={stageSites}
                         onStage={(stage) => update({ stage, site: null })} />
