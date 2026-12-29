@@ -12,6 +12,7 @@ import type { CatalogSort } from "./catalog-state";
 import { backdrivable, buses, CONTROL_MODES, modeLetters } from "./facets";
 import { PartLink } from "./PartLink";
 import { Tier } from "../../components/ui/Tier";
+import "../../components/ui/spec-table.css";
 
 // A column that is not a plain figure. Null means not published.
 interface TextColumn {

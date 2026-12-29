@@ -1428,14 +1428,12 @@ a:hover {
     font-size: 13px;
     font-weight: 700;
 }
-.robot-loadout-label {
-    display: block;
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--muted);
-    margin-bottom: 6px;
-}
+.robot-loadout > .fold-summary { padding: 10px 0; }
+.robot-loadout > .fold-body { padding: 0 0 4px; }
+/* The level sits where the figure would end, not start. */
+.robot-price .tier-swap { justify-items: end; text-align: right; }
+/* Keeps the tap area without pushing the row down. */
+.robot-card .tier-swap { margin: -5px 0; }
 .motor-list {
     list-style: none;
     margin: 0;
@@ -1523,6 +1521,14 @@ a:hover {
 .robot-kind-filter {
     margin: 18px 0 12px;
 }
+.robot-view { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 28px 0 0; }
+.robot-view .drawer-mode { margin: 0; }
+.robot-view button { position: relative; }
+.robot-view svg { display: block; }
+/* The switch's word: always there for screen readers, seen on hover or focus. */
+.robot-view-tip { position: absolute; bottom: calc(100% + 6px); left: 50%; padding: 4px 8px; border: 1px solid var(--line-strong); background: var(--black); color: var(--text); font-size: 12px; white-space: nowrap; transform: translateX(-50%); opacity: 0; pointer-events: none; }
+.robot-view button:focus-visible .robot-view-tip { opacity: 1; }
+@media (hover: hover) { .robot-view button:hover .robot-view-tip { opacity: 1; } }
 .robot-chart-empty {
     margin: 0;
     padding: 18px 0;
