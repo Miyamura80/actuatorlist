@@ -114,6 +114,10 @@ def label(c, spot, offset, title, note, alpha, hot=False):
     tall = 92 if note else 58
     left = bx - wide / 2
     top = by - tall if offset[1] < 0 else by
+    # Keep the box on screen while its part is still moving.
+    shift = max(40 - left, 0) + min(W - 40 - wide - left, 0)
+    drop = max(30 - top, 0) + min(H - 30 - tall - top, 0)
+    left, top, bx, by = left + shift, top + drop, bx + shift, by + drop
     edge = CYAN if hot else LINE
     c.drawLine(x, y, bx, by, paint(CYAN if hot else GREY, alpha, 2))
     c.drawCircle(x, y, 5, paint(CYAN if hot else WHITE, alpha))
