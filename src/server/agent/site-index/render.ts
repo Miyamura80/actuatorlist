@@ -2,6 +2,7 @@ import { absoluteUrl } from "../../site";
 import { FOLD_CHEVRON } from "../html/body";
 import { esc } from "../html/head";
 import { bullets, mdLink, mdText } from "../md";
+import { BIG_404 } from "./big-404";
 import type { SiteEntry } from "./documents";
 import { type IndexGroup, siteIndexGroups } from "./groups";
 import { SITE_INDEX_SCRIPT } from "./script";
@@ -72,7 +73,7 @@ export function missingPageHtml(
     pages: readonly SiteEntry[],
 ): string {
     return indexHtml(
-        `<h1>${esc(title)}</h1><p class="si-missing">Nothing lives at <code>${esc(pathname)}</code>.</p>`,
+        `${BIG_404}<h1 class="si-missing">${esc(title)}: <code>${esc(pathname)}</code></h1>`,
         pages,
     );
 }

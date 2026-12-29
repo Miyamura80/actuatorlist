@@ -70,6 +70,6 @@ try:
 except HTTPError as error:
     assert error.code == 404, error.code
     missing = error.read().decode()
-    assert "<h1>Page not found</h1>" in missing and "Filter pages" in missing, "404 must show the site index"
+    assert "Page not found: <code>/not-a-real-route-smoke-test</code></h1>" in missing and "Filter pages" in missing, "404 must show the site index"
     assert 'href="/actuators/cubemars-ak80-9"' in missing
 print(f"Production Docker smoke passed: startup, homepage/FAQ, built JS/CSS, initial gallery ({len(rows)} cards/{with_photo} photos, one preload), product, measurement asset, Markdown and genuine 404.")

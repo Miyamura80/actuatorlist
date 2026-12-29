@@ -39,8 +39,45 @@
 .site-index h1 {
     margin: 0 0 1.25rem;
 }
+.site-index .si-404 {
+    display: block;
+    width: min(100%, 440px);
+    height: auto;
+    margin: 0 auto;
+}
+.site-index .si-four {
+    fill: none;
+    stroke: #f9f9f9;
+    stroke-width: 13;
+}
+.site-index .si-zero {
+    fill: none;
+    stroke: #c3fffd;
+    stroke-width: 2;
+}
+.site-index .si-solid {
+    fill: #c3fffd;
+    stroke: none;
+}
 .site-index .si-missing {
-    margin: -0.75rem 0 0.75rem;
+    margin: 1.25rem 0 1rem;
+    color: #9ba4a6;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.5;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .site-index .si-shaft {
+        animation: si-turn 5s cubic-bezier(0.3, 0, 0.2, 1);
+    }
+}
+@keyframes si-turn {
+    from {
+        transform: rotate(-360deg);
+    }
 }
 .site-index .si-bar {
     display: flex;

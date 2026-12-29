@@ -134,7 +134,7 @@ describe("/index and /index.md are different pages", () => {
 });
 
 describe("404s", () => {
-    test("the HTML 404 is the full index under a short heading", async () => {
+    test("the HTML 404 is a large 404 and one line above the full index", async () => {
         const res = await get("/no/such%3Cb%3E&page");
         expect(res.status).toBe(404);
         expect(res.headers.get("link")).not.toContain('rel="alternate"');
@@ -143,8 +143,9 @@ describe("404s", () => {
         expect(html).not.toContain('rel="canonical"');
         expect(html.match(/<h1/g)).toHaveLength(1);
         expect(html).toContain(
-            '<h1>Page not found</h1><p class="si-missing">Nothing lives at <code>/no/such%3Cb%3E&amp;page</code>.</p>',
+            '<h1 class="si-missing">Page not found: <code>/no/such%3Cb%3E&amp;page</code></h1>',
         );
+        expect(html).toMatch(/<svg class="si-404"[^>]* aria-hidden="true"/);
         expect(html).not.toContain('aria-label="Breadcrumb"');
         expect(html).not.toContain("Browse all pages");
         // Same list, controls and script as /index.
