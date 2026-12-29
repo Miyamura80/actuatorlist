@@ -1,5 +1,6 @@
 import { ACTUATORS, ROBOTS, getActuator, getRobot } from "@/catalog";
 import type { Actuator, Robot } from "@/catalog";
+import { fieldCaveat } from "@/catalog/evidence";
 import { resolveJoints } from "@/catalog/query";
 import { absoluteUrl } from "@/server/site";
 import { ToolInputError } from "./tool";
@@ -31,6 +32,14 @@ export function actuatorSummary(a: Actuator) {
         verified: a.verified,
         page_url: actuatorPageUrl(a.id),
     };
+}
+
+// One line per caveated field, so an agent sees why a value may not hold.
+export function actuatorCaveats(a: Actuator): string[] {
+    return Object.keys(actuatorSummary(a)).flatMap((field) => {
+        const caveat = fieldCaveat(a, field);
+        return caveat ? [`${field}: ${caveat}`] : [];
+    });
 }
 
 export function actuatorFull(a: Actuator) {

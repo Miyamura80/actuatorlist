@@ -68,12 +68,25 @@ export function isRankable(a: EvidenceRecord): boolean {
     return a.verified && !gearboxOnlyIds.has(a.id);
 }
 
+// Makers that publish peak torque only as a calculated stall value.
+const theoreticalPeakIds = new Set([
+    "minebeamitsumi-bldc50-frameless",
+    "minebeamitsumi-bldc85-frameless",
+    "minebeamitsumi-bldc130-frameless",
+]);
+
 export function fieldCaveat(a: EvidenceRecord, field: string): string | undefined {
     if (
         a.id === "cubemars-ak80-9" &&
         ["weight_g", "encoder", "torque_density_nm_per_kg"].includes(field)
     ) {
         return "Revision conflict: retained catalog value; confirm installed revision. Density inherits mass uncertainty.";
+    }
+    if (
+        theoreticalPeakIds.has(a.id) &&
+        ["peak_torque_nm", "torque_density_nm_per_kg", "price_per_nm"].includes(field)
+    ) {
+        return "Based on theoretical stall torque from a preliminary datasheet, far above the continuous rating. Size against rated torque.";
     }
     if (a.id === "myactuator-rmd-x8-pro-v2") {
         const caveats: Record<string, string> = {

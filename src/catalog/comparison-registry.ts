@@ -164,16 +164,17 @@ export function authoredComparisonDirectory(
 // update. They stay up so existing links and search results keep working. Add
 // only pairs that were live; one drops out if either model stops qualifying.
 export const KEPT_COMPARISONS: readonly (readonly [string, string])[] = [
-    ["cubemars-r60-kv115", "cubemars-ri60-kv120"],
     ["cubemars-r60-kv115", "cubemars-ri80-v2-kv75"],
     ["cubemars-r60-kv115", "ipower-gm8112-80t"],
     ["cubemars-ri80-v2-kv75", "leadshine-fm2-05014"],
     ["cubemars-ri80-v2-kv75", "maxon-ec-frameless-90-flat-260w"],
     ["cubemars-ri80-v2-kv75", "tq-robodrive-ilm85x26"],
+    ["cubemars-ri60-kv120", "minebeamitsumi-bldc50-frameless"],
     ["damiao-dm-j6248p-2ec", "robstride-04"],
     ["damiao-dm-j6248p-2ec", "steadywin-gim6010-36"],
     ["encos-ec-a4315-p2-36", "myactuator-rmd-x8-120"],
     ["ipower-gm8112-80t", "leadshine-fm2-05014"],
+    ["leadshine-fm2-05014", "mabuchi-ia-ib-a3bza"],
 ];
 
 function keptPairs(records: readonly ComparisonRecord[]): ComparisonPair[] {

@@ -225,6 +225,22 @@ describe("MCP tools/call", () => {
         expect([...scores].sort((x, y) => y - x)).toEqual(scores);
     });
 
+    test("recommend_actuators flags theoretical peak torque", async () => {
+        const res = await callTool("recommend_actuators", {
+            category: "frameless_driver",
+            min_peak_torque_nm: 20,
+            max_weight_g: 2000,
+            priority: "high_torque",
+        });
+        const { recommendations } = res.structuredContent as {
+            recommendations: { actuator: { id: string }; caveats: string[] }[];
+        };
+        const motor = recommendations.find(
+            (r) => r.actuator.id === "minebeamitsumi-bldc130-frameless",
+        );
+        expect(motor?.caveats.join(" ")).toContain("theoretical stall torque");
+    });
+
     test("taxonomy tools count the catalog", async () => {
         const cats = (await callTool("list_actuator_categories")).structuredContent as {
             categories: { count: number }[];
