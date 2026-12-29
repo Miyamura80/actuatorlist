@@ -123,7 +123,7 @@ export function StepCard({ chain, stepId, onClose, onStep, onCompany, mode }: St
                 <h3>{chain.productLabel}</h3>
                 <button type="button" className="mf-card-close" aria-label="Close" title="Close" onClick={onClose}><CloseIcon /></button>
             </header>
-            {chain.productScene ? <ExplodeScene {...chain.productScene} className="mf-card-3d" defaultExplode={0.6} /> : null}
+            {chain.productScene ? <ExplodeScene {...chain.productScene} className="mf-card-3d" /> : null}
             <p className="mf-card-caption">{chain.product}.</p>
             {chain.productBomNodeId ? <div className="mf-links"><BomLink id={chain.productBomNodeId} /></div> : null}
         </aside>;

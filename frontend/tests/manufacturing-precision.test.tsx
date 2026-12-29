@@ -56,7 +56,7 @@ test("a precision deep link opens the step card with its poster and makers", () 
     const c = view.container;
     const card = c.querySelector(".mf-card");
     expect(card?.getAttribute("data-step")).toBe("roller-thread-grinding");
-    expect(card?.querySelector("figure.x3 img")?.getAttribute("src")).toBe("/posters/roller-thread-grinding-loop.png");
+    expect(card?.querySelector("figure.x3 img")?.getAttribute("src")).toBe("/posters/roller-thread-grinding-loop.webp");
     expect(card?.textContent).toContain("Rollvis");
     expect(card?.textContent).toContain("Model");
     // The last step of a sub-chain leads to the product.
@@ -70,7 +70,7 @@ test("the precision product shows the joint explode", () => {
     setURL("/manufacturing?chain=precision#step=product");
     const c = render(<Manufacturing />).container;
     expect(c.querySelector(".mf-card h3")?.textContent).toBe("Precision set");
-    expect(c.querySelector("figure.x3 img")?.getAttribute("src")).toBe("/posters/precision-joint.png");
+    expect(c.querySelector("figure.x3 img")?.getAttribute("src")).toBe("/posters/precision-joint.webp");
 });
 
 test("switching chains drops the focused step and writes the query", () => {

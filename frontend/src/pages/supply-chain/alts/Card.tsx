@@ -52,7 +52,7 @@ function MagnetIcon({ use }: { use: MagnetUse }) {
 function Scene({ t }: { t: AltTech }) {
     if (t.scene.kind === "loop") return <ProcessLoop key={t.id} loop={t.scene.spec} />;
     const s = t.scene.spec;
-    return <ExplodeScene key={t.id} id={s.id} title={s.title} parts={s.parts} stagger={s.stagger} drive="slider" defaultExplode={0.6} />;
+    return <ExplodeScene key={t.id} id={s.id} title={s.title} parts={s.parts} stagger={s.stagger} drive="slider" />;
 }
 
 function TrlBar({ value }: { value: number }) {

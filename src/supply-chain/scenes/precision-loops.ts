@@ -55,6 +55,7 @@ export const RING_ROLLING_LOOP: ProcessLoopSpec = {
         {
             id: "ring",
             label: "Bearing ring blank",
+            material: "alu",
             component: "ring",
             props: { outer: 20, inner: 12, length: 12 },
             assembled: { rotation: UPRIGHT },
@@ -89,6 +90,7 @@ export const RING_ROLLING_LOOP: ProcessLoopSpec = {
         {
             id: "mandrel",
             label: "Mandrel",
+            material: "brass",
             component: "cylinder",
             props: { radius: 3.5, length: 22 },
             assembled: { position: [-7, 0, 0], rotation: UPRIGHT },
@@ -119,6 +121,7 @@ export const RACEWAY_GRINDING_LOOP: ProcessLoopSpec = {
         {
             id: "inner-ring",
             label: "Inner ring",
+            material: "alu",
             component: "ring",
             props: { outer: 20, inner: 13, length: 12 },
             assembled: { rotation: UPRIGHT },
@@ -144,6 +147,7 @@ export const RACEWAY_GRINDING_LOOP: ProcessLoopSpec = {
     particles: [
         {
             id: "sparks",
+            grain: "spark",
             count: 60,
             size: [6, 16, 12],
             center: [20, -6, 0],
@@ -173,6 +177,7 @@ export const RACEWAY_SUPERFINISHING_LOOP: ProcessLoopSpec = {
         {
             id: "inner-ring",
             label: "Inner ring",
+            material: "alu",
             component: "ring",
             props: { outer: 20, inner: 13, length: 12 },
             assembled: { rotation: UPRIGHT },
@@ -236,6 +241,7 @@ export const BALL_SORTING_LOOP: ProcessLoopSpec = {
     particles: [
         {
             id: "balls",
+            grain: "ball",
             count: 60,
             size: [44, 22, 6],
             center: [0, 5, 0],
@@ -323,7 +329,7 @@ export const GRATING_LITHOGRAPHY_LOOP: ProcessLoopSpec = {
             id: "disc",
             label: "Glass disc",
             component: "grating-disc",
-            props: { radius: 26, thickness: 2, lines: 180, tracks: 3 },
+            props: { radius: 26, thickness: 2, face: "blank" },
             assembled: { rotation: UPRIGHT },
             accent: true,
             track: [
@@ -333,10 +339,21 @@ export const GRATING_LITHOGRAPHY_LOOP: ProcessLoopSpec = {
             ],
         },
         {
+            id: "scale",
+            label: "Etched chrome scale",
+            component: "grating-disc",
+            props: { radius: 26, thickness: 2, face: "scale" },
+            assembled: { rotation: UPRIGHT },
+            track: [
+                { at: 0.6, opacity: 0 },
+                { at: 0.7, opacity: 1 },
+            ],
+        },
+        {
             id: "mask",
             label: "Photomask",
             component: "grating-disc",
-            props: { radius: 28, thickness: 0.8, lines: 180, tracks: 3, hub: 3 },
+            props: { radius: 28, thickness: 0.8, hub: 3 },
             assembled: { position: y(10), rotation: UPRIGHT },
             track: [
                 { at: 0.1, opacity: 0 },
@@ -348,6 +365,7 @@ export const GRATING_LITHOGRAPHY_LOOP: ProcessLoopSpec = {
         {
             id: "lamp",
             label: "UV lamp",
+            material: "light",
             component: "housing",
             props: { profile: "cup", outer: 20, length: 10, wall: 1.5 },
             assembled: { position: y(34), rotation: [Math.PI / 2, 0, 0] },
@@ -418,7 +436,7 @@ export const MAGNETIC_POLE_WRITING_LOOP: ProcessLoopSpec = {
             id: "reference",
             label: "Reference encoder",
             component: "grating-disc",
-            props: { radius: 14, thickness: 1.5, lines: 90 },
+            props: { radius: 14, thickness: 1.5 },
             assembled: { position: y(-14), rotation: UPRIGHT },
             track: [
                 { at: 0.1, rotation: [0, 0, 0] },
@@ -450,6 +468,7 @@ export const INTERPOLATION_ASIC_LOOP: ProcessLoopSpec = {
         {
             id: "asic",
             label: "Interpolation ASIC",
+            material: "chip",
             component: "block",
             props: { width: 9, height: 1.6, depth: 9 },
             assembled: { position: [10, 1.8, 0] },
@@ -464,7 +483,7 @@ export const INTERPOLATION_ASIC_LOOP: ProcessLoopSpec = {
             id: "disc",
             label: "Scale disc",
             component: "grating-disc",
-            props: { radius: 22, thickness: 1.5, lines: 120, tracks: 2 },
+            props: { radius: 22, thickness: 1.5 },
             assembled: { position: y(8), rotation: UPRIGHT },
             track: [
                 { at: 0.55, rotation: [0, 0, 0], opacity: 0 },
@@ -490,7 +509,7 @@ export const ENCODER_CALIBRATION_LOOP: ProcessLoopSpec = {
             id: "unit",
             label: "Encoder under test",
             component: "grating-disc",
-            props: { radius: 20, thickness: 2, lines: 120, tracks: 3 },
+            props: { radius: 20, thickness: 2 },
             assembled: { position: y(10), rotation: UPRIGHT },
             accent: true,
             track: [
@@ -513,7 +532,7 @@ export const ENCODER_CALIBRATION_LOOP: ProcessLoopSpec = {
             id: "reference",
             label: "Reference encoder",
             component: "grating-disc",
-            props: { radius: 26, thickness: 2, lines: 240 },
+            props: { radius: 26, thickness: 2 },
             assembled: { position: y(-10), rotation: UPRIGHT },
             track: [
                 { at: 0.1, rotation: [0, 0, 0] },
@@ -568,7 +587,7 @@ export const PRECISION_JOINT: ExplodeSceneSpec = {
             id: "encoder",
             label: "Encoder disc",
             component: "grating-disc",
-            props: { radius: 22, thickness: 1.5, lines: 120, tracks: 3 },
+            props: { radius: 22, thickness: 1.5 },
             assembled: { position: [0, 0, -14] },
             explodedOffset: [0, 0, -42],
         },
