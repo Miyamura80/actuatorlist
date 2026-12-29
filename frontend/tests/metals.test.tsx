@@ -72,7 +72,10 @@ test("there is no stage picker, and picking an element keeps the full chain", ()
     const refining = c.querySelector('.mt-stage[data-stage="separation"]');
     expect(refining?.textContent).toContain("Refining");
     expect(refining?.querySelector(".mt-top")?.getAttribute("aria-label")).toContain("China");
-    expect(c.querySelector('.mt-gap[data-stage="magnet"]')).not.toBeNull();
+    // Small refiners are drawn in Other, and the note says so.
+    expect(refining?.querySelectorAll(".sc-waffle-legend li")).toHaveLength(8);
+    expect(refining?.textContent).toContain("under 1% are drawn in Other");
+    expect(c.querySelector('.mt-gap[data-stage="magnet"]')?.textContent).toContain("samarium cobalt magnets");
     expect(pressed(c, "Commodity")).toEqual(["Cobalt"]);
     expect(c.querySelector('.mt-res-list li[data-country="CD"]')).not.toBeNull();
     // The registry tracks no cobalt companies.

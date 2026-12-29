@@ -66,4 +66,28 @@ test("cobalt names its refining stage and never borrows rare earth companies", (
     const focus = c.querySelector(".mt-rg-focus");
     expect(focus?.textContent).toContain("not cobalt");
     expect(focus?.textContent).not.toContain("Solvay");
+    expect(c.querySelector("#stages-h")?.textContent).toContain("Refining");
+    expect(view.getByRole("button", { name: "Refining" }).getAttribute("aria-pressed")).toBe("true");
+});
+
+test("cobalt cards: none listed outlines nothing, a small share keeps a decimal", () => {
+    setURL("/metals/us?metal=co");
+    const us = render(<MetalRegionPage region={region("us")} />).container.querySelectorAll(".mt-rg-card");
+    expect(us[1]?.textContent).toContain("none listed");
+    expect(us[1]?.querySelector(".is-maybe, .is-region")).toBeNull();
+    expect(us[0]?.textContent).toContain("~0.1%");
+    cleanup();
+    setURL("/metals/seasia?metal=co");
+    const sea = render(<MetalRegionPage region={region("seasia")} />).container.querySelectorAll(".mt-rg-card");
+    expect(sea[1]?.textContent).toContain("~0.2%");
+    expect(sea[1]?.querySelector(".is-maybe")).toBeNull();
+    // Mining: Indonesia plus the Philippines, which the split folds into Other.
+    expect(sea[0]?.querySelectorAll(".is-region")).toHaveLength(15);
+});
+
+test("a stage no source splits cites what it says", () => {
+    setURL("/metals/us?metal=co&stage=magnet");
+    const c = render(<MetalRegionPage region={region("us")} />).container;
+    expect(c.querySelector(".mt-rg-focus .mt-gap .sc-ref")).not.toBeNull();
+    expect(c.querySelector("#sources")?.textContent ?? c.textContent).toContain("Rare earth elements: pathways");
 });

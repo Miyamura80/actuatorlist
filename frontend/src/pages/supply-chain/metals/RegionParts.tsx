@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 import { countryName } from "../../../../../src/country-flag";
-import { formatValue, percent } from "../../../../../src/supply-chain/format";
+import { finePercent, formatValue, percent } from "../../../../../src/supply-chain/format";
 import type { Company } from "../../../../../src/supply-chain/companies";
 import { companyPageHref } from "../../../../../src/supply-chain/metals/builders";
 import {
@@ -10,7 +10,7 @@ import {
     stageCompanies,
 } from "../../../../../src/supply-chain/metals/region-leaders";
 import { type MetalRegion, type RegionShare, regionReserves, regionShare } from "../../../../../src/supply-chain/metals/regions";
-import { METAL_STAGES, type MetalStage, STAGE_LABEL_FOR, stageEntry } from "../../../../../src/supply-chain/metals/stage-shares";
+import { METAL_STAGES, type MetalStage, chartSplit, metalStageLabel, stageEntry } from "../../../../../src/supply-chain/metals/stage-shares";
 import { MEASURE_STATUS_LABEL, MEASURE_TYPE_LABEL, type PolicyMeasure } from "../../../../../src/supply-chain/policy";
 import { getCompany } from "../../../../../src/supply-chain/registry";
 import type { Site } from "../../../../../src/supply-chain/sites";
@@ -98,7 +98,7 @@ function shareText(s: RegionShare): string {
     if (s.kind === "gap") return "no split";
     if (s.kind === "unnamed") return "not named";
     if (s.kind === "unlisted") return "none listed";
-    return `${s.estimated ? "~" : ""}${percent(s.share)}`;
+    return `${s.estimated ? "~" : ""}${finePercent(s.share)}`;
 }
 
 function leaderText(r: MetalRegion, stage: MetalStage): string {
@@ -111,21 +111,25 @@ function leaderText(r: MetalRegion, stage: MetalStage): string {
     return l.ranked ? `${name} ${percent(top.share)}` : `${name} ${leaderAmountText(top.amount)}`;
 }
 
-const stageLabel = (metal: RegionMetalId, stage: MetalStage) => STAGE_LABEL_FOR[metal][stage] ?? STAGE_LABEL[stage];
 // The registry's companies are rare earth ones, whichever metal is picked.
 const NO_COBALT_COMPANIES = "The companies tracked here work rare earths, not cobalt.";
 
 // The world split for one stage as 100 cells, the region's own cells lit.
 // Where the source does not name the region, the unattributed rest is
-// outlined instead: the region is somewhere inside it.
-function RegionWaffle({ r, metal, stage }: { r: MetalRegion; metal: RegionMetalId; stage: MetalStage }) {
+// outlined instead: the region is somewhere inside it. A named share that the
+// split folds into the rest lights its cells there.
+function RegionWaffle({ r, metal, stage, share }: { r: MetalRegion; metal: RegionMetalId; stage: MetalStage; share: RegionShare }) {
     const e = stageEntry(metal, stage);
     if (e.kind === "gap") return <span className="mt-rg-mw is-empty" aria-hidden="true" />;
     const parts = waffleCells(e.shares.value);
-    const named = parts.some((p) => r.countries.includes(p.key));
-    const tone = (key: string) => (r.countries.includes(key) ? "is-region" : !named && key === "other" ? "is-maybe" : undefined);
+    const own = parts.reduce((t, p) => t + (r.countries.includes(p.key) ? p.cells : 0), 0);
+    const folded = share.kind === "named" ? Math.round(share.share * 100) - own : 0;
+    const tone = (key: string, i: number) => {
+        if (r.countries.includes(key) || (key === "other" && i < folded)) return "is-region";
+        return share.kind === "unnamed" && key === "other" ? "is-maybe" : undefined;
+    };
     return <span className="mt-rg-mw" aria-hidden="true">
-        {parts.flatMap((p) => Array.from({ length: p.cells }, (_, i) => <i key={`${p.key}-${i}`} className={tone(p.key)} />))}
+        {parts.flatMap((p) => Array.from({ length: p.cells }, (_, i) => <i key={`${p.key}-${i}`} className={tone(p.key, i)} />))}
     </span>;
 }
 
@@ -136,7 +140,7 @@ function placeText(r: MetalRegion, share: RegionShare): string {
     if (share.kind === "gap") return "No country split";
     if (share.kind === "unlisted") return "No output listed by the source";
     if (share.kind === "unnamed") return `${r.name} sits in the ${percent(share.other)} no source splits`;
-    return `${r.name} ${share.estimated ? "~" : ""}${percent(share.share)} of world`;
+    return `${r.name} ${share.estimated ? "~" : ""}${finePercent(share.share)} of world`;
 }
 
 // All four stages as cards; a card opens that stage.
@@ -146,9 +150,9 @@ function StageCards({ r, metal, sites, onStage }: { r: MetalRegion; metal: Regio
             const share = regionShare(r, metal, s);
             const n = sites.filter((x) => x.stages.includes(s)).length;
             return <button key={s} type="button" className="mt-rg-card" onClick={() => onStage(s)}>
-                <span className="mt-rg-card-stage">{stageLabel(metal, s)}</span>
+                <span className="mt-rg-card-stage">{metalStageLabel(metal, s)}</span>
                 <b className={share.kind === "named" ? undefined : "is-none"}>{shareText(share)}</b>
-                <RegionWaffle r={r} metal={metal} stage={s} />
+                <RegionWaffle r={r} metal={metal} stage={s} share={share} />
                 <span className="mt-rg-card-of">{placeText(r, share)}</span>
                 <span className="mt-rg-card-lead">{metal === "co" ? "no cobalt companies tracked" : leaderText(r, s)}</span>
                 <span className="mt-rg-card-n">{metal === "co" ? null : `${plural(stageCompanies(r, s).length, "company", "companies")} · ${plural(n, "site", "sites")}`}</span>
@@ -161,6 +165,7 @@ function StageCards({ r, metal, sites, onStage }: { r: MetalRegion; metal: Regio
 function StageFocus({ r, metal, stage }: { r: MetalRegion; metal: RegionMetalId; stage: MetalStage }) {
     const world = stageEntry(metal, stage);
     const share = regionShare(r, metal, stage);
+    const drawn = world.kind === "shares" ? chartSplit(world.shares) : null;
     const l = regionLeaders(r, stage);
     let region: ReactNode;
     if (metal === "co") {
@@ -192,9 +197,9 @@ function StageFocus({ r, metal, stage }: { r: MetalRegion; metal: RegionMetalId;
                 </b>
                 {share.kind !== "gap" ? <FootnoteRef sources={share.sources} asOf={share.asOf} confidence="estimated" /> : null}
             </p>
-            {world.kind === "shares"
-                ? <WaffleGrid rows={[{ id: `world-${stage}`, label: "🌐 World, by country", shares: world.shares.value, source: world.shares }]} />
-                : <figure className="mt-gap"><figcaption><span aria-hidden="true">🌐</span> World, by country</figcaption><p>{world.text}</p></figure>}
+            {drawn
+                ? <WaffleGrid rows={[{ id: `world-${stage}`, label: "🌐 World, by country", shares: drawn.value, source: drawn }]} />
+                : <figure className="mt-gap"><figcaption><span aria-hidden="true">🌐</span> World, by country</figcaption><p>{world.kind === "gap" ? <>{world.text}<FootnoteRef sources={world.sources} asOf="2026" confidence="reported" /></> : null}</p></figure>}
             {share.kind === "unnamed" ? <p className="mt-note mt-rg-basis">{r.name} is inside the {percent(share.other)} the source does not split by country.</p> : null}
         </div>
         <div>{region}</div>

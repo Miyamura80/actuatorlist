@@ -67,6 +67,15 @@ describe("REST /api/v1/metals and /api/v1/metal-prices", () => {
             "sm",
             "co",
         ]);
+        // The list says samarium's shares are not samarium alone.
+        const sm = body.data.find((m) => m.id === "sm");
+        expect(sm?.stages[0]?.label).toBe("Mining (all rare earths)");
+        expect(sm?.stages[0]?.note).toStartWith("Proxy:");
+        expect(sm?.stages[1]?.note).toContain("europium and gadolinium");
+        const list = await (await get("/api/v1/metals.md")).text();
+        expect(list).toContain("**Sm Mining (all rare earths)**: Proxy:");
+        const one = await (await get("/api/v1/metals/sm.md")).text();
+        expect(one).toContain("Separated samarium, europium and gadolinium oxides");
         const nd = body.data[0];
         expect(nd?.stages.map((s) => [s.stage, s.top_country])).toEqual([
             ["mining", "CN"],
@@ -98,7 +107,14 @@ describe("REST /api/v1/metals and /api/v1/metal-prices", () => {
             ["metal-alloy", null],
             ["magnet", null],
         ]);
-        expect(co.stages[1]?.top_share).toBeCloseTo(147 / 180, 4);
+        const refining = co.stages[1];
+        expect(refining?.top_share).toBeCloseTo(147 / 180, 4);
+        // Every refiner USGS lists, not only those big enough to draw.
+        expect(refining?.shares).toHaveLength(14);
+        expect(refining?.shares.find((s) => s.country === "ID")?.share).toBeCloseTo(
+            400 / 180000,
+            6,
+        );
     });
 
     test("price history filters by month and lists related events", async () => {

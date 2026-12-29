@@ -1,6 +1,6 @@
-import type { Shares } from "../concentration";
+import { type Shares, normalizeShares } from "../concentration";
 import type { Sourced } from "../sourced";
-import type { Stage } from "../stages";
+import { STAGE_LABEL, type Stage } from "../stages";
 import type { MetalId } from "./elements";
 
 // Who controls each step from ore to magnet, per element: country shares of
@@ -108,9 +108,8 @@ const SM_SEPARATION_2025: Sourced<Shares> = {
     note: "Separated samarium, europium and gadolinium oxides together, 2025. Lynas made the first samarium oxide outside China in Malaysia in March 2026, so China no longer makes all of it.",
 };
 
-// Cobalt refinery output 2023, t cobalt content: every USGS row for a country
-// in a /metals region, plus the larger ones. Other is the rounded world total
-// (180,000 t) less these, and holds Morocco, Russia, South Africa and Mexico.
+// Cobalt refinery output 2023, t cobalt content: every country USGS
+// lists. Other is the rounded world total (180,000 t) less these.
 export const COBALT_REFINING_2023: Sourced<Shares> = {
     value: {
         CN: 147000,
@@ -120,31 +119,21 @@ export const COBALT_REFINING_2023: Sourced<Shares> = {
         NO: 3500,
         MG: 3400,
         AU: 2400,
+        MA: 1506,
+        RU: 1000,
         BE: 700,
+        ZA: 500,
         ID: 400,
         FR: 127,
-        other: 3211,
+        MX: 50,
+        other: 155,
     },
     unit: "t",
     sources: ["usgs-myb-2023-cobalt", "cobalt-institute-2026", "iea-gcmo-2026-market"],
     asOf: "2023",
     confidence: "estimated",
-    note: "Refinery output, t cobalt content (USGS; China is an estimate). Countries under 1% are in Other. Newer counts of China's 2025 share: 79% (Cobalt Institute) and 76% (IEA).",
+    note: "Refinery output, t cobalt content (USGS; China is an estimate). Newer counts of China's 2025 share: 79% (Cobalt Institute) and 76% (IEA).",
 };
-
-// The same split with every country under `min` of the total moved to Other,
-// so the chart's legend stays short.
-function foldSmall(s: Sourced<Shares>, min: number): Sourced<Shares> {
-    const entries = Object.entries(s.value) as [keyof Shares, number][];
-    const total = entries.reduce((t, [, v]) => t + v, 0);
-    const value: Shares = {};
-    let other = 0;
-    for (const [key, v] of entries) {
-        if (key === "other" || v / total < min) other += v;
-        else value[key] = v;
-    }
-    return { ...s, value: { ...value, other } };
-}
 
 const shares = (s: Sourced<Shares>): StageEntry => ({ kind: "shares", shares: s });
 const gap = (text: string, sources: string[]): StageEntry => ({
@@ -193,7 +182,7 @@ export const STAGE_SHARES: Record<MetalId, Record<MetalStage, StageEntry>> = {
     },
     co: {
         mining: shares(COBALT_MINING_2025),
-        separation: shares(foldSmall(COBALT_REFINING_2023, 0.01)),
+        separation: shares(COBALT_REFINING_2023),
         "metal-alloy": gap(
             "No public split for cobalt magnet alloys. Magnets are a minor use: the largest outside batteries is superalloys, 20 kt in 2025.",
             ["cobalt-institute-2026"],
@@ -202,7 +191,7 @@ export const STAGE_SHARES: Record<MetalId, Record<MetalStage, StageEntry>> = {
     },
 };
 
-export const STAGE_LABEL_FOR: Record<MetalId, Partial<Record<MetalStage, string>>> = {
+const STAGE_LABEL_FOR: Record<MetalId, Partial<Record<MetalStage, string>>> = {
     nd: {},
     pr: {},
     dy: {},
@@ -213,4 +202,25 @@ export const STAGE_LABEL_FOR: Record<MetalId, Partial<Record<MetalStage, string>
 
 export function stageEntry(metal: MetalId, stage: MetalStage): StageEntry {
     return STAGE_SHARES[metal][stage];
+}
+
+// The stage's name for this metal: cobalt is refined, not separated.
+export function metalStageLabel(metal: MetalId, stage: MetalStage): string {
+    return STAGE_LABEL_FOR[metal][stage] ?? STAGE_LABEL[stage];
+}
+
+const CHART_MIN = 0.01;
+
+// A split as the charts draw it: countries under 1% move to Other so the
+// legend stays short. The API and markdown keep every country.
+export function chartSplit(s: Sourced<Shares>): Sourced<Shares> {
+    const { countries, other } = normalizeShares(s.value);
+    const small = countries.filter((c) => c.share < CHART_MIN);
+    if (small.length === 0) return s;
+    const value: Shares = Object.fromEntries(
+        countries.filter((c) => c.share >= CHART_MIN).map((c) => [c.country, c.share]),
+    );
+    value.other = small.reduce((t, c) => t + c.share, other);
+    const note = [s.note, "Countries under 1% are drawn in Other."];
+    return { ...s, value, unit: "fraction", note: note.filter(Boolean).join(" ") };
 }

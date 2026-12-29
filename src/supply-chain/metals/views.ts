@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { concentration, normalizeShares } from "../concentration";
 import { CONFIDENCES } from "../sourced";
-import { STAGE_LABEL } from "../stages";
 import { refs, sourceRefOut, sourced, sourcedOut } from "../views";
 import { METALS, METAL_IDS, type Metal, type MetalId } from "./elements";
 import { METAL_EVENTS } from "./events";
@@ -16,7 +15,7 @@ import { type ReserveCommodity, reserveTable, yearsOfSupply } from "./reserves";
 import {
     METAL_STAGES,
     type MetalStage,
-    STAGE_LABEL_FOR,
+    metalStageLabel,
     stageEntry,
 } from "./stage-shares";
 
@@ -105,7 +104,14 @@ export const metalListOut = z.object({
     data: z.array(
         metalOut.extend({
             stages: z.array(
-                stageOut.pick({ stage: true, top_country: true, top_share: true }),
+                stageOut.pick({
+                    stage: true,
+                    label: true,
+                    top_country: true,
+                    top_share: true,
+                    as_of: true,
+                    note: true,
+                }),
             ),
         }),
     ),
@@ -143,7 +149,7 @@ function metalView(m: Metal): z.input<typeof metalOut> {
 
 function stageView(metal: MetalId, stage: MetalStage): z.input<typeof stageOut> {
     const e = stageEntry(metal, stage);
-    const label = STAGE_LABEL_FOR[metal][stage] ?? STAGE_LABEL[stage];
+    const label = metalStageLabel(metal, stage);
     if (e.kind === "gap")
         return {
             stage,
@@ -246,8 +252,11 @@ export function metalListView(): z.input<typeof metalListOut> {
                 const v = stageView(m.id, st);
                 return {
                     stage: v.stage,
+                    label: v.label,
                     top_country: v.top_country,
                     top_share: v.top_share,
+                    as_of: v.as_of,
+                    note: v.note,
                 };
             }),
         })),

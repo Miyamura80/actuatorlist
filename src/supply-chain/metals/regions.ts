@@ -170,29 +170,11 @@ function fullMiningShare(r: MetalRegion, sources: readonly string[]): number | n
     return sum / table.world.production2025.value;
 }
 
-// Cobalt refining: the drawn split folds small refiners into "other", but the
-// USGS table behind it lists them all, so the region is summed over that.
-function cobaltRefiningShare(r: MetalRegion): RegionShare {
-    const s = COBALT_REFINING_2023;
-    const base = { asOf: s.asOf, sources: s.sources };
-    const mine = normalizeShares(s.value).countries.filter((c) =>
-        inRegion(r, c.country),
-    );
-    if (mine.length === 0) return { kind: "unlisted", ...base };
-    return {
-        kind: "named",
-        share: mine.reduce((t, c) => t + c.share, 0),
-        estimated: s.confidence === "estimated",
-        ...base,
-    };
-}
-
 export function regionShare(
     r: MetalRegion,
     metal: MetalId,
     stage: MetalStage,
 ): RegionShare {
-    if (metal === "co" && stage === "separation") return cobaltRefiningShare(r);
     const e = stageEntry(metal, stage);
     if (e.kind === "gap") return e;
     const base = { asOf: e.shares.asOf ?? "", sources: e.shares.sources };
@@ -206,7 +188,11 @@ export function regionShare(
         };
     const { countries, other } = normalizeShares(e.shares.value);
     const mine = countries.filter((c) => inRegion(r, c.country));
-    if (mine.length === 0) return { kind: "unnamed", other, ...base };
+    if (mine.length === 0)
+        // USGS lists every cobalt refining country, so absence means none.
+        return e.shares === COBALT_REFINING_2023
+            ? { kind: "unlisted", ...base }
+            : { kind: "unnamed", other, ...base };
     return {
         kind: "named",
         share: mine.reduce((s, c) => s + c.share, 0),

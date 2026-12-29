@@ -82,12 +82,19 @@ describe("/metals/<region> pages and twins", () => {
             return regionShare(r, "co", "separation");
         };
         // USGS 2023, t of 180,000: Finland, Norway, Belgium, France; Indonesia.
+        const share = (slug: string) => {
+            const s = at(slug);
+            return s.kind === "named" ? s.share * 180000 : null;
+        };
+        expect(share("china")).toBeCloseTo(147000, 3);
+        expect(share("japan")).toBeCloseTo(3800, 3);
         const eu = at("europe");
         if (eu.kind !== "named") throw new Error("europe not named");
         expect(eu.share).toBeCloseTo((10627 + 3500 + 700 + 127) / 180000, 6);
         const sea = at("seasia");
         if (sea.kind !== "named") throw new Error("seasia not named");
         expect(sea.share).toBeCloseTo(400 / 180000, 6);
+        expect(await (await get("/metals/seasia.md")).text()).toContain("~0.2%[^");
         // The source lists no US refinery output, which is not a gap.
         expect(at("us").kind).toBe("unlisted");
         expect(await (await get("/metals/us.md")).text()).toContain("none listed[^");
