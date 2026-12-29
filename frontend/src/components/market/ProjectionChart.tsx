@@ -3,6 +3,7 @@ import type { MarketPoint, MarketPointKind, MarketSeries } from "../../../../src
 import { useWidth } from "../flows/use-width";
 import { Fold } from "../ui/Fold";
 import { InfoTip } from "../ui/InfoTip";
+import { ProjectedTag } from "./Projected";
 import { layoutProjection } from "./projection-layout";
 import "./projection.css";
 
@@ -33,8 +34,9 @@ export interface ProjectionChartProps {
 }
 
 // Market size over time, one line per source: counted years solid and filled,
-// projections dashed and hollow, published ranges shaded, with a divider after
-// the last counted year. Point, tap or use the arrow keys to read a year;
+// projections dashed and hollow in a hatched zone after the last counted year,
+// published ranges shaded. A line that joins a past year to a forecast is only
+// dotted before that zone: nobody measured the years between. Point, tap or use the arrow keys to read a year;
 // press a legend entry to single out one source.
 export function ProjectionChart({ title, note, series, log = false, height = 340, format = plain, formatExact = format, renderSources, colors }: ProjectionChartProps) {
     const { ref, width } = useWidth<HTMLDivElement>(720);
@@ -53,6 +55,9 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
     const step = (x(years[years.length - 1] as number) - x(years[0] as number)) / Math.max(1, (years[years.length - 1] as number) - (years[0] as number));
     // The divider sits half a year after the last counted year.
     const divider = lastActual !== null && years.some((v) => v > lastActual) ? x(lastActual + 0.5) : null;
+    const hasFuture = series.some((s) => s.points.some((p) => p.kind === "projection"));
+    // Where the projected zone starts; the whole plot when nothing was counted.
+    const from = divider ?? 48;
     const rows = year === null ? [] : series.flatMap((s) => s.points.filter((p) => p.year === year).map((p) => ({ s, p })));
 
     const onKey = (e: KeyboardEvent, i: number) => {
@@ -95,7 +100,21 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                     <clipPath id={clip}>
                         <rect x={0} y={top - 8} width={width} height={bottom - top + 16} />
                     </clipPath>
-                    {divider !== null && <rect className="mk-future" x={divider} y={top} width={Math.max(0, width - divider)} height={bottom - top} />}
+                    <clipPath id={`${clip}-past`}>
+                        <rect x={0} y={0} width={divider ?? 0} height={height} />
+                    </clipPath>
+                    <clipPath id={`${clip}-later`}>
+                        <rect x={divider ?? 0} y={0} width={width} height={height} />
+                    </clipPath>
+                    <pattern id={`${clip}-hatch`} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                        <line className="mk-hatch" x1="0" y1="0" x2="0" y2="9" />
+                    </pattern>
+                    {hasFuture && (
+                        <>
+                            <rect className="mk-future" x={from} y={top} width={Math.max(0, width - from)} height={bottom - top} />
+                            <rect fill={`url(#${clip}-hatch)`} x={from} y={top} width={Math.max(0, width - from)} height={bottom - top} />
+                        </>
+                    )}
                     {y.ticks.map((t) => (
                         <g key={t}>
                             <line className="mk-grid" x1={48} x2={width} y1={y.at(t)} y2={y.at(t)} />
@@ -109,14 +128,7 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                             {t}
                         </text>
                     ))}
-                    {divider !== null && (
-                        <>
-                            <line className="mk-divider" x1={divider} x2={divider} y1={8} y2={bottom} />
-                            <text className="mk-divider-label" x={divider + 6} y={16}>
-                                projected
-                            </text>
-                        </>
-                    )}
+                    {hasFuture && <rect className="mk-zone" x={from} y={top} width={Math.max(0, width - from - 1)} height={bottom - top} />}
                     {year !== null && <line className="mk-cross" x1={x(year)} x2={x(year)} y1={top} y2={bottom} />}
                     {layout.series.map(({ s, pts, segments, bands, whiskers, end }) => (
                         <g key={s.id} className={`mk-series${picked && picked !== s.id ? " is-dim" : ""}`} style={{ color: color(s) }}>
@@ -128,9 +140,16 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                             {whiskers.map((w) => (
                                 <rect key={w.x} className="mk-whisker" x={w.x - 5} y={Math.min(w.y0, w.y1)} width={10} height={Math.abs(w.y1 - w.y0)} />
                             ))}
-                            {segments.map((g) => (
-                                <path key={g.d} className="mk-line" d={g.d} strokeDasharray={g.dashed ? "5 4" : undefined} />
-                            ))}
+                            {segments.map((g) =>
+                                g.dashed ? (
+                                    <g key={g.d}>
+                                        {divider !== null && <path className="mk-line is-link" d={g.d} strokeDasharray="1 6" clipPath={`url(#${clip}-past)`} />}
+                                        <path className="mk-line" d={g.d} strokeDasharray="6 4" clipPath={`url(#${clip}-later)`} />
+                                    </g>
+                                ) : (
+                                    <path key={g.d} className="mk-line" d={g.d} />
+                                ),
+                            )}
                             {pts.map(({ p, x: px, y: py }) => (
                                 <circle key={p.year} className={`mk-dot${p.kind === "projection" ? " is-projected" : ""}`} cx={px} cy={py} r={p.year === year ? 5.5 : 4} />
                             ))}
@@ -140,6 +159,11 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                         </g>
                     ))}
                 </svg>
+                {hasFuture && (
+                    <span className="mk-zone-tag" style={{ left: from }}>
+                        <ProjectedTag />
+                    </span>
+                )}
                 {years.map((v, i) => (
                     <button
                         key={v}
@@ -174,8 +198,8 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                     <li key={s.id}>
                         <button type="button" aria-pressed={picked === s.id} onClick={() => setPicked(picked === s.id ? null : s.id)}>
                             <svg className="mk-key" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true" style={{ color: color(s) }}>
-                                {s.points.length > 1 && <path className="mk-line" d="M0,5H22" strokeDasharray={s.points.every((p) => p.kind === "projection") ? "5 4" : undefined} />}
-                                <circle className="mk-dot" cx="11" cy="5" r="4" />
+                                {s.points.length > 1 && <path className="mk-line" d="M0,5H22" strokeDasharray={s.points.slice(1).every((p) => p.kind === "projection") ? "5 4" : undefined} />}
+                                <circle className={`mk-dot${s.points.every((p) => p.kind === "projection") ? " is-projected" : ""}`} cx="11" cy="5" r="4" />
                             </svg>
                             <span className="mk-name">{s.label}</span>
                         </button>

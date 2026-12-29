@@ -1,4 +1,5 @@
 import { CompanyLogo } from "../CompanyLogo";
+import "../market/projected.css";
 
 // The money-raised treemap shared by /startups and /metals/startups: one tile
 // per company sized by a figure, optionally clustered into nested treemaps
@@ -124,6 +125,7 @@ export function FundingTreemap({
     H,
     grouped,
     turnLabels = false,
+    projected = false,
     focus,
     setFocus,
 }: {
@@ -136,6 +138,8 @@ export function FundingTreemap({
     grouped: boolean;
     // Run the label down tall tiles that are too narrow for it.
     turnLabels?: boolean;
+    // A forecast: hatched tiles in the same hues, and "projected" for readers.
+    projected?: boolean;
     focus: string | null;
     setFocus: (id: string | null) => void;
 }) {
@@ -143,11 +147,18 @@ export function FundingTreemap({
     return (
         <figure className="su-map">
             <figcaption>{caption}</figcaption>
-            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Treemap of ${caption.toLowerCase()}`}>
+            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Treemap of ${caption.toLowerCase()}${projected ? ", projected" : ""}`}>
                 <defs>
                     <pattern id={`su-hatch-${id}`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                         <line x1="0" y1="0" x2="0" y2="8" stroke="var(--line-strong)" strokeWidth="2" />
                     </pattern>
+                    {projected &&
+                        tiles.map((t) => (
+                            <pattern key={t.id} id={`su-later-${id}-${t.id}`} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                <rect width="14" height="14" fill={t.color} fillOpacity="0.2" />
+                                <line x1="0" y1="0" x2="0" y2="14" stroke={t.color} strokeOpacity="0.6" strokeWidth="6" />
+                            </pattern>
+                        ))}
                 </defs>
                 {tiles.map((t) => {
                     const known = t.value !== null;
@@ -166,23 +177,24 @@ export function FundingTreemap({
                     return (
                         <g
                             key={t.id}
-                            className={`su-tile${dim ? " dim" : ""}`}
+                            className={`su-tile${dim ? " dim" : ""}${projected ? " is-projected" : ""}`}
                             tabIndex={0}
                             onMouseEnter={() => setFocus(t.id)}
                             onMouseLeave={() => setFocus(null)}
                             onFocus={() => setFocus(t.id)}
                             onBlur={() => setFocus(null)}
                         >
-                            <title>{t.title}</title>
+                            <title>{projected ? `${t.title}, projected` : t.title}</title>
                             <rect
                                 x={t.x + 1}
                                 y={t.y + 1}
                                 width={Math.max(0, t.w - 2)}
                                 height={Math.max(0, t.h - 2)}
-                                fill={known ? t.color : `url(#su-hatch-${id})`}
-                                fillOpacity={known ? 0.9 : 1}
-                                stroke={known ? "none" : "var(--line-strong)"}
-                                strokeDasharray={known ? undefined : "4 4"}
+                                fill={known ? (projected ? `url(#su-later-${id}-${t.id})` : t.color) : `url(#su-hatch-${id})`}
+                                fillOpacity={known && !projected ? 0.9 : 1}
+                                stroke={known ? (projected ? t.color : "none") : "var(--line-strong)"}
+                                strokeWidth={known && projected ? 2 : undefined}
+                                strokeDasharray={known ? (projected ? "9 6" : undefined) : "4 4"}
                             />
                             <clipPath id={clip}>
                                 <rect x={t.x} y={t.y} width={t.w} height={t.h} />
