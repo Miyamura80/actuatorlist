@@ -27,7 +27,7 @@ function BomMissing({ menuOpen }: { menuOpen: boolean }) {
         <main className="tool-main">
             <header className="tool-head bm-head">
                 <h1>No such teardown</h1>
-                <p className="tool-lede">There is no bill of materials at this address. <a href={BOM_PATH}>See every teardown</a>.</p>
+                <p className="tool-lede">There is no bill of materials at this address. <a href={BOM_PATH}>See every teardown</a> or <a href="/index">browse all pages</a>.</p>
             </header>
         </main>
         <PublicFooter />

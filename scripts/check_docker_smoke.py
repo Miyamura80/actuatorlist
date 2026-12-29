@@ -36,6 +36,10 @@ assert 'rel="canonical" href="https://actuatorlist.com/faq"' in faq
 assert "Frequently asked questions" in get("/faq.md")[0]
 assert "Frequently asked questions" not in get("/index.md")[0]
 assert "https://actuatorlist.com/faq" in get("/sitemap.xml")[0]
+site_index, _ = get("/index")
+assert "<h1>Site index</h1>" in site_index and 'href="/actuators/cubemars-ak80-9"' in site_index
+assert "# Site index" in get("/site-index.md")[0]
+assert "# Site index" not in get("/index.md")[0], "/index.md must stay the homepage twin"
 assert 'data-ga4-id' not in home, "Analytics must default off in smoke image"
 assert 'class="site-stage">beta</span>' in home, "Missing beta badge in the public header"
 assets = re.findall(r'src="(/assets/[^" ]+\.js)"', home)
@@ -65,4 +69,7 @@ try:
     raise AssertionError("Unknown route returned 200")
 except HTTPError as error:
     assert error.code == 404, error.code
+    missing = error.read().decode()
+    assert "Page not found: <code>/not-a-real-route-smoke-test</code></h1>" in missing and "Filter pages" in missing, "404 must show the site index"
+    assert 'href="/actuators/cubemars-ak80-9"' in missing
 print(f"Production Docker smoke passed: startup, homepage/FAQ, built JS/CSS, initial gallery ({len(rows)} cards/{with_photo} photos, one preload), product, measurement asset, Markdown and genuine 404.")
