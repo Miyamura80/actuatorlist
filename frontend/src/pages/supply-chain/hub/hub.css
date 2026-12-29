@@ -1,0 +1,100 @@
+/* /sc hub: thumbnail cards for the chain, then map cards for the countries. */
+.hub-section { padding: 28px 0 8px; }
+.hub-label {
+    margin: 0 0 14px;
+    font: 600 11px/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.hub-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.15s;
+}
+.hub-card:hover { border-color: var(--cyan-dim); }
+.hub-card:focus-visible { outline: 2px solid #91b9ff; outline-offset: 2px; }
+
+.hub-thumb {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: #000;
+}
+.hub-poster,
+.hub-chart {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.hub-poster {
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+.hub-card:hover .hub-poster { transform: scale(1.04); }
+
+.hub-body {
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px 14px;
+}
+.hub-stage {
+    display: flex;
+    gap: 8px;
+    font: 600 10px/1.6 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.hub-stage b { color: var(--cyan); font-weight: 600; }
+.hub-name {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 600;
+}
+.hub-go {
+    margin-left: auto;
+    color: var(--muted);
+    transition: transform 0.15s, color 0.15s;
+}
+.hub-card:hover .hub-go { color: var(--cyan); transform: translateX(3px); }
+.hub-unit { font: 12px/1.4 var(--mono); color: var(--muted); }
+.hub-unit b { color: var(--text); font-weight: 500; }
+
+/* Data thumbnails share the posters' wireframe look. */
+.hub-chart-label { font: 9px var(--mono); fill: var(--muted); }
+.hub-chart-rule { stroke: var(--line); stroke-width: 1; }
+.hub-chart-dot { fill: var(--cyan); }
+.hub-map-land { fill: #0d1716; stroke: #2c5f5d; stroke-width: 0.5; }
+/* Element tiles (Metals): all but the light rare earths filled. */
+.hub-tile { fill: #000; stroke: var(--cyan-dim); stroke-width: 1; }
+.hub-tile-on { fill: var(--cyan); stroke: var(--cyan); }
+.hub-tile-sym { font: 600 24px var(--sans); fill: var(--text); }
+.hub-tile-sym-on { fill: #000; }
+.hub-tile-name { font: 7px var(--mono); fill: var(--muted); }
+.hub-tile-name-on { fill: #000; }
+/* Part prices over the bill of materials render. */
+.hub-priced { position: relative; display: block; width: 100%; height: 100%; }
+.hub-priced .hub-chart { position: absolute; inset: 0; }
+.hub-price { font: 600 13px var(--mono); fill: var(--cyan); }
+
+@media (max-width: 560px) {
+    .hub-grid { grid-template-columns: minmax(0, 1fr); }
+}
