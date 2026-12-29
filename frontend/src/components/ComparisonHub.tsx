@@ -36,6 +36,12 @@ function PairThumbs({ ids, records }: { ids: readonly string[]; records: readonl
     );
 }
 
+// The makers behind a pair, once each: the card shows them only as logos.
+function pairMakers(ids: readonly string[], records: readonly Actuator[]): string {
+    const makers = ids.flatMap(id => records.find(r => r.id === id) ?? []).map(a => makerOf(a.brand));
+    return [...new Set(makers)].join(" and ");
+}
+
 export function ComparisonHub({ records = ACTUATORS }: { records?: typeof ACTUATORS }) {
     const snapshot = records === ACTUATORS ? production : comparisonSnapshot(records);
     const groups = snapshot.groups;
@@ -61,7 +67,7 @@ export function ComparisonHub({ records = ACTUATORS }: { records?: typeof ACTUAT
                 <ul className="comparison-links">{group.pairs.map(pair => <li key={pair.path}>
                     <a href={pair.path}>
                         <PairThumbs ids={pair.ids} records={records} />
-                        <span className="comparison-pair-title">{comparisonTitle(pair, records)}</span>
+                        <span className="comparison-pair-title">{comparisonTitle(pair, records)}<span className="sr-only">, made by {pairMakers(pair.ids, records)}</span></span>
                     </a>
                 </li>)}</ul>
             </Fold>

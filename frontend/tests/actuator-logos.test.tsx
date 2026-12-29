@@ -1,6 +1,7 @@
 import "./happydom";
 import { afterEach, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { makerOf } from "../../src/brands";
 import { curveRuns } from "../../src/benchmarks";
 import { getTrendChart } from "../../src/trends";
@@ -70,6 +71,16 @@ test("/prices: a logo per brand row, none per country, one beside the picker", (
     cleanup();
     setURL("/prices?actuator=robstride-04");
     expect(logoIn(render(<Prices />).container.querySelector(".pr-pick"))).toBe(1);
+});
+
+test("/sdk scores each vendor's software, so a reseller keeps its own logo", () => {
+    setURL("/sdk");
+    // Static markup: the test DOM loads no images, so live logos turn to initials.
+    const doc = document.createElement("div");
+    doc.innerHTML = renderToStaticMarkup(<Sdk />);
+    const srcs = (brand: string) => [...doc.querySelectorAll("th .with-logo")].filter((n) => n.textContent?.startsWith(brand)).map((n) => n.querySelector("img")?.getAttribute("src"));
+    expect(new Set(srcs("Waveshare"))).toEqual(new Set(["/logos/brands/waveshare.png"]));
+    expect(new Set(srcs("Feetech"))).toEqual(new Set(["/logos/brands/feetech.png"]));
 });
 
 test("/sdk and /trends: a logo beside each brand and priced series", () => {

@@ -6,7 +6,6 @@ import {
     timelineFor,
 } from "../../../../src/sdk";
 import { painPoints } from "../../../../src/sdk/evidence";
-import { makerOf } from "../../../../src/brands";
 import { CompanyLogo } from "../../components/CompanyLogo";
 import { TopN } from "../../components/ui/TopN";
 import { EvidenceItem } from "./Evidence";
@@ -77,7 +76,7 @@ export function SdkCapabilities({ rows }: { rows: BrandSummary[] }) {
             </thead>
             <tbody>
                 {rows.map((s) => <tr key={s.brand.id}>
-                    <th scope="row"><span className="with-logo"><CompanyLogo name={makerOf(s.brand.name)} />{s.brand.name}</span></th>
+                    <th scope="row"><span className="with-logo"><CompanyLogo name={s.brand.name} />{s.brand.name}</span></th>
                     {CAPABILITIES.map((c) => {
                         const st = s.capabilities[c];
                         return <td key={c} className={`sdk-cap-${st}`} aria-label={`${CAPABILITY_LABEL[c]}: ${st === "none" ? "none found" : st}`}>{MARK[st]}</td>;
