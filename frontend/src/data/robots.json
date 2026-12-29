@@ -1601,7 +1601,7 @@
             "availability": "preorder",
             "lead_time": "Deliveries announced for fall 2026 in California, rest of the US in 2027",
             "summary": "Home robot for laundry and tidying: two arms and a telescopic torso on a wheeled base. Announced in July 2026 at $7,999, or $449 a month. It follows the stationary Isaac 0, a laundry folder Weave has shipped in California since February 2026.",
-            "notes": "DOF, payload, size, weight and joint motors are null: Weave's product page could not be opened and its public posts do not give them. The price comes from posts about the launch.",
+            "notes": "DOF, payload, size, weight and joint motors are null: Weave's product page could not be opened and its public posts do not give them. The price comes from posts about the launch. The drawing is the site's generic humanoid; the real robot has wheels, not legs.",
             "joints": [],
             "sources": [
                 "https://www.youtube.com/watch?v=m7pZr90BQw4",
