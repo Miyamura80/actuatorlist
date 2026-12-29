@@ -42,7 +42,7 @@ export function HeaderMenu({ menu, path, onNavigate }: {
                 <h3>{g.icon && <HeaderIcon item={g.icon} />}{g.label}</h3>
                 <div className="site-sub-links">{g.links.map((l) => l.live
                     ? <a key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined}
-                        onClick={() => { if (ref.current) ref.current.open = false; onNavigate?.(); }}>{l.flag && <span aria-hidden="true">{l.flag}</span>}{l.label}</a>
+                        onClick={() => { if (ref.current) ref.current.open = false; onNavigate?.(); }}>{l.flag ? <span aria-hidden="true">{l.flag}</span> : <HeaderIcon item={l.href} />}{l.label}</a>
                     : <span key={l.href} className="site-sub-soon" aria-disabled="true">{l.label}<small>soon</small></span>)}</div>
             </section>)}
         </div>

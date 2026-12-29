@@ -37,6 +37,8 @@ test("Supply chain links to /sc and its arrow opens the list", () => {
     expect(menu.querySelector("summary")?.getAttribute("aria-label")).toBe("Supply chain pages");
     expect(menu.querySelector("summary a")).toBeNull();
     expect(view.container.querySelector("nav")!.lastElementChild?.getAttribute("data-menu")).toBe("explore");
+    const chain = [...menu.querySelectorAll("section:first-child a")];
+    expect(chain.every((a) => a.querySelector('svg.site-nav-icon[aria-hidden="true"]'))).toBe(true);
     const countries = [...menu.querySelectorAll("section:last-child a")];
     expect(countries.map((a) => a.textContent)).toEqual(["🇯🇵Japan", "🇨🇳China", "🇰🇷Korea", "🇺🇸United States"]);
     expect(countries.every((a) => a.querySelector('span[aria-hidden="true"]'))).toBe(true);
