@@ -25,10 +25,13 @@ test("the line ranks only rankable parts, and the rest stay on the chart", () =>
 });
 
 test("no dot covers another, and no beaten part looks unbeaten", () => {
+    // Filtering leaves a different line, so check that too.
+    const heavy = ACTUATORS.filter((a) => (a.weight_g ?? 0) >= 800);
     for (const axis of AXES)
-        for (const width of [340, 1200]) {
-            const chart = layoutChart(ACTUATORS, ACTUATORS, bestLine(ACTUATORS, axis), axis, width);
-            const line = bestLine(ACTUATORS, axis).map(chart.place);
+        for (const [width, shown] of [340, 1200].flatMap((w) => [ACTUATORS, heavy].map((s) => [w, s] as const))) {
+            const best = bestLine(shown, axis);
+            const chart = layoutChart(ACTUATORS, shown, best, axis, width);
+            const line = best.map(chart.place);
             for (const [i, d] of chart.dots.entries()) {
                 for (const o of chart.dots.slice(i + 1))
                     expect(Math.max(Math.abs(d.x - o.x), Math.abs(d.y - o.y))).toBeGreaterThan(chart.dot / 2 + 1);

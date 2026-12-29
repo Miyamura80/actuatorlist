@@ -1,5 +1,5 @@
 import type { Actuator } from "../../types";
-import { across, type Axis, beatenBy, bestLine, plottable, torque } from "./axes";
+import { across, type Axis, beatenBy, plottable, torque } from "./axes";
 
 interface Point {
     x: number;
@@ -119,7 +119,7 @@ function settle(heroes: Hero[], path: Point[], side: 1 | -1, box: { w: number; h
 }
 
 // Everything the chart draws, in pixels. `scope` sets the scale, so filtering
-// never moves a part; `shown` and `line` are what is left after filtering.
+// never moves a part's real place; `shown` and `line` are what is left after filtering.
 export function layoutChart(scope: Actuator[], shown: Actuator[], line: Actuator[], axis: Axis, width: number): ChartLayout {
     const small = width < 700;
     const height = small ? 520 : 600;
@@ -156,14 +156,12 @@ export function layoutChart(scope: Actuator[], shown: Actuator[], line: Actuator
 
     const side = higher ? 1 : -1;
     const lift = photo * 0.72;
-    // Spread over the whole catalog, so filtering never moves a dot. The
-    // catalog's own line goes first and keeps its exact spots.
-    const first = bestLine(scope, axis);
-    const spots = spread(first, all.filter((a) => !first.includes(a)), place, small ? 9 : 13, side);
     const onLine = new Set(line);
-    const left = new Set(shown);
+    const rest = plottable(shown, axis).filter((a) => !onLine.has(a));
+    // Measured against the line on screen: a filter changes what counts as beaten.
+    const dots = spread(line, rest, place, small ? 9 : 13, side).slice(line.length);
     // Unranked parts can sit above the line, where the photos go.
-    const loose = spots.filter(({ a }) => left.has(a) && !onLine.has(a) && !beatenBy(a, line, axis).length);
+    const loose = dots.filter(({ a }) => !beatenBy(a, line, axis).length);
     const heroes = line.map((a) => {
         const at = place(a);
         return { a, at, x: at.x + side * lift, y: at.y - lift * 0.8 };
@@ -183,7 +181,7 @@ export function layoutChart(scope: Actuator[], shown: Actuator[], line: Actuator
         line: path,
         area: line.length ? path + close : "",
         heroes,
-        dots: spots.filter(({ a }) => left.has(a) && !onLine.has(a)),
+        dots,
         rival: (a) => beatenBy(a, line, axis).sort((p, q) => gap(p, a) - gap(q, a))[0] ?? null,
     };
 }
