@@ -14,6 +14,7 @@
 .mm-big .sc-num { font: inherit; }
 .mm-big .sc-ref { font-size: 14px; }
 .mm-sub { margin: 0; font-size: 13px; color: var(--muted); }
+.mm-basis { display: flex; align-items: center; gap: 4px; }
 .mm-part { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; margin-top: 12px; font-size: 12px; color: var(--muted); }
 .mm-part b { font: 600 12px var(--mono); color: var(--text); }
 .mm-part i { grid-column: 1 / -1; height: 6px; background: var(--line-strong); }
@@ -22,7 +23,8 @@
 /* 02 Where demand is heading */
 .mm-outlooks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
 .mm-outlook { min-width: 0; }
-.mm-chart-title { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.mm-page .mk-head { margin-top: 12px; }
+.mm-page .mk-head h3 { margin: 0; font-weight: 500; }
 /* An end label may cross another line. */
 .mm-page .mk-end { paint-order: stroke; stroke: var(--panel); stroke-width: 5px; }
 .mm-robots { margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); }

@@ -124,7 +124,6 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
         label: "Tonnes",
         group: "metals",
         title: "Demand for the magnet rare earths",
-        note: "The 2024 dot is our sum of three published tonnages.",
         series: [
             {
                 id: "iea-steps",
@@ -133,7 +132,6 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
                 scope: "Nd, Pr, Dy and Tb in all uses, element content.",
                 published: "2026-04",
                 points: [
-                    at(2024, "estimate", MAGNET_REE_2024),
                     at(
                         2030,
                         "projection",
@@ -158,6 +156,14 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
                     at(2022, "estimate", fig(59 * KT, "t", MCKINSEY, "2022")),
                     at(2035, "projection", fig(176 * KT, "t", MCKINSEY, "2025-07")),
                 ],
+            },
+            {
+                id: "sold-2024",
+                label: "Sold in 2024",
+                unit: "t",
+                scope: "Our sum of three published IEA tonnages: 87 kt Nd and Pr, 2.7 kt Dy and 0.8 kt Tb.",
+                own: true,
+                points: [at(2024, "estimate", MAGNET_REE_2024)],
             },
         ],
     },
@@ -639,6 +645,10 @@ export const MARKET_DISAGREEMENTS: readonly MarketNote[] = [
         sources: COBALT,
     },
 ];
+
+// Shown beside both totals, because ours is higher than the IEA's wider one.
+export const VALUE_BASIS =
+    "The IEA's $6.4B for all rare earths is its own valuation. Our $7.08B for the four magnet rare earths multiplies 2024 tonnes by USGS average prices. The bases differ, so one total does not sit inside the other.";
 
 export const MARKET_GAPS: readonly string[] = [
     "World NdFeB tonnage after 2020: no open source found, so the magnet tonnes start in 2020.",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { formatSourced, formatValue } from "../../../../../src/supply-chain/format";
-import { METAL_VALUE_2024, ND_BY_USE, type TreemapSlice, magnetMetalValue2024 } from "../../../../../src/supply-chain/metals/demand";
+import { METAL_VALUE_2024, ND_BY_USE, VALUE_BASIS, type TreemapSlice, magnetMetalValue2024 } from "../../../../../src/supply-chain/metals/demand";
 import { useWidth } from "../../../components/flows/use-width";
 import { SourcedValue } from "../../../components/supply-chain/SourcedValue";
 import { FundingTreemap } from "../../../components/treemap/FundingTreemap";
@@ -16,9 +16,9 @@ const COBALT_VALUE = METAL_VALUE_2024.find((s) => s.id === "co")?.value.value ??
 const MAPS = {
     value: {
         label: "By metal, $",
-        caption: "What a year of each metal is worth, 2024, our estimate",
-        rest: `Four magnet rare earths ${formatValue(magnetMetalValue2024(), "USD")}, cobalt ${formatValue(COBALT_VALUE, "USD")}`,
-        about: "Tonnes sold in 2024 times the average 2024 price. The arithmetic below cites both inputs.",
+        caption: "What a year of each metal is worth, 2024, our estimate at USGS prices",
+        rest: `Four magnet rare earths ${formatValue(magnetMetalValue2024(), "USD")}, cobalt ${formatValue(COBALT_VALUE, "USD")}. Not the IEA's price basis, so not comparable with its $6.4B.`,
+        about: `Tonnes sold in 2024 times the average 2024 price. The arithmetic below cites both inputs. ${VALUE_BASIS}`,
         slices: METAL_VALUE_2024,
     },
     neodymium: {

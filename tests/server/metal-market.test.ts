@@ -2,11 +2,13 @@ import { describe, expect, test } from "bun:test";
 import {
     DEMAND_VIEWS,
     MAGNET_APPLICATIONS,
+    MARKET_SIZE,
     METAL_MARKET_PATH,
     METAL_USES,
     METAL_VALUE_2024,
     ND_BY_USE,
     UNSPLIT_METALS,
+    VALUE_BASIS,
     chartSeries,
     magnetMetalValue2024,
 } from "@/supply-chain/metals/demand";
@@ -57,6 +59,9 @@ describe("/metals/market", () => {
             expect(s.value.note).toContain("Our estimate");
         }
         expect(magnetMetalValue2024() / 1e9).toBeCloseTo(7.08, 1);
+        // The sentence beside both totals quotes them, so it must track the data.
+        expect(VALUE_BASIS).toContain(`$${(magnetMetalValue2024() / 1e9).toFixed(2)}B`);
+        expect(VALUE_BASIS).toContain(`$${MARKET_SIZE.reeValue.value / 1e9}B`);
     });
 
     test("every chart has one unit, cited points and years in order", () => {

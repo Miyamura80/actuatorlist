@@ -17,6 +17,7 @@ import {
     ROBOT_NDPR,
     UNSPLIT_METALS,
     USE_LABEL,
+    VALUE_BASIS,
     chartSeries,
 } from "../../../../../src/supply-chain/metals/demand";
 import { getMetal } from "../../../../../src/supply-chain/metals/elements";
@@ -94,6 +95,10 @@ function Sizes() {
                 <p className="mm-sub">
                     <SourcedValue value={s.reeVolume} /> of element, 2024
                 </p>
+                <p className="mm-sub mm-basis">
+                    Valued by the IEA
+                    <InfoTip label="About the value of rare earths">{VALUE_BASIS}</InfoTip>
+                </p>
                 <PartBar label="Magnet metals, by value" share={s.magnetValueShare} />
                 <PartBar label="Magnet metals, by weight" share={s.magnetVolumeShare} />
             </section>
@@ -128,6 +133,13 @@ const FORMAT: Record<string, (v: number) => string> = {
     USD: (v) => formatValue(v, "USD"),
 };
 
+// Every published digit, for the table under each chart.
+const digits = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 3 });
+const EXACT: Record<string, (v: number) => string> = {
+    t: (v) => `${digits(v / 1e3)} kt`,
+    USD: (v) => `$${digits(v / 1e9)}B`,
+};
+
 function Outlook({ group, title }: { group: DemandView["group"]; title: string }) {
     const views = DEMAND_VIEWS.filter((v) => v.group === group);
     const [id, setId] = useState(views[0]?.id ?? "");
@@ -138,9 +150,7 @@ function Outlook({ group, title }: { group: DemandView["group"]; title: string }
         <section className="mm-outlook">
             <h3>{title}</h3>
             <Segments label={`${title} measure`} options={views.map((v) => ({ id: v.id, label: v.label }))} value={id} onChange={setId} />
-            <p className="mm-chart-title">{view.title}</p>
-            <ProjectionChart key={view.id} title={view.title} series={view.series.map(chartSeries)} height={300} format={FORMAT[unit]} renderSources={(s) => <ChartRef s={s} />} />
-            {view.note ? <p className="mt-note">{view.note}</p> : null}
+            <ProjectionChart key={view.id} title={view.title} note={view.note} series={view.series.map(chartSeries)} height={300} format={FORMAT[unit]} formatExact={EXACT[unit]} renderSources={(s) => <ChartRef s={s} />} />
         </section>
     );
 }

@@ -17,6 +17,7 @@ import {
     type TreemapSlice,
     UNSPLIT_METALS,
     USE_LABEL,
+    VALUE_BASIS,
     magnetMetalValue2024,
 } from "@/supply-chain/metals/demand";
 import { getMetal } from "@/supply-chain/metals/elements";
@@ -130,7 +131,7 @@ ${uses(fn)}
 
 ### What a year of each metal is worth, 2024
 
-Our estimate, tonnes times average price. The four magnet rare earths add up to ${formatValue(magnetMetalValue2024(), "USD")}.
+Our estimate, tonnes times average price. The four magnet rare earths add up to ${formatValue(magnetMetalValue2024(), "USD")}. ${mdText(VALUE_BASIS)}
 
 ${mdTable(["Metal", "Value", "Arithmetic"], slices(fn, METAL_VALUE_2024))}
 

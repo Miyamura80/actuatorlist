@@ -436,6 +436,8 @@ a.mt-co:hover, a.mt-co:focus-visible { color: var(--cyan); }
 /* End-use Sankeys: a use lists several metals, so its label may run long. */
 .mt-flows { padding-bottom: 14px; }
 .mt-flows .fk-label.is-left { max-width: none; }
+/* Thin flows end behind these labels, so the text sits on its own ground. */
+.mt-flows .fk-label-line { padding: 1px 5px; margin: 0 -5px; border-radius: 2px; background: rgb(0 0 0 / 0.72); }
 @media (max-width: 720px) {
     .mt-flows .fk-label.is-left .fk-label-line { flex-direction: column; align-items: flex-end; gap: 0; }
 }
