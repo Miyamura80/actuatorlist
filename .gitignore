@@ -45,3 +45,5 @@ coverage/
 
 # Agent session files
 .claude/scheduled_tasks.lock
+
+__pycache__/

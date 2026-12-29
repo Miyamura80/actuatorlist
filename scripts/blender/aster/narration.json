@@ -1,0 +1,49 @@
+{
+    "hero": [
+        "This is a sealed drone motor.",
+        "No vents, no fan, nothing for dust or water to get into.",
+        "What lets it run closed up like this is the coil inside, made by Aster, a motor company in Akita, Japan."
+    ],
+    "explode": [
+        "Let's pull it apart.",
+        "There's a cover.",
+        "A rotor, carrying the magnets.",
+        "A stator, which is a steel ring with coils on its teeth.",
+        "And a housing.",
+        "Most of that is standard. The coils are not."
+    ],
+    "round": [
+        "Slice through the stator, and look at one slot.",
+        "In most motors, it's filled with round wire.",
+        "Round wires can't pack tightly, so only about half the slot is metal.",
+        "The rest is coating and trapped air, and air holds heat in."
+    ],
+    "plates": [
+        "Aster fills that same slot with flat plates.",
+        "Where the slot is wide, the plate is wide and thin.",
+        "Where the slot narrows, the plate gets narrower and thicker.",
+        "By Aster's figures, that takes the fill from about fifty percent, to ninety."
+    ],
+    "make": [
+        "A shape like that is hard to wind, so it's built up instead.",
+        "Aster's patents describe flat pieces, pressed together end to end, until the cold metal bonds.",
+        "Piece by piece, they become one continuous spiral.",
+        "Only then is it coated with insulation, so winding never stresses the coating."
+    ],
+    "heat": [
+        "Now, the heat.",
+        "Round wires touch at points, so heat struggles to get out.",
+        "Flat plates sit tight against the tooth.",
+        "Heat moves into the steel, through the ring, and out through the housing.",
+        "That is why Aster says it can seal the motor, and still keep it cool."
+    ],
+    "alu": [
+        "It also makes aluminium practical.",
+        "Aluminium has one point six times the resistance of copper.",
+        "But it's so light that, for the same current, the conductor weighs about half as much."
+    ],
+    "close": [
+        "Same parts. Same slots.",
+        "Just far more metal, where the current flows."
+    ]
+}
