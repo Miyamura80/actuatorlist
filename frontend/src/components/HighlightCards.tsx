@@ -1,9 +1,12 @@
+import { useState } from "react";
+import { resolveBrand } from "../../../src/brands";
 import { isRankable } from "../../../src/catalog/evidence";
 import type { Actuator } from "../types";
 import { colorForBrand } from "../lib/brands";
 import { BarChart } from "./BarChart";
 import type { BarItem } from "./BarChart";
 import { BrandGlyph } from "./BrandGlyph";
+import { Fold } from "./ui/Fold";
 
 interface Props {
     actuators: Actuator[];
@@ -36,10 +39,13 @@ function toItems(list: Actuator[], metric: (a: Actuator) => number, fmt: (v: num
         display: fmt(metric(a)),
         flag: a.country_flag,
         color: colorForBrand(a.brand),
+        maker: resolveBrand(a.brand)?.name ?? a.brand,
+        country: a.country,
     }));
 }
 
 export function HighlightCards({ actuators, onSelect }: Props) {
+    const [showCountry, setShowCountry] = useState(false);
     const density = toItems(
         topBy(actuators, (a) => a.torque_density_nm_per_kg, "desc", 10),
         (a) => a.torque_density_nm_per_kg as number,
@@ -78,21 +84,33 @@ export function HighlightCards({ actuators, onSelect }: Props) {
     ];
 
     return (
-        <div className="highlights">
-            {cards.map((c) => (
-                <section className="hi-card" key={c.key}>
-                    <div className="hi-head">
-                        <BrandGlyph className="hi-tag" />
-                        <div>
-                            <h3>{c.title}</h3>
-                            <p>{c.sub}</p>
+        <>
+            <div className="highlights">
+                {cards.map((c) => (
+                    <section className="hi-card" key={c.key}>
+                        <div className="hi-head">
+                            <BrandGlyph className="hi-tag" />
+                            <div>
+                                <h3>{c.title}</h3>
+                                <p>{c.sub}</p>
+                            </div>
                         </div>
-                    </div>
-                    <div className="hi-chart">
-                        <BarChart items={c.items} onSelect={onSelect} />
-                    </div>
-                </section>
-            ))}
-        </div>
+                        <div className="hi-chart">
+                            <BarChart items={c.items} onSelect={onSelect} logos flags={showCountry} label={c.title} />
+                        </div>
+                    </section>
+                ))}
+            </div>
+            <Fold title="Advanced" headline="Country flags" className="hi-adv">
+                <label className="hi-country">
+                    <input
+                        type="checkbox"
+                        checked={showCountry}
+                        onChange={(e) => setShowCountry(e.target.checked)}
+                    />
+                    Show country
+                </label>
+            </Fold>
+        </>
     );
 }

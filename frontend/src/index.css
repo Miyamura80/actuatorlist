@@ -234,6 +234,28 @@ a:hover {
 .hi-chart {
     overflow-x: auto;
 }
+.hi-adv {
+    margin-top: 14px;
+}
+.hi-country {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    font-size: 13px;
+    cursor: pointer;
+}
+.hi-country input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--cyan);
+    cursor: pointer;
+}
+.hi-country input:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+}
 .robot-costs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-bottom: 8px;
@@ -287,6 +309,10 @@ a:hover {
 }
 .bar-flag {
     font-size: 13px;
+}
+/* Under a logo: sized to stay readable once the card scales the chart down. */
+.bar-flag-lg {
+    font-size: 20px;
 }
 .bar-name {
     fill: var(--muted);

@@ -1,7 +1,9 @@
 import "./happydom";
 import { afterEach, expect, test } from "bun:test";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { isRankable } from "../../src/catalog/evidence";
+import { BarChart } from "../src/components/BarChart";
 import { HighlightCards } from "../src/components/HighlightCards";
 import { ACTUATORS } from "../src/lib/data";
 
@@ -15,4 +17,59 @@ test("highlight charts rank verified actuators only", () => {
     const text = container.textContent ?? "";
     for (const a of excluded) expect(text).not.toContain(a.name);
     expect(text).toContain(ACTUATORS.find((a) => isRankable(a) && a.torque_density_nm_per_kg != null)?.name ?? "?");
+});
+
+const draw = () => render(<HighlightCards actuators={ACTUATORS} onSelect={() => {}} />);
+const flagText = (root: HTMLElement) => [...root.querySelectorAll(".bar-flag")].map((f) => f.textContent).join("");
+
+test("every bar shows its maker's logo and no flag by default", () => {
+    const { container, getAllByRole } = draw();
+    const bars = container.querySelectorAll(".bar-g");
+    expect(bars.length).toBe(30);
+    for (const bar of bars) expect(bar.querySelectorAll("foreignObject .company-logo").length).toBe(1);
+    expect(container.querySelectorAll(".bar-flag").length).toBe(0);
+    // The maker is written out for screen readers and as the tooltip.
+    const bar = getAllByRole("link", { name: "RobStride 04 by RobStride" })[0];
+    expect(bar?.querySelector("title")?.textContent).toBe("RobStride 04 by RobStride");
+});
+
+test("bars use the shared logo: the maker's image, then its initials when it fails", () => {
+    // Markup before any image has loaded: the real logo file.
+    const html = renderToString(<HighlightCards actuators={ACTUATORS} onSelect={() => {}} />);
+    expect(html).toContain('src="/logos/brands/robstride.png"');
+    expect(html).not.toContain("company-logo-mono");
+    // happy-dom loads no images, so CompanyLogo sees each one as failed.
+    const { container } = draw();
+    const bar = container.querySelector('[aria-label="RobStride 04 by RobStride"]');
+    expect(bar?.querySelector("img")).toBeNull();
+    expect(bar?.querySelector(".company-logo-mono")?.textContent).toBe("RO");
+});
+
+test("Show country, in a closed Advanced fold, adds flags beside the logos", () => {
+    const { container, getByLabelText, getAllByRole } = draw();
+    const fold = container.querySelector("details") as HTMLDetailsElement;
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector("summary")?.textContent).toContain("Advanced");
+    const toggle = getByLabelText("Show country") as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
+
+    fireEvent.click(toggle);
+    expect(container.querySelectorAll(".bar-flag").length).toBe(30);
+    expect(flagText(container)).toContain("\u{1F1E8}\u{1F1F3}");
+    expect(container.querySelectorAll(".bar-g .company-logo").length).toBe(30);
+    expect(getAllByRole("link", { name: "RobStride 04 by RobStride, China" }).length).toBeGreaterThan(0);
+
+    fireEvent.click(toggle);
+    expect(container.querySelectorAll(".bar-flag").length).toBe(0);
+});
+
+test("other BarChart users keep the flag, the plain label and no logo", () => {
+    const item = { id: "a", name: "RobStride 04", value: 1, display: "1", flag: "\u{1F1E8}\u{1F1F3}", color: "#fff" };
+    const { container } = render(<BarChart items={[{ ...item, maker: "RobStride" }]} onSelect={() => {}} />);
+    expect(container.querySelector(".company-logo")).toBeNull();
+    expect(flagText(container)).toBe(item.flag);
+    expect(container.querySelector(".bar-flag")?.getAttribute("y")).toBe("188");
+    expect(container.querySelector(".bar-name")?.getAttribute("y")).toBe("198");
+    expect(container.querySelector(".bar-g")?.getAttribute("aria-label")).toBe("RobStride 04");
+    expect(container.querySelector("svg")?.getAttribute("role")).toBe("img");
 });
