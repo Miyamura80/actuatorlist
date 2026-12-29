@@ -157,6 +157,21 @@ export function humanoidTotals(h: Humanoid): HumanoidTotals {
     };
 }
 
+// Lightest, middle and heaviest robot of a fleet by one total, kg.
+export function fleetSpread(
+    kgOf: (t: HumanoidTotals) => number,
+    fleet: readonly Humanoid[] = HUMANOIDS,
+): { low: number; median: number; high: number } {
+    const xs = fleet.map((h) => kgOf(humanoidTotals(h))).sort((a, b) => a - b);
+    const at = (i: number) => xs[i] ?? 0;
+    const half = (xs.length - 1) / 2;
+    return {
+        low: at(0),
+        median: (at(Math.floor(half)) + at(Math.ceil(half))) / 2,
+        high: at(xs.length - 1),
+    };
+}
+
 export type DataGrade = "reported" | "mixed" | "estimated";
 
 // Share of joint fields (actuator type, and peak torque or force) taken from

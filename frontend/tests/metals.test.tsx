@@ -2,6 +2,8 @@ import "./happydom";
 import { afterEach, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { buildersOutsideChina } from "../../src/supply-chain/metals/builders";
+import { METAL_IDS } from "../../src/supply-chain/metals/elements";
+import { humanoidMass, massRangeText, massText } from "../../src/supply-chain/metals/humanoid-mass";
 import { METAL_PHOTOS } from "../../src/supply-chain/metals/photos";
 import type { MetalStage } from "../../src/supply-chain/metals/stage-shares";
 import { Metals } from "../src/pages/supply-chain/metals/Metals";
@@ -131,16 +133,11 @@ test("each tile shows how much of the metal one humanoid holds, as rough grams a
     setURL("/metals");
     const c = render(<Metals />).container;
     const mass = [...c.querySelectorAll(".mt-tile .mt-mass")];
-    expect(mass.map((m) => [m.querySelectorAll(".is-lit").length, m.querySelector(".mt-grams")?.textContent])).toEqual([
-        [5, "~750 g"],
-        [4, "~200 g"],
-        [3, "~55 g"],
-        [1, "~15 g"],
-        [0, "none typical"],
-        [2, "~30 g"],
-    ]);
+    expect(mass.map((m) => [m.querySelectorAll(".is-lit").length, m.querySelector(".mt-grams")?.textContent]))
+        .toEqual(METAL_IDS.map((id) => [humanoidMass(id).tier ?? 0, massText(id)]));
     for (const m of mass) expect(m.querySelectorAll(".mt-weight")).toHaveLength(5);
-    expect(mass[0]?.getAttribute("aria-label")).toBe("In one humanoid: about 750 g, 5 out of 5");
+    expect(mass[0]?.getAttribute("aria-label")).toBe(
+        `In one humanoid: ${massText("nd").replace("~", "about ")}, ${humanoidMass("nd").tier} out of 5`);
     expect(mass[4]?.getAttribute("aria-label")).toBe("In one humanoid: none typical");
     // The old text row and its tags are gone; the link and the cue stay.
     expect(c.querySelector(".mt-humanoid, #what-goes-in .sc-tag")).toBeNull();
@@ -172,7 +169,7 @@ test("each tile shows a photo and a price tier, never a price", () => {
 
 test.each([
     ["price", 0, 5, "$150 to $500"],
-    ["mass", 1, 6, "450 to 1,100 g"],
+    ["mass", 1, 6, massRangeText("nd")],
 ] as const)("%s key opens on hover, focus and press, and Escape closes it however it opened", (_, i, rows, text) => {
     setURL("/metals");
     const c = render(<Metals />).container;

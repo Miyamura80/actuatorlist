@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { MetalListSchema, MetalPricesSchema, MetalSupplySchema } from "@/api/metals";
+import {
+    humanoidMass,
+    massRangeText,
+    massText,
+} from "@/supply-chain/metals/humanoid-mass";
 import { get, getMarkdown } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
 
@@ -40,8 +45,9 @@ describe("/metals page and twin", () => {
             ])
                 expect(md).toContain(h);
             // The same price tiers and humanoid grams as the page's tiles.
+            const tb = `${massText("tb")}, ${massRangeText("tb")} (${humanoidMass("tb").tier}/5)`;
             expect(md).toContain(
-                "| Tb Terbium | Heavy rare earth | NdFeB | \\$\\$\\$\\$\\$ (5/5) | ~15 g, 0 to 45 g (1/5) |",
+                `| Tb Terbium | Heavy rare earth | NdFeB | \\$\\$\\$\\$\\$ (5/5) | ${tb} |`,
             );
             expect(md).toContain(
                 "| Sm Samarium | Light rare earth | SmCo | \\$ (1/5) | none typical |",

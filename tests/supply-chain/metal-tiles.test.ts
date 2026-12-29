@@ -1,11 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { HUMANOIDS, humanoidTotals } from "@/humanoids";
-import { METAL_IDS, getMetal } from "@/supply-chain/metals/elements";
-import { MAGNET_GRADES } from "@/supply-chain/metals/grades";
 import {
-    HUMANOID_DY_FRACTION,
+    HUMANOIDS,
+    type HumanoidTotals,
+    fleetSpread,
+    humanoidTotals,
+} from "@/humanoids";
+import { sourceOf } from "@/humanoids/sources";
+import { METAL_IDS, getMetal } from "@/supply-chain/metals/elements";
+import {
+    COBALT_FRACTION,
+    MASS_BASIS,
     MASS_TIERS,
     humanoidMass,
     massRangeText,
@@ -21,6 +27,8 @@ import {
     tierRange,
 } from "@/supply-chain/metals/price-tier";
 import { sortedPoints } from "@/supply-chain/metals/prices";
+import { NDFEB_PER_HUMANOID } from "@/supply-chain/perspective";
+import { getSource } from "@/supply-chain/sources";
 import sharp from "sharp";
 
 const PUBLIC = "frontend/public";
@@ -79,58 +87,72 @@ describe("grams in one humanoid", () => {
             expect(b.tier).toBe((i + 1) as typeof b.tier);
             if (i > 0) expect(b.from).toBeGreaterThan(MASS_TIERS[i - 1]?.from ?? 0);
         });
-        expect([0, 1, 19, 20, 40, 99, 100, 499, 500].map(massTier)).toEqual([
-            null,
-            1,
-            1,
-            2,
-            3,
-            3,
-            4,
-            4,
-            5,
-        ]);
-    });
-
-    test("tiers and text follow the model", () => {
-        expect(
-            METAL_IDS.map((id) => [
-                humanoidMass(id).tier,
-                massText(id),
-                massRangeText(id),
-            ]),
-        ).toEqual([
-            [5, "~750 g", "450 to 1,100 g"],
-            [4, "~200 g", "100 to 350 g"],
-            [3, "~55 g", "35 to 80 g"],
-            [1, "~15 g", "0 to 45 g"],
-            [null, "none typical", "none typical"],
-            [2, "~30 g", "10 to 70 g"],
-        ]);
-        for (const id of METAL_IDS) {
-            const { grams } = humanoidMass(id);
-            expect(grams.sources.length).toBeGreaterThan(0);
-            if (!grams.range) continue;
-            expect(grams.confidence).toBe("modeled");
-            expect(grams.range[0]).toBeLessThan(grams.value);
-            expect(grams.range[1]).toBeGreaterThan(grams.value);
+        expect(massTier(0)).toBeNull();
+        for (const { tier, from } of MASS_TIERS.slice(1)) {
+            expect(massTier(from)).toBe(tier);
+            expect(massTier(from - 0.1)).toBe((tier - 1) as typeof tier);
         }
     });
 
-    test("Dy is half of the mean of the H and SH grades, as the source assumes", () => {
-        const dy = (id: string) =>
-            MAGNET_GRADES.find((g) => g.id === id)?.dy.value ?? 0;
-        expect(HUMANOID_DY_FRACTION.value).toBeCloseTo((dy("h") + dy("sh")) / 4, 6);
-        expect(humanoidMass("dy").grams.range).toEqual([35, 79]);
+    // Worked out here from /humanoids' own totals, so new robots move both.
+    const totals = HUMANOIDS.map(humanoidTotals);
+    const sorted = (kg: (t: HumanoidTotals) => number) =>
+        totals.map((t) => kg(t) * 1000).sort((a, b) => a - b);
+    const middle = (xs: number[]) => {
+        const upper = xs[Math.floor(xs.length / 2)] ?? 0;
+        return xs.length % 2 ? upper : (upper + (xs[xs.length / 2 - 1] ?? 0)) / 2;
+    };
+
+    test("Nd, Pr, Dy and Tb equal the median robot on /humanoids", () => {
+        for (const id of ["nd", "pr", "dy", "tb"] as const) {
+            const all = sorted((t) => t.reeKg[id].value);
+            const { grams } = humanoidMass(id);
+            expect(grams.value).toBeCloseTo(middle(all), 1);
+            expect(grams.range?.[0]).toBeCloseTo(all[0] ?? 0, 1);
+            expect(grams.range?.[1]).toBeCloseTo(all.at(-1) ?? 0, 1);
+        }
     });
 
-    test("joint-by-joint totals run lower, as the note says", () => {
-        const nd = HUMANOIDS.map((h) => humanoidTotals(h).reeKg.nd.value * 1000).sort(
-            (a, b) => a - b,
+    test("cobalt is its share of the same median magnet mass; samarium is none", () => {
+        const magnet = middle(sorted((t) => t.magnetMassKg.value));
+        expect(humanoidMass("co").grams.value).toBeCloseTo(
+            magnet * COBALT_FRACTION.value,
+            0,
         );
-        expect(nd[Math.floor(nd.length / 2)]).toBeLessThan(
-            humanoidMass("nd").grams.value,
+        expect(humanoidMass("sm")).toMatchObject({ tier: null, grams: { value: 0 } });
+        expect(massText("sm")).toBe("none typical");
+        expect(massRangeText("sm")).toBe("none typical");
+    });
+
+    test("the spread takes the middle robot, or the mean of the middle two", () => {
+        const kg = (t: HumanoidTotals) => t.magnetMassKg.value;
+        const by = [...HUMANOIDS].sort(
+            (a, b) => kg(humanoidTotals(a)) - kg(humanoidTotals(b)),
         );
+        const m = by.slice(0, 4).map((h) => kg(humanoidTotals(h)));
+        const [a = 0, b = 0, c = 0, d = 0] = m;
+        const shuffled = [by[2], by[0], by[1]].flatMap((h) => h ?? []);
+        expect(fleetSpread(kg, shuffled)).toEqual({ low: a, median: b, high: c });
+        const four = [by[3], ...shuffled].flatMap((h) => h ?? []);
+        expect(fleetSpread(kg, four)).toEqual({ low: a, median: (b + c) / 2, high: d });
+    });
+
+    test("the note counts the robots and the published estimate is higher", () => {
+        expect(MASS_BASIS).toContain(`median of ${HUMANOIDS.length} robots`);
+        const [low = 0, high = 0] = NDFEB_PER_HUMANOID.range ?? [];
+        expect(MASS_BASIS).toContain(`${low} to ${high} kg`);
+        const publisher = getSource(NDFEB_PER_HUMANOID.sources[0] ?? "")?.publisher;
+        expect(MASS_BASIS).toContain(publisher ?? "missing");
+        expect(low * 1000).toBeGreaterThan(middle(sorted((t) => t.magnetMassKg.value)));
+    });
+
+    test("every source /humanoids gives for the split has a match here", () => {
+        const cited = totals[0]?.reeKg.nd.sources ?? [];
+        const here = humanoidMass("nd").grams.sources.map((id) => getSource(id)?.url);
+        expect(here).toHaveLength(cited.length);
+        // FAI serves one article on two hosts, so compare the last path part.
+        const slug = (url = "") => url.replace(/\/$/, "").split("/").at(-1);
+        expect(here.map(slug)).toEqual(cited.map((id) => slug(sourceOf(id).url)));
     });
 });
 

@@ -1,5 +1,4 @@
 import { countryFlag, countryName } from "@/country-flag";
-import { HUMANOIDS } from "@/humanoids";
 import type { Company } from "@/supply-chain/companies";
 import { concentration } from "@/supply-chain/concentration";
 import { percent, percentDigits } from "@/supply-chain/format";
@@ -78,7 +77,7 @@ function share(fn: Footnotes, s: Sourced<number>): string {
 const priceMark = (tier: number) =>
     `${"\\$".repeat(tier)} (${tier}/${PRICE_TIERS.length})`;
 
-// "~750 g, 450 to 1,100 g (5/5)", or "none typical".
+// "~300 g, 130 to 660 g (5/5)", or "none typical".
 function massMark(id: MetalId): string {
     const { tier } = humanoidMass(id);
     if (!tier) return massText(id);
@@ -122,7 +121,7 @@ Grams in one humanoid${fn.ref(massSources())}. ${MASS_BASIS} Steps at ${MASS_TIE
         .map((b) => b.from)
         .join(
             ", ",
-        )} g. Per-joint estimates for ${HUMANOIDS.length} humanoids: ${absoluteUrl("/humanoids")}.
+        )} g. Per joint, by robot (undocumented hands are not counted): ${absoluteUrl("/humanoids")}.
 
 Sintered NdFeB by temperature grade. Dysprosium replaces part of the neodymium, so total rare earth stays near 32% while Dy rises with the grade; boron is about ${fn.value(gradeComposition("n").boron)} and iron the rest.
 
