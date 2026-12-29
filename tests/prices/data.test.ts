@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { ACTUATORS } from "@/catalog";
 import {
+    FIT_METHOD,
     HISTORY_RECORDS,
+    MIN_FIT_YEARS,
     PRICE_POINTS,
     type PricePoint,
     actuatorsWithHistory,
@@ -19,6 +21,7 @@ import {
     yearFraction,
 } from "@/prices";
 import { pricesLicenceErrors } from "@/prices/licence";
+import { PRICES_PAGE } from "@/server/agent/prices/page";
 import { CATALOG_PRICE_DATE, getTrendChart } from "@/trends";
 
 const point = (
@@ -197,6 +200,73 @@ describe("learning curve", () => {
         expect(
             withinFit([{ point: point("a", "2020", 1), year: 2020.5, usdPerNm: 1 }]),
         ).toBeNull();
+    });
+
+    test("a class needs two actuators with a year or more of prices each", () => {
+        const at = (id: string, year: number, usdPerNm = 10) => ({
+            point: point(id, String(Math.floor(year)), usdPerNm),
+            year,
+            usdPerNm,
+        });
+        const long = [at("a", 2024), at("a", 2025)];
+        // A month of weekly snapshots, on any number of actuators.
+        const month = ["b", "c", "d"].flatMap((id) =>
+            [0, 0.04, 0.08].map((d) => at(id, 2026.9 + d)),
+        );
+        expect(withinFit(month)).toBeNull();
+        expect(withinFit([...long, ...month])).toBeNull();
+        // Short series years apart do not add up to a long one.
+        expect(
+            withinFit([at("a", 2020), at("a", 2020.1), at("b", 2026), at("b", 2026.1)]),
+        ).toBeNull();
+        expect(withinFit([...long, at("b", 2025), at("b", 2025.99)])).toBeNull();
+        // Two long series give a line, and the short ones then join the fit.
+        const fit = withinFit([...long, at("b", 2025), at("b", 2026), ...month]);
+        expect(fit?.actuators).toBe(4);
+        expect(fit?.n).toBe(13);
+    });
+
+    test("every fitted class on the page meets the year rule", () => {
+        const trends = classTrends();
+        for (const t of trends) {
+            const years = new Map<string, number[]>();
+            for (const p of t.points)
+                years.set(p.point.actuatorId, [
+                    ...(years.get(p.point.actuatorId) ?? []),
+                    p.year,
+                ]);
+            const long = [...years.values()].filter(
+                (y) => Math.max(...y) - Math.min(...y) >= MIN_FIT_YEARS - 1e-9,
+            ).length;
+            expect({ id: t.category, fit: t.fit !== null }).toEqual({
+                id: t.category,
+                fit: long >= 2,
+            });
+        }
+        // History only grows, so these four keep their line.
+        expect(trends.filter((t) => t.fit).map((t) => t.category)).toEqual(
+            expect.arrayContaining([
+                "qdd_proprioceptive",
+                "integrated_joint",
+                "smart_servo",
+                "frameless_driver",
+            ]),
+        );
+    });
+
+    test("the markdown twin prints the same fits and states the rule", () => {
+        const md = PRICES_PAGE.body();
+        expect(md).toContain(`Fit: ${FIT_METHOD}`);
+        expect(FIT_METHOD).toContain("a year or more of prices");
+        for (const t of classTrends()) {
+            const row = md.split("\n").find((l) => l.startsWith(`| ${t.label} |`));
+            const c = t.fit?.annualChange;
+            const change =
+                c === undefined
+                    ? "not enough data"
+                    : `${c >= 0 ? "+" : ""}${(c * 100).toFixed(1)}%/yr`;
+            expect(row).toContain(`| ${change} |`);
+        }
     });
 
     test("classes on the page have points and a fit where the data allows", () => {
