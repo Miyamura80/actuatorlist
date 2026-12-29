@@ -1523,6 +1523,12 @@ a:hover {
 }
 .robot-view { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 28px 0 0; }
 .robot-view .drawer-mode { margin: 0; }
+.robot-view button { position: relative; }
+.robot-view svg { display: block; }
+/* The switch's word: always there for screen readers, seen on hover or focus. */
+.robot-view-tip { position: absolute; bottom: calc(100% + 6px); left: 50%; padding: 4px 8px; border: 1px solid var(--line-strong); background: var(--black); color: var(--text); font-size: 12px; white-space: nowrap; transform: translateX(-50%); opacity: 0; pointer-events: none; }
+.robot-view button:focus-visible .robot-view-tip { opacity: 1; }
+@media (hover: hover) { .robot-view button:hover .robot-view-tip { opacity: 1; } }
 .robot-chart-empty {
     margin: 0;
     padding: 18px 0;

@@ -1,8 +1,9 @@
 // The table view of /robots: ?view=table, sorting, and rows that open.
 import "./happydom";
 import { afterEach, describe, expect, test } from "bun:test";
-import { cleanup, fireEvent, render, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { RobotShowcase } from "../src/components/RobotShowcase";
+import { navigate } from "../src/lib/router";
 import { ROBOTS } from "../src/lib/robots";
 
 afterEach(() => {
@@ -76,6 +77,27 @@ describe("robots table", () => {
         fireEvent.click(getByRole("button", { name: "Numbers" }));
         expect(container.querySelector(".tier")).toBeNull();
         expect(container.querySelector("#robot-i2rt-yam")?.textContent).toContain("$2,999");
+    });
+
+    test("a robot link in the side panel closes it", () => {
+        const { container, getByRole, queryByRole } = open("/robots?view=table&kind=robot_arm");
+        fireEvent.click(container.querySelector("#robot-i2rt-yam button") as Element);
+        fireEvent.click(container.querySelector('.rt-more .motor-name[data-catalog="true"]') as Element);
+        expect(getByRole("dialog")).toBeTruthy();
+        act(() => navigate("/robots#i2rt-yam-pro"));
+        expect(queryByRole("dialog")).toBeNull();
+    });
+
+    test("switching view keeps the linked robot", () => {
+        const { getByRole } = open("/robots#i2rt-yam");
+        fireEvent.click(getByRole("button", { name: "Table" }));
+        expect(window.location.search + window.location.hash).toBe("?view=table#i2rt-yam");
+    });
+
+    test("payload ratios say what the payload covers", () => {
+        const { container } = open("/robots?view=table&kind=humanoid");
+        const col = heads(container).findIndex((h) => h.startsWith("Payload ÷"));
+        expect(container.querySelector("#robot-1x-neo")?.children[col]?.textContent).toBe("0.83whole body");
     });
 
     test("a link to a robot lights its row", () => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import type { RobotKind } from "../types";
 import { ROBOTS, ROBOT_CREDIT } from "../lib/robots";
 import { ACTUATORS } from "../lib/data";
@@ -70,19 +70,31 @@ function KindFilter({ kind }: { kind: RobotKind | null }) {
     );
 }
 
+const CARDS_ICON = <path d="M2 2h5v5H2zM9 2h5v5H9zM2 9h5v5H2zM9 9h5v5H9z" />;
+const TABLE_ICON = <path d="M2 2.500h12v11H2zM2 6.200h12M2 9.800h12M6 6.200v7.300" />;
+
 interface SwitchProps {
     label: string;
     // The two choices; the second is the one that is on when `on` is true.
     options: [string, string];
+    // Drawn in place of the words, which then show on hover and focus.
+    icons?: [ReactNode, ReactNode];
     on: boolean;
     onChange: (on: boolean) => void;
 }
 
-function Switch({ label, options, on, onChange }: SwitchProps) {
+function Switch({ label, options, icons, on, onChange }: SwitchProps) {
     return (
         <div className="drawer-mode" role="group" aria-label={label}>
             {options.map((o, i) => (
-                <button type="button" key={o} aria-pressed={on === (i === 1)} onClick={() => onChange(i === 1)}>{o}</button>
+                <button type="button" key={o} aria-pressed={on === (i === 1)} onClick={() => onChange(i === 1)}>
+                    {icons ? (
+                        <>
+                            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">{icons[i]}</svg>
+                            <span className="robot-view-tip">{o}</span>
+                        </>
+                    ) : o}
+                </button>
             ))}
         </div>
     );
@@ -106,6 +118,8 @@ export function RobotShowcase() {
     // pushes /robots#<id>), scroll the targeted card into view and flash it.
     // biome-ignore lint/correctness/useExhaustiveDependencies: locKey is the trigger; the effect reads live location, not a stale closure.
     useEffect(() => {
+        // A link in the side panel leads to a robot behind it.
+        setOpened(null);
         const id = hashRobotId();
         if (!id) {
             setActive(null);
@@ -137,8 +151,9 @@ export function RobotShowcase() {
                 <Switch
                     label="Show robots as"
                     options={["Cards", "Table"]}
+                    icons={[CARDS_ICON, TABLE_ICON]}
                     on={table}
-                    onChange={(v) => navigate(queryHref("view", v ? "table" : null), { keepScroll: true })}
+                    onChange={(v) => navigate(queryHref("view", v ? "table" : null) + window.location.hash, { keepScroll: true })}
                 />
                 <Switch label="Show specs as" options={["Icons", "Numbers"]} on={raw} onChange={setRaw} />
             </div>

@@ -53,7 +53,7 @@ const COLUMNS: Column[] = [
     },
     {
         key: "lift", label: "Payload ÷ weight", first: "desc", value: liftRatio,
-        cell: (r) => liftRatio(r)?.toFixed(2),
+        cell: (r) => withNote(liftRatio(r)?.toFixed(2) ?? null, payloadNote(r)),
     },
     { key: "runtime", label: "Runtime", first: "desc", value: runtimeHours, cell: (r) => (runtimeLabel(r) === "–" ? null : runtimeLabel(r)) },
     figure("dof", "DOF", undefined, (r) => r.dof),

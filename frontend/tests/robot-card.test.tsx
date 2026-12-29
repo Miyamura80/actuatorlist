@@ -47,7 +47,14 @@ describe("robot card", () => {
         const { card: c, getByRole, queryByRole } = card("i2rt-yam");
         const link = c.querySelector('.motor-name[data-catalog="true"]') as HTMLAnchorElement;
         expect(link.getAttribute("href")).toStartWith("/actuators/");
-        expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
+        // A browser opens this in a new tab; happy-dom would leave the page.
+        let followed = false;
+        window.addEventListener("click", (e) => {
+            followed = !e.defaultPrevented;
+            e.preventDefault();
+        }, { once: true });
+        fireEvent.click(link, { ctrlKey: true });
+        expect(followed).toBe(true);
         expect(queryByRole("dialog")).toBeNull();
         expect(fireEvent.click(link)).toBe(false);
         expect(getByRole("dialog")).toBeTruthy();
