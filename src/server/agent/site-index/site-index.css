@@ -39,6 +39,9 @@
 .site-index h1 {
     margin: 0 0 1.25rem;
 }
+.site-index .si-missing {
+    margin: -0.75rem 0 0.75rem;
+}
 .site-index .si-bar {
     display: flex;
     align-items: center;

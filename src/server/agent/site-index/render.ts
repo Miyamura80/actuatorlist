@@ -52,7 +52,27 @@ function groupHtml(g: IndexGroup): string {
         : `<section data-group><header><h2>${esc(g.label)}</h2>${count(g.entries.length)}</header>${rows(g.entries)}</section>`;
 }
 
-export function siteIndexHtml(pages: readonly SiteEntry[]): string {
+// `intro` is what stands above the list: the page heading, with a breadcrumb
+// on /index and the missing address on a 404.
+function indexHtml(intro: string, pages: readonly SiteEntry[]): string {
     const groups = siteIndexGroups(pages);
-    return `<div class="site-index"><nav class="si-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Index</li></ol></nav><h1>Site index</h1><div class="si-bar"><input type="search" placeholder="Filter pages" aria-label="Filter pages" autocomplete="off" spellcheck="false" hidden><span class="si-total" role="status">${total(groups)} pages</span></div><p class="si-empty" hidden></p><div class="si-actions" hidden><button type="button">Expand all</button></div>${groups.map(groupHtml).join("")}</div><script>${SITE_INDEX_SCRIPT}</script>`;
+    return `<div class="site-index">${intro}<div class="si-bar"><input type="search" placeholder="Filter pages" aria-label="Filter pages" autocomplete="off" spellcheck="false" hidden><span class="si-total" role="status">${total(groups)} pages</span></div><p class="si-empty" hidden></p><div class="si-actions" hidden><button type="button">Expand all</button></div>${groups.map(groupHtml).join("")}</div><script>${SITE_INDEX_SCRIPT}</script>`;
+}
+
+export function siteIndexHtml(pages: readonly SiteEntry[]): string {
+    return indexHtml(
+        '<nav class="si-crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Index</li></ol></nav><h1>Site index</h1>',
+        pages,
+    );
+}
+
+export function missingPageHtml(
+    title: string,
+    pathname: string,
+    pages: readonly SiteEntry[],
+): string {
+    return indexHtml(
+        `<h1>${esc(title)}</h1><p class="si-missing">Nothing lives at <code>${esc(pathname)}</code>.</p>`,
+        pages,
+    );
 }

@@ -3,14 +3,15 @@ import { headerMenus } from "@/public-navigation";
 import { allPages } from "@/server/agent/pages";
 import { SITE_DOCUMENTS } from "@/server/agent/site-index/documents";
 import { siteIndexGroups } from "@/server/agent/site-index/groups";
+import { SITE_INDEX_SCRIPT } from "@/server/agent/site-index/script";
 import { SITE_URL } from "@/server/site";
 import { expectFrontmatter, get, getMarkdown, siteLinks } from "./agent-helpers";
 
 const PATH = "/index";
 const TWIN = "/site-index.md";
 
-async function listing(): Promise<string> {
-    const html = await (await get(PATH)).text();
+async function listing(path = PATH): Promise<string> {
+    const html = await (await get(path)).text();
     const m = /<div class="site-index">([\s\S]*?)<script>/.exec(html);
     if (!m?.[1]) throw new Error("no site index markup");
     return m[1];
@@ -132,19 +133,59 @@ describe("/index and /index.md are different pages", () => {
     });
 });
 
-describe("ways in", () => {
-    test("every 404 variant points at /index", async () => {
-        const html = await (await get("/definitely-not-a-page")).text();
-        const main = /<main[\s\S]*<\/main>/.exec(html)?.[0];
-        expect(main).toContain(`<a href="${SITE_URL}/index">Browse all pages</a>`);
-        const md = await (await getMarkdown("/definitely-not-a-page")).text();
-        expect(md).toContain(`[Browse all pages](${SITE_URL}/index)`);
-        const json = (await (await get("/.well-known/not-here")).json()) as {
-            detail: string;
-        };
-        expect(json.detail).toContain(`${SITE_URL}/index for every page`);
+describe("404s", () => {
+    test("the HTML 404 is the full index under a short heading", async () => {
+        const res = await get("/no/such%3Cb%3E&page");
+        expect(res.status).toBe(404);
+        expect(res.headers.get("link")).not.toContain('rel="alternate"');
+        const html = await res.text();
+        expect(html).toContain('<meta name="robots" content="noindex, follow">');
+        expect(html).not.toContain('rel="canonical"');
+        expect(html.match(/<h1/g)).toHaveLength(1);
+        expect(html).toContain(
+            '<h1>Page not found</h1><p class="si-missing">Nothing lives at <code>/no/such%3Cb%3E&amp;page</code>.</p>',
+        );
+        expect(html).not.toContain('aria-label="Breadcrumb"');
+        expect(html).not.toContain("Browse all pages");
+        // Same list, controls and script as /index.
+        const fromBar = (part: string) =>
+            part.slice(part.indexOf('<div class="si-bar">'));
+        expect(fromBar(await listing("/nope"))).toBe(fromBar(await listing()));
+        expect(html).toContain(SITE_INDEX_SCRIPT);
     });
 
+    test("agents get a short markdown 404, also for an unknown .md or .txt", async () => {
+        for (const res of [
+            await getMarkdown("/nope"),
+            await get("/nope.md"),
+            await get("/nope.txt"),
+        ]) {
+            expect(res.status).toBe(404);
+            const md = await res.text();
+            expect(md.length).toBeLessThan(1000);
+            expect(siteLinks(md)).toEqual([TWIN, "/llms.txt", "/docs/api.md"]);
+        }
+    });
+
+    test("missing assets and API paths never get the page", async () => {
+        for (const path of [
+            "/nope.png",
+            "/assets/nope.js",
+            "/actuator-images/nope.webp",
+            "/api/nope",
+            "/.well-known/nope",
+        ]) {
+            const res = await get(path, { accept: "text/html" });
+            expect(res.status).toBe(404);
+            expect(res.headers.get("content-type")).not.toContain("text/html");
+            expect((await res.text()).length).toBeLessThan(1000);
+        }
+        const json = await (await get("/.well-known/nope")).text();
+        expect(json).toContain(`${SITE_URL}/index for every page`);
+    });
+});
+
+describe("ways in", () => {
     test("the footer fold and llms.txt link to it", async () => {
         const about = await (await get("/about")).text();
         const fold = /<details class="site-footer-more">[\s\S]*?<\/details>/.exec(
