@@ -1,5 +1,5 @@
 import { countryFlag, countryName } from "@/country-flag";
-import { percent } from "@/supply-chain/format";
+import { finePercent, percent } from "@/supply-chain/format";
 import { METALS_AS_OF, METALS_PATH, companyPageHref } from "@/supply-chain/metals";
 import {
     leaderAmountText,
@@ -49,11 +49,13 @@ export function regionDescription(r: MetalRegion): string {
 const country = (code: string) => `${countryFlag(code)} ${countryName(code)}`;
 
 function shareCell(fn: Footnotes, s: RegionShare): string {
-    if (s.kind === "gap") return "no country split";
+    if (s.kind === "gap") return `no country split${fn.ref(s.sources)}`;
     if (s.kind === "unnamed")
         return `not named; unnamed countries hold ${percent(s.other)}${fn.ref(s.sources)}`;
+    if (s.kind === "unknown")
+        return `unknown; output possible but not estimated${fn.ref(s.sources)}, ${s.asOf}`;
     if (s.kind === "unlisted") return `none listed${fn.ref(s.sources)}, ${s.asOf}`;
-    return `${s.estimated ? "~" : ""}${percent(s.share)}${fn.ref(s.sources)}, ${s.asOf}`;
+    return `${s.estimated ? "~" : ""}${finePercent(s.share)}${fn.ref(s.sources)}, ${s.asOf}`;
 }
 
 function shares(fn: Footnotes, r: MetalRegion): string {

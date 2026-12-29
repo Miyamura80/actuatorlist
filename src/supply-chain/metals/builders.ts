@@ -17,7 +17,7 @@ import type { MetalStage } from "./stage-shares";
 // own record shows a samarium product, made or planned, do.
 
 const RARE_EARTHS: ReadonlySet<MetalId> = new Set(["nd", "pr", "dy", "tb", "sm"]);
-const SAMARIUM: Partial<Record<MetalStage, ReadonlySet<string>>> = {
+const SAMARIUM: Record<Exclude<MetalStage, "mining">, ReadonlySet<string>> = {
     separation: new Set(["energy-fuels", "lynas", "mp-materials", "solvay", "ucore"]),
     "metal-alloy": new Set([
         "electron-energy",
@@ -37,7 +37,7 @@ const RARE_EARTH_FREE: ReadonlySet<string> = new Set(ALT_COMPANIES.map((c) => c.
 
 export function buildersOutsideChina(metal: MetalId, stage: MetalStage): Company[] {
     if (!RARE_EARTHS.has(metal)) return [];
-    const only = metal === "sm" ? SAMARIUM[stage] : undefined;
+    const only = metal === "sm" && stage !== "mining" ? SAMARIUM[stage] : undefined;
     return COMPANIES.filter(
         (c) =>
             (!only || only.has(c.id)) &&
