@@ -73,6 +73,11 @@ The UI chrome stays cyan and grey. Color on a chart carries meaning:
   grey "Other". The palette lives in `frontend/src/lib/brands.ts`.
 - Bars, scatter points, and the row dot in the table all encode the provider.
 - Pareto-frontier points keep their provider color and gain a white ring.
+- `/actuators` is the exception: its marks encode the actuator type (the category
+  hues), and the parts nothing else beats are photos joined by a cyan line.
+- Table figures show as four-step icon levels first (`$` to `$$$$`), with the
+  number on hover, tap or keyboard focus. Figures people match exactly, such as
+  gear ratio and voltage, stay as numbers.
 - Green marks verified data; amber/red marks unverified.
 
 Keep one scale per chart, label the values a chart actually reaches, and take

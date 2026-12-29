@@ -83,7 +83,6 @@ const page: Handler = async (req) => {
             ? await renderSpaPage(
                   selected,
                   found.path === "/compare" ? compareVisual(url.search) : undefined,
-                  url.search,
                   (found.noindex ?? false) ||
                       (found.path === "/compare" && url.searchParams.has("compare")),
               )

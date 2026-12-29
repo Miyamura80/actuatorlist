@@ -16,7 +16,7 @@ test("drawer primary links are instrumented but citations are not", () => {
     expect(document.querySelector(".drawer-sources [data-measure-event]")).toBeNull();
 });
 test("comparison opens and removals dispatch only user actions, not StrictMode renders or selection toggles", () => {
-    window.history.replaceState(null, "", "/actuators?view=list");
+    window.history.replaceState(null, "", "/actuators");
     const events: unknown[] = [];
     const listener = (e: Event) => events.push((e as CustomEvent).detail);
     window.addEventListener("actuatorlist:compare", listener);

@@ -38,7 +38,7 @@ export const HEADER_ICON_PATHS: Readonly<Record<string, string | undefined>> = {
 // Header search: opens the command palette where the app is mounted, and
 // falls back to the catalog list on server-only pages.
 export const SEARCH_LINK = {
-    href: "/actuators?view=list",
+    href: "/actuators",
     label: "Search actuators and robots",
     title: "Search (⌘K)",
 } as const;

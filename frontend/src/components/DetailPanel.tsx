@@ -101,15 +101,20 @@ export function DetailPanel({ actuator, onClose }: Props) {
         closeLatest.current = onClose;
     });
     const id = actuator?.id;
-    // Focus the close button on open; Escape closes from anywhere on the page.
+    // Focus the close button on open and give focus back on close; Escape closes
+    // from anywhere on the page.
     useEffect(() => {
         if (!id) return;
+        const opener = document.activeElement;
         closeRef.current?.focus({ preventScroll: true });
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") closeLatest.current();
         };
         document.addEventListener("keydown", onKey);
-        return () => document.removeEventListener("keydown", onKey);
+        return () => {
+            document.removeEventListener("keydown", onKey);
+            if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+        };
     }, [id]);
     if (!actuator) return null;
     const a = actuator;
@@ -161,6 +166,7 @@ export function DetailPanel({ actuator, onClose }: Props) {
                             Product page
                         </a>
                     )}
+                    <a href={`/actuators/${encodeURIComponent(a.id)}`}>All specs</a>
                     {a.datasheet_url && (
                         <a href={a.datasheet_url} data-measure-event="datasheet_click" data-product-id={a.id} data-measure-surface="drawer" target="_blank" rel="noopener noreferrer">
                             Datasheet

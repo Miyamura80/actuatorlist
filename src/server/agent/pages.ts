@@ -132,7 +132,7 @@ const STATIC_PAGES: Page[] = [
         "/actuators",
         "spa",
         "All robot actuators",
-        `Every actuator in the catalog (${ACTUATORS.length}) as a photo gallery or one sortable table: peak torque, weight, torque density and price.`,
+        `Every actuator in the catalog (${ACTUATORS.length}) on one chart and in one sortable table: peak torque, weight, torque density and price.`,
         actuatorsBody,
     ),
     sub(

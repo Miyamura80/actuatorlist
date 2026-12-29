@@ -3,10 +3,10 @@ import { get } from "./agent-helpers";
 
 test("moved pages and posters redirect, keeping their query", async () => {
     const cases: [string, string][] = [
-        ["/all", "/actuators?view=list"],
+        ["/all", "/actuators"],
         [
             "/all?use=quadruped_leg&sel=cubemars-ak80-9",
-            "/actuators?use=quadruped_leg&sel=cubemars-ak80-9&view=list",
+            "/actuators?use=quadruped_leg&sel=cubemars-ak80-9",
         ],
         ["/all.md", "/actuators.md"],
         ["/posters/qdd-joint.png", "/posters/qdd-joint.webp"],
@@ -31,7 +31,7 @@ test("the merged page owns the full table and the site search action", async () 
     expect(md).toContain("# Robot actuators");
     expect(md).toContain("## All actuators");
     const html = await (await get("/")).text();
-    expect(html).toContain("/actuators?view=list&q={search_term_string}");
+    expect(html).toContain("/actuators?q={search_term_string}");
     expect(html).not.toContain('href="/all"');
 });
 

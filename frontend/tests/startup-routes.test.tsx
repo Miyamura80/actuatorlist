@@ -6,7 +6,7 @@ import { mountApp } from "../src/startup";
 
 for (const [path, selector] of [
     ["/", ".hero"],
-    ["/actuators?view=list", "#table"],
+    ["/actuators?raw=1", "#table"],
     ["/compare?compare=cubemars-ak80-9,xiaomi-cybergear", ".compare-page .compare-specs"],
     ["/actuators/cubemars-ak80-9", ".xp-stage"],
     ["/actuators", ".gallery-page"],

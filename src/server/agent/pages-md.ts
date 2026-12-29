@@ -101,7 +101,7 @@ export function homeBody(): string {
         `actuatorlist is an independent, open catalog of the actuators that move robots: quasi-direct-drive motors, integrated joints, smart servos, harmonic and cycloidal reducers, and frameless motor kits. It holds ${catalogStats()}. Robot builders use it to shortlist actuators for quadruped legs, humanoid joints and robot arms by the numbers that decide a build: peak torque, weight, torque density and price.`,
         `## Browse the catalog\n\n${bullets([
             `${mdLink("Leaderboard", absoluteUrl("/"))}: torque density rankings, a torque versus cost scatter, and a compliance versus precision chart (reduction ratio against price, marked by backdrivability).`,
-            `${mdLink("Actuators", absoluteUrl("/actuators"))}: every entry as a photo gallery or one sortable table.`,
+            `${mdLink("Actuators", absoluteUrl("/actuators"))}: the parts nothing else beats, and the specs of every entry in one sortable table.`,
             `${mdLink("Robots", absoluteUrl("/robots"))}: which motors sit in each joint of real robots.`,
             `${mdLink("For AI agents", absoluteUrl(PATHS.agentsPage))}: REST API, MCP server and markdown views.`,
         ])}`,
@@ -127,7 +127,7 @@ export function actuatorsBody(): string {
     const list = [...ACTUATORS].sort((a, b) => a.name.localeCompare(b.name));
     return [
         "# Robot actuators",
-        `Every actuator in the actuatorlist catalog (${ACTUATORS.length} entries). On the site the same list switches between a photo gallery grouped by type or application and a sortable spec table.`,
+        `Every actuator in the actuatorlist catalog (${ACTUATORS.length} entries). On the site the same list is a chart of peak torque against price, weight or speed, and a sortable spec table.`,
         `## Categories\n\n${categorySection()}`,
         "## All actuators\n\nAlphabetical. Unknown values read n/a; price reads quote only when no public USD price exists. Follow a name for the full spec sheet.",
         actuatorTable(list),

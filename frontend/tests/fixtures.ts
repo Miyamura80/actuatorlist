@@ -4,41 +4,27 @@
 // the code under test actually reads are given meaningful values; everything
 // else is filled with a harmless default so the factory returns a valid
 // Actuator without every call spelling out 40 fields.
-import type { Actuator, CategorySlug } from "../src/types";
+import type { Actuator } from "../src/types";
 
-// Fields a caller commonly overrides for a given test scenario.
-export interface ActuatorOverrides {
-    id?: string;
-    name?: string;
-    brand?: string;
-    category?: CategorySlug;
-    use_cases?: string[];
-    notes?: string | null;
-    peak_torque_nm?: number | null;
-    torque_density_nm_per_kg?: number | null;
-    price_usd?: number | null;
-    weight_g?: number | null;
-}
-
-export function makeActuator(overrides: ActuatorOverrides = {}): Actuator {
+export function makeActuator(overrides: Partial<Actuator> = {}): Actuator {
     return {
-        id: overrides.id ?? "id",
-        name: overrides.name ?? "Actuator",
-        brand: overrides.brand ?? "Brand",
-        category: overrides.category ?? "qdd_proprioceptive",
-        use_cases: overrides.use_cases ?? [],
+        id: "id",
+        name: "Actuator",
+        brand: "Brand",
+        category: "qdd_proprioceptive",
+        use_cases: [],
         image_url: null,
         product_url: null,
         datasheet_url: null,
-        price_usd: overrides.price_usd ?? null,
+        price_usd: null,
         availability: null,
 
-        peak_torque_nm: overrides.peak_torque_nm ?? null,
+        peak_torque_nm: null,
         rated_torque_nm: null,
         max_speed_rpm: null,
         gear_ratio: null,
-        weight_g: overrides.weight_g ?? null,
-        torque_density_nm_per_kg: overrides.torque_density_nm_per_kg ?? null,
+        weight_g: null,
+        torque_density_nm_per_kg: null,
         backdrivable: null,
         backlash_arcmin: null,
         repeatability_arcmin: null,
@@ -54,15 +40,16 @@ export function makeActuator(overrides: ActuatorOverrides = {}): Actuator {
         integrated_driver: null,
         ip_rating: null,
 
-        notes: overrides.notes ?? null,
+        notes: null,
         sources: [],
 
         price_per_nm: null,
         data_source: "test",
         verified: false,
-        country: overrides.country ?? null,
+        country: null,
         country_flag: null,
         source_url: null,
         source_domain: null,
+        ...overrides,
     };
 }

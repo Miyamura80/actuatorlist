@@ -6,7 +6,7 @@ import { ACTUATORS } from "../src/lib/data";
 import { selectedIds } from "../src/lib/compare-selection";
 import { readFileSync } from "node:fs";
 afterEach(cleanup);
-test("gallery picks are separate accessible controls with a compact shareable tray", async () => {
+test("table picks are separate accessible controls with a compact shareable tray", async () => {
     (window as unknown as { happyDOM: { setURL: (url: string) => void } }).happyDOM.setURL("http://localhost/actuators");
     window.localStorage.clear();
     const view = render(<ActuatorsPage />);
@@ -14,7 +14,7 @@ test("gallery picks are separate accessible controls with a compact shareable tr
     const boxes = view.getAllByRole("checkbox", { name: /^Compare / });
     expect(boxes).toHaveLength(ACTUATORS.length);
     expect(boxes.every(box => !box.closest("a"))).toBe(true);
-    expect(view.container.querySelectorAll("a.bento-card")).toHaveLength(ACTUATORS.length);
+    expect(view.container.querySelectorAll("tr[data-id] .ac-part a")).toHaveLength(ACTUATORS.length);
     fireEvent.click(boxes[0]);
     // One pick: no Compare action yet; the primary link appears at two.
     expect(view.queryByRole("link", { name: "Compare selected actuators" })).toBeNull();
@@ -35,7 +35,7 @@ test("validated selection rejects duplicates, unknowns, repeated keys and oversi
     expect(selectedIds(`?compare=${ids.slice(0, 4).join(",")}`)).toEqual(ids.slice(0, 4).sort());
     for (const query of ["?compare=nope", `?compare=${ids[0]},${ids[0]}`, `?compare=${ids[0]}&compare=${ids[1]}`, `?compare=${ids.join(",")}`, "?compare="]) expect(selectedIds(query)).toEqual([]);
 });
-test("gallery restores silently, caps at four, preserves other query state and follows popstate", async () => {
+test("the page restores silently, caps at four, preserves other query state and follows popstate", async () => {
     const ids = ACTUATORS.slice(0, 4).map(a => a.id);
     window.localStorage.clear();
     window.history.replaceState(null, "", `/actuators?sel=${ids[0]}&extra=robot&compare=${ids.join(",")}#keep`);
@@ -60,10 +60,8 @@ test("gallery restores silently, caps at four, preserves other query state and f
         expect(events[1]).toEqual({ action: "update", productIds: [] });
     } finally { window.removeEventListener("actuatorlist:compare", listener); }
 });
-test("pick wrapper owns the grid spans and tray is sticky", () => {
+test("the tray is sticky and comparison tables scroll sideways", () => {
     const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
-    expect(css).toContain('.bento-pick[data-size="lg"]');
-    expect(css).toContain('.bento-pick[data-size="wide"]');
     expect(css).toContain('.pick-tray');
     expect(css).toContain('position: sticky');
     expect(css.includes('.compare-products { display: grid;')).toBe(true);

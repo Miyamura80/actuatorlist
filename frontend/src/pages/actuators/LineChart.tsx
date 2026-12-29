@@ -1,0 +1,135 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ActuatorThumb } from "../../components/ActuatorThumb";
+import { COLUMN_MAP, withUnit } from "../../lib/columns";
+import { ACTUATORS } from "../../lib/data";
+import { type Actuator, CATEGORY_MAP } from "../../types";
+import type { Axis } from "./axes";
+import { type ChartLayout, layoutChart } from "./chart-layout";
+import { PartLink } from "./PartLink";
+
+interface Props {
+    axis: Axis;
+    // The parts left after filtering, and the ones among them nothing beats.
+    shown: Actuator[];
+    line: Actuator[];
+    // A search fades the rest instead of moving the line.
+    faded: (a: Actuator) => boolean;
+    // The part pointed at here or in the table.
+    hot: string | null;
+    onHot: (id: string | null) => void;
+    onOpen: (a: Actuator) => void;
+}
+
+const hue = (a: Actuator) => ({ "--hue": CATEGORY_MAP[a.category].hue }) as React.CSSProperties;
+const TORQUE = COLUMN_MAP.peak_torque_nm;
+
+// Peak torque against weight, price or speed. The parts nothing else beats are
+// photos joined by a line; every other part is a dot.
+export function LineChart({ axis, shown, line, faded, hot, onHot, onOpen }: Props) {
+    const box = useRef<HTMLElement>(null);
+    // Drawn once the width is known; the prerendered page holds its place.
+    const [width, setWidth] = useState(0);
+    useEffect(() => {
+        const el = box.current;
+        if (!el) return;
+        const measure = () => setWidth(el.clientWidth);
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+    const chart = useMemo(
+        () => (width > 0 ? layoutChart(ACTUATORS, shown, line, axis, width) : null),
+        [shown, line, axis, width],
+    );
+    const [tip, setTip] = useState<Actuator | null>(null);
+    const point = (a: Actuator | null) => {
+        setTip(a);
+        onHot(a?.id ?? null);
+    };
+    const mark = (a: Actuator) => ({
+        actuator: a,
+        onOpen,
+        "aria-label": `${a.name}, ${withUnit(TORQUE, a)}, ${withUnit(axis.column, a)}`,
+        "data-hot": hot === a.id || undefined,
+        "data-faded": faded(a) || undefined,
+        onMouseEnter: () => point(a),
+        onMouseLeave: () => point(null),
+        onFocus: () => point(a),
+        onBlur: () => point(null),
+    });
+
+    return (
+        <section className="ac-plot" ref={box} aria-label={`Peak torque against ${axis.column.label.toLowerCase()}`}>
+            {chart && (
+                <>
+                    <Canvas chart={chart} axis={axis} tip={tip} />
+                    {chart.dots.map((a) => {
+                        const { x, y } = chart.place(a);
+                        // The table reaches every part by keyboard; dots would add a tab stop each.
+                        return <PartLink key={a.id} {...mark(a)} className="ac-dot" tabIndex={-1} style={{ ...hue(a), left: x, top: y, width: chart.dot, height: chart.dot }} />;
+                    })}
+                    {chart.heroes.map(({ a, at }) => (
+                        <i key={a.id} className="ac-pin" style={{ left: at.x, top: at.y }} />
+                    ))}
+                    {chart.heroes.map(({ a, x, y }) => (
+                        <PartLink key={a.id} {...mark(a)} className="ac-hero" style={{ ...hue(a), left: x, top: y, width: chart.photo }}>
+                            <span className="ac-tile"><ActuatorThumb actuator={a} /></span>
+                            {!chart.small && <span className="ac-hero-name">{a.name}</span>}
+                        </PartLink>
+                    ))}
+                    {tip && <Tip chart={chart} axis={axis} a={tip} />}
+                </>
+            )}
+        </section>
+    );
+}
+
+function Canvas({ chart, axis, tip }: { chart: ChartLayout; axis: Axis; tip: Actuator | null }) {
+    const { width, height, margin, small } = chart;
+    const rival = tip && chart.rival(tip);
+    const from = tip && chart.place(tip);
+    const to = rival && chart.place(rival);
+    return (
+        <svg height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+            {chart.ticks.x.map(({ v, at }) => (
+                <g key={v}>
+                    <path className="ac-grid" d={`M${at} ${margin.t}V${height - margin.b}`} />
+                    {/* A phone has room for every other label. */}
+                    {!(small && String(v).startsWith("3")) && (
+                        <text x={at} y={height - margin.b + 18} textAnchor="middle">{axis.tick(v)}</text>
+                    )}
+                </g>
+            ))}
+            {chart.ticks.y.map(({ v, at }) => (
+                <g key={v}>
+                    <path className="ac-grid" d={`M${margin.l} ${at}H${width - margin.r}`} />
+                    <text x={margin.l - 9} y={at + 4} textAnchor="end">{v.toLocaleString("en-US")}</text>
+                </g>
+            ))}
+            <text className="ac-axis" x={width - margin.r} y={height - 7} textAnchor="end">
+                {axis.column.label}{axis.key === "speed" ? ", rpm" : ""} →
+            </text>
+            <text className="ac-axis" x={10} y={16}>↑ Peak torque, N·m</text>
+            <path className="ac-area" d={chart.area} />
+            <path className="ac-line" d={chart.line} />
+            {chart.heroes.map(({ a, x, y, at }) => (
+                <path key={a.id} className="ac-lead" d={`M${x} ${y}L${at.x} ${at.y}`} />
+            ))}
+            {from && to && <path className="ac-why" d={`M${from.x} ${from.y}L${to.x} ${to.y}`} />}
+        </svg>
+    );
+}
+
+function Tip({ chart, axis, a }: { chart: ChartLayout; axis: Axis; a: Actuator }) {
+    const { x, y } = chart.place(a);
+    const rival = chart.rival(a);
+    const across = x > chart.width - 260 ? { right: chart.width - x + 16 } : { left: x + 16 };
+    return (
+        <div className="ac-tip" style={{ ...across, top: Math.min(chart.height - 90, y + 12) }}>
+            <b>{a.name}</b>
+            <span>{withUnit(TORQUE, a)} · {withUnit(axis.column, a)}</span>
+            {rival && <small>Beaten by {rival.name}</small>}
+        </div>
+    );
+}
