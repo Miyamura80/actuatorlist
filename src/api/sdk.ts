@@ -40,7 +40,7 @@ export function sdkBrand({ params, url }: ApiContext) {
         throw new ApiError("not_found", {
             detail:
                 noSdkScoreReason(key) === "unscored"
-                    ? `No SDK score for "${key}": a reducer or bare motor has no software of its own.`
+                    ? `No SDK score for "${key}": a reducer or bare motor with no software of its own, or a brand not reviewed yet.`
                     : `No SDK brand or catalog actuator "${key}".`,
             hint: "List scored brands with GET /api/v1/sdk.",
         });

@@ -261,6 +261,22 @@ export const SOURCES = {
         url: "https://roboticsandautomationnews.com/2026/07/17/1x-unveils-25-degree-of-freedom-humanoid-robot-hands-for-neo/103405/",
         reuse: "facts",
     },
+    // EngineAI
+    "pm01-urdf": {
+        title: "EngineAI PM01 Edu URDF (joint effort limits)",
+        url: `${GH}/engineai-robotics/engineai_robotics_description/blob/master/pm01_edu/urdf/serial_pm01_edu.urdf`,
+        reuse: "facts",
+    },
+    "pm01-joints": {
+        title: "EngineAI PM01 development guide: joint motors",
+        url: "https://en.engineai.com.cn/open/docs/pm01/01/joint-system?entry=docs",
+        reuse: "facts",
+    },
+    "pm01-site": {
+        title: "EngineAI PM01",
+        url: "https://en.engineai.com.cn/product-pm01.html",
+        reuse: "facts",
+    },
     // Unitree
     "g1-urdf": {
         title: "Unitree G1 23-DOF URDF (joint effort limits)",

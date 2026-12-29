@@ -173,10 +173,14 @@ test("countries render as flags named for assistive tech, and search by name or 
     expect(flag?.getAttribute("title")).toBe("China");
     expect(root.querySelector(".hm-card figcaption")?.textContent).not.toContain("China");
     search(root, "china");
-    expect(rowNames(root)).toContain("G1");
-    const chinaHits = rowNames(root).length;
+    // Thirteen Chinese robots: ten rows on this page, and the count says 13.
+    const hits = () => root.querySelector(".hm-fleet-n")?.textContent;
+    expect(rowNames(root)).toHaveLength(10);
+    expect(hits()).toStartWith("13 of ");
     search(root, "cn");
-    expect(rowNames(root)).toHaveLength(chinaHits);
+    expect(hits()).toStartWith("13 of ");
+    search(root, "g1 china");
+    expect(rowNames(root)).toEqual(["G1"]);
     expect(root.querySelector(".hm-fleet tbody .flag")?.getAttribute("aria-label")).toBe("China");
 });
 

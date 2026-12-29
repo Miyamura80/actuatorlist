@@ -338,6 +338,15 @@ const SUPPLY_CHAIN: Row[] = [
     ["aubo", "AUBO Robotics", "aubo-robotics.cn", ["AUBO"]],
     ["rokae", "ROKAE", null],
     ["engineai", "EngineAI", "engineai.com.cn", ["ENGINEAI"]],
+    // Shenzhen joint, servo, hand and humanoid makers. Each domain is the
+    // company's own site, opened for its records in this repo.
+    ["tc-drive", "TC Drive", "tc-drive.com", ["Shenzhen Tongchuan Technology"]],
+    ["picea", "Picea Motion", "piceamotiondrive.com", ["PICEA MOTION"]],
+    ["fashion-star", "Fashion Star", "fashionstar.com.hk", ["FashionStar"]],
+    ["dh-robotics", "DH-Robotics", "dh-robotics.com", ["DH Robotics"]],
+    ["paxini", "PaXini", "paxini.com", ["PaXini Tech"]],
+    ["rysen", "Rysen Robotics", "rysenbot.com", ["RYSEN"]],
+    ["limx", "LimX Dynamics", "limxdynamics.com", ["LimX"]],
     ["deep-robotics", "Deep Robotics", "deeprobotics.cn", ["DEEP Robotics"]],
     ["wuzhou-xinchun", "Wuzhou Xinchun", null],
     ["guohua", "Guohua Intelligent", "guohuaintel.com", ["Guohua Intelligence"]],
