@@ -98,6 +98,7 @@ function shareText(s: RegionShare): string {
     if (s.kind === "gap") return "no split";
     if (s.kind === "unnamed") return "not named";
     if (s.kind === "unlisted") return "none listed";
+    if (s.kind === "unknown") return "unknown";
     return `${s.estimated ? "~" : ""}${finePercent(s.share)}`;
 }
 
@@ -139,6 +140,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 function placeText(r: MetalRegion, share: RegionShare): string {
     if (share.kind === "gap") return "No country split";
     if (share.kind === "unlisted") return "No output listed by the source";
+    if (share.kind === "unknown") return "May have output; the source could not estimate it";
     if (share.kind === "unnamed") return `${r.name} sits in the ${percent(share.other)} no source splits`;
     return `${r.name} ${share.estimated ? "~" : ""}${finePercent(share.share)} of world`;
 }
@@ -193,7 +195,7 @@ function StageFocus({ r, metal, stage }: { r: MetalRegion; metal: RegionMetalId;
             <p className="mt-top mt-rg-top">
                 <span><span aria-hidden="true">{r.emoji}</span> {r.name}{share.kind === "named" ? "" : ":"}</span>
                 <b className={share.kind === "named" ? undefined : "is-none"}>
-                    {share.kind === "named" ? `${shareText(share)} of world` : share.kind === "unnamed" ? "not split out" : share.kind === "unlisted" ? "none listed" : "no country split"}
+                    {share.kind === "named" ? `${shareText(share)} of world` : share.kind === "unnamed" ? "not split out" : share.kind === "gap" ? "no country split" : shareText(share)}
                 </b>
                 {share.kind !== "gap" ? <FootnoteRef sources={share.sources} asOf={share.asOf} confidence="estimated" /> : null}
             </p>

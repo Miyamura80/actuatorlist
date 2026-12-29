@@ -109,7 +109,7 @@ const SM_SEPARATION_2025: Sourced<Shares> = {
 };
 
 // Cobalt refinery output 2023, t cobalt content: every country USGS
-// lists. Other is the rounded world total (180,000 t) less these.
+// gives a figure for. Other is the rounded world total (180,000 t) less these.
 export const COBALT_REFINING_2023: Sourced<Shares> = {
     value: {
         CN: 147000,
@@ -132,8 +132,11 @@ export const COBALT_REFINING_2023: Sourced<Shares> = {
     sources: ["usgs-myb-2023-cobalt", "cobalt-institute-2026", "iea-gcmo-2026-market"],
     asOf: "2023",
     confidence: "estimated",
-    note: "Refinery output, t cobalt content (USGS; China is an estimate). Newer counts of China's 2025 share: 79% (Cobalt Institute) and 76% (IEA).",
+    note: "Refinery output, t cobalt content (USGS; China is an estimate). India may refine cobalt too, but USGS could not estimate how much. Newer counts of China's 2025 share: 79% (Cobalt Institute) and 76% (IEA).",
 };
+
+// Rows USGS marks NA in that table: output is possible, its size unknown.
+export const COBALT_REFINING_UNKNOWN: readonly string[] = ["IN"];
 
 const shares = (s: Sourced<Shares>): StageEntry => ({ kind: "shares", shares: s });
 const gap = (text: string, sources: string[]): StageEntry => ({

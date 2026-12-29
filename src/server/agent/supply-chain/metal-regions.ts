@@ -52,6 +52,8 @@ function shareCell(fn: Footnotes, s: RegionShare): string {
     if (s.kind === "gap") return `no country split${fn.ref(s.sources)}`;
     if (s.kind === "unnamed")
         return `not named; unnamed countries hold ${percent(s.other)}${fn.ref(s.sources)}`;
+    if (s.kind === "unknown")
+        return `unknown; output possible but not estimated${fn.ref(s.sources)}, ${s.asOf}`;
     if (s.kind === "unlisted") return `none listed${fn.ref(s.sources)}, ${s.asOf}`;
     return `${s.estimated ? "~" : ""}${finePercent(s.share)}${fn.ref(s.sources)}, ${s.asOf}`;
 }

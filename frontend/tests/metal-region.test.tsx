@@ -85,6 +85,17 @@ test("cobalt cards: none listed outlines nothing, a small share keeps a decimal"
     expect(sea[0]?.querySelectorAll(".is-region")).toHaveLength(15);
 });
 
+test("India's cobalt refining reads as unknown, not as none", () => {
+    setURL("/metals/india?metal=co");
+    const c = render(<MetalRegionPage region={region("india")} />).container;
+    const card = c.querySelectorAll(".mt-rg-card")[1] as HTMLElement;
+    expect(card.textContent).toContain("unknown");
+    expect(card.textContent).toContain("could not estimate");
+    expect(card.textContent).not.toContain("none listed");
+    fireEvent.click(card);
+    expect(c.querySelector(".mt-rg-top")?.textContent).toContain("unknown");
+});
+
 test("a stage no source splits cites what it says", () => {
     setURL("/metals/us?metal=co&stage=magnet");
     const c = render(<MetalRegionPage region={region("us")} />).container;

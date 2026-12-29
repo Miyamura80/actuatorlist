@@ -111,6 +111,7 @@ describe("REST /api/v1/metals and /api/v1/metal-prices", () => {
         expect(refining?.top_share).toBeCloseTo(147 / 180, 4);
         // Every refiner USGS lists, not only those big enough to draw.
         expect(refining?.shares).toHaveLength(14);
+        expect(refining?.note).toContain("India may refine cobalt too");
         expect(refining?.shares.find((s) => s.country === "ID")?.share).toBeCloseTo(
             400 / 180000,
             6,

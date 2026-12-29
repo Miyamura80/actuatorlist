@@ -98,5 +98,10 @@ describe("/metals/<region> pages and twins", () => {
         // The source lists no US refinery output, which is not a gap.
         expect(at("us").kind).toBe("unlisted");
         expect(await (await get("/metals/us.md")).text()).toContain("none listed[^");
+        // USGS marks India NA: possible output it could not estimate.
+        expect(at("india").kind).toBe("unknown");
+        const india = await (await get("/metals/india.md")).text();
+        expect(india).toContain("unknown; output possible but not estimated[^");
+        expect(india).not.toContain("none listed");
     });
 });
