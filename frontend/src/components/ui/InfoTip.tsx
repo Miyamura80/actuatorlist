@@ -20,6 +20,8 @@ export function InfoTip({ label, children }: {
     const root = useRef<HTMLSpanElement>(null);
     // A pointer press also focuses the button; only keyboard focus opens it.
     const pressing = useRef(false);
+    // Keyboard focus holds the text open while a mouse passes over it.
+    const focused = useRef(false);
     // "hover" closes when the pointer or focus leaves; "pinned" was pressed.
     const [open, setOpen] = useState<"hover" | "pinned" | null>(null);
     const [place, setPlace] = useState<CSSProperties>({});
@@ -61,7 +63,7 @@ export function InfoTip({ label, children }: {
             className="info-tip"
             ref={root}
             onPointerEnter={(e) => e.pointerType === "mouse" && show("hover")}
-            onPointerLeave={(e) => e.pointerType === "mouse" && setOpen((o) => (o === "hover" ? null : o))}
+            onPointerLeave={(e) => e.pointerType === "mouse" && !focused.current && setOpen((o) => (o === "hover" ? null : o))}
         >
             <button
                 type="button"
@@ -72,10 +74,13 @@ export function InfoTip({ label, children }: {
                     pressing.current = true;
                 }}
                 onFocus={() => {
-                    if (!pressing.current) show("hover");
+                    if (pressing.current) return;
+                    focused.current = true;
+                    show("hover");
                 }}
                 onBlur={() => {
                     pressing.current = false;
+                    focused.current = false;
                     setOpen(null);
                 }}
                 onClick={() => {
