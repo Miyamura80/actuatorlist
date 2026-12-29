@@ -5,9 +5,9 @@ import { DEMO_SCENES, MAGNET_PRESS_LOOP } from "../../src/supply-chain/scenes/de
 import { MAGNET_LOOPS, MAGNET_ROTOR } from "../../src/supply-chain/scenes/magnet-loops";
 import { partExtent, pitchRadius } from "../../src/supply-chain/scenes/motion";
 import { PART_KINDS, type PartShape } from "../../src/supply-chain/scenes/spec";
-import { buildPart, planetaryPose } from "../src/three/parts";
-import { edgeLines, gearPoints } from "../src/three/parts/geometry";
-import { cycloidPoints } from "../src/three/parts/drives";
+import { buildPart } from "../src/three/parts";
+import { gearPoints } from "../src/three/parts/geometry";
+import { cycloidPoints, planetaryPose } from "../src/three/parts/drives";
 
 // Geometry builds without a WebGL context, so the whole part library is
 // checked here: every kind, every demo part.
@@ -28,8 +28,8 @@ const shapes: PartShape[] = [
     { component: "broach", props: { radius: 4, length: 80, teeth: 10, rise: 0.4, splines: 12 } },
     { component: "broach", props: { radius: 4, length: 80, teeth: 6, rise: 0.4 } },
     { component: "finishing-stone", props: { width: 8, height: 14, depth: 10, radius: 20 } },
-    { component: "grating-disc", props: { radius: 20, thickness: 1.5, lines: 90, tracks: 3 } },
-    { component: "block", props: { width: 40, height: 16, depth: 24, slices: 7 } },
+    { component: "grating-disc", props: { radius: 20, thickness: 1.5 } },
+    { component: "block", props: { width: 40, height: 16, depth: 24 } },
     { component: "arc-segment", props: { outer: 26, inner: 20, angle: 0.55, length: 16 } },
     { component: "spur-gear", props: { teeth: 18, module: 1, width: 5, bore: 3 } },
     { component: "spur-gear", props: { teeth: 48, module: 1, width: 5, internal: true } },
@@ -52,7 +52,6 @@ function bounds(shape: PartShape): Box3 {
     const box = new Box3();
     const material = new MeshBasicMaterial();
     for (const piece of buildPart(shape)) {
-        if (piece.tone === "lines") continue;
         const obj = piece.matrices
             ? new InstancedMesh(piece.geometry, material, piece.matrices.length)
             : new Mesh(piece.geometry, material);
@@ -74,7 +73,7 @@ describe("part library", () => {
         expect([...PART_KINDS].filter((k) => !kinds.has(k))).toEqual([]);
     });
 
-    test("every shape builds finite geometry with edges", () => {
+    test("every shape builds finite geometry", () => {
         for (const shape of shapes) {
             const pieces = buildPart(shape);
             expect(pieces.length).toBeGreaterThan(0);
@@ -83,7 +82,6 @@ describe("part library", () => {
                 expect(pos.count).toBeGreaterThan(0);
                 expect([...(pos.array as Float32Array)].every(Number.isFinite)).toBe(true);
             }
-            expect(pieces.some((p) => edgeLines(p) !== null)).toBe(true);
         }
     });
 
@@ -104,8 +102,6 @@ describe("part library", () => {
         const rotor = buildPart({ component: "magnet-ring", props: { poles: 42, outer: 46, inner: 36, length: 16 } });
         const instanced = rotor.filter((p) => p.matrices);
         expect(instanced.reduce((n, p) => n + (p.matrices?.length ?? 0), 0)).toBe(42);
-        // Edge lines for all 42 segments are merged into one geometry each.
-        expect(instanced.map((p) => edgeLines(p)).every((g) => g !== null)).toBe(true);
     });
 
     test("gear outlines put tips and roots either side of the pitch circle", () => {
@@ -142,4 +138,14 @@ describe("part library", () => {
         expect(ring(2.3)).toBeCloseTo(ring(0));
         expect(p.planets.map((x) => x.theta)).toHaveLength(3);
     });
+});
+
+test("an encoder disc carries its scale, except before it is etched", () => {
+    const marks = (face?: "blank" | "scale") => {
+        const pieces = buildPart({ component: "grating-disc", props: { radius: 20, thickness: 1.5, face } });
+        return [pieces.length, pieces.filter((p) => p.matrices).length];
+    };
+    expect(marks()).toEqual([4, 2]);
+    expect(marks("blank")).toEqual([2, 0]);
+    expect(marks("scale")).toEqual([2, 2]);
 });

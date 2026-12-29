@@ -22,6 +22,8 @@ export interface CylinderProps {
     length: number;
     // Radius of a through bore; 0 or absent for a solid bar.
     bore?: number;
+    // An output flange: a rimmed face with six cap screws in pockets.
+    flange?: boolean;
 }
 
 export interface RingProps {
@@ -40,8 +42,6 @@ export interface LaminationStackProps {
     length: number;
     slots: number;
     teeth?: ToothSide;
-    // Sheet lines drawn on the stack edge (visual only).
-    sheets?: number;
 }
 
 export interface WindingCoilsProps {
@@ -167,7 +167,6 @@ export interface EncoderProps {
     radius: number;
     thickness: number;
     kind?: "optical" | "magnetic";
-    ticks?: number;
 }
 
 export interface PcbProps {
@@ -199,12 +198,10 @@ export interface BoltProps {
 }
 
 // A box centred on the origin: width along X, height along Y, depth along Z.
-// `slices` draws that many cut lines across X (a block sliced into segments).
 export interface BlockProps {
     width: number;
     height: number;
     depth: number;
-    slices?: number;
 }
 
 // An arc magnet segment (a slice of a ring) about Z, centred on +X; with
@@ -296,14 +293,14 @@ export interface FinishingStoneProps {
     radius: number;
 }
 
-// A graduated encoder disc in the XY plane: `lines` radial graduations on
-// the outer track, plus `tracks - 1` inner code tracks.
+// A glass encoder disc in the XY plane, on a steel hub.
 export interface GratingDiscProps {
     radius: number;
     thickness: number;
-    lines: number;
-    tracks?: number;
     hub?: number;
+    // A finished disc has its scale on it; "blank" is the glass before
+    // etching, "scale" the marks alone.
+    face?: "blank" | "scale";
 }
 
 export interface PartPropsByKind {
@@ -373,9 +370,52 @@ export type PartShape = {
     [K in PartKind]: { component: K; props: PartPropsByKind[K] };
 }[PartKind];
 
+// What a part can be made of. The renderer gives each one its colour and
+// surface (frontend/src/three/looks/palette.ts).
+export type PartMaterial =
+    | "casing"
+    | "housing"
+    | "alu"
+    | "steel"
+    | "ball"
+    | "lamination"
+    | "dark"
+    | "copper"
+    | "magnetN"
+    | "magnetS"
+    | "ferrite"
+    | "gear"
+    | "gearRing"
+    | "brass"
+    | "spring"
+    | "tool"
+    | "board"
+    | "chip"
+    | "plastic"
+    | "bolt"
+    | "abrasive"
+    | "rubber"
+    | "fibre"
+    | "film"
+    | "glass"
+    | "aqueous"
+    | "organic"
+    | "refractory"
+    | "rockA"
+    | "rockB"
+    | "rockC"
+    | "ore"
+    | "paint"
+    | "alloy"
+    | "light"
+    | "anodised";
+
 interface PartMeta {
     id: string;
     label: string;
+    // Set when the part is not made of what its component usually is (a
+    // cylinder is a steel shaft unless it says it is a rubber bladder).
+    material?: PartMaterial;
     assembled?: Transform;
     // The single solid cyan part of a scene (an output shaft, a magnet).
     accent?: boolean;
@@ -435,8 +475,19 @@ export interface FieldLinesSpec {
     track: Keyframe[];
 }
 
+export type ParticleGrain =
+    | "rock"
+    | "droplet"
+    | "spark"
+    | "quench"
+    | "atom"
+    | "ball"
+    | "flake";
+
 export interface ParticlesSpec {
     id: string;
+    // The shape of each particle; a fine powder needle when absent.
+    grain?: ParticleGrain;
     count: number;
     // Box the particles fill, centred on `center`.
     size: Vec3;

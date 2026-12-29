@@ -257,7 +257,6 @@ const motor: BomNode = {
                                 inner: 15,
                                 length: 36,
                                 teeth: "inner",
-                                sheets: 12,
                             },
                             assembled: { position: z(-22) },
                             explodedOffset: z(-70),

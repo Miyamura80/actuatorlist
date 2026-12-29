@@ -13,6 +13,7 @@ function cylinderParts(at: number): PartSpec[] {
         {
             id: "barrel",
             label: "Cylinder barrel",
+            material: "alu",
             component: "ring",
             props: { outer: 14, inner: 11, length: 70 },
             assembled: { position: z(at) },
@@ -21,6 +22,7 @@ function cylinderParts(at: number): PartSpec[] {
         {
             id: "piston",
             label: "Piston",
+            material: "brass",
             component: "cylinder",
             props: { radius: 10.8, length: 8 },
             assembled: { position: z(at - 10) },
@@ -29,6 +31,7 @@ function cylinderParts(at: number): PartSpec[] {
         {
             id: "rod",
             label: "Piston rod (output)",
+            material: "anodised",
             component: "cylinder",
             props: { radius: 5, length: 90 },
             assembled: { position: z(at + 30) },
@@ -48,6 +51,7 @@ export const SERVO_HYDRAULIC_EXPLODE: ExplodeSceneSpec = {
         {
             id: "pump",
             label: "Hydraulic power unit (pump)",
+            material: "housing",
             component: "cylinder",
             props: { radius: 16, length: 30 },
             assembled: { position: [0, 40, -50] },
@@ -56,6 +60,7 @@ export const SERVO_HYDRAULIC_EXPLODE: ExplodeSceneSpec = {
         {
             id: "hoses",
             label: "High-pressure hoses",
+            material: "rubber",
             component: "coil",
             props: { radius: 3, wire: 1, pitch: 6, turns: 6 },
             assembled: { position: [0, 22, -40], rotation: [Math.PI / 2, 0, 0] },
@@ -99,6 +104,7 @@ export const EHA_EXPLODE: ExplodeSceneSpec = {
         {
             id: "reservoir",
             label: "Accumulator and reservoir",
+            material: "housing",
             component: "block",
             props: { width: 26, height: 10, depth: 30 },
             assembled: { position: [0, 14, -10] },
@@ -174,6 +180,7 @@ export const CYCLOIDAL_LOOP: ProcessLoopSpec = {
         {
             id: "eccentric",
             label: "Input eccentric",
+            material: "brass",
             component: "cylinder",
             props: { radius: 7, length: 12 },
             track: wobble.map((k) => ({ at: k.at, position: k.position })),
@@ -220,6 +227,7 @@ export const CAPSTAN_LOOP: ProcessLoopSpec = {
         {
             id: "wrap",
             label: "Cable wraps",
+            material: "fibre",
             component: "coil",
             props: { radius: WRAP_R, wire: 0.6, pitch: 2, turns: 6 },
             assembled: { position: [0, CAPSTAN_Y, 0] },
@@ -229,6 +237,7 @@ export const CAPSTAN_LOOP: ProcessLoopSpec = {
         {
             id: "drum",
             label: "Output drum sector",
+            material: "alu",
             component: "arc-segment",
             props: { outer: DRUM_R, inner: 30, angle: 1.6, length: 14 },
             assembled: { position: [0, DRUM_Y, 0], rotation: [0, 0, Math.PI / 2] },
@@ -237,6 +246,7 @@ export const CAPSTAN_LOOP: ProcessLoopSpec = {
         {
             id: "cable",
             label: "Cable along the drum, anchored at both ends",
+            material: "fibre",
             component: "arc-segment",
             props: { outer: DRUM_R + 0.6, inner: DRUM_R, angle: 1.6, length: 1.2 },
             assembled: { position: [0, DRUM_Y, 0], rotation: [0, 0, Math.PI / 2] },
@@ -336,6 +346,7 @@ export const MAGNETIC_GEAR_EXPLODE: ExplodeSceneSpec = {
         {
             id: "modulator",
             label: "Steel pole pieces, 11 (modulator)",
+            material: "steel",
             component: "arc-segment",
             props: { outer: 27, inner: 22, angle: 0.32, length: 24, count: 11 },
             accent: true,
