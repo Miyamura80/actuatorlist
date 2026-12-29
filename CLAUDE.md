@@ -73,6 +73,7 @@ Rules when adding data:
 - UPPER_CASE for constants
 - kebab-case for file names
 - 4-space indentation, double quotes (enforced by Biome)
+- UI numbers: prefer icon tiers (`$$`, `$$$`), raw on hover; judge fit
 
 ## Configuration Pattern
 
