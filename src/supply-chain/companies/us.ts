@@ -56,9 +56,18 @@ export const US_COMPANIES: Company[] = [
             ["finviz-ef-results-2025"],
             "Mostly uranium and heavy mineral sands; no rare earth revenue in 2025.",
         ),
-        products: ["Separated NdPr oxide", "Dysprosium and terbium oxides", "Uranium"],
+        products: [
+            "Separated NdPr oxide",
+            "Dysprosium and terbium oxides",
+            "Samarium oxide (planned by end of 2028)",
+            "Uranium",
+        ],
         url: "https://www.energyfuels.com/",
-        sources: ["people-northernminer-energy-fuels-ree", "ycharts-ef-heavy-ree-2026"],
+        sources: [
+            "people-northernminer-energy-fuels-ree",
+            "ycharts-ef-heavy-ree-2026",
+            "coloradobiz-energy-fuels-2026",
+        ],
     }),
     co("phoenix-tailings", "Phoenix Tailings", "US", REE, {
         stages: ["separation", "metal-alloy"],
@@ -107,9 +116,12 @@ export const US_COMPANIES: Company[] = [
     co("ucore", "Ucore Rare Metals", "CA", REE, {
         stages: ["separation"],
         ownership: { kind: "listed", ticker: "TSXV: UCU" },
-        products: ["Separated rare earth oxides (RapidSX, planned)"],
+        products: [
+            "Separated rare earth oxides (RapidSX, planned)",
+            "Samarium oxide (planned)",
+        ],
         url: "https://ucore.com/",
-        sources: ["ucore-smc"],
+        sources: ["ucore-smc", "ucore-samarium-2026"],
     }),
     co("aclara-resources", "Aclara Resources", "CA", REE, {
         stages: ["mining", "separation"],
@@ -138,14 +150,18 @@ export const US_COMPANIES: Company[] = [
     co("less-common-metals", "Less Common Metals", "GB", REE, {
         stages: ["metal-alloy"],
         ownership: { kind: "subsidiary", parent: "USA Rare Earth" },
-        products: ["Rare earth metals and alloys"],
+        products: ["Rare earth metals and alloys", "Samarium metal and SmCo alloys"],
         url: "https://www.fastmarkets.com/insights/arnold-magnetic-samarium-oxide-supply-agreement-solvay-less-common-metals/",
-        sources: ["fastmarkets-arnold-lcm-2025"],
+        sources: [
+            "fastmarkets-arnold-lcm-2025",
+            "lcm-samarium",
+            "rusi-rare-earths-2026",
+        ],
     }),
     co("solvay", "Solvay", "BE", REE, {
         stages: ["separation"],
         ownership: { kind: "listed", ticker: "Euronext: SOLB" },
-        products: ["Separated rare earth oxides"],
+        products: ["Separated rare earth oxides", "Samarium oxide"],
         url: "https://www.fastmarkets.com/insights/arnold-magnetic-samarium-oxide-supply-agreement-solvay-less-common-metals/",
         sources: ["fastmarkets-arnold-lcm-2025"],
     }),

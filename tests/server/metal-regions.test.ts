@@ -74,4 +74,22 @@ describe("/metals/<region> pages and twins", () => {
         expect(co.kind).toBe("named");
         if (co.kind === "named") expect(co.share).toBeCloseTo(47700 / 310000, 6);
     });
+
+    test("cobalt refining is summed from the full USGS list, Finland first in Europe", async () => {
+        const at = (slug: string) => {
+            const r = METAL_REGIONS.find((x) => x.slug === slug);
+            if (!r) throw new Error(`no ${slug}`);
+            return regionShare(r, "co", "separation");
+        };
+        // USGS 2023, t of 180,000: Finland, Norway, Belgium, France; Indonesia.
+        const eu = at("europe");
+        if (eu.kind !== "named") throw new Error("europe not named");
+        expect(eu.share).toBeCloseTo((10627 + 3500 + 700 + 127) / 180000, 6);
+        const sea = at("seasia");
+        if (sea.kind !== "named") throw new Error("seasia not named");
+        expect(sea.share).toBeCloseTo(400 / 180000, 6);
+        // The source lists no US refinery output, which is not a gap.
+        expect(at("us").kind).toBe("unlisted");
+        expect(await (await get("/metals/us.md")).text()).toContain("none listed[^");
+    });
 });
