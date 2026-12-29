@@ -743,7 +743,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://flexiv.com/product/rizon",
+            "product_url": "https://github.com/flexivrobotics/flexiv_sim_assets/blob/main/mjcf/flexiv_rizon_4/flexiv_rizon_4.xml",
             "actuator_id": null
         },
         "flexiv-rizon4-j3-j4": {
@@ -756,7 +756,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://flexiv.com/product/rizon",
+            "product_url": "https://github.com/flexivrobotics/flexiv_sim_assets/blob/main/mjcf/flexiv_rizon_4/flexiv_rizon_4.xml",
             "actuator_id": null
         },
         "flexiv-rizon4-j5-j7": {
@@ -769,7 +769,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://flexiv.com/product/rizon",
+            "product_url": "https://github.com/flexivrobotics/flexiv_sim_assets/blob/main/mjcf/flexiv_rizon_4/flexiv_rizon_4.xml",
             "actuator_id": null
         },
         "flexiv-rizon10-j1-j2": {
@@ -782,7 +782,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://flexiv.com/product/rizon",
+            "product_url": "https://github.com/flexivrobotics/flexiv_sim_assets/blob/main/mjcf/flexiv_rizon_10/flexiv_rizon_10.xml",
             "actuator_id": null
         },
         "flexiv-rizon10-j3-j4": {
@@ -795,7 +795,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://flexiv.com/product/rizon",
+            "product_url": "https://github.com/flexivrobotics/flexiv_sim_assets/blob/main/mjcf/flexiv_rizon_10/flexiv_rizon_10.xml",
             "actuator_id": null
         },
         "flexiv-rizon10-j5-j7": {
@@ -808,7 +808,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://flexiv.com/product/rizon",
+            "product_url": "https://github.com/flexivrobotics/flexiv_sim_assets/blob/main/mjcf/flexiv_rizon_10/flexiv_rizon_10.xml",
             "actuator_id": null
         },
         "flexiv-enlight-l-j1-j4": {
@@ -821,7 +821,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://flexiv.com/product/enlight",
+            "product_url": "https://github.com/flexivrobotics/flexiv_sim_assets/blob/main/mjcf/flexiv_enlight_l/flexiv_enlight_l.xml",
             "actuator_id": null
         },
         "flexiv-enlight-l-j5-j7": {
@@ -834,7 +834,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://flexiv.com/product/enlight",
+            "product_url": "https://github.com/flexivrobotics/flexiv_sim_assets/blob/main/mjcf/flexiv_enlight_l/flexiv_enlight_l.xml",
             "actuator_id": null
         },
         "flexiv-mico-torso": {
@@ -847,7 +847,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://flexiv.com/product/robot-system",
+            "product_url": "https://github.com/flexivrobotics/flexiv_sim_assets/blob/main/mjcf/flexiv_mico_ultra_d/flexiv_mico_ultra_d.xml",
             "actuator_id": null
         },
         "dyna-taku-fold": {
@@ -860,7 +860,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.dyna.co/dyna-2.1",
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description/blob/main/dyna_taku/taku.xml",
             "actuator_id": null
         },
         "dyna-taku-waist-yaw": {
@@ -873,7 +873,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.dyna.co/dyna-2.1",
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description/blob/main/dyna_taku/taku.xml",
             "actuator_id": null
         },
         "dyna-taku-head": {
@@ -886,7 +886,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.dyna.co/dyna-2.1",
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description/blob/main/dyna_taku/taku.xml",
             "actuator_id": null
         },
         "dyna-taku-shoulder": {
@@ -899,7 +899,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.dyna.co/dyna-2.1",
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description/blob/main/dyna_taku/taku.xml",
             "actuator_id": null
         },
         "dyna-taku-elbow": {
@@ -912,7 +912,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.dyna.co/dyna-2.1",
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description/blob/main/dyna_taku/taku.xml",
             "actuator_id": null
         },
         "dyna-taku-wrist": {
@@ -925,7 +925,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://www.dyna.co/dyna-2.1",
+            "product_url": "https://github.com/dyna-robotics/dyna_robot_description/blob/main/dyna_taku/taku.xml",
             "actuator_id": null
         },
         "unitree-go-m8010-6": {
@@ -2232,6 +2232,7 @@
             "dof": null,
             "payload_kg": 30,
             "payload_basis": "per_arm",
+            "arms": 2,
             "reach_mm": null,
             "height_m": null,
             "weight_kg": null,
@@ -2261,6 +2262,7 @@
             "country_flag": "🇺🇸",
             "dof": null,
             "payload_kg": null,
+            "arms": 2,
             "reach_mm": null,
             "height_m": null,
             "weight_kg": null,

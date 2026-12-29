@@ -115,7 +115,9 @@ export const JointSchema = named(
                 gear_ratio: str("Gear ratio."),
                 weight_g: num("Mass in grams."),
                 torque_density_nm_per_kg: num("Torque density."),
-                product_url: str("Product page."),
+                product_url: str(
+                    "Product page, or the maker's robot model when the figures come from it.",
+                ),
                 actuator_id: str("Catalog actuator id, when the motor is listed."),
                 actuator_api_url: str("API URL of the linked actuator, if any."),
             })
@@ -137,7 +139,11 @@ const robotFields = {
         .describe(
             "Degrees of freedom; null when the maker has not published a joint count.",
         ),
-    payload_kg: num("Payload in kg."),
+    payload_kg: num("Payload in kg; payload_basis says what it covers."),
+    payload_basis: z
+        .enum(["per_arm", "whole_body"])
+        .nullable()
+        .describe("Whether payload_kg is for one arm or for the whole robot."),
     reach_mm: num("Reach in mm."),
     height_m: num("Standing height in m (humanoids)."),
     top_speed_mps: num("Top speed in m/s, the maker's best figure (quadrupeds)."),

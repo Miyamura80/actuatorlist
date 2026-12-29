@@ -109,6 +109,8 @@ export interface Robot {
     // "whole_body" when the payload is a carry figure for the whole robot
     // rather than per arm, so ratios against per-arm robots can say so.
     payload_basis?: "per_arm" | "whole_body";
+    // How many arms, for a robot_arm that has more than one.
+    arms?: number;
     reach_mm: number | null;
     // Standing height, for humanoids.
     height_m?: number | null;

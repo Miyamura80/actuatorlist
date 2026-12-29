@@ -1,4 +1,5 @@
 import type { Robot, RobotCredit, RobotData, RobotKind, RobotMotor } from "../types";
+import { payloadBasisLabel } from "../../../src/catalog/payload";
 import raw from "../data/robots.json";
 
 const data = raw as unknown as RobotData;
@@ -49,7 +50,15 @@ export function runtimeHours(r: Robot): number | null {
     return r.power === "battery" ? (r.runtime_h ?? null) : null;
 }
 
+// What the payload covers, or null when it needs no note. Quadrupeds always
+// carry on the whole body, so they go unmarked.
+export function payloadNote(r: Robot): string | null {
+    return r.kind === "quadruped" ? null : payloadBasisLabel(r);
+}
+
 // Payload as a share of the robot's own mass, or null when either is missing.
+// A per-arm payload stays per arm: makers rarely say what two arms lift
+// together, so it is labelled with payloadNote rather than doubled.
 export function liftRatio(r: Robot): number | null {
     return r.payload_kg != null && r.weight_kg ? r.payload_kg / r.weight_kg : null;
 }

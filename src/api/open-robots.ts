@@ -68,6 +68,12 @@ export const OpenRobotSchema = named(
         last_commit: z.string().nullable().describe("YYYY-MM-DD of the latest commit."),
         dof: z.number().nullable(),
         payload_kg: z.number().nullable(),
+        payload_unit: z
+            .string()
+            .nullable()
+            .describe(
+                'Unit of payload_kg as its source gives it: "kg" or "kg per arm".',
+            ),
         cost_usd: z
             .number()
             .nullable()
@@ -164,6 +170,7 @@ export function serializeOpenRobot(r: OpenRobot): z.infer<typeof OpenRobotSchema
         last_commit: stat?.lastCommit ?? null,
         dof: r.dof,
         payload_kg: r.payloadKg?.value ?? null,
+        payload_unit: r.payloadKg ? (r.payloadKg.unit ?? "kg") : null,
         cost_usd: r.bomCostUsd?.value ?? null,
         cost_range_usd: r.bomCostUsd?.range
             ? { low: r.bomCostUsd.range[0], high: r.bomCostUsd.range[1] }
