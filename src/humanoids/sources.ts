@@ -260,9 +260,9 @@ export const SOURCES = {
         url: `${GH}/dyna-robotics/dyna_robot_description`,
         reuse: "open",
     },
-    "taku-linkedin": {
-        title: "Dyna Robotics on LinkedIn: Taku runs a full laundry shift",
-        url: "https://www.linkedin.com/posts/dyna-robotics_a-proud-moment-for-the-team-behind-taku-activity-7516356085587300352-ON0k",
+    "taku-dyna21": {
+        title: "Dyna Robotics: Dyna-2.1 and the Taku robot (planetary arm actuators)",
+        url: "https://www.dyna.co/dyna-2.1",
         reuse: "facts",
     },
     // 1X

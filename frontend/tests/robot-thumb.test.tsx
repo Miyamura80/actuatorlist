@@ -36,9 +36,16 @@ describe("RobotThumb fallback", () => {
 
     test("shows a plain tile when the drawing for its kind would mislead", () => {
         const { container } = render(<RobotShowcase />);
-        // Isaac 1 rolls on wheels, so the legged humanoid drawing is wrong for it.
-        const thumb = container.querySelector("#robot-weave-isaac-1 .robot-thumb");
+        // Proxie drives around on wheels, so the fixed-arm drawing is wrong for it.
+        const thumb = container.querySelector("#robot-cobot-proxie .robot-thumb");
         expect(thumb?.textContent).toBe("No photo yet");
         expect(thumb?.querySelector("canvas")).toBeNull();
+    });
+
+    test("a humanoid with a reach but no height shows the reach under its own label", () => {
+        const { container } = render(<RobotShowcase />);
+        const labels = [...container.querySelectorAll("#robot-flexiv-mico-ultra dt")].map((dt) => dt.textContent);
+        expect(labels).toContain("Reach");
+        expect(labels).not.toContain("Height");
     });
 });

@@ -860,7 +860,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "product_url": "https://www.dyna.co/dyna-2.1",
             "actuator_id": null
         },
         "dyna-taku-waist-yaw": {
@@ -873,7 +873,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "product_url": "https://www.dyna.co/dyna-2.1",
             "actuator_id": null
         },
         "dyna-taku-head": {
@@ -886,7 +886,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "product_url": "https://www.dyna.co/dyna-2.1",
             "actuator_id": null
         },
         "dyna-taku-shoulder": {
@@ -899,7 +899,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "product_url": "https://www.dyna.co/dyna-2.1",
             "actuator_id": null
         },
         "dyna-taku-elbow": {
@@ -912,7 +912,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "product_url": "https://www.dyna.co/dyna-2.1",
             "actuator_id": null
         },
         "dyna-taku-wrist": {
@@ -925,7 +925,7 @@
             "gear_ratio": null,
             "weight_g": null,
             "torque_density_nm_per_kg": null,
-            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "product_url": "https://www.dyna.co/dyna-2.1",
             "actuator_id": null
         },
         "unitree-go-m8010-6": {
@@ -1533,7 +1533,7 @@
             "weight_kg": null,
             "price_usd": null,
             "price_max_usd": null,
-            "product_url": "https://github.com/dyna-robotics/dyna_robot_description",
+            "product_url": "https://www.dyna.co/dyna-2.1",
             "openness": {
                 "cad": false,
                 "urdf": true,
@@ -1541,8 +1541,8 @@
                 "bom": false
             },
             "actuator_sourcing": null,
-            "summary": "Semi-humanoid that Dyna has run through a full laundry shift: a torso that folds at two joints to reach low and high, two 7-DOF arms with parallel grippers and a base with four steered wheels. Dyna publishes a MuJoCo model with joint torque limits.",
-            "notes": "DOF counts four fold and waist joints, three head joints and two 7-DOF arms; the grippers and the eight wheel motors are extra. Torques are the force limits in Dyna's model. Payload, height, weight and price are null: not found on a page we could open. Image is Dyna's Apache-2.0 model render.",
+            "summary": "Semi-humanoid that Dyna shows running a hotel laundry room for an uncut hour: a torso that folds at two joints to reach low and high, two 7-DOF arms with parallel grippers and a base with four steered wheels. The arms use low-ratio planetary actuators for speed. Dyna publishes a MuJoCo model with joint torque limits.",
+            "notes": "DOF counts four fold and waist joints, three head joints and two 7-DOF arms; the grippers and the eight wheel motors are extra. Torques are the force limits in Dyna's model. Payload, height, weight and price are not published. Image is Dyna's Apache-2.0 model render.",
             "joints": [
                 {
                     "role": "Body folds + waist pitch",
@@ -1576,6 +1576,7 @@
                 }
             ],
             "sources": [
+                "https://www.dyna.co/dyna-2.1",
                 "https://github.com/dyna-robotics/dyna_robot_description",
                 "https://github.com/dyna-robotics/mujoco_playground",
                 "https://www.linkedin.com/posts/dyna-robotics_a-proud-moment-for-the-team-behind-taku-activity-7516356085587300352-ON0k"
@@ -1583,31 +1584,95 @@
         },
         {
             "id": "weave-isaac-1",
-            "image_url": null,
-            "image_fallback": "blank",
+            "image_url": "/robot-images/weave-isaac-1.webp",
+            "image_fit": "cover",
+            "image_crop": [0.454, 0.244, 0.3333, 0.4444],
             "name": "Isaac 1",
             "brand": "Weave Robotics",
             "kind": "humanoid",
             "country": "United States",
             "country_flag": "🇺🇸",
-            "dof": null,
+            "dof": 16,
             "payload_kg": null,
-            "reach_mm": null,
-            "height_m": null,
+            "reach_mm": 965,
+            "height_m": 1.75,
             "weight_kg": null,
             "price_usd": 7999,
             "price_max_usd": null,
             "product_url": "https://www.weaverobotics.com/isaac-1",
-            "actuator_sourcing": null,
+            "power": "battery",
+            "runtime_h": 8,
+            "runtime_note": "Charges in 2 hours",
+            "actuator_sourcing": "in_house",
             "availability": "preorder",
             "lead_time": "Deliveries announced for fall 2026 in California, rest of the US in 2027",
-            "summary": "Home robot for laundry and tidying: two arms and a telescopic torso on a wheeled base. Announced in July 2026 at $7,999, or $449 a month. It follows the stationary Isaac 0, a laundry folder Weave has shipped in California since February 2026.",
-            "notes": "DOF, payload, size, weight and joint motors are null: Weave's product page could not be opened and its public posts do not give them. The price comes from posts about the launch.",
+            "summary": "Home robot for laundry and tidying: two arms and a collapsible torso on a wheeled base, with actuators Weave designed and built itself. Announced in July 2026 at $7,999, or $449 a month. It follows the stationary Isaac 0, a laundry folder Weave has shipped in California since February 2026.",
+            "notes": "DOF is two 6-DOF arms, a 2-DOF neck and a 2-DOF torso; the two 1-DOF hands and the 3-DOF base are extra. Height is fully extended (5 ft 9 in); it folds down to 3 ft. Reach is the 38 in horizontal figure. Payload, weight and joint motors are not published.",
             "joints": [],
             "sources": [
+                "https://www.weaverobotics.com/isaac-1",
                 "https://www.youtube.com/watch?v=m7pZr90BQw4",
                 "https://www.linkedin.com/company/weave-robotics",
                 "https://www.youtube.com/watch?v=VxP6Hadxnyg"
+            ]
+        },
+        {
+            "id": "sunday-memo",
+            "image_url": null,
+            "image_fallback": "blank",
+            "name": "Memo",
+            "brand": "Sunday Robotics",
+            "kind": "humanoid",
+            "country": "United States",
+            "country_flag": "🇺🇸",
+            "dof": 27,
+            "payload_kg": null,
+            "reach_mm": 800,
+            "height_m": 1.7,
+            "weight_kg": 77.1,
+            "price_usd": null,
+            "price_max_usd": null,
+            "product_url": "https://www.sunday.ai/technology",
+            "power": "battery",
+            "runtime_h": 4,
+            "runtime_note": "Charges in 1 hour",
+            "actuator_sourcing": null,
+            "summary": "Home robot on a stable wheeled base, with two 7-DOF arms and 4-DOF hands. It learns chores from people wearing a sensor glove shaped like its hand. In homes with beta families since fall 2026, where it folds and sorts laundry; not yet on general sale.",
+            "notes": "DOF adds up Sunday's list: 14 in the arms, 8 in the hands, 1 in the torso and 4 in the lower body. Weight is converted from 170 lb. Sunday does not say whether the lower-body joints include the wheels. Height is the listed figure; Sunday says it rests at about 4 ft for most tasks. Reach is horizontal; it reaches 2.1 m high. Payload, price and joint motors are not published. The price label reads Quote, but Memo cannot be ordered yet.",
+            "joints": [],
+            "sources": [
+                "https://www.sunday.ai/technology",
+                "https://www.sunday.ai/"
+            ]
+        },
+        {
+            "id": "robot-com-r-noid",
+            "image_url": null,
+            "image_fallback": "blank",
+            "name": "R-noid",
+            "brand": "Robot.com",
+            "kind": "humanoid",
+            "country": "United States",
+            "country_flag": "🇺🇸",
+            "dof": null,
+            "payload_kg": 4,
+            "payload_basis": "per_arm",
+            "reach_mm": null,
+            "height_m": 1.7,
+            "weight_kg": 90,
+            "price_usd": null,
+            "price_max_usd": null,
+            "product_url": "https://www.robot.com/r-noid",
+            "power": "battery",
+            "runtime_h": 3,
+            "runtime_note": "Can also run plugged in",
+            "actuator_sourcing": null,
+            "availability": "quote_only",
+            "summary": "Two-armed worker for kitchens, packing lines, order picking and laundry folding. Each arm has 7 DOF and lifts 4 kg, and the hands work from the floor up to 1.9 m. It runs on its own or under VR teleoperation.",
+            "notes": "DOF is null because Robot.com lists only the two 7-DOF arms, not the body. Reach, price and joint motors are not on the product page; its separate spec PDF could not be opened.",
+            "joints": [],
+            "sources": [
+                "https://www.robot.com/r-noid"
             ]
         },
         {
@@ -2183,6 +2248,35 @@
             "sources": [
                 "https://dexterity.ai/platform",
                 "https://dexterity.ai/blog/meet-the-mech"
+            ]
+        },
+        {
+            "id": "cobot-proxie",
+            "image_url": null,
+            "image_fallback": "blank",
+            "name": "Proxie Gen 2",
+            "brand": "Collaborative Robotics",
+            "kind": "robot_arm",
+            "country": "United States",
+            "country_flag": "🇺🇸",
+            "dof": null,
+            "payload_kg": null,
+            "reach_mm": null,
+            "height_m": null,
+            "weight_kg": null,
+            "price_usd": null,
+            "price_max_usd": null,
+            "product_url": "https://www.co.bot/proxie",
+            "power": "battery",
+            "runtime_h": null,
+            "runtime_note": "Swaps its own batteries to keep working around the clock",
+            "actuator_sourcing": null,
+            "availability": "quote_only",
+            "summary": "Mobile robot for hospitals, factories and warehouses. It moves carts on a swerve-drive base that can travel in any direction, and the second generation adds two arms to pick, place and restock materials.",
+            "notes": "Cobot publishes no payload, reach, DOF, size, weight or price for Proxie.",
+            "joints": [],
+            "sources": [
+                "https://www.co.bot/proxie"
             ]
         },
         {

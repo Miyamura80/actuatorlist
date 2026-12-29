@@ -50,7 +50,8 @@ const GROUPS: { kind: RobotKind; title: string }[] = [
 // Size stat by body plan: height for humanoids, top speed for quadrupeds,
 // reach for arms.
 function SizeStat({ robot }: { robot: Robot }) {
-    if (robot.kind === "humanoid")
+    // With no height but a known reach, show the reach under its own label.
+    if (robot.kind === "humanoid" && (robot.height_m != null || robot.reach_mm == null))
         return (
             <div>
                 <dt>Height</dt>
