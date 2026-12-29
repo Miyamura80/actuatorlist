@@ -112,7 +112,7 @@ function Sizes() {
                     <SourcedValue value={s.cobaltVolume} />
                 </p>
                 <p className="mm-sub">2025</p>
-                <PartBar label="Batteries, by weight" share={COBALT_BATTERIES} />
+                <PartBar label="Batteries, by weight, our estimate" share={COBALT_BATTERIES} />
             </section>
         </div>
     );

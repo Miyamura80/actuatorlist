@@ -99,7 +99,7 @@ test("supply-chain menu lists live pages only", () => {
     ]);
     const preview = render(<PublicHeader path="/lab/supply-chain" supplyChainPreview />);
     expect(preview.container.querySelectorAll(".site-sub-soon")).toHaveLength(0);
-    expect(preview.container.querySelectorAll("[data-group=supply-chain] a")).toHaveLength(11);
+    expect(preview.container.querySelectorAll("[data-group=supply-chain] a")).toHaveLength(12);
 });
 
 test("lab page renders every kit component", () => {
