@@ -27,6 +27,7 @@ const oliJoint = (
 
 const oli = robot({
     id: "limx-oli",
+    bodyGap: null,
     name: "Oli",
     brand: "LimX Dynamics",
     country: "CN",
@@ -79,6 +80,7 @@ const kuavoLeg = (urdf: number) =>
 
 const kuavo = robot({
     id: "leju-kuavo-4-pro",
+    bodyGap: null,
     name: "Kuavo 4 Pro",
     brand: "Leju Robotics",
     country: "CN",
@@ -120,6 +122,7 @@ const ALPHABOT_ARM =
 
 const alphabot = robot({
     id: "ai2-alphabot-2",
+    bodyGap: null,
     name: "AlphaBot 2",
     brand: "AI² Robotics",
     country: "CN",

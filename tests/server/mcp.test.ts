@@ -46,6 +46,7 @@ const EXPECTED_TOOLS = [
     "get_alt_technology",
     "list_bom_cases",
     "get_bom",
+    "get_market",
     "get_trends",
     "get_price_history",
     "get_patent_landscape",

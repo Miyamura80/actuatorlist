@@ -25,6 +25,7 @@ import {
     sdkScores,
 } from "./catalog";
 import { getHumanoid, getPerson, listHumanoids, listPeople } from "./humanoids";
+import { getMarketMd } from "./market";
 import {
     getMetal,
     getMetalPrices,
@@ -129,6 +130,7 @@ const RENDERERS: Record<string, Renderer> = {
     get_bom: (ctx) => bomCaseBody(findBomCase(ctx)),
     list_people: listPeople,
     list_trends: listTrends,
+    get_market: getMarketMd,
     get_price_history: getPriceHistoryMd,
     get_patent_landscape: getPatentLandscapeMd,
     get_person: getPerson,
