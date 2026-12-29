@@ -78,10 +78,9 @@ function fieldCurves(spec: FieldLinesSpec): Vector3[][] {
 export function FieldLines({ spec, still }: { spec: FieldLinesSpec; still: boolean }) {
     const phase = useContext(PhaseContext);
     const flow = useRef(0);
-    const onLight = useContext(LookContext)?.id === "iso";
     const material = useMemo(
-        () => new LineDashedMaterial({ color: onLight ? "#0d6f6b" : INK.edge, dashSize: 5, gapSize: 3, transparent: true }),
-        [onLight],
+        () => new LineDashedMaterial({ color: INK.edge, dashSize: 5, gapSize: 3, transparent: true }),
+        [],
     );
     const lines = useMemo(
         () =>
@@ -140,24 +139,22 @@ const tmpP = new Vector3();
 const tmpS = new Vector3(1, 1, 1);
 
 interface Grain {
-    color: string;
     size: number;
     long: number;
     round?: boolean;
-    lit?: boolean;
 }
 
-// What each stream of particles is, for the looks that show materials.
+// The shape of each stream of particles, for the solid looks.
 const GRAINS: [RegExp, Grain][] = [
-    [/rock/, { color: "#9a7f66", size: 0.09, long: 0.8 }],
-    [/droplet/, { color: "#ff8a3c", size: 0.045, long: 1, round: true, lit: true }],
-    [/spark/, { color: "#ffb347", size: 0.03, long: 5, lit: true }],
-    [/quench/, { color: "#5bb8d8", size: 0.035, long: 1, round: true }],
-    [/atoms/, { color: "#2fa8a4", size: 0.04, long: 1, round: true }],
-    [/balls|shot/, { color: "#d9dfe1", size: 0.05, long: 1, round: true }],
-    [/flakes/, { color: "#b4bcc0", size: 0.1, long: 1.4 }],
+    [/rock/, { size: 0.09, long: 0.8 }],
+    [/droplet/, { size: 0.045, long: 1, round: true }],
+    [/spark/, { size: 0.03, long: 5 }],
+    [/quench/, { size: 0.035, long: 1, round: true }],
+    [/atoms/, { size: 0.04, long: 1, round: true }],
+    [/balls|shot/, { size: 0.05, long: 1, round: true }],
+    [/flakes/, { size: 0.1, long: 1.4 }],
 ];
-const POWDER: Grain = { color: "#a9b4b9", size: 0.045, long: 2.6 };
+const POWDER: Grain = { size: 0.045, long: 2.6 };
 const grainOf = (id: string): Grain => GRAINS.find(([re]) => re.test(id))?.[1] ?? POWDER;
 
 export function Particles({ spec }: { spec: ParticlesSpec }) {
@@ -171,11 +168,7 @@ export function Particles({ spec }: { spec: ParticlesSpec }) {
         if (grain) return new BoxGeometry(size * grain.size, size * grain.size * grain.long, size * grain.size * 0.8);
         return new BoxGeometry(size * 0.04, size * 0.16, size * 0.04);
     }, [size, grain]);
-    const material = useMemo(() => {
-        const m = new MeshLambertMaterial({ color: grain?.color ?? INK.accent, transparent: true });
-        if (grain?.lit) m.emissive.set(grain.color);
-        return m;
-    }, [grain]);
+    const material = useMemo(() => new MeshLambertMaterial({ color: INK.accent, transparent: true }), []);
     const seeds = useMemo(() => {
         const r = rng(spec.seed ?? 1);
         return Array.from({ length: spec.count }, () => ({

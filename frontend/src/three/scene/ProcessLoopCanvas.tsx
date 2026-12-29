@@ -41,10 +41,8 @@ function Clock({ loop, playing, still, onStep }: Pick<ProcessLoopCanvasProps, "l
     return null;
 }
 
-// Loops whose glow is heat; everywhere else it is current or field.
-const HOT_LOOPS = /sinter|harden|strip-casting|sma|tcp|diffusion|electrolysis/;
 
-function Actor({ actor, heats }: { actor: LoopActor; heats: boolean }) {
+function Actor({ actor }: { actor: LoopActor }) {
     const styled = useContext(LookContext);
     const apply = useRef<((l: PartLook) => void) | null>(null);
     const group = useRef<Group>(null);
@@ -67,7 +65,7 @@ function Actor({ actor, heats }: { actor: LoopActor; heats: boolean }) {
     return (
         <group ref={group}>
             {styled ? (
-                <StyledPart shape={actor} label={actor.label} accent={actor.accent} heats={heats} ghost={ghost} look={styled} applyRef={apply} />
+                <StyledPart shape={actor} label={actor.label} accent={actor.accent} ghost={ghost} look={styled} applyRef={apply} />
             ) : (
                 <ProceduralPart shape={actor} look={look} materialsRef={materials} />
             )}
@@ -85,11 +83,10 @@ export default function ProcessLoopCanvas(props: ProcessLoopCanvasProps) {
     const corners = useMemo(() => loopCorners(loop), [loop]);
     const outline = useMemo(() => [loopPoints(loop)], [loop]);
     const frame = props.look ? LOOKS[props.look] : undefined;
-    const heats = HOT_LOOPS.test(loop.id);
     const content = (
         <>
                 {loop.actors.map((a) => (
-                    <Actor key={a.id} actor={a} heats={heats} />
+                    <Actor key={a.id} actor={a} />
                 ))}
                 {(loop.fields ?? []).map((f) => (
                     <FieldLines key={f.id} spec={f} still={props.still} />

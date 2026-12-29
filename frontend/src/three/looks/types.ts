@@ -33,8 +33,8 @@ export const LOOKS: Record<LookId, Look> = {
     studio: {
         id: "studio",
         name: "Studio",
-        blurb: "Product photography: machined metal, copper and magnets under soft light, laid out part by part.",
-        background: "#0b0d0e",
+        blurb: "Product photography: machined grey metal under soft light, laid out part by part.",
+        background: "#000000",
         ortho: false,
         explodeDir: [0.62, 0.36, 0.78],
         loopDir: [0.5, 0.42, 0.76],
@@ -48,8 +48,8 @@ export const LOOKS: Record<LookId, Look> = {
     section: {
         id: "section",
         name: "Section",
-        blurb: "Assembled and running, with a quarter cut away and every cut face hatched by material.",
-        background: "#12181a",
+        blurb: "Assembled and running, with a quarter cut away and every cut face hatched in cyan.",
+        background: "#000000",
         ortho: false,
         explodeDir: [0.78, 0.56, 0.72],
         loopDir: [0.62, 0.5, 0.72],
@@ -63,8 +63,8 @@ export const LOOKS: Record<LookId, Look> = {
     iso: {
         id: "iso",
         name: "Isometric",
-        blurb: "A flat technical illustration on a light ground: one colour per job, ink outlines, no perspective.",
-        background: "#e8ece8",
+        blurb: "A flat technical illustration: solid grey tones, crisp outlines, no perspective.",
+        background: "#000000",
         ortho: true,
         explodeDir: [1, 0.82, 1],
         loopDir: [1, 0.82, 1],
@@ -78,7 +78,7 @@ export const LOOKS: Record<LookId, Look> = {
     xray: {
         id: "xray",
         name: "X-ray",
-        blurb: "Glass housings standing upright, with the copper, magnets and gears solid inside, turning slowly.",
+        blurb: "Glass housings standing upright, with the windings, magnets and gears solid inside, turning slowly.",
         background: "#000000",
         ortho: false,
         explodeDir: [0.6, 0.3, 0.8],

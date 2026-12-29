@@ -1,4 +1,5 @@
 import { BackSide, Color, DoubleSide, ShaderMaterial, Vector3 } from "three";
+import { CORE_CYAN } from "./palette";
 
 const PLACE = /* glsl */ `
     vec4 local = vec4(position, 1.0);
@@ -59,6 +60,7 @@ export function cutMaterial(color: string, wedge: Wedge, pitch: number): ShaderM
         side: BackSide,
         uniforms: {
             color: { value: new Color(color) },
+            hatch: { value: new Color(CORE_CYAN) },
             opacity: { value: 1 },
             lift: { value: 0 },
             apex: { value: wedge.apex },
@@ -75,6 +77,7 @@ export function cutMaterial(color: string, wedge: Wedge, pitch: number): ShaderM
             }`,
         fragmentShader: /* glsl */ `
             uniform vec3 color;
+            uniform vec3 hatch;
             uniform float opacity;
             uniform float lift;
             uniform vec3 apex;
@@ -104,7 +107,7 @@ export function cutMaterial(color: string, wedge: Wedge, pitch: number): ShaderM
                 // Too fine to draw: settle to the average instead of moire.
                 line = mix(line, 0.14, smoothstep(0.25, 0.6, w));
                 vec3 base = color * (onA ? 1.0 : 0.72);
-                gl_FragColor = vec4(mix(base, base * 0.35, line * 0.7) + lift * vec3(0.05, 0.3, 0.3), opacity);
+                gl_FragColor = vec4(mix(base, hatch, line * (onA ? 0.5 : 0.36)) + lift * vec3(0.05, 0.3, 0.3), opacity);
                 #include <colorspace_fragment>
             }`,
     });

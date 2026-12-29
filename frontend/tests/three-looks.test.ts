@@ -10,7 +10,7 @@ import { PRECISION_LOOPS } from "../../src/supply-chain/scenes/precision-loops";
 import { HERO_ACTUATOR, PRODUCT_CONCEPT } from "../../src/supply-chain/scenes/site-art";
 import type { PartShape } from "../../src/supply-chain/scenes/spec";
 import { explodePoints, loopPoints } from "../src/three/looks/bounds";
-import { finish, finishFor } from "../src/three/looks/palette";
+import { CYAN, FINISHES, accented, finish, finishFor } from "../src/three/looks/palette";
 import { refinedPart } from "../src/three/looks/refine";
 import { fitPoints } from "../src/three/looks/Rig";
 import { LOOKS } from "../src/three/looks/types";
@@ -50,6 +50,19 @@ describe("3D looks", () => {
                 });
             }
         }
+    });
+
+    test("the looks keep to black, grey and cyan", () => {
+        const spread = (hex: string) => {
+            const c = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+            return Math.max(...c) - Math.min(...c);
+        };
+        for (const f of Object.values(FINISHES))
+            for (const hex of [f.color, f.flat]) if (hex !== CYAN) expect(spread(hex)).toBeLessThan(16);
+        expect(accented(FINISHES.steel).color).toBe(CYAN);
+        // North and south poles stay apart on a cyan magnet ring.
+        expect(accented(FINISHES.magnetS).color).not.toBe(accented(FINISHES.magnetN).color);
+        for (const look of Object.values(LOOKS)) expect(look.background).toBe("#000000");
     });
 
     test("chamfers stay inside the plain part", () => {

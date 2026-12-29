@@ -9,7 +9,7 @@ import { arm, humanoid, quadruped } from "../../lib/robot-art/models";
 import type { Material as RobotMaterial, Mesh as RobotMesh, Scene as RobotModel } from "../../lib/robot-art/scene";
 import { edgeLines } from "../parts/geometry";
 import { Stage } from "../scene/Stage";
-import type { Finish } from "./palette";
+import { CORE_CYAN, CYAN, type Finish } from "./palette";
 import { outlineHull } from "./refine";
 import { Rig } from "./Rig";
 import { type Skin, createSkin } from "./skins";
@@ -43,19 +43,20 @@ const POSES: Record<RobotKind, Record<LookId, () => RobotModel>> = {
 // shell.
 type RobotFinish = RobotMaterial | "cap";
 
+// The actuators are what this site is about, so they take the cyan.
 const SKIN: Record<RobotFinish, Finish> = {
-    cap: { color: "#2f8f8c", metal: 0.55, rough: 0.35, flat: "#38b8b2", shell: true },
-    shell: { color: "#d9dedd", metal: 0.05, rough: 0.34, flat: "#f6f8f4", shell: true },
-    dark: { color: "#3a4144", metal: 0.35, rough: 0.42, flat: "#46565c", shell: true },
-    metal: { color: "#c9ced1", metal: 1, rough: 0.24, flat: "#b9c8cb" },
-    rubber: { color: "#1b1f21", metal: 0, rough: 0.9, flat: "#263236" },
-    glass: { color: "#0f1719", metal: 0.6, rough: 0.08, flat: "#16343a" },
-    accent: { color: "#7de6e2", metal: 0, rough: 0.4, flat: "#38b8b2", emits: 1.2 },
-    accent2: { color: "#3d9e9a", metal: 0, rough: 0.4, flat: "#38b8b2", emits: 0.5 },
-    act: { color: "#d9772f", metal: 0.9, rough: 0.32, flat: "#e5843c" },
-    actD: { color: "#2b3134", metal: 0.7, rough: 0.45, flat: "#2f3d42" },
-    actB: { color: "#d5dadc", metal: 1, rough: 0.18, flat: "#d5dddd" },
-    actK: { color: "#1c2022", metal: 0.8, rough: 0.4, flat: "#16262a" },
+    cap: { color: CYAN, metal: 0.35, rough: 0.34, flat: CYAN, shell: true },
+    shell: { color: "#7a8082", metal: 0.05, rough: 0.34, flat: "#373a3b", shell: true },
+    dark: { color: "#3f4243", metal: 0.35, rough: 0.42, flat: "#1d1e1e", shell: true },
+    metal: { color: "#c3ccce", metal: 1, rough: 0.24, flat: "#737879" },
+    rubber: { color: "#202222", metal: 0, rough: 0.9, flat: "#151616" },
+    glass: { color: "#131414", metal: 0.6, rough: 0.08, flat: "#0b0c0c" },
+    accent: { color: CORE_CYAN, metal: 0, rough: 0.4, flat: CORE_CYAN, emits: 1 },
+    accent2: { color: CORE_CYAN, metal: 0, rough: 0.4, flat: CORE_CYAN, emits: 0.5 },
+    act: { color: CYAN, metal: 0.35, rough: 0.34, flat: CYAN },
+    actD: { color: "#323435", metal: 0.7, rough: 0.45, flat: "#1d1e1e" },
+    actB: { color: "#ccd6d9", metal: 1, rough: 0.18, flat: "#8f9698" },
+    actK: { color: "#1f2020", metal: 0.8, rough: 0.4, flat: "#111212" },
 };
 
 const DIRS: Record<RobotKind, [number, number, number]> = {

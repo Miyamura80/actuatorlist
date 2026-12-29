@@ -129,7 +129,7 @@ export function Stage({ animate, visible, onReady, onPointerMissed, look, childr
     });
 
     return (
-        <div ref={wrap} className={look?.id === "iso" ? "x3-on-light" : undefined} style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
+        <div ref={wrap} style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
             <canvas ref={canvas} style={{ display: "block", width: "100%", height: "100%" }} />
         </div>
     );

@@ -8,7 +8,7 @@ import type { PartShape } from "../../../../src/supply-chain/scenes/spec";
 import { planetaryPose } from "../parts";
 import { edgeLines } from "../parts/geometry";
 import type { PartLook } from "../scene/look";
-import { type FinishId, finish, finishFor, isSectioned, spinOf } from "./palette";
+import { type FinishId, accented, finish, finishFor, isSectioned, spinOf } from "./palette";
 import { outlineHull, refinedPart } from "./refine";
 import { type Skin, aimPlanes, createSkin, newWedge } from "./skins";
 import { type Look, RunContext } from "./types";
@@ -17,7 +17,6 @@ interface Props {
     shape: PartShape;
     label: string;
     accent?: boolean;
-    heats?: boolean;
     // Authored see-through: glass where the look has it.
     ghost?: boolean;
     state?: PartLook;
@@ -49,7 +48,7 @@ const X = new Vector3(1, 0, 0);
 const Y = new Vector3(0, 1, 0);
 const Z = new Vector3(0, 0, 1);
 
-export function StyledPart({ shape, label, accent, heats, ghost, state, look, applyRef }: Props) {
+export function StyledPart({ shape, label, accent, ghost, state, look, applyRef }: Props) {
     const key = JSON.stringify([shape.component, shape.props]);
     // Keyed on the serialised shape: callers may pass a fresh object each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -69,20 +68,20 @@ export function StyledPart({ shape, label, accent, heats, ghost, state, look, ap
             const id = finishFor(shape, label, p.tone, i);
             const hit = made.get(id);
             if (hit) return hit;
-            const f = finish(id);
+            const f = accent ? accented(finish(id)) : finish(id);
             const skin = createSkin(look.id, {
                 finish: f,
                 wedge: cutOpen ? wedge : undefined,
                 solid: accent && !ghost && shape.component !== "housing" && !/sleeve/i.test(label),
                 hatch: Math.max(1.1, r * 0.055),
-                heats,
                 ghost,
+                accent,
             });
             made.set(id, skin);
             return skin;
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pieces, label, accent, heats, ghost, look, cutOpen, wedge]);
+    }, [pieces, label, accent, ghost, look, cutOpen, wedge]);
     const hulls = useMemo(
         () => pieces.map((p, i) => (skins[i]?.ink && p.tone !== "lines" ? outlineHull(p.geometry) : null)),
         [pieces, skins],
