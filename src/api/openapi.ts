@@ -147,6 +147,7 @@ function tagFor(path: string): string {
     if (path.includes("/benchmarks")) return "actuators";
     if (
         path.includes("/trends") ||
+        path.includes("/market") ||
         path.includes("/prices") ||
         path.includes("/patents")
     )
@@ -243,7 +244,7 @@ export function buildOpenApi(operations: readonly Operation[]): Json {
             {
                 name: "trends",
                 description:
-                    "Dated, cited points over time: per-actuator price history (/prices), patent families per technology and year (/patents), actuator list prices, strain-wave gear rated life, humanoid and industrial robot market shares, the rotary and linear actuator split, roller screw cost, how fast AI and other technologies get cheaper, and humanoid battery runtime.",
+                    "Dated, cited points over time: per-actuator price history (/prices), patent families per technology and year (/patents), actuator market sizes and forecasts (/market), actuator list prices, strain-wave gear rated life, humanoid and industrial robot market shares, the rotary and linear actuator split, roller screw cost, how fast AI and other technologies get cheaper, and humanoid battery runtime.",
             },
             {
                 name: "people",

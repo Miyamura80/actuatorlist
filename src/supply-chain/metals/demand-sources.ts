@@ -26,15 +26,9 @@ function read(
 }
 
 export const METAL_DEMAND_SOURCES: DemandSource[] = [
-    // CC BY 4.0.
-    read(
-        "iea-ree-pathways-2026",
-        "IEA (copy hosted by Sprott)",
-        "Rare Earth Elements: Pathways to secure and diversified supply chains, April 2026",
-        "https://api.sprott.com/media/1c4duaig/rareearthelementspathwaystosecureanddiversifiedsupplychains.pdf",
-        "government",
-        "open",
-    ),
+    // iea-ree-pathways-2026 is registered in stage-sources.ts. The demand
+    // figures here were read from the copy of that report Sprott hosts:
+    // api.sprott.com/media/1c4duaig/rareearthelementspathwaystosecureanddiversifiedsupplychains.pdf
     // US federal work, public domain.
     read(
         "doe-magnet-deep-dive-2022",

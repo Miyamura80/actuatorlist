@@ -152,7 +152,7 @@ export function ProjectionChart({ title, series, log = false, height = 340, form
                     <li key={s.id}>
                         <button type="button" aria-pressed={picked === s.id} onClick={() => setPicked(picked === s.id ? null : s.id)}>
                             <svg className="mk-key" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true" style={{ color: color(s) }}>
-                                <path className="mk-line" d="M0,5H22" strokeDasharray={s.points.every((p) => p.kind === "projection") ? "5 4" : undefined} />
+                                {s.points.length > 1 && <path className="mk-line" d="M0,5H22" strokeDasharray={s.points.every((p) => p.kind === "projection") ? "5 4" : undefined} />}
                                 <circle className="mk-dot" cx="11" cy="5" r="4" />
                             </svg>
                             <span className="mk-name">{s.label}</span>
@@ -165,7 +165,7 @@ export function ProjectionChart({ title, series, log = false, height = 340, form
                     </li>
                 ))}
             </ul>
-            <p className="mk-help">Dots are published figures. Lines only join them; no year in between is claimed.</p>
+            <p className="mk-help">Dots are the figures. Lines only join them; no year in between is claimed.</p>
             <Fold title="Every figure" count={series.reduce((n, s) => n + s.points.length, 0)}>
                 <div className="mk-table-wrap">
                     <table className="mk-table">

@@ -68,9 +68,12 @@ test("there is no stage picker, and picking an element keeps the full chain", ()
     });
     expect(window.location.search).toBe("?element=co");
     expect(stagesShown(c)).toEqual(ALL_STAGES);
-    // Cobalt mining is Congo-led; its refining is a gap; reserves follow.
+    // Cobalt mining is Congo-led; China leads refining; reserves follow.
     expect(c.querySelector('.mt-stage[data-stage="mining"] .mt-top')?.getAttribute("aria-label")).toContain("Congo");
-    expect(c.querySelector('.mt-gap[data-stage="separation"] figcaption')?.textContent).toBe("Refining");
+    const refining = c.querySelector('.mt-stage[data-stage="separation"]');
+    expect(refining?.textContent).toContain("Refining");
+    expect(refining?.querySelector(".mt-top")?.getAttribute("aria-label")).toContain("China");
+    expect(c.querySelector('.mt-gap[data-stage="magnet"]')).not.toBeNull();
     expect(pressed(c, "Commodity")).toEqual(["Cobalt"]);
     expect(c.querySelector('.mt-res-list li[data-country="CD"]')).not.toBeNull();
     // The registry tracks no cobalt companies.

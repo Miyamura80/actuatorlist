@@ -138,6 +138,7 @@ test("the full catalog has distinct reviewed metadata", async () => {
         "/china",
         "/us",
         "/trends",
+        "/market",
         "/prices",
         "/patents",
     ]);

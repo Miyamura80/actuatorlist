@@ -1,0 +1,48 @@
+import { describe, expect, test } from "bun:test";
+import { MarketSchema } from "@/api/market";
+import { MARKET_CHARTS, SOURCES } from "@/market";
+import { get, getMarkdown } from "./agent-helpers";
+import { callTool } from "./mcp-helpers";
+
+describe("/market", () => {
+    test("serves the SPA shell with a title and a Dataset node", async () => {
+        const res = await get("/market");
+        expect(res.status).toBe(200);
+        const html = await res.text();
+        expect(html).toContain("<title>Robot actuator market size and forecasts");
+        expect(html).toContain('"@type":"Dataset"');
+    });
+
+    test("the .md twin has every chart, marks our estimates and lists every source", async () => {
+        const md = await (await getMarkdown("/market")).text();
+        for (const c of MARKET_CHARTS) expect(md).toContain(`### ${c.title}`);
+        for (const s of Object.values(SOURCES)) expect(md).toContain(s.url);
+        expect(md).toContain("our estimate");
+        expect(md).not.toContain(String.fromCharCode(0x2014));
+        const api = await (await get("/api/v1/market.md")).text();
+        expect(api).toStartWith("# Robot actuator market");
+    });
+
+    test("is in llms.txt, the sitemap and the navigation", async () => {
+        expect(await (await get("/llms.txt")).text()).toContain("/market.md");
+        expect(await (await get("/sitemap.xml")).text()).toContain("/market</loc>");
+        expect(await (await get("/")).text()).toContain('<a href="/market">');
+    });
+
+    test("REST and MCP return the same data, and every cited id is listed", async () => {
+        const rest = MarketSchema.parse(await (await get("/api/v1/market")).json());
+        const mcp = MarketSchema.parse(
+            (await callTool("get_market", {})).structuredContent,
+        );
+        expect(mcp).toEqual(rest);
+        const ids = new Set(rest.sources.map((s) => s.id));
+        const cited = [
+            ...rest.sizes,
+            ...rest.forecasts.flatMap((f) => f.series),
+            ...rest.joint_flows.views.flatMap((v) => v.robots),
+            ...rest.splits,
+            ...rest.inputs,
+        ].flatMap((r) => r.source_ids);
+        for (const id of cited) expect(ids.has(id)).toBe(true);
+    });
+});

@@ -114,9 +114,13 @@ export const JAPAN_COMPANIES: Company[] = [
         hqCountry: "JP",
         stages: ["metal-alloy"],
         segment: "ree-mining-refining",
-        products: ["Rare earth metals", "Strip-cast NdFeB alloys"],
+        products: [
+            "Rare earth metals",
+            "Strip-cast NdFeB alloys",
+            "Samarium magnet alloys",
+        ],
         url: "https://web.pref.hyogo.lg.jp/sr07/onlyone/documents/santokucorporation.pdf",
-        sources: ["hyogo-santoku"],
+        sources: ["hyogo-santoku", "santoku-samarium-alloys"],
     },
     {
         id: "iwatani",
@@ -149,9 +153,17 @@ export const JAPAN_COMPANIES: Company[] = [
         stages: ["mining", "separation"],
         segment: "ree-mining-refining",
         ownership: { kind: "listed", ticker: "ASX: LYC" },
-        products: ["NdPr oxide", "Dysprosium and terbium oxides"],
+        products: [
+            "NdPr oxide",
+            "Dysprosium and terbium oxides",
+            "Samarium oxide (since March 2026)",
+        ],
         url: "https://lynasrareearths.com/",
-        sources: ["lynas-site", "miningweekly-lynas-japan-2026"],
+        sources: [
+            "lynas-site",
+            "miningweekly-lynas-japan-2026",
+            "miningcom-lynas-samarium-2026",
+        ],
     },
     {
         id: "caremag",

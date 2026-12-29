@@ -153,6 +153,7 @@ const PAGE_PATHS = [
     "/sdk",
     "/people",
     "/trends",
+    "/market",
     "/prices",
     "/patents",
 ];

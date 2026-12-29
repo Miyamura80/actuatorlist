@@ -20,6 +20,7 @@ import { investorsBody } from "./investors";
 import * as ld from "./jsonld";
 import { PATHS } from "./links";
 import { agentsBody } from "./manifests";
+import { MARKET_PAGE } from "./market/page";
 import { mdDocument } from "./md";
 import { OPEN_SOURCE_PAGE } from "./open-source/page";
 import {
@@ -178,6 +179,7 @@ const STATIC_PAGES: Page[] = [
     SDK_PAGE,
     PEOPLE_PAGE,
     TRENDS_PAGE,
+    MARKET_PAGE,
     PRICES_PAGE,
     PATENTS_PAGE,
     sub(

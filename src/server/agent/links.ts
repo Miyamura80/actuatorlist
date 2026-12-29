@@ -156,6 +156,12 @@ export const DATA_SURFACES: readonly DataSurface[] = [
         mcp: "get_trends",
         rest: "/api/v1/trends",
     },
+    {
+        label: "Actuator market",
+        page: "/market",
+        mcp: "get_market",
+        rest: "/api/v1/market",
+    },
 ];
 
 // Tools exposed by the catalog MCP server (routes/mcp.ts), read from the

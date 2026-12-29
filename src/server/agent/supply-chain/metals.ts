@@ -12,6 +12,8 @@ import {
     METAL_CLASS_LABEL,
     METAL_EVENTS,
     METAL_STAGES,
+    type MetalId,
+    type MetalStage,
     NDPR_PRICE_FLOOR,
     PRICE_CHAIN,
     PRICE_DRIVERS,
@@ -102,6 +104,7 @@ function whereFrom(fn: Footnotes): string {
                     m.symbol,
                     label,
                     "n/a",
+                    "",
                     `${mdText(e.text)}${fn.ref(e.sources)}`,
                 ];
             const c = concentration(e.shares.value);
@@ -113,6 +116,7 @@ function whereFrom(fn: Footnotes): string {
                     ? `${country(c.top.country)} ${est}${percent(c.top.share)}${fn.ref(e.shares.sources)}`
                     : "n/a",
                 c ? `HHI ${c.hhi.toLocaleString("en-US")}, ${e.shares.asOf}` : "",
+                mdText(e.shares.note ?? ""),
             ];
         }),
     );
@@ -120,7 +124,7 @@ function whereFrom(fn: Footnotes): string {
 
 Control concentrates down the chain: China mines about two thirds of rare earths but makes over 90% of the metal and magnets.
 
-${mdTable(["Element", "Stage", "Top country", "Concentration"], rows)}
+${mdTable(["Element", "Stage", "Top country", "Concentration", "What it counts"], rows)}
 
 ${outsideChina()}`;
 }
@@ -132,18 +136,25 @@ function companyLink(c: Company): string {
     return `${href ? `[${name}](${absoluteUrl(href)})` : name} ${countryFlag(c.hqCountry)}`;
 }
 
-// The rare earths share one list per stage: the registry tags companies by
-// stage, not by element.
+// Nd, Pr, Dy and Tb share one list per stage: the registry tags companies by
+// stage, not by element. Samarium's list is shorter past the mine.
 function outsideChina(): string {
-    const lines = METAL_STAGES.map((stage) => {
-        const cs = buildersOutsideChina("nd", stage);
-        return `- **${STAGE_LABEL[stage]}** (${cs.length}): ${cs.map(companyLink).join(", ")}`;
-    });
+    const list = (metal: MetalId, stages: readonly MetalStage[]) =>
+        stages
+            .map((stage) => {
+                const cs = buildersOutsideChina(metal, stage);
+                return `- **${STAGE_LABEL[stage]}** (${cs.length}): ${cs.map(companyLink).join(", ")}`;
+            })
+            .join("\n");
     return `### Outside China
 
 Rare earth companies headquartered outside China at each stage, operating or building. Rare-earth-free magnet makers are left out. Not tracked for cobalt.
 
-${lines.join("\n")}`;
+${list("nd", METAL_STAGES)}
+
+Of these, the ones past the mine with a samarium product, made or planned:
+
+${list("sm", ["separation", "metal-alloy", "magnet"])}`;
 }
 
 function reserveSection(fn: Footnotes, t: ReserveTable): string {

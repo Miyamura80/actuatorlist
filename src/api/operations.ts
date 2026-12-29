@@ -38,6 +38,7 @@ import {
     getHumanoidById,
     listHumanoids,
 } from "./humanoids";
+import { MarketSchema, getMarketHandler } from "./market";
 import {
     MetalListSchema,
     MetalPriceParams,
@@ -477,6 +478,18 @@ export const OPERATIONS: Operation[] = [
         errors: [400, 404],
         example: "/api/v1/trends?section=ai",
         handler: listTrendsHandler,
+    },
+    {
+        operationId: "get_market",
+        method: "GET",
+        path: "/api/v1/market",
+        summary: "Robot actuator market size, forecasts and demand",
+        description:
+            "The /market data: published market sizes at each scope, forecasts per publisher (never blended), our estimate of robot joints shipped by drive and robot type for 2025 and around 2030 with its inputs, and splits of 2025 demand. Each figure names its sources; `estimated_by_us` marks what we computed.",
+        response: MarketSchema,
+        errors: [],
+        example: "/api/v1/market",
+        handler: getMarketHandler,
     },
     {
         operationId: "get_price_history",
