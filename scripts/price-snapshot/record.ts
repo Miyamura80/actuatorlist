@@ -13,7 +13,13 @@ export const REVIEW_RATIO = 1.6;
 
 export type Outcome =
     | { kind: "point"; record: PriceRecord }
-    | { kind: "review"; record: PriceRecord; reason: string }
+    | {
+          kind: "review";
+          record: PriceRecord;
+          reason: string;
+          // Every variant on the page, when the pick among them is unclear.
+          options?: { title: string; priceUsd: number }[];
+      }
     | { kind: "failure"; reason: string };
 
 export interface ReadInput {
@@ -27,6 +33,8 @@ export interface ReadInput {
     // "wayback" for back-fill points; else the extractor's method.
     method?: PriceMethod;
     referenceUsd: number | null;
+    // Title of the variant last accepted into the history for this page.
+    acceptedVariant?: string;
 }
 
 // Every offer in US dollars, or why not. One offer without a currency or a
@@ -46,6 +54,16 @@ function priced(input: ReadInput): PricedOffer[] | string {
     return out.length ? out : "no offers";
 }
 
+const unclear = (offers: PricedOffer[]): string =>
+    offers.length > 1
+        ? `${offers.length} variants, no clear match`
+        : "the pinned variant is no longer listed";
+
+// The title is kept on a single offer too when the page had variants before,
+// so the next run still knows which one the series follows.
+const variantOf = (o: PricedOffer, keep: boolean): { variant?: string } =>
+    keep && o.title ? { variant: o.title } : {};
+
 export function toOutcome(input: ReadInput): Outcome {
     if (!input.extraction)
         return { kind: "failure", reason: input.error ?? "no price found" };
@@ -55,6 +73,7 @@ export function toOutcome(input: ReadInput): Outcome {
         name: input.target.name,
         referenceUsd: input.referenceUsd,
         variant: input.target.override.variant,
+        accepted: input.acceptedVariant,
     });
     if (!pick) return { kind: "failure", reason: "no offers" };
     const o = pick.offer;
@@ -69,7 +88,7 @@ export function toOutcome(input: ReadInput): Outcome {
         url: input.url,
         method: input.method ?? input.extraction.method,
         ...(o.inStock === false ? { outOfStock: true } : {}),
-        ...(offers.length > 1 && o.title ? { variant: o.title } : {}),
+        ...variantOf(o, offers.length > 1 || input.acceptedVariant !== undefined),
     };
     if (input.extraction.incomplete)
         return { kind: "review", record, reason: input.extraction.incomplete };
@@ -77,7 +96,11 @@ export function toOutcome(input: ReadInput): Outcome {
         return {
             kind: "review",
             record,
-            reason: `${offers.length} variants, no clear match`,
+            reason: unclear(offers),
+            options: offers.map((x) => ({
+                title: x.title ?? "(untitled)",
+                priceUsd: x.priceUsd,
+            })),
         };
     const ref = input.referenceUsd;
     if (ref && (o.priceUsd / ref > REVIEW_RATIO || ref / o.priceUsd > REVIEW_RATIO))

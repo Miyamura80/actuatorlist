@@ -10,7 +10,12 @@ import { lastPrices, mergePoints } from "../../scripts/price-snapshot/history-fi
 import { toOutcome } from "../../scripts/price-snapshot/record";
 import { renderReport } from "../../scripts/price-snapshot/report";
 import { parseArgs, runSnapshot } from "../../scripts/price-snapshot/snapshot";
-import { OVERRIDES, type Target, targets } from "../../scripts/price-snapshot/targets";
+import {
+    OVERRIDES,
+    type Override,
+    type Target,
+    targets,
+} from "../../scripts/price-snapshot/targets";
 import {
     archivedUrl,
     captureDate,
@@ -75,7 +80,7 @@ describe("readPage", () => {
         expect(read.pageCurrency).toBe("USD");
         expect(seen[0]?.url).toBe("https://shop.example.com/robots.txt");
         expect(seen.every((s) => s.ua === USER_AGENT)).toBe(true);
-        expect(USER_AGENT).toContain("github.com/miyamura80/getactuators");
+        expect(USER_AGENT).toContain("github.com/miyamura80/actuatorlist");
     });
 
     test("WooCommerce: Store API price", async () => {
@@ -424,6 +429,7 @@ describe("review fixes", () => {
         const { fetcher } = fakeFetcher({
             "https://www.seeedstudio.com/robots.txt": "",
         });
+        const before = OVERRIDES["unitree-go-m8010-6"] as Override;
         OVERRIDES["unitree-go-m8010-6"] = { skip: "quote only" };
         try {
             const report = await runSnapshot(
@@ -443,7 +449,7 @@ describe("review fixes", () => {
             ]);
             expect(report.added).toEqual([]);
         } finally {
-            Reflect.deleteProperty(OVERRIDES, "unitree-go-m8010-6");
+            OVERRIDES["unitree-go-m8010-6"] = before;
         }
     });
 

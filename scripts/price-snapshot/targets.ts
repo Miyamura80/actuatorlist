@@ -15,7 +15,63 @@ export interface Override {
     oldUrls?: string[];
 }
 
-export const OVERRIDES: Record<string, Override> = {};
+// Seeed Studio lists the same actuator once per warehouse at different prices.
+// The hints are whole titles, so a renamed offer goes to review.
+export const OVERRIDES: Record<string, Override> = {
+    "robstride-00": {
+        variant: "RobStride 00 QDD Actuator Module - 14 N.m China Warehouse",
+    },
+    "robstride-01": {
+        variant: "RobStride 01 QDD Actuator Module - 17 N.m China Warehouse",
+    },
+    "robstride-03": {
+        variant: "RobStride 03 QDD Actuator Module - 60 N.m China Warehouse",
+    },
+    "robstride-04": {
+        variant: "RobStride 04 QDD Actuator Module - 120 N.m China Warehouse",
+    },
+    "damiao-dm-j4340p-2ec": {
+        variant:
+            "Damiao 4340P Actuator Motor, CAN, OpenArm, ROS2, Python, C++ China Warehouse",
+    },
+    "unitree-go-m8010-6": { variant: "GO-M8010-6 Motor * 1" },
+};
+
+// Pages with no price by nature (spec sheets, documentation, news). None gave
+// a price in any weekly run from 2026-11-16 to 2026-12-28, and the catalog has
+// no price for these actuators either. Keyed by URL, so a new product_url in
+// the catalog is read again without an edit here. The Wayback back-fill does
+// not use this list.
+const SPEC_PAGE = "manufacturer spec page, no list price";
+const SHOWROOM_PAGE = "reseller showroom page, no list price";
+
+export const NO_PRICE_PAGES: Record<string, string> = {
+    "https://www.nabtesco.de/en/product/rv-42n": SPEC_PAGE,
+    "https://www.unitree.com/h1/": "robot product page, no price for the joint motor",
+    "https://docs.robotis.com/docs/dxl/model_reference/pro_series/pro_h_series/h54-200-s500-r/":
+        "documentation page of a discontinued model",
+    "https://www.hackster.io/news/innfos-unveils-a-modular-robotic-arm-driven-by-sca-actuators-e436f9b29823":
+        "news article",
+    "https://www.spinea.com/en/products/drivespin/standard/ds110": SPEC_PAGE,
+    "https://www.atarrobot.com/cycloidal-robot/arc-serie/Arc-cycloidal-joint-actuators.html":
+        SPEC_PAGE,
+    "https://www.alliedmotion.com/brushless-motors/brushless-direct-drive-torque-motors/megaflux-frameless-direct-drive-torque-motors/":
+        SPEC_PAGE,
+    "https://harmonicdrive.de/en/products/servo-actuators-with-hollow-shaft/cha":
+        SPEC_PAGE,
+    "https://www.gigager.net/showroom/leaderdrive-lhs-i-series-harmonic-drive-speed-reducer-for-high-precision.html":
+        SHOWROOM_PAGE,
+    "https://www.gigager.net/showroom/leaderdrive-lhd-series-harmonic-drive-speed-reducer-for-robot-arms.html":
+        SHOWROOM_PAGE,
+    "https://www.nidec-dtc.com/product/wpg-gearhead/": SPEC_PAGE,
+    "https://www.nidec-dtc.com/product/srh-series-wpu-srh-bd/": SPEC_PAGE,
+    "https://solution.mabuchi-motor.com/en/products/iaib_series/iaib_a3bza": SPEC_PAGE,
+    "https://solution.mabuchi-motor.com/products/iaib_series/iaib_b4bza": SPEC_PAGE,
+    "https://solution.mabuchi-motor.com/products/iaib_series/iaib_c5bza": SPEC_PAGE,
+    "https://solution.mabuchi-motor.com/products/iaib_series/iaib_d5bza": SPEC_PAGE,
+    "https://product.minebeamitsumi.com/en/product/category/rotary/brushless/frameless/index.html":
+        SPEC_PAGE,
+};
 
 export interface Target {
     actuatorId: string;

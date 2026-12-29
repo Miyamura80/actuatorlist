@@ -5,7 +5,10 @@ import type { Offer } from "./extract/types";
 // hint from targets.ts, then the most catalog-name tokens in the offer
 // title, then the price closest to the reference price (last recorded or
 // catalog). A tie on tokens between differently priced offers is flagged, and
-// so is a variant hint that matches no offer.
+// so is a variant hint that matches no offer. Without a hint, the variant a
+// person already accepted for this page (its title is kept in history.json)
+// is matched by its whole title; if the page no longer lists it, the pick is
+// flagged, so a series never moves to another variant unseen.
 
 export interface PricedOffer extends Offer {
     priceUsd: number;
@@ -28,15 +31,32 @@ export function tokens(s: string): string[] {
     ].filter((t) => t.length >= 2);
 }
 
+// The hint inside the title, not cut off inside a word or number: "motor * 1"
+// is not "motor * 10".
+function hintMatches(title: string | undefined, hint: string): boolean {
+    const t = title?.toLowerCase() ?? "";
+    const at = t.indexOf(hint);
+    return at >= 0 && !/^[a-z0-9]/.test(t.slice(at + hint.length));
+}
+
 export function pickOffer(
     offers: PricedOffer[],
-    target: { name: string; referenceUsd: number | null; variant?: string },
+    target: {
+        name: string;
+        referenceUsd: number | null;
+        variant?: string;
+        accepted?: string;
+    },
 ): Pick | null {
     if (offers.length === 0) return null;
     const hint = target.variant?.toLowerCase();
-    const pool = hint
-        ? offers.filter((o) => o.title?.toLowerCase().includes(hint))
-        : [];
+    const accepted = target.accepted;
+    const pinned = hint !== undefined || accepted !== undefined;
+    const pool = !pinned
+        ? []
+        : offers.filter((o) =>
+              hint ? hintMatches(o.title, hint) : o.title === accepted,
+          );
     const candidates = pool.length ? pool : offers;
     const want = tokens(target.name);
     const score = (o: PricedOffer) => {
@@ -51,11 +71,10 @@ export function pickOffer(
     );
     const best = ranked[0] as PricedOffer;
     const tied = ranked.filter(
-        (o) =>
-            score(o) === score(best) && Math.abs(o.priceUsd / best.priceUsd - 1) > 0.05,
+        (o) => score(o) === score(best) && o.priceUsd !== best.priceUsd,
     );
     return {
         offer: best,
-        ambiguous: (hint !== undefined && !pool.length) || tied.length > 0,
+        ambiguous: (pinned && !pool.length) || tied.length > 0,
     };
 }
