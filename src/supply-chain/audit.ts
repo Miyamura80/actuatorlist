@@ -26,10 +26,12 @@ import { SUPPLY_LINKS } from "./links";
 import { SEGMENT_MARKETS } from "./market-share";
 import {
     BORON_FRACTION,
+    COBALT_FRACTION,
     GBD_DY,
     MAGNET_GRADES,
     METALS,
     METAL_EVENTS,
+    METAL_IDS,
     NDPR_PRICE_FLOOR,
     ND_IN_NDPR,
     PRICE_CHAIN,
@@ -39,6 +41,7 @@ import {
     STAGE_SHARES,
     TB_FRACTION,
     TOTAL_RE_FRACTION,
+    humanoidMass,
 } from "./metals";
 import {
     MARKET_DISAGREEMENTS,
@@ -101,7 +104,9 @@ const DATASETS: Record<string, unknown> = {
         BORON_FRACTION,
         TB_FRACTION,
         ND_IN_NDPR,
+        COBALT_FRACTION,
     ],
+    "metals-humanoid-mass": [METAL_IDS.map((id) => humanoidMass(id).grams)],
     "metals-stage-shares": STAGE_SHARES,
     "metals-reserves": RESERVES,
     "metals-region-leaders": REGION_LEADERS,

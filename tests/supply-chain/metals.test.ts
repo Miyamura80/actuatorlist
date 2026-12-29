@@ -6,7 +6,6 @@ import {
     METAL_STAGES,
     PRICE_SERIES,
     gradeComposition,
-    humanoidElementMass,
     priceAt,
     priceSpreads,
     reserveTable,
@@ -152,9 +151,6 @@ describe("metals dataset", () => {
             expect(c.dy.value).toBeGreaterThan(last);
             last = c.dy.value;
         }
-        const sh = humanoidElementMass("sh");
-        expect(sh.dy.range?.[0]).toBeLessThan(sh.dy.value);
-        expect(sh.nd.confidence).toBe("modeled");
     });
 
     test("reserves match USGS world totals and give years of supply", () => {

@@ -2,6 +2,9 @@ import "./happydom";
 import { afterEach, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { buildersOutsideChina } from "../../src/supply-chain/metals/builders";
+import { METAL_IDS } from "../../src/supply-chain/metals/elements";
+import { humanoidMass, massRangeText, massText } from "../../src/supply-chain/metals/humanoid-mass";
+import { METAL_PHOTOS } from "../../src/supply-chain/metals/photos";
 import type { MetalStage } from "../../src/supply-chain/metals/stage-shares";
 import { Metals } from "../src/pages/supply-chain/metals/Metals";
 import { readState, writeState } from "../src/pages/supply-chain/metals/url-state";
@@ -116,17 +119,106 @@ test("each stage folds its own companies outside China, with one set of links", 
     expect(c.querySelectorAll('.mt-where a[href="/metals/investors"]')).toHaveLength(1);
 });
 
-test("grade picker changes the composition and the humanoid grams", () => {
+test("no grade picker: old ?grade= links open and drop the param on the next pick", () => {
     setURL("/metals?grade=eh");
-    const view = render(<Metals />);
-    const c = view.container;
-    expect(pressed(c, "Temperature grade")).toEqual(["EH"]);
-    expect(c.querySelector(".mt-bar")?.getAttribute("aria-label")).toContain("Dy 8.5%-11%");
+    const c = render(<Metals />).container;
+    expect(c.querySelector('[aria-label="Temperature grade"], .mt-comp, .mt-grade-use')).toBeNull();
+    expect(c.querySelector("#what-goes-in")?.textContent).not.toMatch(/grade|NdFeB by weight|Used in/i);
     act(() => {
-        fireEvent.click(view.getByRole("button", { name: "N" }));
+        fireEvent.click(c.querySelector('.mt-tile[data-element="tb"]')!);
     });
-    expect(window.location.search).toBe("?grade=n");
-    expect(c.querySelector(".mt-humanoid dt")?.textContent).toBe("One humanoid, N grade");
+    expect(window.location.search).toBe("?element=tb");
+});
+
+test("each tile shows how much of the metal one humanoid holds, as rough grams and five weights", () => {
+    setURL("/metals");
+    const c = render(<Metals />).container;
+    const mass = [...c.querySelectorAll(".mt-tile .mt-mass")];
+    expect(mass.map((m) => [m.querySelectorAll(".is-lit").length, m.querySelector(".mt-grams")?.textContent]))
+        .toEqual(METAL_IDS.map((id) => [humanoidMass(id).tier ?? 0, massText(id)]));
+    for (const m of mass) expect(m.querySelectorAll(".mt-weight")).toHaveLength(5);
+    expect(mass[0]?.getAttribute("aria-label")).toBe(
+        `In one humanoid: ${massText("nd").replace("~", "about ")}, ${humanoidMass("nd").tier} out of 5`);
+    expect(mass[4]?.getAttribute("aria-label")).toBe("In one humanoid: none typical");
+    // The old text row and its tags are gone; the link and the cue stay.
+    expect(c.querySelector(".mt-humanoid, #what-goes-in .sc-tag")).toBeNull();
+    expect(c.querySelector('.mt-keys a[href="/humanoids"]')).not.toBeNull();
+    expect(c.querySelector(".mt-keys")?.textContent).toContain("in one humanoid, estimate");
+});
+
+test("each tile shows a photo and a price tier, never a price", () => {
+    setURL("/metals");
+    const c = render(<Metals />).container;
+    const tiles = [...c.querySelectorAll(".mt-tile")];
+    const lit = (root: Element) => root.querySelectorAll(".mt-price .is-lit").length;
+    expect(tiles.map((t) => [t.getAttribute("data-element"), lit(t)])).toEqual([
+        ["nd", 3],
+        ["pr", 3],
+        ["dy", 4],
+        ["tb", 5],
+        ["sm", 1],
+        ["co", 2],
+    ]);
+    for (const t of tiles) {
+        // All five signs are drawn, so the scale shows.
+        expect(t.querySelector(".mt-price")?.textContent).toBe("$$$$$");
+        expect(t.textContent).not.toMatch(/\$\d|kg/);
+        expect(t.querySelector("img.mt-photo")?.getAttribute("alt")).not.toBe("");
+    }
+    expect(tiles[3]?.querySelector(".mt-price")?.getAttribute("aria-label")).toBe("Price: 5 out of 5, very expensive");
+});
+
+test.each([
+    ["price", 0, 5, "$150 to $500"],
+    ["mass", 1, 6, massRangeText("nd")],
+] as const)("%s key opens on hover, focus and press, and Escape closes it however it opened", (_, i, rows, text) => {
+    setURL("/metals");
+    const c = render(<Metals />).container;
+    const box = c.querySelectorAll(".mt-key-box")[i]!;
+    const button = box.querySelector("button")!;
+    const tip = box.querySelector<HTMLElement>(".mt-key-tip")!;
+    expect(button.getAttribute("aria-describedby")).toBe(tip.id);
+    expect(tip.querySelectorAll(".mt-key-row")).toHaveLength(rows);
+    expect(tip.textContent).toContain(text);
+    const shown = () => !tip.hidden && button.getAttribute("aria-expanded") === "true";
+    const hover = () => act(() => { fireEvent.pointerEnter(box, { pointerType: "mouse" }); });
+    const leave = () => act(() => { fireEvent.pointerLeave(box, { pointerType: "mouse" }); });
+    const focus = () => act(() => { fireEvent.focus(button); });
+    const press = () => act(() => {
+        fireEvent.pointerDown(button);
+        fireEvent.focus(button);
+        fireEvent.click(button);
+    });
+    expect(shown()).toBe(false);
+    for (const open of [hover, press, focus]) {
+        open();
+        expect(shown()).toBe(true);
+        act(() => { fireEvent.keyDown(document.body, { key: "Escape" }); });
+        expect(shown()).toBe(false);
+        act(() => { fireEvent.blur(button); });
+    }
+    // A pressed key outlives the pointer; hover alone does not.
+    hover();
+    leave();
+    expect(shown()).toBe(false);
+    hover();
+    press();
+    leave();
+    expect(shown()).toBe(true);
+    act(() => { fireEvent.pointerDown(document.body); });
+    expect(shown()).toBe(false);
+});
+
+test("photo credit names author and licence of every photo and links each original", () => {
+    setURL("/metals");
+    const credits = render(<Metals />).container.querySelector(".mt-credits")!;
+    const links = [...credits.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(credits.textContent).toContain("cropped");
+    for (const p of Object.values(METAL_PHOTOS)) {
+        expect(credits.textContent).toContain(p.author);
+        expect(credits.textContent).toContain(p.licence);
+        expect(links).toContain(p.sourceUrl);
+    }
 });
 
 test("price chart toggles series and scale, with events and the CN/export gap", () => {
@@ -166,11 +258,8 @@ test("reduced motion holds the page still", () => {
 });
 
 test("URL state drops defaults and rejects unknown values", () => {
-    expect(readState("?element=XX&stage=nope&grade=uh")).toEqual({
-        element: "nd",
-        grade: "uh",
-    });
-    expect(writeState("?ref=x&stage=magnet&chain=1", { element: "nd", grade: "eh" })).toBe("?ref=x&grade=eh");
+    expect(readState("?element=XX&stage=nope&grade=uh")).toEqual({ element: "nd" });
+    expect(writeState("?ref=x&stage=magnet&chain=1&grade=eh", { element: "dy" })).toBe("?ref=x&element=dy");
 });
 
 test("the end-use section links to the market page and says when a metal has no split", () => {

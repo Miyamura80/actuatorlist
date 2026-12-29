@@ -431,6 +431,23 @@ export const SOURCES: SourceRef[] = [
         "industry-report",
         "facts",
     ),
+    // Also cited by /humanoids, for the Dy and Tb share of its magnets.
+    searched(
+        "crystals-gbd-2023",
+        "Crystals",
+        "Dy/Tb grain-boundary diffusion at 0.35 to 0.42 wt%",
+        "https://doaj.org/article/a708e544d3f34e75acf1a2fd65e78368",
+        "academic",
+        "open",
+    ),
+    searched(
+        "humanoid-guide-magnets",
+        "Humanoid.guide",
+        "Rare-earth magnets in humanoid joints",
+        "https://humanoid.guide/rare-earth-magnets-humanoid-robot-joints/",
+        "press",
+        "facts",
+    ),
     {
         ...src(
             "thundersaid-ev-magnets",

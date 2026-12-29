@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { MetalListSchema, MetalPricesSchema, MetalSupplySchema } from "@/api/metals";
+import {
+    humanoidMass,
+    massRangeText,
+    massText,
+} from "@/supply-chain/metals/humanoid-mass";
 import { get, getMarkdown } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
 
@@ -39,6 +44,15 @@ describe("/metals page and twin", () => {
                 "## Sources",
             ])
                 expect(md).toContain(h);
+            // The same price tiers and humanoid grams as the page's tiles.
+            const tb = `${massText("tb")}, ${massRangeText("tb")} (${humanoidMass("tb").tier}/5)`;
+            expect(md).toContain(
+                `| Tb Terbium | Heavy rare earth | NdFeB | \\$\\$\\$\\$\\$ (5/5) | ${tb} |`,
+            );
+            expect(md).toContain(
+                "| Sm Samarium | Light rare earth | SmCo | \\$ (1/5) | none typical |",
+            );
+            expect(md).toContain("4 is $150 to $500 (expensive)");
             expect(md).toContain("| SH | High-performance motors | 4.2%[^");
             expect(md).toContain("| Dy | Separation | 🇨🇳 China ~95%[^");
             expect(md).toContain("| Dy | Mining | n/a |  | Myanmar mined over 40%");
