@@ -2,6 +2,7 @@ import type { ApiContext } from "@/api/http";
 import { metalPrices, metalSupply } from "@/api/metals";
 import { processChain } from "@/api/processes";
 import { SUPPLY_CHAIN_PAGES_LIVE } from "@/public-navigation";
+import { finePercent } from "@/supply-chain/format";
 import { metalListView } from "@/supply-chain/metals/views";
 import { processChainListView } from "@/supply-chain/processes/views";
 import { STAGE_LABEL, type Stage } from "@/supply-chain/stages";
@@ -38,10 +39,21 @@ export function listMetals(): string {
         ...m.stages.map((s) => leader(s.top_country, s.top_share)),
         fn.ref(m.sources),
     ]);
+    // What each share counts, one line per note: some are proxies.
+    const basis = new Map<string, string[]>();
+    for (const m of list.data)
+        for (const s of m.stages) {
+            if (!s.top_country || !s.note) continue;
+            const line = `${mdText(s.note)} (${s.as_of})`;
+            basis.set(line, [...(basis.get(line) ?? []), `${m.symbol} ${s.label}`]);
+        }
     return [
         "# Magnet metals",
         "The six metals in an actuator's permanent magnet, with the leading country at each stage. One metal: /api/v1/metals/{element}.md.",
         mdTable(["Metal", "Magnet", "Class", "Role", ...stages, "Sources"], rows),
+        `## What each share counts\n\n${bullets(
+            [...basis].map(([note, of]) => `**${of.join(", ")}**: ${note}`),
+        )}`,
         "Country shares behind each stage, with their sources, are on each metal's twin.",
         fn.section(),
     ].join("\n\n");
@@ -57,11 +69,14 @@ export function getMetal(ctx: ApiContext): string {
         s.status === "gap"
             ? `gap: ${mdText(s.note ?? "")}`
             : [
-                  ...s.shares.map((x) => `${mdText(x.country)} ${share(x.share)}`),
-                  ...(s.other_share ? [`other ${share(s.other_share)}`] : []),
+                  ...s.shares.map(
+                      (x) => `${mdText(x.country)} ${finePercent(x.share)}`,
+                  ),
+                  ...(s.other_share ? [`other ${finePercent(s.other_share)}`] : []),
               ].join(", "),
         s.hhi === null ? "n/a" : String(Math.round(s.hhi)),
         s.as_of ?? "n/a",
+        s.status === "gap" ? "" : mdText(s.note ?? ""),
         fn.ref(s.sources),
     ]);
     const r = d.reserves;
@@ -85,7 +100,7 @@ export function getMetal(ctx: ApiContext): string {
             `Magnet: ${d.metal.magnet}; class: ${d.metal.class}`,
             `Page: ${mdLink("/metals", absoluteUrl(`/metals?element=${d.metal.id}`))}`,
         ]),
-        `## Country shares by stage\n\n${mdTable(["Stage", "Shares", "HHI", "As of", "Sources"], stages)}`,
+        `## Country shares by stage\n\n${mdTable(["Stage", "Shares", "HHI", "As of", "What it counts", "Sources"], stages)}`,
         `## ${mdText(r.label)}: production and reserves (${mdText(r.basis)})\n\n${mdTable(
             ["Country", "Mine production 2024", "2025", "Reserves", "Years of supply"],
             reserves,
