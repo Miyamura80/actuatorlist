@@ -2,7 +2,7 @@ import { PublicHeader } from "../components/PublicHeader";
 import { EngineeringEvidencePanel } from "../components/EngineeringEvidencePanel";
 import { MeasuredPanel } from "../components/benchmarks/MeasuredPanel";
 import { evidenceFor, fieldCaveat, isReducerFamily } from "../../../src/catalog/evidence";
-import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ACTUATORS } from "../lib/data";
 import { num, price } from "../lib/format";
 import { Link } from "../lib/router";
@@ -10,8 +10,8 @@ import { CompanyLogo } from "../components/CompanyLogo";
 import { CountryFlag } from "../components/CountryFlag";
 import { SdkBadge } from "./sdk/SdkBadge";
 import { PriceSparkline } from "../components/prices/PriceSparkline";
-import { Poster, posterUrl } from "../three/kit-ui";
-import { hasWebGL, useInView, useReducedMotion } from "../three/support";
+import { posterUrl } from "../three/kit-ui";
+import { SceneFrame } from "../three/SceneFrame";
 import { RelatedPanel } from "../components/related/RelatedPanel";
 
 const SiteScene = lazy(() => import("../three/SiteScenes"));
@@ -40,37 +40,6 @@ export function ExplodedView({ id, menuOpen = false }: Props) {
     const actuator = ACTUATORS.find((a) => a.id === id);
     const stageRef = useRef<HTMLDivElement>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
-    const [explode, setExplode] = useState(0);
-
-    useEffect(() => {
-        const scroll = scrollRef.current;
-        const stage = stageRef.current;
-        if (!scroll || !stage) return;
-        let raf = 0;
-        const update = () => {
-            raf = 0;
-            const rect = scroll.getBoundingClientRect();
-            const total = rect.height - window.innerHeight;
-            const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
-            stage.style.setProperty("--p", p.toFixed(4));
-            // Fully apart by the time the specs fade in.
-            setExplode(Math.min(1, Math.round((p / 0.72) * 100) / 100));
-        };
-        const onScroll = () => {
-            if (!raf) raf = requestAnimationFrame(update);
-        };
-        update();
-        window.addEventListener("scroll", onScroll, { passive: true });
-        window.addEventListener("resize", onScroll);
-        return () => {
-            window.removeEventListener("scroll", onScroll);
-            window.removeEventListener("resize", onScroll);
-            if (raf) cancelAnimationFrame(raf);
-        };
-        // Re-run when the id changes: navigating from the missing-actuator
-        // state to a valid one reuses this component, so the listener has to
-        // re-attach to the newly rendered stage.
-    }, [id]);
 
     if (!actuator) {
         return (
@@ -118,7 +87,7 @@ export function ExplodedView({ id, menuOpen = false }: Props) {
                     </div>
 
                     <div className="xp-viewport">
-                        <ConceptScene explode={explode} />
+                        <ConceptScene scrollRef={scrollRef} stageRef={stageRef} />
                     </div>
 
                     <ol className="xp-callouts">
@@ -174,20 +143,38 @@ function Spec({ label, value, caveat, children }: { label: string; value: string
 }
 
 // A generic stack, so the scroll has something to separate without fake CAD.
-function ConceptScene({ explode }: { explode: number }) {
-    const ref = useRef<HTMLDivElement>(null);
-    const { visible, seen } = useInView(ref);
-    const reduced = useReducedMotion();
-    const poster = <Poster src={posterUrl("product-concept")} alt="Generic actuator stack, exploded" eager />;
+// It follows the scroll itself: only the scene redraws, not the page.
+function ConceptScene({ scrollRef, stageRef }: { scrollRef: RefObject<HTMLElement | null>; stageRef: RefObject<HTMLElement | null> }) {
+    const [explode, setExplode] = useState(0);
+    useEffect(() => {
+        let raf = 0;
+        const update = () => {
+            raf = 0;
+            const scroll = scrollRef.current;
+            if (!scroll) return;
+            const rect = scroll.getBoundingClientRect();
+            const total = rect.height - window.innerHeight;
+            const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
+            // The callouts and specs fade with the scroll in CSS.
+            stageRef.current?.style.setProperty("--p", p.toFixed(4));
+            // Fully apart by the time the specs fade in.
+            setExplode(Math.min(1, Math.round((p / 0.72) * 100) / 100));
+        };
+        const onScroll = () => {
+            if (!raf) raf = requestAnimationFrame(update);
+        };
+        update();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        window.addEventListener("resize", onScroll);
+        return () => {
+            window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("resize", onScroll);
+            if (raf) cancelAnimationFrame(raf);
+        };
+    }, [scrollRef, stageRef]);
     return (
-        <div ref={ref} className="xp-scene">
-            {seen && hasWebGL() ? (
-                <Suspense fallback={null}>
-                    <SiteScene id="product-concept" explode={explode} visible={visible} instant={reduced} />
-                </Suspense>
-            ) : (
-                poster
-            )}
-        </div>
+        <SceneFrame title="Generic actuator stack that comes apart as you scroll" poster={posterUrl("product-concept")} wake="auto" eager className="xp-scene">
+            {(state) => <SiteScene {...state} id="product-concept" explode={explode} />}
+        </SceneFrame>
     );
 }

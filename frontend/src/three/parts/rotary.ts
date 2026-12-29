@@ -14,29 +14,28 @@ import {
     alternatingPoles,
     aroundZ,
     box,
-    circleLine,
     circlePath,
     extrude,
-    isDetailed,
     mergeAll,
     polar,
     polygonPath,
     polygonShape,
-    polylines,
     revolve,
     ringGeometry,
+    ringShape,
     rod,
     threadedRod,
 } from "./geometry";
 
-export function cylinderPart(p: CylinderProps): Piece[] {
-    const geometry = p.bore ? ringGeometry(p.radius, p.bore, p.length) : rod(p.radius, p.length, 64);
-    return [{ geometry, edges: 30 }];
+export function cylinderPart(p: CylinderProps, chamfer: number): Piece[] {
+    if (p.flange) return flangePart(p, chamfer);
+    const geometry = p.bore ? ringGeometry(p.radius, p.bore, p.length, chamfer) : rod(p.radius, p.length, chamfer, 64);
+    return [{ geometry }];
 }
 
 // The bolted face of a drive: a turned disc with a raised rim, six pockets
 // holding cap screws, and dowel holes between them.
-export function outputFlange(p: CylinderProps): Piece[] {
+function flangePart(p: CylinderProps, chamfer: number): Piece[] {
     const { radius: r, length } = p;
     const bore = p.bore ?? r * 0.2;
     const plate = length * 0.45;
@@ -51,23 +50,23 @@ export function outputFlange(p: CylinderProps): Piece[] {
         const hole = (radius: number, turn: number) => polygonPath(Array.from({ length: 28 }, (_, k) => polar(at, a + turn).add(polar(radius, (k / 28) * TAU))));
         face.holes.push(hole(pocket, 0), hole(pocket * 0.32, TAU / 12));
     }
-    const front = extrude(face, plate, 64, r * 0.012);
+    const front = extrude(face, plate, r * 0.012, 64);
     front.translate(0, 0, length / 2 - lip - plate / 2);
-    const back = ringGeometry(r, bore, length - lip - plate);
+    const back = ringGeometry(r, bore, length - lip - plate, chamfer);
     back.translate(0, 0, -length / 2 + (length - lip - plate) / 2);
-    const rim = ringGeometry(r, r * 0.88, lip);
+    const rim = ringGeometry(r, r * 0.88, lip, chamfer);
     rim.translate(0, 0, length / 2 - lip / 2);
-    const hub = ringGeometry(bore * 1.5, bore, lip);
+    const hub = ringGeometry(bore * 1.5, bore, lip, chamfer);
     hub.translate(0, 0, length / 2 - lip / 2);
     const d = pocket * 1.05;
     return [
         { geometry: mergeAll([front, back, rim, hub]) },
-        { geometry: socketScrew(d, plate), matrices: aroundZ(6, at, length / 2 - lip - plate * 0.96), tone: "alt" },
+        { geometry: socketScrew(d, plate, chamfer), matrices: aroundZ(6, at, length / 2 - lip - plate * 0.96), tone: "alt" },
     ];
 }
 
-export function ringPart(p: RingProps): Piece[] {
-    return [{ geometry: ringGeometry(p.outer, p.inner, p.length), edges: 30 }];
+export function ringPart(p: RingProps, chamfer: number): Piece[] {
+    return [{ geometry: ringGeometry(p.outer, p.inner, p.length, chamfer) }];
 }
 
 function housingProfile(p: HousingProps): [number, number][] {
@@ -107,73 +106,46 @@ function housingProfile(p: HousingProps): [number, number][] {
     ];
 }
 
-export function housingPart(p: HousingProps): Piece[] {
-    const pieces: Piece[] = [{ geometry: revolve(housingProfile(p), 96), edges: 30 }];
+export function housingPart(p: HousingProps, chamfer: number): Piece[] {
+    const pieces: Piece[] = [{ geometry: revolve(housingProfile(p), chamfer, 96) }];
     if (p.ribs) {
-        // Seen close, a cast case has a few slim ribs running most of its length.
-        const fine = isDetailed();
-        const depth = p.wall * (fine ? 0.4 : 0.9);
-        const rib = box(depth * (fine ? 2 : 1), p.wall * (fine ? 1.5 : 0.5), p.length * (fine ? 0.86 : 0.62));
-        const count = fine ? Math.max(6, Math.round(p.ribs / 3)) : p.ribs;
-        pieces.push({ geometry: rib, matrices: aroundZ(count, p.outer + (fine ? 0 : depth / 2)), edges: 30 });
+        // A cast case has a few slim ribs running most of its length.
+        const depth = p.wall * 0.4;
+        const rib = box(depth * 2, p.wall * 1.5, p.length * 0.86, chamfer);
+        pieces.push({ geometry: rib, matrices: aroundZ(Math.max(6, Math.round(p.ribs / 3)), p.outer) });
     }
     const bolts = p.bolts ?? 0;
     if (bolts > 0) {
-        const r = p.outer - p.wall / 2;
-        const hole = Math.min(p.wall * 0.32, 1.6);
-        const lines = Array.from({ length: bolts }, (_, i) => {
-            const a = (i / bolts) * TAU + Math.PI / bolts;
-            return circleLine(hole, p.length / 2 + 0.05, r * Math.cos(a), r * Math.sin(a), 16);
-        });
-        pieces.push({ geometry: polylines(lines, true), tone: "lines" });
-        if (isDetailed()) {
-            const d = Math.min(p.wall * 0.42, 2.4);
-            pieces.push({ geometry: socketScrew(d, d * 2.4), matrices: aroundZ(bolts, r, p.length / 2, undefined, Math.PI / bolts), tone: "alt" });
-        }
+        const d = Math.min(p.wall * 0.42, 2.4);
+        const at = aroundZ(bolts, p.outer - p.wall / 2, p.length / 2, undefined, Math.PI / bolts);
+        pieces.push({ geometry: socketScrew(d, d * 2.4, chamfer), matrices: at, tone: "alt" });
     }
     return pieces;
 }
 
 // A cap screw with a hex socket, head up, its seat at z = 0.
-function socketScrew(diameter: number, length: number, thread = 0): BufferGeometry {
+function socketScrew(diameter: number, length: number, chamfer: number, thread = 0): BufferGeometry {
     const r = diameter * 0.82;
     const h = diameter * 0.75;
-    const head = circleShape(r);
+    const head = ringShape(r, 0);
     head.holes.push(polygonPath(Array.from({ length: 6 }, (_, i) => polar(r * 0.52, (i / 6) * TAU))));
-    const cap = extrude(head, h, 32, diameter * 0.09);
+    const cap = extrude(head, h, diameter * 0.09, 32);
     cap.translate(0, 0, h / 2);
     const floor = new CylinderGeometry(r * 0.6, r * 0.6, h * 0.35, 6);
     floor.rotateX(Math.PI / 2);
     floor.translate(0, 0, h * 0.2);
-    const shank = thread > 0 ? threadedRod(diameter / 2, length, thread, 1, false, 24) : rod(diameter / 2, length, 24);
+    const shank = thread > 0 ? threadedRod(diameter / 2, length, thread, 1, false, 24) : rod(diameter / 2, length, chamfer, 24);
     shank.translate(0, 0, -length / 2);
     return mergeAll([cap, floor, shank]);
 }
 
-function circleShape(r: number): Shape {
-    const s = new Shape();
-    s.absarc(0, 0, r, 0, TAU, false);
-    return s;
-}
-
-export function boltPart(p: BoltProps): Piece[] {
-    if (isDetailed()) {
-        const h = p.diameter * 0.75;
-        const screw = socketScrew(p.diameter, p.length - h, p.diameter * 0.2);
-        screw.translate(0, 0, p.length / 2 - h);
-        const n = p.count ?? 1;
-        const at = n > 1 || p.circle ? aroundZ(n, p.circle ?? 0, 0, undefined, Math.PI / n) : undefined;
-        return [{ geometry: screw, matrices: at }];
-    }
-    const head = new CylinderGeometry(p.diameter * 0.85, p.diameter * 0.85, p.diameter * 0.65, 6);
-    head.rotateX(Math.PI / 2);
-    head.translate(0, 0, p.length / 2 - (p.diameter * 0.65) / 2);
-    const shank = rod(p.diameter / 2, p.length - p.diameter * 0.65, 12);
-    shank.translate(0, 0, -(p.diameter * 0.65) / 2);
-    const geometry = mergeAll([head, shank]);
-    const count = p.count ?? 1;
-    const matrices = count > 1 || p.circle ? aroundZ(count, p.circle ?? 0, 0, undefined, Math.PI / count) : undefined;
-    return [{ geometry, matrices, edges: 40 }];
+export function boltPart(p: BoltProps, chamfer: number): Piece[] {
+    const h = p.diameter * 0.75;
+    const geometry = socketScrew(p.diameter, p.length - h, chamfer, p.diameter * 0.2);
+    geometry.translate(0, 0, p.length / 2 - h);
+    const n = p.count ?? 1;
+    const matrices = n > 1 || p.circle ? aroundZ(n, p.circle ?? 0, 0, undefined, Math.PI / n) : undefined;
+    return [{ geometry, matrices }];
 }
 
 // Outline of a slotted lamination: teeth radiate from a yoke circle `yoke`
@@ -202,32 +174,16 @@ function toothedOutline(slots: number, yoke: number, tip: number): Vector2[] {
     return pts;
 }
 
-function statorShape(p: LaminationStackProps): { shape: Shape; outline: Vector2[] } {
+export function laminationPart(p: LaminationStackProps, chamfer: number): Piece[] {
     const span = p.outer - p.inner;
-    if ((p.teeth ?? "inner") === "outer") {
-        const outline = toothedOutline(p.slots, p.inner + span * 0.3, p.outer);
-        return { shape: polygonShape(outline, [circlePath(p.inner)]), outline };
+    let shape: Shape;
+    if (p.teeth === "outer") {
+        shape = polygonShape(toothedOutline(p.slots, p.inner + span * 0.3, p.outer), [circlePath(p.inner)]);
+    } else {
+        shape = ringShape(p.outer, 0);
+        shape.holes.push(polygonPath(toothedOutline(p.slots, p.outer - span * 0.3, p.inner)));
     }
-    const outline = toothedOutline(p.slots, p.outer - span * 0.3, p.inner);
-    const shape = new Shape();
-    shape.absarc(0, 0, p.outer, 0, TAU, false);
-    shape.holes.push(polygonPath(outline));
-    return { shape, outline };
-}
-
-export function laminationPart(p: LaminationStackProps): Piece[] {
-    const { shape, outline } = statorShape(p);
-    const pieces: Piece[] = [{ geometry: extrude(shape, p.length), edges: 25 }];
-    const sheets = p.sheets ?? 0;
-    if (sheets > 1) {
-        const lines: Vector3[][] = [];
-        for (let i = 1; i < sheets; i++) {
-            const z = -p.length / 2 + (i / sheets) * p.length;
-            lines.push(outline.map((v) => new Vector3(v.x, v.y, z)));
-        }
-        pieces.push({ geometry: polylines(lines, true), tone: "lines" });
-    }
-    return pieces;
+    return [{ geometry: extrude(shape, p.length, chamfer) }];
 }
 
 // A coil wound turn by turn from round enamelled wire around `frame`, over a
@@ -235,7 +191,7 @@ export function laminationPart(p: LaminationStackProps): Piece[] {
 function woundCoil(frame: Shape, l: number, w: number, height: number, wire: number): BufferGeometry {
     const turns = Math.max(4, Math.min(11, Math.round(height / (wire * 0.62))));
     const t = height / turns;
-    const core = extrude(frame, height * 0.96, 4, t * 0.3);
+    const core = extrude(frame, height * 0.96, t * 0.3, 4);
     core.scale(1 - (t * 0.8) / l, 1 - (t * 0.8) / w, 1);
     const x = l - t / 2;
     const y = w - t / 2;
@@ -285,15 +241,15 @@ export function windingPart(p: WindingCoilsProps): Piece[] {
         ]),
     );
     // Frame lies in (axial, tangential); extrude it radially along +X.
-    const coil = isDetailed() ? woundCoil(frame, l, w, radial, wire) : extrude(frame, radial, 4);
+    const coil = woundCoil(frame, l, w, radial, wire);
     coil.rotateY(Math.PI / 2);
     const shoe = tip + (yoke - tip) * 0.16;
     const r0 = (yoke + shoe) / 2;
-    return [{ geometry: coil, matrices: aroundZ(p.slots, r0), tone: "alt", edges: 30 }];
+    return [{ geometry: coil, matrices: aroundZ(p.slots, r0), tone: "alt" }];
 }
 
 // Arc-segment magnets on a back-iron ring; alternate poles alternate tone.
-export function magnetRingPart(p: MagnetRingProps): Piece[] {
+export function magnetRingPart(p: MagnetRingProps, chamfer: number): Piece[] {
     const back = p.backIron ?? 0;
     const outerSide = (p.backIronSide ?? "outer") === "outer";
     const mOuter = outerSide ? p.outer - back : p.outer;
@@ -302,13 +258,13 @@ export function magnetRingPart(p: MagnetRingProps): Piece[] {
     const seg = new Shape();
     seg.absarc(0, 0, mOuter, -half, half, false);
     seg.absarc(0, 0, mInner, half, -half, true);
-    const geometry = extrude(seg, p.length * 0.96, 6);
+    const geometry = extrude(seg, p.length * 0.96, chamfer, 6);
     const pieces = alternatingPoles(geometry, p.poles);
     if (back > 0) {
         const ring = outerSide
-            ? ringGeometry(p.outer, p.outer - back, p.length)
-            : ringGeometry(p.inner + back, p.inner, p.length);
-        pieces.push({ geometry: ring, edges: 30 });
+            ? ringGeometry(p.outer, p.outer - back, p.length, chamfer)
+            : ringGeometry(p.inner + back, p.inner, p.length, chamfer);
+        pieces.push({ geometry: ring });
     }
     return pieces;
 }

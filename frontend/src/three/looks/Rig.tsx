@@ -1,7 +1,7 @@
 // three.js objects and frame refs are mutated every frame by design (R3F).
 /* eslint-disable react-hooks/immutability */
 import { useFrame, useThree } from "@react-three/fiber";
-import { type ReactNode, type RefObject, useContext, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
     BufferAttribute,
     Color,
@@ -17,7 +17,7 @@ import {
     Vector3,
 } from "three";
 import { Exposure } from "./Exposure";
-import { type Look, RunContext } from "./types";
+import type { Look } from "./types";
 
 // The set the metals reflect: a dark room with soft boxes that fade towards
 // their edges, as diffused light does. The key light is a real lamp, so it is
@@ -120,16 +120,15 @@ interface RigProps {
     // Points the floor must stay under, if not all of `frames`.
     ground?: number;
     explode?: RefObject<number>;
-    still: boolean;
-    // Actors move on tracks while the scene is live.
-    acting?: boolean;
+    // Actors are moving on their tracks: draw plain frames.
+    moving?: boolean;
     children: ReactNode;
 }
 
 // Camera, lights and floor for a look. The scene is moved to the middle of
 // the frame rather than the camera, so orbiting stays centred, and the zoom
 // follows the explode so a closed assembly fills the frame too.
-export function Rig({ look, dir, frames, ground, explode, still, acting, children }: RigProps) {
+export function Rig({ look, dir, frames, ground, explode, moving = false, children }: RigProps) {
     const camera = useThree((s) => s.camera) as PerspectiveCamera;
     const size = useThree((s) => s.size);
     const controls = useThree((s) => s.controls) as unknown as { target: Vector3; update: () => void } | null;
@@ -137,7 +136,6 @@ export function Rig({ look, dir, frames, ground, explode, still, acting, childre
     const root = useRef<Group>(null);
     const lamps = useRef<(DirectionalLight | null)[]>([]);
     const floorAt = useRef(0);
-    const run = useContext(RunContext);
     const points = frames[frames.length - 1] as Vector3[];
     const { radius, low } = useMemo(() => {
         const mid = points.reduce((a, p) => a.add(p), new Vector3()).multiplyScalar(1 / Math.max(1, points.length));
@@ -145,18 +143,16 @@ export function Rig({ look, dir, frames, ground, explode, still, acting, childre
         return { radius: r, low: ground ?? Math.min(...frames.flatMap((f) => f.map((p) => p.y))) - r * 0.012 };
     }, [points, frames, ground]);
 
-    // Process scenes are spread out, so nothing in them may run out of frame.
-    const margin = acting ? Math.max(1.02, look.margin) : look.margin;
     const fit = useMemo(() => {
         const back = new Vector3(...dir).normalize();
         const tanV = Math.tan((camera.fov * Math.PI) / 360);
-        const fits = frames.map((p) => fitPoints(p, back, tanV, size.width, size.height, margin));
+        const fits = frames.map((p) => fitPoints(p, back, tanV, size.width, size.height, look.margin));
         const open = fits[fits.length - 1] as Fit;
         // The camera stays at the open distance and zooms in on what is less
         // than fully exploded.
         const steps = fits.map((f) => ({ offset: f.offset, zoom: open.distance / f.distance }));
         return { open, steps, back };
-    }, [frames, dir, margin, camera.fov, size.width, size.height]);
+    }, [frames, dir, look.margin, camera.fov, size.width, size.height]);
     const lights = useMemo(() => ({ key: new Vector3(...look.key), box: look.box }), [look]);
 
     useLayoutEffect(() => {
@@ -180,8 +176,7 @@ export function Rig({ look, dir, frames, ground, explode, still, acting, childre
         invalidate();
     }, [fit, camera, controls, radius, invalidate]);
 
-    useFrame((_, dt) => {
-        if (!still && look.runs) run.current += Math.min(dt, 0.1) * 1.1;
+    useFrame(() => {
         const t = explode ? explode.current : 1;
         const at = t * (fit.steps.length - 1);
         const from = fit.steps[Math.floor(at)] ?? fit.steps[0];
@@ -227,8 +222,7 @@ export function Rig({ look, dir, frames, ground, explode, still, acting, childre
                 floorAt={floorAt}
                 floorSize={radius * 6}
                 explode={explode}
-                running={look.runs && !still && !acting}
-                moving={Boolean(acting) && !still}
+                moving={moving}
             />
         </>
     );

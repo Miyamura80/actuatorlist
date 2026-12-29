@@ -54,8 +54,6 @@ export function humanoid(q: HumanoidPose = {}): Scene {
         joint(s, M.p(A, [0, 0, 0]), V.mul(M.d(A, Z), side), 0.03, 0.07, "ANKLE", 50);
         s.box(M.p(A, [0.035, -0.045, 0]), axesOf(A), [0.11, 0.024, 0.045], "dark", 0.3, 0.35);
         s.box(M.p(A, [0.035, -0.066, 0]), axesOf(A), [0.112, 0.006, 0.047], "rubber", 0.2, 0.35);
-        if (side === 1) {
-        }
     }
 
     // Torso: pelvis, waist actuator, abdomen, chest shell and backpack.
@@ -83,8 +81,6 @@ export function humanoid(q: HumanoidPose = {}): Scene {
         s.link(M.p(E, [0, -0.02, 0]), M.p(E, [0, -0.19, 0]), 0.058, 0.06, "dark", { hint: M.d(E, Z), e1: 0.5, e2: 0.5, taper: [1.1, 1.1] });
         s.box(M.p(E, [0.005, -0.245, 0]), axesOf(E), [0.035, 0.045, 0.018], "dark", 0.5, 0.5);
         s.anchor(M.p(E, [0.005, -0.245, 0]), "WRIST");
-        if (side === 1) {
-        }
     }
 
     // Head: neck, rounded helmet, glass visor with a status light.

@@ -70,6 +70,7 @@ export const HASEL_LOOP: ProcessLoopSpec = {
         {
             id: "pouch",
             label: "Pouch with liquid dielectric",
+            material: "film",
             component: "block",
             props: { width: 30, height: 60, depth: 4 },
             assembled: { position: [0, 8, 0] },
@@ -85,6 +86,7 @@ export const HASEL_LOOP: ProcessLoopSpec = {
             (side): LoopActor => ({
                 id: side < 0 ? "electrode-front" : "electrode-back",
                 label: "Flexible electrode",
+                material: "ferrite",
                 component: "block",
                 props: { width: 30, height: 22, depth: 0.8 },
                 assembled: { position: [0, 30, side * 3] },
@@ -119,6 +121,7 @@ export const DEA_LOOP: ProcessLoopSpec = {
         return {
             id: `film-${i + 1}`,
             label: i % 2 === 0 ? "Elastomer film" : "Compliant electrode film",
+            material: i % 2 === 0 ? "film" : "ferrite",
             component: "cylinder",
             props: { radius: 22, length: 5 },
             assembled: { position: [0, y, 0], rotation: UPRIGHT },
@@ -151,6 +154,7 @@ export const TCP_LOOP: ProcessLoopSpec = {
         {
             id: "coil",
             label: "Twisted, coiled nylon fibre",
+            material: "fibre",
             component: "coil",
             props: { radius: 5, wire: 1.4, pitch: 4, turns: 14 },
             assembled: { position: [0, 8, 0], rotation: UPRIGHT },
@@ -209,6 +213,7 @@ export const SMA_LOOP: ProcessLoopSpec = {
         {
             id: "spring",
             label: "NiTi wire spring",
+            material: "spring",
             component: "coil",
             props: { radius: 8, wire: 0.9, pitch: 5, turns: 10 },
             assembled: { position: [0, 12, 0], rotation: UPRIGHT },
@@ -254,6 +259,7 @@ function mckibben(
         {
             id: "bladder",
             label: `Rubber bladder (${medium} inside)`,
+            material: "rubber",
             component: "cylinder",
             props: { radius: 7, length: 56 },
             assembled: { position: [0, 8, 0], rotation: UPRIGHT },
@@ -262,6 +268,7 @@ function mckibben(
         {
             id: "bladder-full",
             label: "Pressurised bladder, wider and shorter",
+            material: "rubber",
             component: "cylinder",
             props: { radius: 9.5, length: 44 },
             assembled: { position: [0, 14, 0], rotation: UPRIGHT },
@@ -270,6 +277,7 @@ function mckibben(
         {
             id: "braid",
             label: "Braided sleeve",
+            material: "fibre",
             component: "coil",
             props: {
                 radius: 8,
@@ -286,6 +294,7 @@ function mckibben(
         {
             id: "braid-full",
             label: "Braid at a wider angle",
+            material: "fibre",
             component: "coil",
             props: {
                 radius: 10.5,

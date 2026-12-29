@@ -1,5 +1,6 @@
 import "./happydom";
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
+import { lazy } from "react";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { MAGNET_PRESS_LOOP, QDD_JOINT } from "../../src/supply-chain/scenes/demos";
 
@@ -27,6 +28,7 @@ mock.module("../src/three/scene/ProcessLoopCanvas", () => ({
 }));
 
 const { ExplodeScene, ProcessLoop } = await import("../src/three");
+const { SceneFrame } = await import("../src/three/SceneFrame");
 const { setWebGLSupport, scrollProgress, liveKey } = await import("../src/three/support");
 
 const realMatchMedia = window.matchMedia;
@@ -78,7 +80,7 @@ test("without WebGL the scene shows its poster and parts still select", () => {
 
 test("a missing poster falls back to a drawn placeholder", () => {
     setWebGLSupport(false);
-    const view = render(<ExplodeScene {...QDD_JOINT} poster="/posters/none.webp" />);
+    const view = render(<ExplodeScene {...QDD_JOINT} />);
     fireEvent.error(view.container.querySelector("img.x3-poster") as HTMLImageElement);
     expect(view.container.querySelector("svg.x3-poster-missing")?.getAttribute("aria-label")).toContain(QDD_JOINT.title);
 });
@@ -86,11 +88,11 @@ test("a missing poster falls back to a drawn placeholder", () => {
 test("with WebGL the scene goes live and canvas clicks reach onSelectPart", async () => {
     setWebGLSupport(true);
     const picked: (string | null)[] = [];
-    const view = render(<ExplodeScene {...QDD_JOINT} defaultExplode={0.4} onSelectPart={(id) => picked.push(id)} />);
+    const view = render(<ExplodeScene {...QDD_JOINT} onSelectPart={(id) => picked.push(id)} />);
     const stub = await view.findByTestId("canvas-stub");
     expect(view.container.querySelector("figure.x3")?.getAttribute("data-mode")).toBe("live");
     const last = explodeProps.at(-1);
-    expect(last?.explode).toBe(0.4);
+    expect(last?.explode).toBe(1);
     expect(last?.instant).toBe(false);
     fireEvent.click(stub);
     expect(picked).toEqual(["rotor"]);
@@ -99,14 +101,14 @@ test("with WebGL the scene goes live and canvas clicks reach onSelectPart", asyn
     // happy-dom does not fire React's onChange for range inputs; dragging is
     // covered in the browser. Here: the slider mirrors the scene's explode.
     const slider = view.getByRole("slider", { name: "Explode" }) as HTMLInputElement;
-    expect(slider.value).toBe("0.4");
-    expect(slider.getAttribute("aria-valuetext")).toBe("40% exploded");
+    expect(slider.value).toBe("1");
+    expect(slider.getAttribute("aria-valuetext")).toBe("100% exploded");
 });
 
 test("reduced motion renders the exploded end state without animating", async () => {
     setWebGLSupport(true);
     reduceMotion(true);
-    const view = render(<ExplodeScene {...QDD_JOINT} defaultExplode={0} drive="scroll" />);
+    const view = render(<ExplodeScene {...QDD_JOINT} drive="both" />);
     await view.findByTestId("canvas-stub");
     expect(view.container.querySelector("figure.x3")?.getAttribute("data-motion")).toBe("reduced");
     const last = explodeProps.at(-1);
@@ -153,6 +155,46 @@ test("only one scene on a page holds a WebGL context", async () => {
     expect(view.container.querySelectorAll('figure[data-mode="live"]')).toHaveLength(1);
     view.unmount();
     expect(liveKey()).toBeNull();
+});
+
+test("a frame that waits to be asked goes live on a tap, and stays named", async () => {
+    setWebGLSupport(true);
+    const view = render(
+        <SceneFrame title="An actuator, taken apart" poster="/posters/home-hero.webp" wake="tap">
+            {() => <div data-testid="scene" />}
+        </SceneFrame>,
+    );
+    const frame = view.getByRole("figure", { name: "An actuator, taken apart" });
+    expect(frame.dataset.mode).toBe("poster");
+    fireEvent.click(view.getByRole("button", { name: "Show An actuator, taken apart in 3D" }));
+    await view.findByTestId("scene");
+    expect(frame.dataset.mode).toBe("live");
+    expect(frame.getAttribute("aria-label")).toBe("An actuator, taken apart");
+});
+
+test("a scene that fails to load puts its poster back and spares the page", async () => {
+    setWebGLSupport(true);
+    const Missing = lazy(() => Promise.reject(new Error("chunk is gone")));
+    const quiet = console.error;
+    console.error = () => {};
+    try {
+        const view = render(
+            <main>
+                <h1>Specifications</h1>
+                <SceneFrame title="Stack" poster="/posters/product-concept.webp" wake="auto">
+                    {() => <Missing />}
+                </SceneFrame>
+            </main>,
+        );
+        const frame = view.getByRole("figure", { name: "Stack" });
+        await waitFor(() => expect(frame.dataset.mode).toBe("poster"));
+        expect(view.getByRole("heading", { name: "Specifications" })).toBeDefined();
+        expect(frame.querySelector("img.x3-poster")?.getAttribute("src")).toBe("/posters/product-concept.webp");
+        // Trying again would only fail again, so nothing offers to.
+        expect(frame.querySelector(".x3-wake")).toBeNull();
+    } finally {
+        console.error = quiet;
+    }
 });
 
 test("scroll progress runs 0 below the fold to 1 in the upper third", () => {

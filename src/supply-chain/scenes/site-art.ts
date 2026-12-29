@@ -61,7 +61,6 @@ export const HERO_ACTUATOR: ExplodeSceneSpec = {
                 inner: 13,
                 length: 15,
                 teeth: "outer",
-                sheets: 9,
             },
             assembled: { position: z(-3) },
             explodedOffset: z(-28),
@@ -115,8 +114,9 @@ export const HERO_ACTUATOR: ExplodeSceneSpec = {
         {
             id: "output",
             label: "Output flange",
+            material: "anodised",
             component: "cylinder",
-            props: { radius: 28, length: 7, bore: 8 },
+            props: { radius: 28, length: 7, bore: 8, flange: true },
             assembled: { position: z(28) },
             explodedOffset: z(134),
             accent: true,

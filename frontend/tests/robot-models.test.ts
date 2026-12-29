@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { Vector3 } from "three";
 import type { RobotKind } from "../src/lib/robot-art";
 import { linkFrames, parseRobot, placePieces } from "../src/three/looks/robot-file";
+import { robotDrives } from "../src/three/looks/robot-drives";
+import { CYAN } from "../src/three/looks/palette";
 import { BANDS, DRIVES, OPENED, POSES } from "../src/three/looks/robot-poses";
 
 const dir = new URL("../public/robot-models/", import.meta.url);
@@ -14,7 +16,7 @@ describe("robot models", () => {
             const file = await load(kind);
             const joints = new Set(file.nodes.map((n) => n.joint));
             const links = new Set(file.nodes.map((n) => n.name));
-            for (const pose of Object.values(POSES[kind])) for (const j of Object.keys(pose)) expect(joints).toContain(j);
+            for (const j of Object.keys(POSES[kind])) expect(joints).toContain(j);
             for (const [link] of [...DRIVES[kind], ...(kind === "robot_arm" ? BANDS : [])]) expect(links).toContain(link);
             expect([...links].some((l) => OPENED[kind].test(l))).toBe(true);
         }
@@ -26,7 +28,7 @@ describe("robot models", () => {
             const file = await load(kind);
             let [low, high, agree, all] = [Infinity, -Infinity, 0, 0];
             const [a, b, c, n] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
-            for (const { geometry } of placePieces(file, linkFrames(file, POSES[kind].studio))) {
+            for (const { geometry } of placePieces(file, linkFrames(file, POSES[kind]))) {
                 const p = geometry.getAttribute("position");
                 const index = geometry.index as NonNullable<typeof geometry.index>;
                 for (let i = 0; i < p.count; i++) {
@@ -45,6 +47,20 @@ describe("robot models", () => {
             expect(high - low).toBeGreaterThan(height[kind][0]);
             expect(high - low).toBeLessThan(height[kind][1]);
             expect(agree / all).toBeGreaterThan(0.95);
+        }
+    });
+
+    test("every joint drive has a cyan body, placed on the robot", async () => {
+        for (const kind of KINDS) {
+            const file = await load(kind);
+            const pieces = robotDrives(kind, linkFrames(file, POSES[kind]));
+            const cyan = pieces.filter((p) => p.finish.color === CYAN);
+            expect(cyan).toHaveLength(DRIVES[kind].length + (kind === "robot_arm" ? BANDS.length : 0));
+            for (const { geometry } of cyan) {
+                geometry.computeBoundingSphere();
+                expect(geometry.boundingSphere?.center.length()).toBeLessThan(1500);
+                expect(geometry.boundingSphere?.radius).toBeGreaterThan(5);
+            }
         }
     });
 

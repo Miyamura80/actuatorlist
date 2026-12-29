@@ -1,9 +1,8 @@
 import type { RobotKind } from "../../lib/robot-art";
 import type { Vec3 as V3 } from "../../lib/robot-art/math";
 import type { Pose } from "./robot-file";
-import type { LookId } from "./types";
 
-// How each robot stands in each look, and where its drives sit.
+// How each robot stands, and where its drives sit.
 
 // The same angles on several legs or both sides.
 const each = (names: string[], pose: Pose): Pose => Object.fromEntries(names.flatMap((n) => Object.entries(pose).map(([j, q]) => [`${n}_${j}_joint`, q])));
@@ -15,30 +14,15 @@ const step = (side: "left" | "right", hip: number, knee: number): Pose => each([
 const reach = (side: "left" | "right", pitch: number, elbow: number, roll = 0.12): Pose =>
     each([side], { shoulder_pitch: pitch, shoulder_roll: side === "left" ? roll : -roll, elbow });
 
-export const POSES: Record<RobotKind, Record<LookId, Pose>> = {
-    robot_arm: {
-        studio: { joint1: -0.25, joint2: 0.95, joint3: 1.3, joint4: -0.45, left_finger: 0.02, right_finger: -0.02 },
-        closeup: { joint1: -0.5, joint2: 1.1, joint3: 1.35, joint4: -0.5, left_finger: 0.034, right_finger: -0.034 },
-        section: { joint1: -0.1, joint2: 1.0, joint3: 1.2, joint4: -0.3, left_finger: 0.01, right_finger: -0.01 },
-        xray: { joint1: -0.35, joint2: 1.2, joint3: 1.6, joint4: -0.5, left_finger: 0.03, right_finger: -0.03 },
-    },
-    humanoid: {
-        studio: { ...step("left", -0.12, 0.24), ...step("right", 0.04, 0.12), ...reach("left", 0.15, 0.75), ...reach("right", -0.1, 0.9) },
-        closeup: { ...step("left", -0.3, 0.5), ...step("right", 0.12, 0.2), ...reach("left", 0.4, 0.5), ...reach("right", -0.5, 0.3) },
-        section: { ...step("left", -0.08, 0.16), ...step("right", -0.02, 0.1), ...reach("left", 0, 0.35), ...reach("right", 0, 0.35) },
-        xray: { ...step("left", -0.2, 0.4), ...step("right", 0.1, 0.15), ...reach("left", 0.2, 0.9), ...reach("right", -0.2, 0.7) },
-    },
-    quadruped: {
-        studio: stand(0.85, -1.62),
-        closeup: { ...stand(0.8, -1.5), FL_thigh_joint: 0.5, FL_calf_joint: -1.75 },
-        section: stand(0.8, -1.55),
-        xray: stand(0.95, -1.8),
-    },
+export const POSES: Record<RobotKind, Pose> = {
+    robot_arm: { joint1: -0.1, joint2: 1.0, joint3: 1.2, joint4: -0.3, left_finger: 0.01, right_finger: -0.01 },
+    humanoid: { ...step("left", -0.08, 0.16), ...step("right", -0.02, 0.1), ...reach("left", 0, 0.35), ...reach("right", 0, 0.35) },
+    quadruped: stand(0.8, -1.55),
 };
 
 // Joint drives: the link they sit in, their centre and axis there, radius and
 // length, all in metres.
-type Drive = [link: string, centre: V3, axis: V3, r: number, length: number];
+export type Drive = [link: string, centre: V3, axis: V3, r: number, length: number];
 export const DRIVES: Record<RobotKind, Drive[]> = {
     robot_arm: [
         ["arm", [0, 0, 0.034], [0, 0, 1], 0.026, 0.04],
@@ -70,7 +54,7 @@ export const DRIVES: Record<RobotKind, Drive[]> = {
     }),
 };
 
-// The arm's motors are part of its links, so a slim band marks each one.
+// Bands around the arm's outer motors, in the same terms.
 export const BANDS: Drive[] = [
     ["arm", [0, 0, 0.05], [0, 0, 1], 0.0295, 0.004],
     ["link_5", [0, 0, -0.03], [0, 0, 1], 0.0295, 0.004],

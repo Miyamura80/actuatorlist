@@ -35,7 +35,7 @@ interface Target {
 
 // The lab page shows the kit demos; /manufacturing?chain=<id>#step= opens a
 // step card with its loop (or the product explode) as the page's only scene.
-// Each tab opens in the look the site uses. Robots have their own file names.
+// Robots have their own file names.
 const ROBOTS = { robot_arm: "robot-arm", humanoid: "robot-humanoid", quadruped: "robot-quadruped" };
 const LAB: Target[] = [
     ...[...DEMO_SCENES, HERO_ACTUATOR, PRODUCT_CONCEPT, MAGNET_PRESS_LOOP].map((s) => [s.id, s.id]),

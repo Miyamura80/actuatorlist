@@ -1,26 +1,12 @@
 import { HERO_ACTUATOR, PRODUCT_CONCEPT } from "../../../src/supply-chain/scenes/site-art";
 import ExplodeCanvas from "./scene/ExplodeCanvas";
+import type { FrameState } from "./SceneFrame";
 
-// The two scenes outside the supply-chain pages. Loaded lazily, geometry and
-// all, so the entry bundle stays free of the kit.
-export default function SiteScene({ id, explode, visible, instant }: {
-    id: "home-hero" | "product-concept";
-    explode: number;
-    visible: boolean;
-    instant: boolean;
-}) {
-    return (
-        <ExplodeCanvas
-            scene={id === "home-hero" ? HERO_ACTUATOR : PRODUCT_CONCEPT}
-            look="studio"
-            explode={explode}
-            instant={instant}
-            visible={visible}
-            selectedId={null}
-            hoverId={null}
-            labels="selected"
-            onSelect={() => {}}
-            onHover={() => {}}
-        />
-    );
+const SCENES = { "home-hero": HERO_ACTUATOR, "product-concept": PRODUCT_CONCEPT };
+
+// The two scenes outside the supply-chain pages, to look at rather than pick
+// parts from. Loaded lazily, geometry and all, so the entry bundle stays free
+// of the kit.
+export default function SiteScene({ id, explode, visible, reduced, onReady }: FrameState & { id: keyof typeof SCENES; explode: number }) {
+    return <ExplodeCanvas scene={SCENES[id]} explode={explode} instant={reduced} visible={visible} labels="selected" onReady={onReady} />;
 }

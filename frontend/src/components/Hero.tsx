@@ -1,13 +1,11 @@
 import { lazy } from "react";
 import { Link } from "../lib/router";
 import { posterUrl } from "../three/kit-ui";
-import { StillScene } from "../three/StillScene";
-import { useReducedMotion } from "../three/support";
+import { SceneFrame } from "../three/SceneFrame";
 
 const SiteScene = lazy(() => import("../three/SiteScenes"));
 
 export function Hero({ count }: { count: number }) {
-    const reduced = useReducedMotion();
     return (
         <header className="hero">
             <div className="hero-main">
@@ -21,13 +19,15 @@ export function Hero({ count }: { count: number }) {
                     Browse {count} actuators <span aria-hidden="true">→</span>
                 </Link>
             </div>
-            <StillScene
-                className="hero-art"
-                src={posterUrl("home-hero")}
+            <SceneFrame
+                className="x3-still hero-art"
+                poster={posterUrl("home-hero")}
+                wake="tap"
+                eager
                 title="Exploded view of a rotary actuator: driver board, housing, stator, rotor, planetary gear stage, bearing and output flange along one axis"
             >
-                {(visible) => <SiteScene id="home-hero" explode={1} visible={visible} instant={reduced} />}
-            </StillScene>
+                {(state) => <SiteScene {...state} id="home-hero" explode={1} />}
+            </SceneFrame>
         </header>
     );
 }

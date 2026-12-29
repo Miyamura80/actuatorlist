@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type BufferGeometry, Euler, Vector3 } from "three";
+import { type BufferGeometry, Euler, Matrix4, ShaderLib, Vector3 } from "three";
 import { ALT_SCENES } from "../../src/supply-chain/alts";
 import { BOM_CASES } from "../../src/supply-chain/bom";
 import { caseScene } from "../../src/supply-chain/bom/scene";
@@ -11,10 +11,11 @@ import { HERO_ACTUATOR, PRODUCT_CONCEPT } from "../../src/supply-chain/scenes/si
 import type { PartShape } from "../../src/supply-chain/scenes/spec";
 import { explodePoints, loopPoints } from "../src/three/looks/bounds";
 import { CYAN, FINISHES, accented, finish, finishFor } from "../src/three/looks/palette";
-import { spread } from "../src/three/looks/Exposure";
+import { floorMaterial, spread } from "../src/three/looks/Exposure";
 import { refinedPart } from "../src/three/looks/refine";
 import { fitPoints } from "../src/three/looks/Rig";
-import { LOOKS } from "../src/three/looks/types";
+import { glassSkin, litSkin } from "../src/three/looks/skins";
+import { swap } from "../src/three/looks/surface";
 
 const explodes = [...DEMO_SCENES, HERO_ACTUATOR, PRODUCT_CONCEPT, ...BOM_CASES.map(caseScene)];
 const loops = [...MAGNET_LOOPS, ...PRECISION_LOOPS];
@@ -49,17 +50,29 @@ describe("3D looks", () => {
         expect([HERO_ACTUATOR, PRODUCT_CONCEPT].flatMap(sceneProblems)).toEqual([]);
     });
 
-    test("every piece has a finish and faces outwards, plain and detailed", () => {
+    test("every piece has a finish and faces outwards", () => {
         for (const shape of shapes) {
-            for (const detailed of [false, true]) {
-                refinedPart(shape, detailed).forEach((p, i) => {
-                    if (p.tone === "lines") return;
-                    expect(finish(finishFor(shape, shape.label, p.tone, i))).toBeDefined();
-                    // Wire tubes are open-ended and never cut open.
-                    if (shape.component !== "coil") expect(volume(p.geometry)).toBeGreaterThan(0);
-                });
-            }
+            refinedPart(shape).forEach((p, i) => {
+                expect(finish(finishFor(shape, p.tone, i))).toBeDefined();
+                // Wire tubes are open-ended.
+                if (shape.component !== "coil") expect(volume(p.geometry)).toBeGreaterThan(0);
+            });
         }
+    });
+
+    // The materials patch three.js's own shaders by name; a renamed anchor
+    // must fail here, not cost the parts their shadows and grain unnoticed.
+    test("every shader patch still finds its place in three.js", () => {
+        const floor = floorMaterial({ value: null }, { value: new Matrix4() }, 0.3);
+        const materials = [litSkin(FINISHES.steel, 10).face, litSkin(FINISHES.lamination, 10).face, glassSkin(10).face, floor];
+        for (const m of materials) {
+            const { vertexShader, fragmentShader } = ShaderLib.standard;
+            const shader = { uniforms: {}, vertexShader, fragmentShader };
+            m.onBeforeCompile(shader as never, null as never);
+            expect(shader.vertexShader).not.toBe(vertexShader);
+            expect(shader.fragmentShader).not.toBe(fragmentShader);
+        }
+        expect(() => swap("void main() {}", "#include <renamed>", "")).toThrow("renamed");
     });
 
     test("the looks keep to black, grey and cyan", () => {
@@ -72,47 +85,32 @@ describe("3D looks", () => {
         expect(accented(FINISHES.steel).color).toBe(CYAN);
         // North and south poles stay apart on a cyan magnet ring.
         expect(accented(FINISHES.magnetS).color).not.toBe(accented(FINISHES.magnetN).color);
-        for (const look of Object.values(LOOKS)) expect(look.background).toBe("#000000");
     });
 
-    test("chamfers stay inside the plain part", () => {
-        const reach = (shape: PartShape, detailed: boolean) =>
-            Math.max(
-                ...refinedPart(shape, detailed)
-                    .filter((p) => p.tone !== "lines" && p.tone !== "alt")
-                    .map((p) => {
-                        p.geometry.computeBoundingBox();
-                        return p.geometry.boundingBox?.max.z ?? 0;
-                    }),
-            );
-        for (const shape of HERO_ACTUATOR.parts) expect(reach(shape, true)).toBeCloseTo(reach(shape, false), 3);
-    });
-
-    test("materials follow what a part is, not only its shape", () => {
-        const id = (label: string, shape: PartShape) => finishFor(shape, label, undefined, 0);
+    test("a part is made of what its kind usually is, unless it says", () => {
         const rod: PartShape = { component: "cylinder", props: { radius: 2, length: 9 } };
-        expect(id("Shaft", rod)).toBe("steel");
-        expect(id("Rubber bladder (Air inside)", rod)).toBe("rubber");
-        expect(id("Laser beam", rod)).toBe("light");
-        expect(id("Field coil", { component: "ring", props: { outer: 9, inner: 5, length: 4 } })).toBe("copper");
+        expect(finishFor(rod, undefined, 0)).toBe("steel");
+        expect(finishFor({ ...rod, material: "rubber" }, undefined, 0)).toBe("rubber");
+        // Screws stay screws whatever the part around them is made of.
+        expect(finishFor({ ...rod, material: "alu" }, "alt", 1)).toBe("bolt");
+        const lamp = PRECISION_LOOPS.flatMap((l) => l.actors).find((a) => a.label === "UV lamp");
+        expect(lamp?.material).toBe("light");
     });
 
-    test("every scene fits its frame in every look", () => {
+    test("every scene fits its frame", () => {
         const tan = Math.tan((26 * Math.PI) / 360);
         const turn = new Euler(0, Math.PI / 2, 0);
         const outlines = [...explodes.map((s) => explodePoints(s.parts, 1, s.stagger ?? 0, turn)), ...loops.map(loopPoints)];
-        for (const look of Object.values(LOOKS)) {
-            const back = new Vector3(...look.explodeDir).normalize();
-            const right = new Vector3(0, 1, 0).cross(back).normalize();
-            const up = back.clone().cross(right).normalize();
-            for (const points of outlines) {
-                const fit = fitPoints(points, back, tan, 960, 540, 1);
-                for (const p of points) {
-                    const v = p.clone().add(fit.offset);
-                    const half = tan * (fit.distance - v.dot(back));
-                    expect(Math.abs(v.dot(up))).toBeLessThanOrEqual(half * 1.001);
-                    expect(Math.abs(v.dot(right))).toBeLessThanOrEqual(half * (960 / 540) * 1.001);
-                }
+        const back = new Vector3(0.62, 0.36, 0.78).normalize();
+        const right = new Vector3(0, 1, 0).cross(back).normalize();
+        const up = back.clone().cross(right).normalize();
+        for (const points of outlines) {
+            const fit = fitPoints(points, back, tan, 960, 540, 1);
+            for (const p of points) {
+                const v = p.clone().add(fit.offset);
+                const half = tan * (fit.distance - v.dot(back));
+                expect(Math.abs(v.dot(up))).toBeLessThanOrEqual(half * 1.001);
+                expect(Math.abs(v.dot(right))).toBeLessThanOrEqual(half * (960 / 540) * 1.001);
             }
         }
     });

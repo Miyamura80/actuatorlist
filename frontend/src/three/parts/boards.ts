@@ -1,18 +1,15 @@
-import { BoxGeometry, Matrix4, Shape, Vector3 } from "three";
+import { BoxGeometry, Matrix4, Shape } from "three";
 import type { EncoderProps, PcbProps } from "../../../../src/supply-chain/scenes/spec";
 import {
     type Piece,
     TAU,
     box,
-    circleLine,
     extrude,
-    isDetailed,
-    polylines,
     ringGeometry,
     rod,
 } from "./geometry";
 
-export function encoderPart(p: EncoderProps): Piece[] {
+export function encoderPart(p: EncoderProps, chamfer: number): Piece[] {
     const t = p.thickness;
     if ((p.kind ?? "optical") === "magnetic") {
         // Diametric magnet on the shaft end, half per pole, with the sensor
@@ -22,36 +19,24 @@ export function encoderPart(p: EncoderProps): Piece[] {
             const s = new Shape();
             s.absarc(0, 0, r, start, start + Math.PI, false);
             s.lineTo(0, 0);
-            return extrude(s, t, 24);
+            return extrude(s, t, chamfer, 24);
         };
-        const chip = box(r * 0.9, r * 0.9, t * 0.35);
+        const chip = box(r * 0.9, r * 0.9, t * 0.35, chamfer);
         chip.translate(0, 0, t * 0.9);
-        const board = ringGeometry(p.radius, p.radius * 0.6, t * 0.3);
+        const board = ringGeometry(p.radius, p.radius * 0.6, t * 0.3, chamfer);
         board.translate(0, 0, t * 0.9);
         return [
-            { geometry: half(0), edges: 30 },
-            { geometry: half(Math.PI), tone: "alt", edges: 30 },
-            { geometry: chip, edges: 30 },
-            { geometry: board, edges: 30 },
+            { geometry: half(0) },
+            { geometry: half(Math.PI), tone: "alt" },
+            { geometry: chip },
+            { geometry: board },
         ];
     }
-    const ticks = p.ticks ?? 64;
-    const lines: Vector3[][] = [];
-    for (let i = 0; i < ticks; i++) {
-        const a = (i / ticks) * TAU;
-        const c = Math.cos(a);
-        const s = Math.sin(a);
-        lines.push([
-            new Vector3(p.radius * 0.78 * c, p.radius * 0.78 * s, t / 2 + 0.05),
-            new Vector3(p.radius * 0.94 * c, p.radius * 0.94 * s, t / 2 + 0.05),
-        ]);
-    }
-    const head = box(p.radius * 0.28, p.radius * 0.3, t * 3);
+    const head = box(p.radius * 0.28, p.radius * 0.3, t * 3, chamfer);
     head.translate(p.radius * 0.86, 0, t * 2.4);
     return [
-        { geometry: ringGeometry(p.radius, p.radius * 0.2, t), edges: 30 },
-        { geometry: polylines(lines), tone: "lines" },
-        { geometry: head, tone: "alt", edges: 30 },
+        { geometry: ringGeometry(p.radius, p.radius * 0.2, t, chamfer) },
+        { geometry: head, tone: "alt" },
     ];
 }
 
@@ -60,16 +45,15 @@ const rand = (i: number) => {
     return x - Math.floor(x);
 };
 
-export function pcbPart(p: PcbProps): Piece[] {
+export function pcbPart(p: PcbProps, chamfer: number): Piece[] {
     const t = p.thickness ?? 1.6;
     const round = p.shape === "round";
     const w = p.width;
     const h = round ? w : (p.height ?? w);
-    const board = round ? ringGeometry(w / 2, p.bore ?? 0, t) : box(w, h, t);
+    const board = round ? ringGeometry(w / 2, p.bore ?? 0, t, chamfer) : box(w, h, t, chamfer);
     const chips = p.chips ?? 0;
     const chip = new BoxGeometry(1, 1, 1);
     const matrices: Matrix4[] = [];
-    const traces: Vector3[][] = [];
     const reach = Math.min(w, h) * 0.32;
     for (let i = 0; i < chips; i++) {
         const a = (i / chips) * TAU + 0.4;
@@ -82,31 +66,26 @@ export function pcbPart(p: PcbProps): Piece[] {
                 .makeTranslation(x, y, t / 2 + size * 0.09)
                 .multiply(new Matrix4().makeScale(size, size * (0.7 + 0.5 * rand(i + 3)), size * 0.18)),
         );
-        traces.push([new Vector3(x * 0.55, y * 0.55, t / 2 + 0.05), new Vector3(x * 0.8, y * 0.8, t / 2 + 0.05)]);
     }
-    if (round) traces.push(circleLine(w * 0.46, t / 2 + 0.05, 0, 0, 96));
-    const pieces: Piece[] = [{ geometry: board, edges: 30 }];
-    if (chips) pieces.push({ geometry: chip, matrices, tone: "alt", edges: 30 });
-    if (traces.length) pieces.push({ geometry: polylines(traces, false), tone: "lines" });
-    if (isDetailed()) {
-        // Passives in short rows, as they sit around the packages.
-        const rows: Matrix4[] = [];
-        for (let i = 0; i < 46; i++) {
-            const a = Math.floor(i / 4) * 2.4 + 0.2;
-            const r = (round ? 0.2 + 0.24 * rand(Math.floor(i / 4) + 40) : 0.12 + 0.3 * rand(Math.floor(i / 4) + 40)) * Math.min(w, h);
-            const s = Math.min(w, h) * 0.018;
-            rows.push(
-                new Matrix4()
-                    .makeTranslation(r * Math.cos(a) + (i % 4) * s * 1.9, r * Math.sin(a), t / 2 + s * 0.3)
-                    .multiply(new Matrix4().makeScale(s, s * 1.9, s * 0.7)),
-            );
-        }
-        pieces.push({ geometry: new BoxGeometry(1, 1, 1), matrices: rows });
+    const pieces: Piece[] = [{ geometry: board }];
+    if (chips) pieces.push({ geometry: chip, matrices, tone: "alt" });
+    // Passives in short rows, as they sit around the packages.
+    const rows: Matrix4[] = [];
+    for (let i = 0; i < 46; i++) {
+        const a = Math.floor(i / 4) * 2.4 + 0.2;
+        const r = (round ? 0.2 + 0.24 * rand(Math.floor(i / 4) + 40) : 0.12 + 0.3 * rand(Math.floor(i / 4) + 40)) * Math.min(w, h);
+        const s = Math.min(w, h) * 0.018;
+        rows.push(
+            new Matrix4()
+                .makeTranslation(r * Math.cos(a) + (i % 4) * s * 1.9, r * Math.sin(a), t / 2 + s * 0.3)
+                .multiply(new Matrix4().makeScale(s, s * 1.9, s * 0.7)),
+        );
     }
+    pieces.push({ geometry: new BoxGeometry(1, 1, 1), matrices: rows });
     if (round) {
-        const connector = rod(w * 0.04, t * 3, 12);
+        const connector = rod(w * 0.04, t * 3, chamfer, 12);
         connector.translate(-w * 0.3, -w * 0.18, t * 1.5);
-        pieces.push({ geometry: connector, edges: 30 });
+        pieces.push({ geometry: connector });
     }
     return pieces;
 }

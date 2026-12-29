@@ -2,17 +2,16 @@
 /* eslint-disable react-hooks/immutability */
 import { useFrame } from "@react-three/fiber";
 import { useContext, useMemo, useRef } from "react";
-import { type Group, Vector3 } from "three";
+import type { Group } from "three";
 import { activeStep, loopPhase, sampleTrack } from "../../../../src/supply-chain/scenes/motion";
 import type { LoopActor, ProcessLoopSpec } from "../../../../src/supply-chain/scenes/spec";
 import { loopPoints } from "../looks/bounds";
 import { Rig } from "../looks/Rig";
 import { StyledPart } from "../looks/StyledPart";
-import { LOOKS, LookContext, type LookId } from "../looks/types";
-import { ProceduralPart } from "../parts/Part";
-import { FieldLines, Particles, PhaseContext, loopCorners } from "./fields";
-import { type PartLook, type PartMaterials, applyLook } from "./look";
-import { Frame, Stage } from "./Stage";
+import type { PartLook } from "../looks/skins";
+import { STUDIO } from "../looks/types";
+import { FieldLines, Particles, PhaseContext } from "./fields";
+import { Stage } from "./Stage";
 
 export interface ProcessLoopCanvasProps {
     loop: ProcessLoopSpec;
@@ -22,7 +21,6 @@ export interface ProcessLoopCanvasProps {
     visible: boolean;
     onStep?: (index: number) => void;
     onReady?: () => void;
-    look?: LookId;
 }
 
 function Clock({ loop, playing, still, onStep }: Pick<ProcessLoopCanvasProps, "loop" | "playing" | "still" | "onStep">) {
@@ -41,17 +39,13 @@ function Clock({ loop, playing, still, onStep }: Pick<ProcessLoopCanvasProps, "l
     return null;
 }
 
-
 function Actor({ actor }: { actor: LoopActor }) {
-    const styled = useContext(LookContext);
     const apply = useRef<((l: PartLook) => void) | null>(null);
     const group = useRef<Group>(null);
-    const materials = useRef<PartMaterials | null>(null);
     const phase = useContext(PhaseContext);
     // Vessels the scene draws see-through so the work inside shows.
     const peak = useMemo(() => Math.max(...actor.track.map((k) => k.opacity ?? 0), actor.track.some((k) => k.opacity !== undefined) ? 0 : 1), [actor.track]);
     const ghost = peak > 0 && peak < 0.75;
-    const look = useMemo(() => ({ accent: actor.accent }), [actor.accent]);
     useFrame(() => {
         const s = sampleTrack(actor.track, phase.current, actor.assembled);
         const g = group.current;
@@ -59,57 +53,39 @@ function Actor({ actor }: { actor: LoopActor }) {
         g.position.set(...s.position);
         g.rotation.set(...s.rotation);
         g.scale.setScalar(s.scale);
-        apply.current?.({ glow: s.value, opacity: ghost && styled ? s.opacity / peak : s.opacity });
-        if (materials.current) applyLook(materials.current, { accent: actor.accent, glow: s.value, opacity: s.opacity });
+        apply.current?.({ glow: s.value, opacity: ghost ? s.opacity / peak : s.opacity });
     });
     return (
         <group ref={group}>
-            {styled ? (
-                <StyledPart shape={actor} label={actor.label} accent={actor.accent} ghost={ghost} look={styled} applyRef={apply} />
-            ) : (
-                <ProceduralPart shape={actor} look={look} materialsRef={materials} />
-            )}
+            <StyledPart shape={actor} accent={actor.accent} ghost={ghost} applyRef={apply} />
         </group>
     );
 }
 
-const VIEW = new Vector3(0.5, 0.42, 0.76);
+const VIEW: [number, number, number] = [0.5, 0.42, 0.76];
 
 // The live WebGL half of ProcessLoop: actors on keyframe tracks plus field
 // line and particle helpers, all driven from one looping phase.
 export default function ProcessLoopCanvas(props: ProcessLoopCanvasProps) {
     const { loop } = props;
     const phase = useRef(loop.posterAt ?? 0);
-    const corners = useMemo(() => loopCorners(loop), [loop]);
     const outline = useMemo(() => [loopPoints(loop)], [loop]);
-    const frame = props.look ? LOOKS[props.look] : undefined;
-    const content = (
-        <>
-                {loop.actors.map((a) => (
-                    <Actor key={a.id} actor={a} />
-                ))}
-                {(loop.fields ?? []).map((f) => (
-                    <FieldLines key={f.id} spec={f} still={props.still} />
-                ))}
-                {(loop.particles ?? []).map((p) => (
-                    <Particles key={p.id} spec={p} still={props.still || !props.playing} />
-                ))}
-        </>
-    );
+    const moving = !props.still && props.playing;
     return (
-        <Stage animate={!props.still && props.playing} visible={props.visible} onReady={props.onReady} look={frame}>
+        <Stage animate={moving} visible={props.visible} onReady={props.onReady}>
             <PhaseContext.Provider value={phase}>
                 <Clock loop={loop} playing={props.playing} still={props.still} onStep={props.onStep} />
-                {frame ? (
-                    <Rig look={frame} dir={frame.loopDir} frames={outline} still={props.still || !props.playing} acting>
-                        {content}
-                    </Rig>
-                ) : (
-                    <>
-                        <Frame corners={corners} dir={VIEW} margin={0.86} />
-                        {content}
-                    </>
-                )}
+                <Rig look={STUDIO} dir={VIEW} frames={outline} moving={moving}>
+                    {loop.actors.map((a) => (
+                        <Actor key={a.id} actor={a} />
+                    ))}
+                    {(loop.fields ?? []).map((f) => (
+                        <FieldLines key={f.id} spec={f} still={props.still} />
+                    ))}
+                    {(loop.particles ?? []).map((p) => (
+                        <Particles key={p.id} spec={p} still={!moving} />
+                    ))}
+                </Rig>
             </PhaseContext.Provider>
         </Stage>
     );

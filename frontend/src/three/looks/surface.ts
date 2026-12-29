@@ -1,4 +1,4 @@
-import { type Material, type MeshStandardMaterial, ShaderChunk, Vector2 } from "three";
+import { type Material, type MeshStandardMaterial, Vector2 } from "three";
 
 // What makes the standard material read as a photographed one: machined and
 // cast micro-surfaces, and occlusion of the studio's light by the scene.
@@ -30,19 +30,11 @@ export interface Surface {
     grain: Grain;
     // Reach of the part in scene units; marks scale with it.
     size: number;
-    // Geometry carries its own turning axis (`grainPos`, `grainAxis`).
-    own?: boolean;
     // Clear body: only what it reflects is opaque.
     glass?: boolean;
-    // Draws the cut face of a wedge; see cutMaterial.
-    cut?: boolean;
 }
 
 const VERTEX_HEAD = /* glsl */ `
-#ifdef GRAIN_OWN
-    attribute vec3 grainPos;
-    attribute vec3 grainAxis;
-#endif
 varying vec3 vGrain;
 varying vec3 vAxis;
 varying vec3 vRadial;
@@ -52,13 +44,9 @@ varying vec3 vWorldAt;
 
 const VERTEX_BODY = /* glsl */ `
 {
-    #ifdef GRAIN_OWN
-        vec3 gp = grainPos;
-        vec3 ga = grainAxis;
-    #else
-        vec3 gp = position;
-        vec3 ga = vec3(0.0, 0.0, 1.0);
-    #endif
+    // Parts are modelled about their own z axis.
+    vec3 gp = position;
+    vec3 ga = vec3(0.0, 0.0, 1.0);
     vec3 gr = gp - ga * dot(gp, ga);
     vGrain = gp;
     vAlong = dot(gp, ga);
@@ -157,14 +145,14 @@ const GRAIN_BODY = /* glsl */ `
 // random patches of the studio, and their shadow maps say whether this point
 // can see that patch. Averaged over many exposures that is the exact share of
 // the surroundings a point sees, and the exact share its reflection sees.
-export const OCCLUSION = /* glsl */ `
+const OCCLUSION = /* glsl */ `
 #if defined( USE_SHADOWMAP ) && ( NUM_DIR_LIGHT_SHADOWS > 2 )
 {
     float s1 = 1.0;
     float s2 = 1.0;
     if ( receiveShadow ) {
-        s1 = getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1.0, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, SHADOW_AT( 1 ) );
-        s2 = getShadow( directionalShadowMap[ 2 ], directionalLightShadows[ 2 ].shadowMapSize, 1.0, directionalLightShadows[ 2 ].shadowBias, directionalLightShadows[ 2 ].shadowRadius, SHADOW_AT( 2 ) );
+        s1 = getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1.0, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] );
+        s2 = getShadow( directionalShadowMap[ 2 ], directionalLightShadows[ 2 ].shadowMapSize, 1.0, directionalLightShadows[ 2 ].shadowBias, directionalLightShadows[ 2 ].shadowRadius, vDirectionalShadowCoord[ 2 ] );
     }
     vec3 d1 = directionalLights[ 1 ].direction;
     vec3 d2 = directionalLights[ 2 ].direction;
@@ -185,75 +173,24 @@ export const OCCLUSION = /* glsl */ `
 #endif
 `;
 
-const CUT_HEAD = /* glsl */ `
-uniform vec3 apex;
-uniform vec3 na;
-uniform vec3 nb;
-#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
-    uniform mat4 directionalShadowMatrix[ NUM_DIR_LIGHT_SHADOWS ];
-#endif
-vec3 cutAt;
-vec3 cutFace;
-vec3 cutView;
-`;
-
-// Where the viewer looks into the removed quarter and sees the inside of a
-// body, they are looking at the cut face. The fragment moves to the point
-// where the sight line leaves the quarter, and is lit there as a flat, milled
-// surface.
-const CUT_FIND = /* glsl */ `
-{
-    vec3 rel = vWorldAt - apex;
-    if (dot(rel, na) > 0.0 && dot(rel, nb) > 0.0) discard;
-    vec3 rd = normalize(vWorldAt - cameraPosition);
-    vec3 ro = cameraPosition - apex;
-    float da = dot(rd, na);
-    float db = dot(rd, nb);
-    float ta = da < 0.0 ? - dot(ro, na) / da : 1e9;
-    float tb = db < 0.0 ? - dot(ro, nb) / db : 1e9;
-    cutAt = cameraPosition + rd * min(ta, tb);
-    cutFace = ta < tb ? na : nb;
-    cutView = - (viewMatrix * vec4(cutAt, 1.0)).xyz;
+// Replace a line of three.js's own shader. An anchor that an update renamed
+// must fail loudly: without it the part would only lose its light or grain.
+export function swap(source: string, from: string, to: string): string {
+    if (!source.includes(from)) throw new Error(`three.js shader has no "${from}"`);
+    return source.split(from).join(to);
 }
-`;
 
-const CUT_NORMAL = /* glsl */ `
-{
-    vec3 cutAxis = normalize(cross(na, nb));
-    vec3 cutSide = cross(cutAxis, cutFace);
-    vec3 local = cutAt - apex;
-    float c = dot(local, normalize(cutAxis * 0.35 + cutSide)) / grainSize;
-    float w = fwidth(c);
-    float marks = (line1(c * 120.0) - 0.5) * (1.0 - smoothstep(0.003, 0.012, w));
-    float spread = (dither(gl_FragCoord.xy) - 0.5) * 0.16 * settle;
-    vec3 n = normalize(cutFace + cutSide * (marks * 0.05 + spread));
-    normal = normalize((viewMatrix * vec4(n, 0.0)).xyz);
-    roughnessFactor *= 0.9 + 0.2 * cloud(local / grainSize * 4.0);
-}
-`;
-
-const swap = (source: string, from: string, to: string) => source.split(from).join(to);
-
-export function dress(material: MeshStandardMaterial, surface: Surface, cutUniforms?: Record<string, { value: unknown }>): void {
-    const { grain, size, own, glass, cut } = surface;
-    const defines = `#define GRAIN ${cut ? 0 : GRAINS[grain]}\n${own ? "#define GRAIN_OWN\n" : ""}`;
+export function dress(material: MeshStandardMaterial, { grain, size, glass }: Surface): void {
+    const defines = `#define GRAIN ${GRAINS[grain]}\n`;
     const m = material as Material;
-    m.customProgramCacheKey = () => `${defines}${glass}${cut}`;
+    m.customProgramCacheKey = () => `${defines}${glass}`;
     m.onBeforeCompile = (shader) => {
-        Object.assign(shader.uniforms, EXPOSURE, { grainSize: { value: size } }, cutUniforms);
+        Object.assign(shader.uniforms, EXPOSURE, { grainSize: { value: size } });
         shader.vertexShader =
             defines + VERTEX_HEAD + swap(shader.vertexShader, "#include <worldpos_vertex>", `#include <worldpos_vertex>\n${VERTEX_BODY}`);
-        let f = defines + FRAGMENT_HEAD + (cut ? CUT_HEAD : "") + shader.fragmentShader;
-        let begin = ShaderChunk.lights_fragment_begin;
-        let coord = "#define SHADOW_AT( i ) vDirectionalShadowCoord[ i ]\n";
-        if (cut) {
-            begin = swap(swap(begin, "vViewPosition", "cutView"), "vDirectionalShadowCoord[ i ]", "( directionalShadowMatrix[ i ] * vec4( cutAt + cutFace * directionalLightShadows[ i ].shadowNormalBias, 1.0 ) )");
-            coord = "#define SHADOW_AT( i ) ( directionalShadowMatrix[ i ] * vec4( cutAt + cutFace * directionalLightShadows[ i ].shadowNormalBias, 1.0 ) )\n";
-            f = swap(f, "#include <clipping_planes_fragment>", CUT_FIND);
-        }
-        f = swap(f, "#include <normal_fragment_maps>", cut ? CUT_NORMAL : GRAIN_BODY);
-        f = swap(f, "#include <lights_fragment_begin>", begin);
-        f = swap(f, "#include <lights_fragment_end>", `${coord}${OCCLUSION}\n#include <lights_fragment_end>`);
+        let f = defines + FRAGMENT_HEAD + shader.fragmentShader;
+        f = swap(f, "#include <normal_fragment_maps>", GRAIN_BODY);
+        f = swap(f, "#include <lights_fragment_end>", `${OCCLUSION}\n#include <lights_fragment_end>`);
         if (glass) {
             // Reflections stay whole however clear the body is; the body only
             // tints, more where the sight line runs along the wall.

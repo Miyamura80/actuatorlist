@@ -1,5 +1,5 @@
 import { MAGNET_PRESS_LOOP } from "./demos";
-import type { ExplodeSceneSpec, ProcessLoopSpec, Vec3 } from "./spec";
+import type { ExplodeSceneSpec, LoopActor, ProcessLoopSpec, Vec3 } from "./spec";
 
 // Looping vignettes for the /manufacturing magnet chain, ore to rotor.
 // Schematic, not to scale: each shows what happens at the step, sized to
@@ -24,6 +24,7 @@ export const OPEN_PIT_LOOP: ProcessLoopSpec = {
         {
             id: "bench-1",
             label: "Upper bench",
+            material: "rockA",
             component: "ring",
             props: { outer: 64, inner: 46, length: 6 },
             assembled: { position: y(0), rotation: UPRIGHT },
@@ -32,6 +33,7 @@ export const OPEN_PIT_LOOP: ProcessLoopSpec = {
         {
             id: "bench-2",
             label: "Middle bench",
+            material: "rockB",
             component: "ring",
             props: { outer: 46, inner: 30, length: 6 },
             assembled: { position: y(-6), rotation: UPRIGHT },
@@ -40,6 +42,7 @@ export const OPEN_PIT_LOOP: ProcessLoopSpec = {
         {
             id: "bench-3",
             label: "Lower bench",
+            material: "rockC",
             component: "ring",
             props: { outer: 30, inner: 15, length: 6 },
             assembled: { position: y(-12), rotation: UPRIGHT },
@@ -48,6 +51,7 @@ export const OPEN_PIT_LOOP: ProcessLoopSpec = {
         {
             id: "pit-floor",
             label: "Pit floor",
+            material: "ore",
             component: "cylinder",
             props: { radius: 15, length: 2 },
             assembled: { position: y(-16), rotation: UPRIGHT },
@@ -59,6 +63,7 @@ export const OPEN_PIT_LOOP: ProcessLoopSpec = {
         {
             id: "truck",
             label: "Haul truck",
+            material: "paint",
             component: "block",
             props: { width: 12, height: 6, depth: 7 },
             assembled: { position: [0, 0, 0] },
@@ -77,6 +82,7 @@ export const OPEN_PIT_LOOP: ProcessLoopSpec = {
     particles: [
         {
             id: "blasted-rock",
+            grain: "rock",
             count: 120,
             size: [24, 12, 24],
             center: [0, -10, 0],
@@ -100,6 +106,7 @@ function settler(i: number, x: number): ProcessLoopSpec["actors"] {
         {
             id: `aqueous-${i}`,
             label: `Stage ${i + 1} aqueous`,
+            material: "aqueous",
             component: "block",
             props: { width: 14, height: 7, depth: 14 },
             assembled: { position: [x, -3.5, 0] },
@@ -108,6 +115,7 @@ function settler(i: number, x: number): ProcessLoopSpec["actors"] {
         {
             id: `organic-${i}`,
             label: `Stage ${i + 1} organic`,
+            material: "organic",
             component: "block",
             props: { width: 14, height: 5, depth: 14 },
             assembled: { position: [x, 2.5, 0] },
@@ -172,6 +180,7 @@ export const ELECTROLYSIS_LOOP: ProcessLoopSpec = {
         {
             id: "anode",
             label: "Graphite anode",
+            material: "ferrite",
             component: "ring",
             props: { outer: 20, inner: 15, length: 30 },
             assembled: { position: y(6), rotation: UPRIGHT },
@@ -189,6 +198,7 @@ export const ELECTROLYSIS_LOOP: ProcessLoopSpec = {
         {
             id: "metal-pool",
             label: "Metal receiver",
+            material: "housing",
             component: "cylinder",
             props: { radius: 7, length: 4 },
             assembled: { position: y(-15), rotation: UPRIGHT },
@@ -201,6 +211,7 @@ export const ELECTROLYSIS_LOOP: ProcessLoopSpec = {
     particles: [
         {
             id: "droplets",
+            grain: "droplet",
             count: 40,
             size: [5, 22, 5],
             center: [0, -4, 0],
@@ -231,6 +242,7 @@ export const STRIP_CASTING_LOOP: ProcessLoopSpec = {
         {
             id: "crucible",
             label: "Crucible",
+            material: "refractory",
             component: "housing",
             props: { profile: "cup", outer: 12, length: 18, wall: 2 },
             assembled: { position: [-30, 34, 0], rotation: UPRIGHT },
@@ -244,6 +256,7 @@ export const STRIP_CASTING_LOOP: ProcessLoopSpec = {
         {
             id: "tundish",
             label: "Tundish",
+            material: "refractory",
             component: "block",
             props: { width: 20, height: 3, depth: 14 },
             assembled: { position: [-14, 26, 0], rotation: [0, 0, -0.3] },
@@ -257,6 +270,7 @@ export const STRIP_CASTING_LOOP: ProcessLoopSpec = {
         {
             id: "wheel",
             label: "Water-cooled copper wheel",
+            material: "copper",
             component: "cylinder",
             props: { radius: 22, length: 18, bore: 6 },
             assembled: { position: [0, 0, 0] },
@@ -273,6 +287,7 @@ export const STRIP_CASTING_LOOP: ProcessLoopSpec = {
     particles: [
         {
             id: "flakes",
+            grain: "flake",
             count: 90,
             size: [14, 30, 12],
             center: [30, -16, 0],
@@ -302,6 +317,7 @@ export const HYDROGEN_DECREPITATION_LOOP: ProcessLoopSpec = {
         {
             id: "vessel",
             label: "Hydrogen vessel",
+            material: "housing",
             component: "ring",
             props: { outer: 30, inner: 27, length: 8 },
             assembled: { position: y(-12), rotation: UPRIGHT },
@@ -311,23 +327,26 @@ export const HYDROGEN_DECREPITATION_LOOP: ProcessLoopSpec = {
                 { at: 0.95, value: 0 },
             ],
         },
-        ...[-12, 0, 12].map((x, i) => ({
-            id: `flake-${i + 1}`,
-            label: "Alloy flake",
-            component: "block" as const,
-            props: { width: 10, height: 1.2, depth: 16 },
-            assembled: {
-                position: [x, -2 + i * 2, 0] as Vec3,
-                rotation: [0, i * 0.6, 0.2] as Vec3,
-            },
-            accent: i === 1,
-            track: [
-                { at: 0.25, opacity: 1, scale: 1 },
-                { at: 0.5, opacity: 0, scale: 0.4 },
-                { at: 0.98, opacity: 0, scale: 0.4 },
-                { at: 1, opacity: 1, scale: 1 },
-            ],
-        })),
+        ...[-12, 0, 12].map(
+            (x, i): LoopActor => ({
+                id: `flake-${i + 1}`,
+                label: "Alloy flake",
+                material: "alloy",
+                component: "block" as const,
+                props: { width: 10, height: 1.2, depth: 16 },
+                assembled: {
+                    position: [x, -2 + i * 2, 0] as Vec3,
+                    rotation: [0, i * 0.6, 0.2] as Vec3,
+                },
+                accent: i === 1,
+                track: [
+                    { at: 0.25, opacity: 1, scale: 1 },
+                    { at: 0.5, opacity: 0, scale: 0.4 },
+                    { at: 0.98, opacity: 0, scale: 0.4 },
+                    { at: 1, opacity: 1, scale: 1 },
+                ],
+            }),
+        ),
     ],
     particles: [
         {
@@ -361,6 +380,7 @@ export const JET_MILL_LOOP: ProcessLoopSpec = {
         {
             id: "chamber",
             label: "Grinding chamber",
+            material: "housing",
             component: "ring",
             props: { outer: 34, inner: 31, length: 14 },
             assembled: { rotation: UPRIGHT },
@@ -427,6 +447,7 @@ export const SINTERING_LOOP: ProcessLoopSpec = {
         {
             id: "furnace",
             label: "Furnace tube",
+            material: "refractory",
             component: "housing",
             props: { profile: "tube", outer: 26, length: 70, wall: 3 },
             assembled: { rotation: [0, TAU / 4, 0] },
@@ -448,20 +469,23 @@ export const SINTERING_LOOP: ProcessLoopSpec = {
             assembled: { position: y(-9) },
             track: [],
         },
-        ...[-14, 0, 14].map((x, i) => ({
-            id: `green-${i + 1}`,
-            label: "Pressed block",
-            component: "block" as const,
-            props: { width: 10, height: 10, depth: 14 },
-            assembled: { position: [x, -3, 0] as Vec3 },
-            accent: i === 1,
-            track: [
-                { at: 0.05, scale: 1, position: [0, 0, 0] as Vec3 },
-                { at: 0.45, scale: 0.84, position: [0, -0.8, 0] as Vec3 },
-                { at: 0.97, scale: 0.84, position: [0, -0.8, 0] as Vec3 },
-                { at: 1, scale: 1, position: [0, 0, 0] as Vec3 },
-            ],
-        })),
+        ...[-14, 0, 14].map(
+            (x, i): LoopActor => ({
+                id: `green-${i + 1}`,
+                label: "Pressed block",
+                material: "alloy",
+                component: "block" as const,
+                props: { width: 10, height: 10, depth: 14 },
+                assembled: { position: [x, -3, 0] as Vec3 },
+                accent: i === 1,
+                track: [
+                    { at: 0.05, scale: 1, position: [0, 0, 0] as Vec3 },
+                    { at: 0.45, scale: 0.84, position: [0, -0.8, 0] as Vec3 },
+                    { at: 0.97, scale: 0.84, position: [0, -0.8, 0] as Vec3 },
+                    { at: 1, scale: 1, position: [0, 0, 0] as Vec3 },
+                ],
+            }),
+        ),
     ],
 };
 
@@ -479,8 +503,9 @@ export const GRAIN_BOUNDARY_DIFFUSION_LOOP: ProcessLoopSpec = {
         {
             id: "magnet",
             label: "Sintered magnet (cutaway)",
+            material: "alloy",
             component: "block",
-            props: { width: 40, height: 16, depth: 24, slices: 7 },
+            props: { width: 40, height: 16, depth: 24 },
             assembled: { position: y(-4) },
             track: [
                 { at: 0.3, value: 0, opacity: 0.45 },
@@ -491,6 +516,7 @@ export const GRAIN_BOUNDARY_DIFFUSION_LOOP: ProcessLoopSpec = {
         {
             id: "coating",
             label: "Dy/Tb layer",
+            material: "anodised",
             component: "block",
             props: { width: 40, height: 1.2, depth: 24 },
             assembled: { position: y(4.8) },
@@ -507,6 +533,7 @@ export const GRAIN_BOUNDARY_DIFFUSION_LOOP: ProcessLoopSpec = {
     particles: [
         {
             id: "heavy-atoms",
+            grain: "atom",
             count: 140,
             size: [38, 14, 22],
             center: [0, -3, 0],
@@ -536,24 +563,28 @@ export const MACHINING_LOOP: ProcessLoopSpec = {
         {
             id: "block",
             label: "Sintered block",
+            material: "alloy",
             component: "block",
-            props: { width: 44, height: 14, depth: 22, slices: 4 },
+            props: { width: 44, height: 14, depth: 22 },
             track: [{ at: 0, opacity: 0.45 }],
         },
-        ...[-17.6, -8.8, 0, 8.8, 17.6].map((x, i) => ({
-            id: `wire-${i + 1}`,
-            label: "Diamond wire",
-            component: "cylinder" as const,
-            props: { radius: 0.5, length: 44 },
-            assembled: { position: [x, 0, 0] as Vec3 },
-            accent: i === 2,
-            track: [
-                { at: 0.1, position: [0, 12, 0] as Vec3 },
-                { at: 0.6, position: [0, -12, 0] as Vec3 },
-                { at: 0.9, position: [0, -12, 0] as Vec3 },
-                { at: 1, position: [0, 12, 0] as Vec3 },
-            ],
-        })),
+        ...[-17.6, -8.8, 0, 8.8, 17.6].map(
+            (x, i): LoopActor => ({
+                id: `wire-${i + 1}`,
+                label: "Diamond wire",
+                material: "brass",
+                component: "cylinder" as const,
+                props: { radius: 0.5, length: 44 },
+                assembled: { position: [x, 0, 0] as Vec3 },
+                accent: i === 2,
+                track: [
+                    { at: 0.1, position: [0, 12, 0] as Vec3 },
+                    { at: 0.6, position: [0, -12, 0] as Vec3 },
+                    { at: 0.9, position: [0, -12, 0] as Vec3 },
+                    { at: 1, position: [0, 12, 0] as Vec3 },
+                ],
+            }),
+        ),
         {
             id: "fixture",
             label: "Fixture plate",
@@ -593,14 +624,16 @@ export const COATING_LOOP: ProcessLoopSpec = {
         { at: 0.75, label: "Nickel" },
     ],
     actors: [
-        ...[-30, 0, 30].map((x, i) => ({
-            id: `bath-${i + 1}`,
-            label: i === 1 ? "Copper bath" : "Nickel bath",
-            component: "housing" as const,
-            props: { profile: "cup" as const, outer: 13, length: 22, wall: 1.5 },
-            assembled: { position: [x, -8, 0] as Vec3, rotation: UPRIGHT },
-            track: [],
-        })),
+        ...[-30, 0, 30].map(
+            (x, i): LoopActor => ({
+                id: `bath-${i + 1}`,
+                label: i === 1 ? "Copper bath" : "Nickel bath",
+                component: "housing" as const,
+                props: { profile: "cup" as const, outer: 13, length: 22, wall: 1.5 },
+                assembled: { position: [x, -8, 0] as Vec3, rotation: UPRIGHT },
+                track: [],
+            }),
+        ),
         {
             id: "rack",
             label: "Rack of segments",
@@ -639,6 +672,7 @@ export const MAGNETISING_LOOP: ProcessLoopSpec = {
         {
             id: "segments",
             label: "Magnet segments",
+            material: "alloy",
             component: "arc-segment",
             props: { outer: 26, inner: 20, angle: 0.55, length: 16, count: 10 },
             assembled: { rotation: UPRIGHT },
@@ -722,6 +756,7 @@ export const MAGNET_ROTOR: ExplodeSceneSpec = {
         {
             id: "segments",
             label: "Magnet segments",
+            material: "alloy",
             component: "arc-segment",
             props: { outer: 26, inner: 20.2, angle: 0.58, length: 30, count: 10 },
             explodedOffset: [0, 0, 22],
@@ -731,6 +766,7 @@ export const MAGNET_ROTOR: ExplodeSceneSpec = {
         {
             id: "sleeve",
             label: "Retaining sleeve",
+            material: "alu",
             component: "ring",
             props: { outer: 27.5, inner: 26.2, length: 30 },
             explodedOffset: [0, 0, 56],

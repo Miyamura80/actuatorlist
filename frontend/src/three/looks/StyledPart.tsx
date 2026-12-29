@@ -1,25 +1,17 @@
-// three.js objects and frame refs are mutated every frame by design (R3F).
-/* eslint-disable react-hooks/immutability */
-import { useFrame } from "@react-three/fiber";
-import { type RefObject, useContext, useLayoutEffect, useMemo, useRef } from "react";
-import { type BufferGeometry, type Group, type InstancedMesh, type Material, Matrix4, type Object3D, Vector3 } from "three";
+import { type RefObject, useLayoutEffect, useMemo, useRef } from "react";
+import type { BufferGeometry, InstancedMesh, Material, Matrix4 } from "three";
 import { partExtent } from "../../../../src/supply-chain/scenes/motion";
-import type { PartShape } from "../../../../src/supply-chain/scenes/spec";
-import { planetaryPose } from "../parts";
-import type { PartLook } from "../scene/look";
-import { type FinishId, accented, finish, finishFor, isSectioned, spinOf } from "./palette";
+import type { PartMaterial, PartShape } from "../../../../src/supply-chain/scenes/spec";
+import { accented, finish, finishFor } from "./palette";
 import { refinedPart } from "./refine";
-import { type Skin, aimPlanes, createSkin, newWedge } from "./skins";
-import { type Look, RunContext } from "./types";
+import { type PartLook, type Skin, glassSkin, litSkin } from "./skins";
 
 interface Props {
-    shape: PartShape;
-    label: string;
+    shape: PartShape & { material?: PartMaterial };
     accent?: boolean;
-    // Authored see-through: glass where the look has it.
+    // Authored see-through: drawn as glass.
     ghost?: boolean;
     state?: PartLook;
-    look: Look;
     // Loops drive glow and fades through this every frame.
     applyRef?: RefObject<((look: PartLook) => void) | null>;
 }
@@ -28,7 +20,7 @@ function Copies({ geometry, matrices, material, shadow }: {
     geometry: BufferGeometry;
     matrices?: Matrix4[];
     material: Material;
-    shadow?: boolean;
+    shadow: boolean;
 }) {
     const ref = useRef<InstancedMesh>(null);
     useLayoutEffect(() => {
@@ -42,114 +34,47 @@ function Copies({ geometry, matrices, material, shadow }: {
     return <instancedMesh ref={ref} args={[geometry, material, matrices.length]} castShadow={shadow} receiveShadow={shadow} />;
 }
 
-const axis = new Vector3();
-const X = new Vector3(1, 0, 0);
-const Y = new Vector3(0, 1, 0);
-const Z = new Vector3(0, 0, 1);
-
-export function StyledPart({ shape, label, accent, ghost, state, look, applyRef }: Props) {
-    const key = JSON.stringify([shape.component, shape.props, label]);
+export function StyledPart({ shape, accent, ghost, state, applyRef }: Props) {
+    const key = JSON.stringify([shape.component, shape.props, shape.material]);
     // Keyed on the serialised shape: callers may pass a fresh object each render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    const pieces = useMemo(() => refinedPart(shape, true, label), [key]);
-    const group = useRef<Group>(null);
-    const turn = useRef<Group>(null);
-    const run = useContext(RunContext);
-    const cutOpen = look.id === "section" && isSectioned(shape, label);
-    const wedge = useMemo(newWedge, []);
-    const r = partExtent(shape).r;
-
-    const skins = useMemo(() => {
-        const made = new Map<FinishId, Skin>();
-        return pieces.map((p, i) => {
-            if (p.tone === "lines") return null;
-            const id = finishFor(shape, label, p.tone, i);
-            const hit = made.get(id);
-            if (hit) return hit;
-            // Screws stay black in a cyan part.
-            const f = accent && (id !== "bolt" || shape.component === "bolt") ? accented(finish(id)) : finish(id);
-            const skin = createSkin(look.id, {
-                finish: f,
-                // Balls and rollers are left whole, as on a real cutaway.
-                wedge: cutOpen && id !== "ball" ? wedge : undefined,
-                solid: accent && !ghost && shape.component !== "housing" && !/sleeve/i.test(label),
-                size: r,
-                ghost,
-            });
-            made.set(id, skin);
-            return skin;
-        });
+    const pieces = useMemo(
+        () => refinedPart(shape).map((p, i) => ({ ...p, made: finishFor(shape, p.tone, i) })),
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [pieces, label, accent, ghost, look, cutOpen, wedge]);
-    const apply = useMemo(() => {
-        const unique = [...new Set(skins.filter((s): s is Skin => s !== null))];
-        return (l: PartLook) => {
-            for (const s of unique) s.apply(l);
+        [key],
+    );
+    // One skin per material, shared by the pieces made of it.
+    const skins = useMemo(() => {
+        const size = partExtent(shape).r;
+        const skinOf = (id: PartMaterial): Skin => {
+            if (ghost) return glassSkin(size);
+            // Screws stay black in a cyan part.
+            const tinted = accent && (id !== "bolt" || shape.component === "bolt");
+            return litSkin(tinted ? accented(finish(id)) : finish(id), size);
         };
-    }, [skins]);
+        return new Map([...new Set(pieces.map((p) => p.made))].map((id) => [id, skinOf(id)]));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pieces, accent, ghost]);
 
     useLayoutEffect(() => {
+        const apply = (l: PartLook) => {
+            for (const s of skins.values()) s.apply(l);
+        };
         apply(state ?? {});
         if (applyRef) applyRef.current = apply;
-    }, [apply, state, applyRef]);
+    }, [skins, state, applyRef]);
     useLayoutEffect(
         () => () => {
-            for (const s of skins) s?.dispose();
+            for (const s of skins.values()) s.dispose();
         },
         [skins],
     );
 
-    // The removed quarter always opens towards the camera's side (+x, +y, +z)
-    // whichever way the part's axis points.
-    useFrame(() => {
-        const g = group.current;
-        if (turn.current) turn.current.rotation.z = run.current * spinOf(shape);
-        if (!cutOpen || !g) return;
-        g.updateWorldMatrix(true, false);
-        wedge.apex.setFromMatrixPosition(g.matrixWorld);
-        axis.setFromMatrixColumn(g.matrixWorld, 2);
-        const [ax, ay, az] = [Math.abs(axis.x), Math.abs(axis.y), Math.abs(axis.z)];
-        wedge.a.copy(ax >= ay && ax >= az ? Y : X);
-        wedge.b.copy(az > ax && az > ay ? Y : Z);
-        for (const s of skins) if (s) aimPlanes(s, wedge);
-    });
-
-    const planets = shape.component === "planetary-stage" ? shape.props : null;
-    useFrame(() => {
-        const g = turn.current;
-        if (!planets || !look.runs || !g) return;
-        const orbit = ((planets.sunTeeth + planets.planetTeeth) * planets.module) / 2;
-        const start = planetaryPose(planets, planets.phase ?? 0);
-        const pose = planetaryPose(planets, (planets.phase ?? 0) + run.current);
-        const [, sun, copies, plate] = g.children as Object3D[];
-        if (sun) sun.rotation.z = pose.sun - start.sun;
-        if (plate) plate.rotation.z = pose.carrier - start.carrier;
-        const mesh = copies?.children[0] as InstancedMesh | undefined;
-        if (!mesh) return;
-        pose.planets.forEach(({ theta, spin }, i) => {
-            mesh.setMatrixAt(
-                i,
-                new Matrix4().makeTranslation(orbit * Math.cos(theta), orbit * Math.sin(theta), 0).multiply(new Matrix4().makeRotationZ(spin)),
-            );
-        });
-        mesh.instanceMatrix.needsUpdate = true;
-    });
-
     return (
-        <group ref={group}>
-            <group ref={turn}>
-                {pieces.map((p, i) => {
-                    const k = `${i}`;
-                    const skin = skins[i];
-                    if (!skin) return null;
-                    return (
-                        <group key={k}>
-                            <Copies geometry={p.geometry} matrices={p.matrices} material={skin.face} shadow={!skin.clear} />
-                            {skin.cut && <Copies geometry={p.geometry} matrices={p.matrices} material={skin.cut} />}
-                        </group>
-                    );
-                })}
-            </group>
+        <group>
+            {pieces.map((p, i) => {
+                const skin = skins.get(p.made) as Skin;
+                return <Copies key={`${i}`} geometry={p.geometry} matrices={p.matrices} material={skin.face} shadow={!skin.clear} />;
+            })}
         </group>
     );
 }

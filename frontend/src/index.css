@@ -1392,14 +1392,19 @@ table.board {
     position: absolute;
     inset: 24vh min(30vw, 420px) 18vh clamp(20px, 22vw, 340px);
 }
-.xp-scene {
+.x3.xp-scene {
     position: absolute;
     inset: 0;
+    border: 0;
     /* Scrolling drives it; the pointer passes through to the page. */
     pointer-events: none;
     /* The studio floor fades into the page instead of ending at an edge. */
     mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 76%, transparent);
     mask-composite: intersect;
+}
+.xp-scene .x3-stage {
+    height: 100%;
+    aspect-ratio: auto;
 }
 .xp-callouts {
     position: absolute;

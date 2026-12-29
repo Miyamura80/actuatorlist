@@ -4,7 +4,6 @@ import { HERO_ACTUATOR, PRODUCT_CONCEPT } from "../../../../src/supply-chain/sce
 import type { RobotKind } from "../../lib/robot-art";
 import { ExplodeScene, ProcessLoop } from "../../three";
 import { RobotScene } from "../../three/RobotScene";
-import { LOOKS, LOOK_IDS, type LookId } from "../../three/looks/types";
 
 const SCENES = [...DEMO_SCENES, HERO_ACTUATOR, PRODUCT_CONCEPT];
 const ROBOTS: { id: RobotKind; label: string }[] = [
@@ -18,15 +17,11 @@ const TABS = [
     ...ROBOTS,
 ];
 
-// The kit's demo bench: one stage, one live scene at a time, in any of the
-// four looks or as the original line drawing.
+// The kit's demo bench: one stage, one live scene at a time.
 export default function ExplodeKitDemo() {
     const [tab, setTab] = useState(TABS[0]?.id ?? "");
-    const [look, setLook] = useState<LookId | null | undefined>(undefined);
     const scene = SCENES.find((s) => s.id === tab);
     const robot = ROBOTS.find((r) => r.id === tab);
-    // Until one is picked, each scene shows the look the site gives it.
-    const shown = look === undefined ? (robot ? "section" : "studio") : robot ? (look ?? "section") : look;
     return (
         <div className="sc-lab-3d">
             <div className="sc-lab-tabs" role="tablist" aria-label="Demo scenes">
@@ -45,29 +40,13 @@ export default function ExplodeKitDemo() {
                     </button>
                 ))}
             </div>
-            <div className="sc-lab-tabs sc-lab-looks" role="group" aria-label="Look">
-                {!robot && (
-                    <button type="button" aria-pressed={shown === null} onClick={() => setLook(null)}>
-                        Original
-                    </button>
-                )}
-                {LOOK_IDS.map((id) => (
-                    <button key={id} type="button" aria-pressed={shown === id} title={LOOKS[id].blurb} onClick={() => setLook(id)}>
-                        {LOOKS[id].name}
-                    </button>
-                ))}
-            </div>
             <div id="x3-panel" role="tabpanel" aria-labelledby={`x3-tab-${tab}`}>
-                {robot && shown ? (
-                    <RobotScene key={`${robot.id}-${shown}`} kind={robot.id} title={robot.label} look={shown} />
+                {robot ? (
+                    <RobotScene key={robot.id} kind={robot.id} title={robot.label} />
                 ) : scene ? (
-                    <ExplodeScene
-                        key={`${scene.id}-${shown}`}
-                        {...scene}
-                        look={shown}
-                    />
+                    <ExplodeScene key={scene.id} {...scene} />
                 ) : (
-                    <ProcessLoop key={`${MAGNET_PRESS_LOOP.id}-${shown}`} loop={MAGNET_PRESS_LOOP} look={shown} />
+                    <ProcessLoop loop={MAGNET_PRESS_LOOP} />
                 )}
             </div>
         </div>
