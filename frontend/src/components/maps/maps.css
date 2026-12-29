@@ -184,7 +184,12 @@
     background: var(--panel-2);
     border: 1px solid var(--line-strong);
     z-index: 4;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
+.mk-group:has(.mk-group-list) { z-index: 3; }
+.mk-group-list.is-up { top: auto; bottom: calc(100% + 4px); }
 .mk-group-list button {
     display: flex;
     align-items: center;

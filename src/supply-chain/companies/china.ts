@@ -2,6 +2,7 @@ import type { SourceId, Sourced } from "../sourced";
 import { BOM_MARGINS } from "./bom";
 import { CHINA_EXTRA_COMPANIES } from "./china-extra";
 import { CHINA_MORE_COMPANIES } from "./china-more";
+import { CHINA_SHENZHEN_COMPANIES } from "./china-shenzhen";
 import type { Company } from "./types";
 
 // Chinese companies along the actuator chain for /china, plus the foreign
@@ -449,6 +450,7 @@ export const CHINA_COMPANIES: Company[] = [
     }),
     ...CHINA_MORE_COMPANIES,
     ...CHINA_EXTRA_COMPANIES,
+    ...CHINA_SHENZHEN_COMPANIES,
 ];
 
 // Unitree's IPO figures, attached to the seed record in ./index.ts.

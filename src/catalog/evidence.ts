@@ -56,7 +56,11 @@ export function isReducerFamily(id: string): boolean {
 // Bare gearboxes: no motor or drive of their own, so their torque and density
 // do not compare with actuators. Mutable only so the golden test can rebuild
 // its pre-filter capture.
-export const gearboxOnlyIds = new Set([...reducerFamilies, "nabtesco-rv-42n"]);
+export const gearboxOnlyIds = new Set([
+    ...reducerFamilies,
+    "nabtesco-rv-42n",
+    "picea-pmhg-i-25-100",
+]);
 
 // Rankings list verified actuators only: an unchecked spec or a bare gearbox
 // must not headline a list. Both stay in the tables, gallery and API.

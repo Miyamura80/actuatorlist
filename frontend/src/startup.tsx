@@ -34,6 +34,8 @@ import { METALS_PATH } from "../../src/supply-chain/metals";
 import { getMetalRegion } from "../../src/supply-chain/metals/regions";
 import { Policy } from "./pages/supply-chain/policy/Policy";
 import { POLICY_PATH } from "../../src/supply-chain/policy";
+import { Hub } from "./pages/supply-chain/hub/Hub";
+import { SC_PATH } from "../../src/supply-chain/hub";
 import { OpenSource } from "./pages/open-source/OpenSource";
 import { Trends } from "./pages/trends/Trends";
 import { TRENDS_PATH } from "../../src/trends";
@@ -139,6 +141,7 @@ function Page({ menuOpen }: { menuOpen: boolean }) {
     if (path === HUMANOIDS_PATH) return <Humanoids menuOpen={menuOpen} />;
     if (path === CONTRIBUTORS_PATH) return <Contributors menuOpen={menuOpen} />;
     if (path === PEOPLE_PATH) return <Suspense fallback={<PeopleLoading menuOpen={menuOpen} />}><People menuOpen={menuOpen} /></Suspense>;
+    if (path === SC_PATH) return <Hub menuOpen={menuOpen} />;
     if (path === METALS_PATH) return <Metals menuOpen={menuOpen} />;
     if (path === METAL_STARTUPS_PATH) return <MetalStartups menuOpen={menuOpen} />;
     if (path === METAL_INVESTORS_PATH || path === METAL_INVESTORS_ALIAS) return <MetalInvestors menuOpen={menuOpen} />;
