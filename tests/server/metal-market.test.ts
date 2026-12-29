@@ -120,6 +120,24 @@ describe("/metals/market", () => {
         ]);
     });
 
+    test("robot tonnes share one basis, with the published figure kept", async () => {
+        for (const r of ROBOT_VALUES) {
+            const factor = r.weight === "element" ? 0.865 : 1;
+            expect(r.oxide.value * factor).toBeCloseTo(r.value.value, 6);
+            expect(r.oxide.confidence).toBe("modeled");
+            for (const s of r.value.sources) expect(r.oxide.sources).toContain(s);
+        }
+        const md = await (await get(`${METAL_MARKET_PATH}.md`)).text();
+        const row = (start: string) => md.split("\n").find((r) => r.startsWith(start));
+        expect(row("| Everything, 2024 |")).toMatch(
+            /100\.6 kt.*\(model.*87 kt.* of element/,
+        );
+        expect(row("| 10 million humanoids")).toMatch(
+            /10\.4 kt.*\(model.*9 kt.* of element/,
+        );
+        expect(row("| Robots, 2050")).toMatch(/24 kt.*\(model.*24 kt.* of oxide/);
+    });
+
     test("the markdown twin gives dollars and tonnes side by side", async () => {
         const md = await (await get(`${METAL_MARKET_PATH}.md`)).text();
         expect(md).toContain("| Nd + Pr | NdFeB magnets | $4.42B |");

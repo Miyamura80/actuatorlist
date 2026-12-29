@@ -31,12 +31,13 @@
 .mm-page .pch-end { paint-order: stroke; stroke: var(--panel); stroke-width: 5px; }
 .mm-robots { margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); }
 .mm-robots ul { display: grid; gap: 12px; margin: 0 0 14px; padding: 0; list-style: none; }
-.mm-robots li { display: grid; grid-template-columns: 270px minmax(60px, 1fr) 190px; align-items: center; gap: 14px; font-size: 14px; }
+.mm-robots li { display: grid; grid-template-columns: 270px minmax(60px, 1fr) 210px; align-items: center; gap: 14px; font-size: 14px; }
 .mm-robot-value { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
 .mm-robot-value > b, .mm-figures li > b { font: 600 14px var(--mono); color: var(--text); }
 .mm-robots i { height: 12px; }
 .mm-robots em { display: block; min-width: 2px; height: 100%; color: var(--line-strong); }
 .mm-robots .is-robots em { color: var(--cyan); }
+.mm-robot-value > b { white-space: nowrap; }
 
 .mm-cue { margin: -4px 0 14px; font-size: 14px; }
 

@@ -1,4 +1,5 @@
 import type { MarketPoint, MarketSeries } from "../../market/types";
+import { formatValue } from "../format";
 import type { Confidence, SourceId, Sourced } from "../sourced";
 import type { MetalId } from "./elements";
 import { getSeries } from "./prices";
@@ -77,6 +78,20 @@ export function atPrice(
         [...new Set([...tonnes.sources, ...(toOxide ? IEA : []), ...price.sources])],
         asOf,
         `Our estimate: ${Number((tonnes.value / KT).toFixed(3))} kt${how} x $${price.value.toFixed(price.value < 100 ? 1 : 0)}/kg, to the nearest $${usdStep(usd) / 1e6}M.`,
+        "modeled",
+    );
+}
+
+// Tonnes of element as the oxide they come from, so they can sit beside
+// figures published as oxide.
+export function asOxide(tonnes: Sourced<number>): Sourced<number> {
+    const oxide = tonnes.value / ELEMENT_PER_OXIDE;
+    return fig(
+        oxide,
+        "t",
+        [...new Set([...tonnes.sources, ...IEA])],
+        tonnes.asOf,
+        `Our estimate: ${formatValue(tonnes.value, "t")} of element / ${ELEMENT_PER_OXIDE} = ${formatValue(oxide, "t")} of oxide.`,
         "modeled",
     );
 }
@@ -385,6 +400,8 @@ export interface RobotDemand {
     label: string;
     // What the tonnes measure.
     basis: string;
+    // How the source weighs them: the metal alone, or with its oxygen.
+    weight: "element" | "oxide";
     robots: boolean;
     // Set when it has not happened yet.
     projected?: boolean;
@@ -395,7 +412,8 @@ export const ROBOT_NDPR: readonly RobotDemand[] = [
     {
         id: "robots-2020",
         label: "Robots, 2020",
-        basis: "industrial and service robots, oxide",
+        basis: "industrial and service robots",
+        weight: "oxide",
         robots: true,
         value: fig(
             1213 + 323,
@@ -410,6 +428,7 @@ export const ROBOT_NDPR: readonly RobotDemand[] = [
         id: "humanoids-10m",
         label: "10 million humanoids a year",
         basis: "about 0.92 kg NdPr each",
+        weight: "element",
         robots: true,
         projected: true,
         value: fig(
@@ -423,7 +442,8 @@ export const ROBOT_NDPR: readonly RobotDemand[] = [
     {
         id: "robots-2050",
         label: "Robots, 2050",
-        basis: "industrial and service robots, oxide",
+        basis: "industrial and service robots",
+        weight: "oxide",
         robots: true,
         projected: true,
         value: fig(
@@ -439,6 +459,7 @@ export const ROBOT_NDPR: readonly RobotDemand[] = [
         id: "all-2024",
         label: "Everything, 2024",
         basis: "all NdPr sold",
+        weight: "element",
         robots: false,
         value: NDPR_2024,
     },

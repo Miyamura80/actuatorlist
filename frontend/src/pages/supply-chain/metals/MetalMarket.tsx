@@ -175,22 +175,21 @@ function Outlook({ group, title, metric }: { group: DemandView["group"]; title: 
 }
 
 function Robots({ metric }: { metric: Metric }) {
-    // Some published tonnes are oxide and some element. The dollars put both on
-    // one basis at one price, so they size the bars in either unit.
+    // Dollars are oxide tonnes at one price, so they size the bars in either unit.
     const max = Math.max(...ROBOT_VALUES.map((r) => r.usd.value));
     return (
         <section className="mm-robots">
             <div className="mm-head">
                 <h3>What robots add, NdPr per year</h3>
                 <InfoTip label="About what robots add">
-                    <span>Our estimate: published tonnes times the 2024 average price of $55/kg of oxide, held constant to 2050.</span>
+                    <span>Our estimate: tonnes of oxide times the 2024 average price of $55/kg of oxide, held constant to 2050.</span>
                     {ROBOT_VALUES.map((r) => (
                         <span key={r.id}>
-                            {r.label}: {r.basis}.
+                            {r.label}: {r.basis}, published as {r.weight}. {r.oxide.note}
                         </span>
                     ))}
                 </InfoTip>
-                <span className="mk-own">our estimate{metric === "usd" ? ", 2024 prices" : null}</span>
+                <span className="mk-own">our estimate, {metric === "usd" ? "2024 prices" : "oxide weight"}</span>
             </div>
             <ul>
                 {ROBOT_VALUES.map((r) => (
@@ -202,8 +201,8 @@ function Robots({ metric }: { metric: Metric }) {
                             <em className={r.projected ? "pj-fill is-projected" : "pj-fill"} style={{ width: `${(r.usd.value / max) * 100}%` }} />
                         </i>
                         <span className="mm-robot-value">
-                            <b>{both(metric, r.usd.value, r.value.value)[0]}</b>
-                            {metric === "usd" ? <SourcedValue value={r.value} /> : <SourcedValue value={r.usd} />}
+                            <b>{both(metric, r.usd.value, r.oxide.value)[0]}</b>
+                            {metric === "usd" ? <SourcedValue value={r.oxide} /> : <SourcedValue value={r.usd} />}
                         </span>
                     </li>
                 ))}

@@ -113,6 +113,32 @@ test("robot bars keep one basis: oxide and element tonnes are never drawn agains
     expect(widths()).toEqual(dollars);
 });
 
+test("each robot label is the same part of Everything as its bar, in dollars and in tonnes", () => {
+    const { container: c } = render(<MetalMarket />);
+    const UNIT: Record<string, number> = { M: 1e6, B: 1e9, " kt": 1e3 };
+    const read = (text: string | null | undefined) => {
+        const m = /([\d.]+)(M|B| kt)/.exec(text ?? "");
+        return Number(m?.[1]) * (UNIT[m?.[2] ?? ""] ?? Number.NaN);
+    };
+    const rows = () => [...c.querySelectorAll(".mm-robots li")].map((li) => ({
+        width: Number.parseFloat(li.querySelector("em")?.style.width ?? "") / 100,
+        amounts: [li.querySelector(".mm-robot-value b"), li.querySelector(".mm-robot-value .sc-num")].map((x) => read(x?.textContent)),
+    }));
+    const check = () => {
+        const all = rows();
+        const whole = all.at(-1);
+        expect(all).toHaveLength(4);
+        expect(whole?.width).toBe(1);
+        // Labels are rounded, so allow 1% of the bar's own width.
+        for (const r of all) r.amounts.forEach((v, i) => expect(Math.abs(v / (whole?.amounts[i] ?? 0) / r.width - 1)).toBeLessThan(0.01));
+    };
+    check();
+    press(c, "Tonnes");
+    check();
+    expect(c.querySelector(".mm-robots .mk-own")?.textContent).toBe("our estimate, oxide weight");
+    expect([...c.querySelectorAll(".mm-robot-value > b")].map((b) => b.textContent)).toEqual(["1.54 kt", "10.4 kt", "24 kt", "100.6 kt"]);
+});
+
 test("the cobalt share names the batteries it counts", () => {
     const { container: c } = render(<MetalMarket />);
     expect([...c.querySelectorAll(".mm-part")].map((p) => p.textContent)).toContain("EV and device batteries, by weight, our estimate75%");
