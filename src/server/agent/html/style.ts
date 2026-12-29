@@ -1,5 +1,6 @@
 import COMPARISONS_CSS from "../../../comparisons.css" with { type: "text" };
 import NAVIGATION_CSS from "../../../public-navigation.css" with { type: "text" };
+import SITE_INDEX_CSS from "../site-index/site-index.css" with { type: "text" };
 // Minimal styling for server-rendered markup, following BRAND.md: black
 // background, Graphene Grey secondary text, Core Cyan links, Inter and
 // JetBrains Mono. Scoped under .ga-page so it never leaks into the React app.
@@ -118,4 +119,5 @@ export const PAGE_CSS = `
 @media(prefers-reduced-motion:reduce){.ga-page .ga-fold-chev{transition:none}}
 ${NAVIGATION_CSS}
 ${COMPARISONS_CSS}
+${SITE_INDEX_CSS}
 `.trim();
