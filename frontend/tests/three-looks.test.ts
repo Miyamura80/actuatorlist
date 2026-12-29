@@ -11,7 +11,7 @@ import { HERO_ACTUATOR, PRODUCT_CONCEPT } from "../../src/supply-chain/scenes/si
 import type { PartShape } from "../../src/supply-chain/scenes/spec";
 import { explodePoints, loopPoints } from "../src/three/looks/bounds";
 import { CYAN, FINISHES, accented, finish, finishFor } from "../src/three/looks/palette";
-import { floorMaterial, spread } from "../src/three/looks/Exposure";
+import { floorMaterial, spread, sampleCount } from "../src/three/looks/Exposure";
 import { refinedPart } from "../src/three/looks/refine";
 import { fitPoints } from "../src/three/looks/Rig";
 import { glassSkin, litSkin } from "../src/three/looks/skins";
@@ -114,4 +114,12 @@ describe("3D looks", () => {
             }
         }
     });
+});
+
+test("the preview asks only for the samples a float target can take", () => {
+    const device = (offered: number[] | null) => ({ getInternalformatParameter: () => offered && Int32Array.from(offered) }) as unknown as WebGL2RenderingContext;
+    expect(sampleCount(device([8, 4, 2]))).toBe(4);
+    expect(sampleCount(device([2]))).toBe(2);
+    expect(sampleCount(device([]))).toBe(0);
+    expect(sampleCount(device(null))).toBe(0);
 });

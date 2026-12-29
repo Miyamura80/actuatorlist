@@ -131,7 +131,7 @@ function byKind(shape: PartShape): Slots {
         case "broach":
             return slots("steel", "tool");
         case "grating-disc":
-            return slots("glass", "steel");
+            return (tone) => (tone === "alt" ? "steel" : "glass");
     }
 }
 

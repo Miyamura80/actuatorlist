@@ -56,6 +56,9 @@ export function Stage({ animate, visible, onReady, onPointerMissed, children }: 
     const canvas = useRef<HTMLCanvasElement>(null);
     const root = useRef<ReconcilerRoot<HTMLCanvasElement> | null>(null);
     const [size, setSize] = useState<Size | null>(null);
+    const [failure, setFailure] = useState<Error | null>(null);
+    // Rethrown here so the frame's boundary puts the poster back.
+    if (failure) throw failure;
 
     useLayoutEffect(() => {
         const el = wrap.current;
@@ -114,7 +117,7 @@ export function Stage({ animate, visible, onReady, onPointerMissed, children }: 
                     <Controls />
                 </>,
             ),
-        );
+        ).catch(setFailure);
     });
 
     return (

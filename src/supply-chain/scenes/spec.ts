@@ -298,6 +298,9 @@ export interface GratingDiscProps {
     radius: number;
     thickness: number;
     hub?: number;
+    // A finished disc has its scale on it; "blank" is the glass before
+    // etching, "scale" the marks alone.
+    face?: "blank" | "scale";
 }
 
 export interface PartPropsByKind {

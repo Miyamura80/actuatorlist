@@ -9,7 +9,9 @@ export function hasWebGL(): boolean {
     if (webgl !== undefined) return webgl;
     try {
         const c = document.createElement("canvas");
-        webgl = Boolean(c.getContext("webgl2") ?? c.getContext("webgl"));
+        const gl = c.getContext("webgl2");
+        // three.js needs WebGL 2, and the exposures need float targets.
+        webgl = Boolean(gl?.getExtension("EXT_color_buffer_float") ?? gl?.getExtension("EXT_color_buffer_half_float"));
     } catch {
         webgl = false;
     }

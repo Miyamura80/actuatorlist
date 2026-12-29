@@ -52,11 +52,18 @@ varying vec2 vAt;
 void main() { vAt = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
 `;
 
-function targetsFor(width: number, height: number) {
-    const make = (w: number, h: number, samples: number, depthBuffer = true) =>
-        new WebGLRenderTarget(Math.max(1, w), Math.max(1, h), { type: HalfFloatType, samples, depthBuffer });
+// The most samples up to four this device can take of a float target.
+// Extensions add the format, so support varies apart from the general limit.
+export function sampleCount(gl: WebGL2RenderingContext): number {
+    const offered = gl.getInternalformatParameter(gl.RENDERBUFFER, gl.RGBA16F, gl.SAMPLES) as Int32Array | null;
+    return Math.max(0, ...[...(offered ?? [])].filter((n) => n <= 4));
+}
+
+function targetsFor(width: number, height: number, samples: number) {
+    const make = (w: number, h: number, msaa: number, depthBuffer = true) =>
+        new WebGLRenderTarget(Math.max(1, w), Math.max(1, h), { type: HalfFloatType, samples: msaa, depthBuffer });
     return {
-        live: make(width, height, 4),
+        live: make(width, height, samples),
         shot: make(width, height, 0),
         sum: make(width, height, 0, false),
         floor: make(width >> 1, height >> 1, 0),
@@ -269,7 +276,7 @@ export function Exposure({ look, radius, lights, lamps, focus, floorAt, floorSiz
         };
     }, [gl]);
     useLayoutEffect(() => {
-        const made = targetsFor(Math.floor(size.width * dpr), Math.floor(size.height * dpr));
+        const made = targetsFor(Math.floor(size.width * dpr), Math.floor(size.height * dpr), sampleCount(gl.getContext() as WebGL2RenderingContext));
         targets.current = made;
         mirror.map.value = made.floor.texture;
         seen.current = [];
@@ -277,7 +284,7 @@ export function Exposure({ look, radius, lights, lamps, focus, floorAt, floorSiz
         return () => {
             for (const t of Object.values(made)) t.dispose();
         };
-    }, [size.width, size.height, dpr, mirror, invalidate]);
+    }, [gl, size.width, size.height, dpr, mirror, invalidate]);
     useLayoutEffect(
         () => () => {
             floor.geometry.dispose();

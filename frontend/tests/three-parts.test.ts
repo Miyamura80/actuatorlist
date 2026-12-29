@@ -139,3 +139,13 @@ describe("part library", () => {
         expect(p.planets.map((x) => x.theta)).toHaveLength(3);
     });
 });
+
+test("an encoder disc carries its scale, except before it is etched", () => {
+    const marks = (face?: "blank" | "scale") => {
+        const pieces = buildPart({ component: "grating-disc", props: { radius: 20, thickness: 1.5, face } });
+        return [pieces.length, pieces.filter((p) => p.matrices).length];
+    };
+    expect(marks()).toEqual([4, 2]);
+    expect(marks("blank")).toEqual([2, 0]);
+    expect(marks("scale")).toEqual([2, 2]);
+});
