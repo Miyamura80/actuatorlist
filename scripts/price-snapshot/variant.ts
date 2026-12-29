@@ -31,6 +31,14 @@ export function tokens(s: string): string[] {
     ].filter((t) => t.length >= 2);
 }
 
+// The hint inside the title, not cut off inside a word or number: "motor * 1"
+// is not "motor * 10".
+function hintMatches(title: string | undefined, hint: string): boolean {
+    const t = title?.toLowerCase() ?? "";
+    const at = t.indexOf(hint);
+    return at >= 0 && !/^[a-z0-9]/.test(t.slice(at + hint.length));
+}
+
 export function pickOffer(
     offers: PricedOffer[],
     target: {
@@ -42,13 +50,12 @@ export function pickOffer(
 ): Pick | null {
     if (offers.length === 0) return null;
     const hint = target.variant?.toLowerCase();
-    // One offer has no variant to choose, so nothing can have gone missing.
-    const accepted = offers.length > 1 ? target.accepted : undefined;
+    const accepted = target.accepted;
     const pinned = hint !== undefined || accepted !== undefined;
     const pool = !pinned
         ? []
         : offers.filter((o) =>
-              hint ? o.title?.toLowerCase().includes(hint) : o.title === accepted,
+              hint ? hintMatches(o.title, hint) : o.title === accepted,
           );
     const candidates = pool.length ? pool : offers;
     const want = tokens(target.name);
@@ -64,8 +71,7 @@ export function pickOffer(
     );
     const best = ranked[0] as PricedOffer;
     const tied = ranked.filter(
-        (o) =>
-            score(o) === score(best) && Math.abs(o.priceUsd / best.priceUsd - 1) > 0.05,
+        (o) => score(o) === score(best) && Math.abs(o.priceUsd - best.priceUsd) > 0.01,
     );
     return {
         offer: best,

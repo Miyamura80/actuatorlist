@@ -11,7 +11,7 @@ import {
 } from "./history-file";
 import { toOutcome } from "./record";
 import { type RunReport, renderReport } from "./report";
-import { type Target, targets } from "./targets";
+import { NO_PRICE_PAGES, type Target, targets } from "./targets";
 
 // Weekly price snapshot (.github/workflows/price-snapshot.yaml): reads every
 // catalog actuator's product page, appends one point per actuator to
@@ -99,8 +99,9 @@ export async function runSnapshot(
         skipped: [],
     };
     for (const t of targets(args.only).slice(0, args.limit)) {
-        if (t.override.skip) {
-            report.skipped.push({ actuatorId: t.actuatorId, reason: t.override.skip });
+        const skip = t.override.skip ?? NO_PRICE_PAGES[t.url];
+        if (skip) {
+            report.skipped.push({ actuatorId: t.actuatorId, reason: skip });
             continue;
         }
         const out = await readTarget(

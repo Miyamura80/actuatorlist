@@ -8,9 +8,10 @@ import {
     retryAfterMs,
 } from "../../scripts/price-snapshot/fetch";
 import { acceptedVariant } from "../../scripts/price-snapshot/history-file";
+import { toOutcome } from "../../scripts/price-snapshot/record";
 import { causeOf, renderReport } from "../../scripts/price-snapshot/report";
 import { runSnapshot } from "../../scripts/price-snapshot/snapshot";
-import { NO_PRICE_PAGES } from "../../scripts/price-snapshot/targets";
+import { NO_PRICE_PAGES, OVERRIDES } from "../../scripts/price-snapshot/targets";
 import { pickOffer } from "../../scripts/price-snapshot/variant";
 import { ACTUATORS } from "../../src/catalog";
 import type { PriceRecord } from "../../src/prices/types";
@@ -138,6 +139,22 @@ describe("HTTP 429", () => {
 });
 
 describe("robots.txt", () => {
+    test("a crawl delay also spaces the retries", async () => {
+        const { fetcher, waits } = scripted(
+            {
+                [`${SHOP}/robots.txt`]: [() => ok("User-agent: *\nCrawl-delay: 60\n")],
+                [PAGE]: [() => limited({ "retry-after": "1" }), () => ok()],
+            },
+            5000,
+        );
+        await fetcher.get(PAGE);
+        // Before the page, the Retry-After, then the rest of the crawl delay
+        // (the fake sleep does not move the clock).
+        expect(waits).toHaveLength(3);
+        expect(waits[1]).toBe(1000);
+        expect(waits[2]).toBeGreaterThan(110_000);
+    });
+
     test("a redirect is followed and the rules behind it apply", async () => {
         const { fetcher, asked } = scripted({
             [`${SHOP}/robots.txt`]: [
@@ -185,6 +202,57 @@ describe("robots.txt", () => {
     });
 });
 
+describe("variant hints", () => {
+    const hinted = (id: string, titles: [string, number][]) =>
+        pickOffer(
+            titles.map(([title, p]) => ({
+                price: p,
+                priceUsd: p,
+                currency: "USD",
+                title,
+            })),
+            { name: "x", referenceUsd: 161, variant: OVERRIDES[id]?.variant },
+        );
+
+    test("pin the China warehouse even when another price is closer", () => {
+        const pick = hinted("robstride-01", [
+            ["RobStride 01 QDD Actuator Module - 17 N.m United States Warehouse", 161],
+            ["RobStride 01 QDD Actuator Module - 17 N.m China Warehouse", 130],
+        ]);
+        expect(pick?.offer.priceUsd).toBe(130);
+        expect(pick?.ambiguous).toBe(false);
+    });
+
+    test("one motor is not ten", () => {
+        const pick = hinted("unitree-go-m8010-6", [
+            ["GO-M8010-6 Motor GO-M8010-6 Motor * 10", 3500],
+            ["GO-M8010-6 Motor GO-M8010-6 Motor * 1", 369],
+        ]);
+        expect(pick?.offer.priceUsd).toBe(369);
+        expect(pick?.ambiguous).toBe(false);
+    });
+
+    test("items a person rejected have no hint and still go to review", () => {
+        for (const id of [
+            "robstride-02",
+            "feetech-sts3215-c001",
+            "damiao-dm-j4310-2ec",
+            "damiao-dm-j4340-2ec",
+            "leaderdrive-lcs",
+            "steadywin-gim6010-8",
+            "steadywin-gim8108-8",
+            "steadywin-gim8115-36",
+        ]) {
+            expect(OVERRIDES[id]).toBeUndefined();
+            const pick = hinted(id, [
+                ["Same product, option A", 161],
+                ["Same product, option B", 158],
+            ]);
+            expect(pick?.ambiguous).toBe(true);
+        }
+    });
+});
+
 describe("accepted variants", () => {
     const offers = [
         { price: 255, priceUsd: 255, currency: "USD", title: "RobStride 04 China" },
@@ -226,6 +294,28 @@ describe("accepted variants", () => {
         expect(pick?.ambiguous).toBe(true);
     });
 
+    test("a single offer with another title goes to review", () => {
+        const base = {
+            target: {
+                actuatorId: "robstride-02",
+                name: "RobStride 02",
+                url: PAGE,
+                catalogUsd: 255,
+                override: {},
+            },
+            pageCurrency: null,
+            fx: FX,
+            date: "2026-12-28",
+            url: PAGE,
+            referenceUsd: 255,
+            extraction: { method: "jsonld" as const, offers: offers.slice(0, 1) },
+        };
+        const gone = toOutcome({ ...base, acceptedVariant: "RobStride 04 US" });
+        expect(gone.kind).toBe("review");
+        const same = toOutcome({ ...base, acceptedVariant: "RobStride 04 China" });
+        expect(same.kind === "point" && same.record.variant).toBe("RobStride 04 China");
+    });
+
     test("comes from the newest point of the same page only", () => {
         const file = {
             points: [
@@ -258,8 +348,8 @@ describe("accepted variants", () => {
             failures: [],
             skipped: [],
         });
-        expect(md).toContain("| robstride-04 | RobStride 04 China | $255.00 |");
-        expect(md).toContain("| robstride-04 | RobStride 04 US | $289.00 |");
+        expect(md).toContain("| robstride-04 | `RobStride 04 China` | $255.00 |");
+        expect(md).toContain("| robstride-04 | `RobStride 04 US` | $289.00 |");
     });
 });
 

@@ -15,12 +15,33 @@ export interface Override {
     oldUrls?: string[];
 }
 
-export const OVERRIDES: Record<string, Override> = {};
+// Seeed Studio lists the same actuator once per warehouse at different prices.
+// The hints are whole titles, so a renamed offer goes to review.
+export const OVERRIDES: Record<string, Override> = {
+    "robstride-00": {
+        variant: "RobStride 00 QDD Actuator Module - 14 N.m China Warehouse",
+    },
+    "robstride-01": {
+        variant: "RobStride 01 QDD Actuator Module - 17 N.m China Warehouse",
+    },
+    "robstride-03": {
+        variant: "RobStride 03 QDD Actuator Module - 60 N.m China Warehouse",
+    },
+    "robstride-04": {
+        variant: "RobStride 04 QDD Actuator Module - 120 N.m China Warehouse",
+    },
+    "damiao-dm-j4340p-2ec": {
+        variant:
+            "Damiao 4340P Actuator Motor, CAN, OpenArm, ROS2, Python, C++ China Warehouse",
+    },
+    "unitree-go-m8010-6": { variant: "GO-M8010-6 Motor * 1" },
+};
 
 // Pages with no price by nature (spec sheets, documentation, news). None gave
 // a price in any weekly run from 2026-11-16 to 2026-12-28, and the catalog has
 // no price for these actuators either. Keyed by URL, so a new product_url in
-// the catalog is read again without an edit here.
+// the catalog is read again without an edit here. The Wayback back-fill does
+// not use this list.
 const SPEC_PAGE = "manufacturer spec page, no list price";
 const SHOWROOM_PAGE = "reseller showroom page, no list price";
 
@@ -52,13 +73,6 @@ export const NO_PRICE_PAGES: Record<string, string> = {
         SPEC_PAGE,
 };
 
-function overrideFor(id: string, productUrl: string): Override {
-    const own = OVERRIDES[id];
-    if (own) return own;
-    const skip = NO_PRICE_PAGES[productUrl];
-    return skip ? { skip } : {};
-}
-
 export interface Target {
     actuatorId: string;
     name: string;
@@ -80,7 +94,7 @@ export function targets(only?: string[]): Target[] {
     }
     return ACTUATORS.filter((a) => a.product_url && (!only || only.includes(a.id))).map(
         (a) => {
-            const override = overrideFor(a.id, a.product_url as string);
+            const override = OVERRIDES[a.id] ?? {};
             return {
                 actuatorId: a.id,
                 name: `${a.brand} ${a.name}`,

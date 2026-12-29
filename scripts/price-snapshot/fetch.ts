@@ -74,6 +74,8 @@ const isRedirect = (res: Response) => res.status >= 300 && res.status < 400;
 export class PoliteFetcher {
     private robots = new Map<string, Promise<Robots>>();
     private nextAt = new Map<string, number>();
+    // Delay per site, where robots.txt asks for more than delayMs.
+    private crawlDelay = new Map<string, number>();
     // Sites that kept answering 429, and why they are not asked again.
     private limited = new Map<string, string>();
     private waitBudgetMs = WAIT_BUDGET_MS;
@@ -135,7 +137,7 @@ export class PoliteFetcher {
         // time get successive slots instead of firing together.
         const now = Date.now();
         const start = Math.max(this.nextAt.get(site) ?? 0, now);
-        this.nextAt.set(site, start + this.delayMs);
+        this.nextAt.set(site, start + (this.crawlDelay.get(site) ?? this.delayMs));
         if (start > now) await this.sleep(start - now);
         return this.fetchImpl(url, {
             headers: { "user-agent": USER_AGENT, accept },
@@ -194,14 +196,16 @@ export class PoliteFetcher {
         const u = new URL(url);
         const robots = await this.robotsFor(u.origin);
         if (!robots.allowed(u.pathname + u.search)) throw new RobotsDenied(url);
-        if (robots.crawlDelayMs && robots.crawlDelayMs > this.delayMs)
+        const site = siteOf(url);
+        const delay = robots.crawlDelayMs ?? 0;
+        if (delay > (this.crawlDelay.get(site) ?? this.delayMs)) {
+            // Applies from the robots.txt request just made, and to retries.
+            this.crawlDelay.set(site, delay);
             this.nextAt.set(
-                siteOf(url),
-                Math.max(
-                    this.nextAt.get(siteOf(url)) ?? 0,
-                    Date.now() + robots.crawlDelayMs,
-                ),
+                site,
+                Math.max(this.nextAt.get(site) ?? 0, Date.now() + delay),
             );
+        }
         return this.raw(url, accept);
     }
 }

@@ -66,7 +66,8 @@ function variantChoices(review: RunReport["review"]): string {
     const rows = review.flatMap(({ record, options }) =>
         (options ?? []).map((o) => [
             record.actuatorId,
-            o.title,
+            // Shop text: as code, so it cannot add links or mentions here.
+            `\`${o.title.replace(/`/g, "'")}\``,
             `$${o.priceUsd.toFixed(2)}`,
         ]),
     );
