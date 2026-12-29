@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { formatValue } from "../../../../src/supply-chain/format";
 import { NodeBadge, type NodeBadgeProps } from "./NodeBadge";
 import { ProcessStepChip } from "./ProcessStepChip";
@@ -17,6 +17,9 @@ export interface FlowNode {
     // "value": a source of value added rather than a part (labour and
     // overhead, gross profit); drawn in its own tone with its links tinted.
     tone?: "value";
+    // Tints the node and its links (a link takes its source's colour, else
+    // its target's).
+    color?: string;
 }
 
 export interface ValueSankeyProps {
@@ -25,6 +28,11 @@ export interface ValueSankeyProps {
     label: string;
     unit?: string;
     format?: (v: number) => string;
+    // A node's own value text, when a plain total would mislead (say, shares
+    // of different wholes meeting in one node).
+    nodeValue?: (id: string, v: number) => string;
+    // Resting readout in place of the sinks' total; null shows the label alone.
+    headline?: string | null;
     selectedId?: string | null;
     onSelectNode?: (id: string) => void;
     // Hover or focus moved onto a node (null when it leaves), to light the
@@ -44,6 +52,9 @@ export const VERTICAL_BELOW = 600;
 const LABEL_MIN = 64;
 const SINK_LABEL = 44;
 
+// The colour as a custom property, so the lit and dimmed states stay in CSS.
+const tint = (color: string | undefined) => (color ? ({ "--fk-tint": color } as CSSProperties) : undefined);
+
 function usdFormat(unit: string) {
     return (v: number) => (unit === "USD" && Math.abs(v) < 1e5 ? `$${Math.round(v).toLocaleString("en-US")}` : formatValue(v, unit));
 }
@@ -51,9 +62,10 @@ function usdFormat(unit: string) {
 // Value-added Sankey: band width is the value that flows, left to right
 // (top to bottom on narrow screens). Hover or focus a node to light its
 // upstream and downstream paths; click to select it (`onSelectNode`).
-export function ValueSankey({ nodes, links, label, unit = "USD", format, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, orientation = "auto", height = 400 }: ValueSankeyProps) {
+export function ValueSankey({ nodes, links, label, unit = "USD", format, nodeValue, headline, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, orientation = "auto", height = 400 }: ValueSankeyProps) {
     const { ref, width } = useWidth<HTMLElement>(720);
     const fmt = format ?? usdFormat(unit);
+    const text = (n: LaidNode) => nodeValue?.(n.id, n.value) ?? fmt(n.value);
     const vertical = orientation === "vertical" || (orientation === "auto" && width < VERTICAL_BELOW);
     const [hover, setHoverState] = useState<string | null>(null);
     // The latest hover and callback, so unmounting mid-hover (a keyed
@@ -102,18 +114,18 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, selecte
         <div className="fk-readout" aria-live="polite">
             {active && activeNode ? <>
                 <span className="fk-readout-name">{activeNode.label}</span>
-                <b>{fmt(active.value)}</b>
+                <b>{text(active)}</b>
                 {active.inflow > 0 && valueAdded(active) > 0 ? <span className="fk-readout-sub">+{fmt(valueAdded(active))} added</span> : null}
             </> : <>
                 <span className="fk-readout-name">{label}</span>
-                <b>{fmt(total)}</b>
+                {headline === null ? null : <b>{headline ?? fmt(total)}</b>}
             </>}
         </div>
         <div className="fk-sankey-stage" style={{ height: h }}>
             <svg width={width} height={h} viewBox={`0 0 ${width} ${h}`} aria-hidden="true">
-                {layout.links.map((l) => <path key={l.key} className={`fk-link${!path || path.links.has(l.key) ? " is-lit" : ""}${byId.get(l.source)?.tone === "value" ? " is-value" : ""}`}
+                {layout.links.map((l) => <path key={l.key} style={tint(byId.get(l.source)?.color ?? byId.get(l.target)?.color)} className={`fk-link${!path || path.links.has(l.key) ? " is-lit" : ""}${byId.get(l.source)?.tone === "value" ? " is-value" : ""}`}
                     d={l.d} strokeWidth={Math.max(1, l.width)} />)}
-                {layout.nodes.map((n) => <rect key={n.id} className={`fk-node${lit(n.id) ? " is-lit" : ""}${n.id === selected ? " is-selected" : ""}${byId.get(n.id)?.tone === "value" ? " is-value" : ""}`}
+                {layout.nodes.map((n) => <rect key={n.id} style={tint(byId.get(n.id)?.color)} className={`fk-node${lit(n.id) ? " is-lit" : ""}${n.id === selected ? " is-selected" : ""}${byId.get(n.id)?.tone === "value" ? " is-value" : ""}`}
                     x={n.x0} y={n.y0} width={Math.max(1, n.x1 - n.x0)} height={Math.max(1, n.y1 - n.y0)} />)}
             </svg>
             {layout.nodes.map((n) => {
@@ -127,7 +139,7 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, selecte
                 return <div key={n.id}>
                     <button type="button" className={`fk-node-hit${n.id === selected ? " is-selected" : ""}`}
                         style={{ left: n.x0 - 6, top: n.y0 - 6, width: n.x1 - n.x0 + 12, height: Math.max(12, n.y1 - n.y0 + 12) }}
-                        aria-label={`${node.label}: ${fmt(n.value)}${n.inflow > 0 && valueAdded(n) > 0 ? `, ${fmt(valueAdded(n))} added` : ""}`}
+                        aria-label={`${node.label}: ${text(n)}${n.inflow > 0 && valueAdded(n) > 0 ? `, ${fmt(valueAdded(n))} added` : ""}`}
                         aria-pressed={n.id === selected}
                         onPointerEnter={() => setHover(n.id)} onPointerLeave={() => setHover(null)}
                         onFocus={() => setHover(n.id)} onBlur={() => setHover(null)}
@@ -135,7 +147,7 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, selecte
                     {room ? <div className={`fk-label is-${side}${lit(n.id) ? "" : " is-dim"}`} style={pos}>
                         <span className="fk-label-line">
                             <span className="fk-label-name">{node.label}</span>
-                            <span className="fk-label-value">{fmt(n.value)}</span>
+                            <span className="fk-label-value">{text(n)}</span>
                         </span>
                         {node.badges?.length || node.steps?.length || renderNode ? <span className="fk-label-badges">
                             {node.badges?.map((b, i) => <NodeBadge key={i} {...b} />)}
@@ -153,7 +165,7 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, selecte
                 <tbody>
                     {layout.nodes.map((n) => <tr key={n.id}>
                         <th scope="row">{byId.get(n.id)?.label ?? n.id}</th>
-                        <td>{fmt(n.value)}</td>
+                        <td>{text(n)}</td>
                         <td>{fmt(valueAdded(n))}</td>
                         <td>{links.filter((l) => l.source === n.id).map((l) => byId.get(l.target)?.label ?? l.target).join(", ")}</td>
                     </tr>)}

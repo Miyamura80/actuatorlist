@@ -10,6 +10,7 @@ import { PriceChart } from "./PriceChart";
 import { RegionNav } from "./RegionNav";
 import { Reserves } from "./Reserves";
 import { type MetalsState, readState, writeState } from "./url-state";
+import { UsesTeaser } from "./UsesTeaser";
 import { WhatGoesIn } from "./WhatGoesIn";
 import { WhereFrom } from "./WhereFrom";
 import "../../tools.css";
@@ -90,6 +91,10 @@ export function Metals({ menuOpen = false }: { menuOpen?: boolean }) {
 
                 <Section n="05" id="market" title="Who sets the price">
                     <Market />
+                </Section>
+
+                <Section n="06" id="uses" title="What it is used for">
+                    <UsesTeaser element={state.element} onElement={(element) => update({ element })} />
                 </Section>
 
                 <SourcesSection />

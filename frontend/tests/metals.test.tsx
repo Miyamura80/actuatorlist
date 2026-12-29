@@ -18,7 +18,7 @@ afterEach(() => {
 const pressed = (root: ParentNode, group: string) =>
     [...root.querySelectorAll(`[aria-label="${group}"] button[aria-pressed="true"]`)].map((b) => b.textContent);
 
-test("renders the five sections, six element tiles and the sources", () => {
+test("renders the six sections, six element tiles and the sources", () => {
     setURL("/metals");
     const view = render(<Metals />);
     const c = view.container;
@@ -29,6 +29,7 @@ test("renders the five sections, six element tiles and the sources", () => {
         "03How much is left",
         "04How the price moved",
         "05Who sets the price",
+        "06What it is used for",
     ]);
     expect(c.querySelectorAll(".mt-tile")).toHaveLength(6);
     // Default view: every Nd stage, mining first with China on top.
@@ -164,4 +165,11 @@ test("URL state drops defaults and rejects unknown values", () => {
         grade: "uh",
     });
     expect(writeState("?ref=x&stage=magnet&chain=1", { element: "nd", grade: "eh" })).toBe("?ref=x&grade=eh");
+});
+
+test("the end-use section links to the market page and says when a metal has no split", () => {
+    setURL("/metals?element=pr");
+    const uses = render(<Metals />).container.querySelector(".mt-uses");
+    expect(uses?.querySelector('a[href="/metals/market"]')).not.toBeNull();
+    expect(uses?.textContent).toContain("Pr is not drawn");
 });

@@ -44,6 +44,12 @@
 .fk-link.is-value { stroke: var(--fk-value, #8a7a52); stroke-opacity: 0.16; }
 .fk-sankey.has-focus .fk-link.is-value { stroke-opacity: 0.1; }
 .fk-sankey.has-focus .fk-link.is-value.is-lit { stroke: var(--fk-value, #8a7a52); stroke-opacity: 0.6; }
+/* Nodes with a colour of their own keep it, lit or not. */
+.fk-link[style] { stroke: var(--fk-tint); stroke-opacity: 0.42; }
+.fk-node[style] { fill: var(--fk-tint); }
+.fk-sankey.has-focus .fk-link[style] { stroke-opacity: 0.1; }
+.fk-sankey.has-focus .fk-link[style].is-lit { stroke: var(--fk-tint); stroke-opacity: 0.75; }
+.fk-sankey.has-focus .fk-node[style].is-lit { fill: var(--fk-tint); }
 .fk-node-hit {
     position: absolute;
     padding: 0;

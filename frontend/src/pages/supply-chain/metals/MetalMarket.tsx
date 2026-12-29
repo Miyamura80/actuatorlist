@@ -1,0 +1,292 @@
+import { type ReactNode, useEffect, useState } from "react";
+import type { MarketSeries } from "../../../../../src/market/types";
+import { formatValue, percent } from "../../../../../src/supply-chain/format";
+import { METALS_PATH } from "../../../../../src/supply-chain/metals";
+import {
+    ADAMAS_MAGNET_CAGR,
+    DEMAND_VIEWS,
+    type DemandView,
+    MAGNET_APPLICATIONS,
+    MARKET_DISAGREEMENTS,
+    MARKET_GAPS,
+    MARKET_SIZE,
+    METAL_DEMAND_RECORDS,
+    METAL_MARKET_AS_OF,
+    METAL_MARKET_PATH,
+    METAL_USES,
+    ROBOT_NDPR,
+    UNSPLIT_METALS,
+    USE_LABEL,
+    chartSeries,
+} from "../../../../../src/supply-chain/metals/demand";
+import { getMetal } from "../../../../../src/supply-chain/metals/elements";
+import { type Sourced, isSourced } from "../../../../../src/supply-chain/sourced";
+import { ProjectionChart } from "../../../components/market/ProjectionChart";
+import { PublicFooter } from "../../../components/PublicFooter";
+import { PublicHeader } from "../../../components/PublicHeader";
+import { FootnotesProvider, useFootnotes } from "../../../components/supply-chain/footnotes";
+import { FootnoteRef, SourcedValue } from "../../../components/supply-chain/SourcedValue";
+import { SourcesSection } from "../../../components/supply-chain/SourcesSection";
+import { Fold } from "../../../components/ui/Fold";
+import { MagnetUseSankey } from "./MagnetUseSankey";
+import { MarketTreemap } from "./MarketTreemap";
+import MetalUseSankey from "./MetalUseSankey";
+import { Segments } from "./Segments";
+import "../../tools.css";
+import "../../startups.css";
+import "../../../components/supply-chain/supply-chain.css";
+import "./metals.css";
+import "./metal-market.css";
+
+const TITLE = "Magnet metal market";
+
+function allSources(x: unknown): string[] {
+    if (isSourced(x)) return x.sources;
+    return x && typeof x === "object" ? Object.values(x).flatMap(allSources) : [];
+}
+const SOURCES_USED = [...new Set([...allSources(METAL_DEMAND_RECORDS), ...MARKET_DISAGREEMENTS.flatMap((d) => d.sources), ...UNSPLIT_METALS.flatMap((u) => u.sources)])];
+
+// Numbers every source up front, so figures behind a tab are listed too.
+function NumberSources() {
+    const footnotes = useFootnotes();
+    for (const id of SOURCES_USED) footnotes.number(id);
+    return null;
+}
+
+function Section({ n, id, title, children }: { n: string; id: string; title: string; children: ReactNode }) {
+    return (
+        <section className="mt-sec" id={id} aria-labelledby={`${id}-h`}>
+            <h2 id={`${id}-h`}>
+                <span>{n}</span>
+                {title}
+            </h2>
+            {children}
+        </section>
+    );
+}
+
+// A part of a whole as one split bar.
+function PartBar({ label, share }: { label: string; share: Sourced<number> }) {
+    return (
+        <div className="mm-part">
+            <span>{label}</span>
+            <b>{percent(share.value)}</b>
+            <i aria-hidden="true">
+                <em style={{ width: percent(share.value) }} />
+            </i>
+        </div>
+    );
+}
+
+const cobaltBatteries = METAL_USES.find((m) => m.metal === "co")?.shares.filter((s) => s.use.endsWith("battery")).reduce((t, s) => t + s.share.value, 0) ?? 0;
+const COBALT_BATTERIES: Sourced<number> = { ...MARKET_SIZE.cobaltVolume, value: cobaltBatteries, unit: "fraction", confidence: "modeled" };
+
+function Sizes() {
+    const s = MARKET_SIZE;
+    return (
+        <div className="mm-sizes">
+            <section>
+                <h3>Rare earths, all uses</h3>
+                <p className="mm-big">
+                    <SourcedValue value={s.reeValue} />
+                </p>
+                <p className="mm-sub">
+                    <SourcedValue value={s.reeVolume} /> of element, 2024
+                </p>
+                <PartBar label="Magnet metals, by value" share={s.magnetValueShare} />
+                <PartBar label="Magnet metals, by weight" share={s.magnetVolumeShare} />
+            </section>
+            <section>
+                <h3>Rare earth magnets</h3>
+                <p className="mm-big">
+                    <SourcedValue value={s.magnetValue} />
+                </p>
+                <p className="mm-sub">NdFeB and SmCo, 2025</p>
+                <p className="mm-sub">
+                    <SourcedValue value={s.magnetVolume} /> of NdFeB, 2020
+                </p>
+            </section>
+            <section>
+                <h3>Cobalt, all uses</h3>
+                <p className="mm-big">
+                    <SourcedValue value={s.cobaltVolume} />
+                </p>
+                <p className="mm-sub">2025</p>
+                <PartBar label="Batteries, by weight" share={COBALT_BATTERIES} />
+            </section>
+        </div>
+    );
+}
+
+function ChartRef({ s }: { s: MarketSeries }) {
+    return <FootnoteRef sources={s.sources} asOf={s.published ?? METAL_MARKET_AS_OF} confidence="estimated" />;
+}
+
+const FORMAT: Record<string, (v: number) => string> = {
+    t: (v) => formatValue(v, "t"),
+    USD: (v) => formatValue(v, "USD"),
+};
+
+function Outlook({ group, title }: { group: DemandView["group"]; title: string }) {
+    const views = DEMAND_VIEWS.filter((v) => v.group === group);
+    const [id, setId] = useState(views[0]?.id ?? "");
+    const view = views.find((v) => v.id === id);
+    if (!view) return null;
+    const unit = view.series[0]?.unit ?? "t";
+    return (
+        <section className="mm-outlook">
+            <h3>{title}</h3>
+            <Segments label={`${title} measure`} options={views.map((v) => ({ id: v.id, label: v.label }))} value={id} onChange={setId} />
+            <p className="mm-chart-title">{view.title}</p>
+            <ProjectionChart key={view.id} title={view.title} series={view.series.map(chartSeries)} height={300} format={FORMAT[unit]} renderSources={(s) => <ChartRef s={s} />} />
+            {view.note ? <p className="mt-note">{view.note}</p> : null}
+        </section>
+    );
+}
+
+function Robots() {
+    const max = Math.max(...ROBOT_NDPR.map((r) => r.value.value));
+    return (
+        <section className="mm-robots">
+            <h3>What robots add, NdPr per year</h3>
+            <ul>
+                {ROBOT_NDPR.map((r) => (
+                    <li key={r.id} className={r.robots ? "is-robots" : undefined}>
+                        <span className="mm-robot-name">
+                            {r.label}
+                            <small>{r.basis}</small>
+                        </span>
+                        <i aria-hidden="true">
+                            <em style={{ width: `${(r.value.value / max) * 100}%` }} />
+                        </i>
+                        <SourcedValue value={r.value} />
+                    </li>
+                ))}
+            </ul>
+            <p className="mt-note">
+                Adamas expects robotics to be the largest single source of NdFeB demand by 2040, with total demand up{" "}
+                <SourcedValue value={ADAMAS_MAGNET_CAGR} format={(v) => `${(v.value * 100).toFixed(1)}%`} /> a year.
+            </p>
+        </section>
+    );
+}
+
+function UseFigures() {
+    return (
+        <Fold title="Every share" count={METAL_USES.reduce((n, m) => n + m.shares.length, 0)}>
+            <ul className="mm-figures">
+                {METAL_USES.flatMap((m) =>
+                    m.shares.map((s) => (
+                        <li key={`${m.metal}-${s.use}`}>
+                            <span>
+                                {getMetal(m.metal)?.symbol} to {USE_LABEL[s.use]}
+                            </span>
+                            <SourcedValue value={s.share} />
+                            <small>
+                                {m.basis}. {s.share.note}
+                            </small>
+                        </li>
+                    )),
+                )}
+            </ul>
+        </Fold>
+    );
+}
+
+const DOE_REF = MAGNET_APPLICATIONS[0]?.tonnes[2020];
+
+export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
+    useEffect(() => {
+        const prev = document.title;
+        document.title = TITLE;
+        return () => {
+            document.title = prev;
+        };
+    }, []);
+    return (
+        <div className="tool-page mt-page mm-page">
+            <PublicHeader path={METALS_PATH} initialOpen={menuOpen} />
+            <FootnotesProvider>
+                <NumberSources />
+                <main className="tool-main">
+                    <header className="tool-head mt-head">
+                        <p className="tool-kicker">
+                            <a href={METALS_PATH}>Magnet metals</a> · as of {METAL_MARKET_AS_OF}
+                        </p>
+                        <h1>{TITLE}</h1>
+                        <p className="tool-lede">What the metals and the magnets are worth, where demand is heading and what it all goes into.</p>
+                        <a className="mt-cta cta-primary" href={`${METAL_MARKET_PATH}.md`}>
+                            Get the data
+                        </a>
+                    </header>
+
+                    <Section n="01" id="size" title="How big it is">
+                        <Sizes />
+                    </Section>
+
+                    <Section n="02" id="outlook" title="Where demand is heading">
+                        <div className="mm-outlooks">
+                            <Outlook group="metals" title="The metals" />
+                            <Outlook group="magnets" title="The magnets" />
+                        </div>
+                        <Robots />
+                    </Section>
+
+                    <Section n="03" id="uses" title="What it goes into">
+                        <h3 className="mm-h3">The metals</h3>
+                        <div className="mt-flows">
+                            <MetalUseSankey />
+                        </div>
+                        <p className="mt-note">
+                            Each metal is drawn at the same size. Rare earths: EU end uses, 2016 to 2020. Cobalt: world, 2025.{" "}
+                            {UNSPLIT_METALS.map((u) => (
+                                <span key={u.metal}>
+                                    {u.text}
+                                    <FootnoteRef sources={u.sources} asOf="2020" confidence="reported" />
+                                </span>
+                            ))}
+                        </p>
+                        <UseFigures />
+                        <h3 className="mm-h3">The magnets</h3>
+                        <div className="mt-flows">
+                            <MagnetUseSankey />
+                        </div>
+                        <p className="mt-note">
+                            US Department of Energy, published February 2022
+                            {DOE_REF ? <FootnoteRef sources={DOE_REF.sources} asOf="2022-02" confidence="estimated" /> : null}. Robots have no line of their own here.
+                        </p>
+                    </Section>
+
+                    <Section n="04" id="share" title="Who takes the most">
+                        <MarketTreemap />
+                    </Section>
+
+                    <div className="mm-folds">
+                        <Fold title="Where sources disagree" count={MARKET_DISAGREEMENTS.length}>
+                            <dl className="mm-notes">
+                                {MARKET_DISAGREEMENTS.map((d) => (
+                                    <div key={d.title}>
+                                        <dt>{d.title}</dt>
+                                        <dd>
+                                            {d.text}
+                                            <FootnoteRef sources={d.sources} asOf={METAL_MARKET_AS_OF} confidence="estimated" />
+                                        </dd>
+                                    </div>
+                                ))}
+                            </dl>
+                        </Fold>
+                        <Fold title="What is missing" count={MARKET_GAPS.length}>
+                            <ul className="mm-gaps">
+                                {MARKET_GAPS.map((g) => (
+                                    <li key={g}>{g}</li>
+                                ))}
+                            </ul>
+                        </Fold>
+                    </div>
+                    <SourcesSection />
+                </main>
+            </FootnotesProvider>
+            <PublicFooter />
+        </div>
+    );
+}

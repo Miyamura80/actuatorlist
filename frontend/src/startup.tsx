@@ -30,6 +30,7 @@ import { MetalStartups } from "./pages/supply-chain/metals/Startups";
 import { MetalInvestors } from "./pages/supply-chain/metals/Investors";
 import { METAL_INVESTORS_ALIAS, METAL_INVESTORS_PATH } from "../../src/supply-chain/metals/investors";
 import { METAL_STARTUPS_PATH } from "../../src/supply-chain/metals/startups";
+import { METAL_MARKET_PATH } from "../../src/supply-chain/metals/demand";
 import { METALS_PATH } from "../../src/supply-chain/metals";
 import { getMetalRegion } from "../../src/supply-chain/metals/regions";
 import { Policy } from "./pages/supply-chain/policy/Policy";
@@ -58,6 +59,18 @@ const Alts = lazy(() => import("./pages/supply-chain/alts/Alts").then((m) => ({ 
 
 // /bom carries the three teardowns and their 3D scene specs.
 const Bom = lazy(() => import("./pages/supply-chain/bom/Bom").then((m) => ({ default: m.Bom })));
+
+// /metals/market brings d3-sankey, so it loads in its own chunk.
+const MetalMarket = lazy(() => import("./pages/supply-chain/metals/MetalMarket").then((m) => ({ default: m.MetalMarket })));
+
+function MetalMarketLoading({ menuOpen }: { menuOpen: boolean }) {
+    return <div className="tool-page mt-page">
+        <PublicHeader path={METALS_PATH} initialOpen={menuOpen} />
+        <main className="tool-main" aria-busy="true">
+            <p role="status">Loading the magnet metal market</p>
+        </main>
+    </div>;
+}
 
 function BomLoading({ menuOpen }: { menuOpen: boolean }) {
     return <div className="tool-page bm-page">
@@ -142,6 +155,7 @@ function Page({ menuOpen }: { menuOpen: boolean }) {
     if (path === METALS_PATH) return <Metals menuOpen={menuOpen} />;
     if (path === METAL_STARTUPS_PATH) return <MetalStartups menuOpen={menuOpen} />;
     if (path === METAL_INVESTORS_PATH || path === METAL_INVESTORS_ALIAS) return <MetalInvestors menuOpen={menuOpen} />;
+    if (path === METAL_MARKET_PATH) return <Suspense fallback={<MetalMarketLoading menuOpen={menuOpen} />}><MetalMarket menuOpen={menuOpen} /></Suspense>;
     const metalRegion = path.startsWith(`${METALS_PATH}/`) ? getMetalRegion(path.slice(METALS_PATH.length + 1)) : undefined;
     if (metalRegion) return <MetalRegionPage region={metalRegion} menuOpen={menuOpen} />;
     if (path === POLICY_PATH) return <Policy menuOpen={menuOpen} />;

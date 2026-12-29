@@ -104,9 +104,9 @@
 .mt-outside summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .mt-outside ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .mt-outside .flag { flex: none; }
-.mt-outside-more { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0 0; font: 500 12px var(--mono); }
-.mt-outside-more a { color: var(--muted); }
-.mt-outside-more a:hover { color: var(--text); }
+.mt-outside-more, .mt-uses-more { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0 0; font: 500 12px var(--mono); }
+.mt-outside-more a, .mt-uses-more a { color: var(--muted); }
+.mt-outside-more a:hover, .mt-uses-more a:hover { color: var(--text); }
 
 /* 03 How much is left */
 .mt-res-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -429,4 +429,11 @@ a.mt-co:hover, a.mt-co:focus-visible { color: var(--cyan); }
 @media (max-width: 860px) {
     .mt-inv-bench { grid-template-columns: minmax(0, 1fr); }
     .mt-inv-mix { border-left: 0; border-top: 1px solid var(--line); }
+}
+
+/* End-use Sankeys: a use lists several metals, so its label may run long. */
+.mt-flows { padding-bottom: 14px; }
+.mt-flows .fk-label.is-left { max-width: none; }
+@media (max-width: 720px) {
+    .mt-flows .fk-label.is-left .fk-label-line { flex-direction: column; align-items: flex-end; gap: 0; }
 }

@@ -99,6 +99,7 @@ export const DATA_SURFACES: readonly DataSurface[] = [
         mcp: "get_metal_supply, get_metal_prices",
         rest: "/api/v1/metals, /api/v1/metals/{element}, /api/v1/metal-prices/{series}",
     },
+    { label: "Magnet metal market", page: "/metals/market" },
     { label: "Magnet metal startups", page: "/metals/startups" },
     { label: "Magnet metal investors", page: "/metals/investors" },
     {
