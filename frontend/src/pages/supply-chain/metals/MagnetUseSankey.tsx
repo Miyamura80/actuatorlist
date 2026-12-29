@@ -31,6 +31,7 @@ function YearSankey({ total, metric }: { total: MagnetTotal; metric: Metric }) {
             unit={metric === "usd" ? "USD" : "t"}
             format={(v) => amountText(metric, metric === "usd" ? (v / total.tonnes) * total.usd : v)}
             label={String(year)}
+            caption={isProjected(year) ? `${year}, projected` : undefined}
             headline={all[0]}
             nodeValue={(id) => (id === "all" ? all[0] : (pairs.get(id)?.[0] ?? ""))}
             linkText={(_, target, v) => [pairs.get(target)?.[0], percent(v / total.tonnes), pairs.get(target)?.[1]].join(" · ")}

@@ -128,6 +128,13 @@ test("the magnet Sankeys' hidden tables stay in the unit on show", () => {
     expect(cells().slice(0, 2)).toEqual(["119.2 kt", "119.2 kt"]);
 });
 
+test("the magnet Sankeys' hidden tables say which years are projected", () => {
+    const { container: c } = render(<MetalMarket />);
+    expect([...c.querySelectorAll(".mm-years caption")].map((x) => x.textContent)).toEqual(["2020", "2030, projected", "2050, projected"]);
+    // On screen the tag says it, so the readout stays the bare year.
+    expect([...c.querySelectorAll(".mm-years .fk-readout-name")].map((x) => x.textContent)).toEqual(["2020", "2030", "2050"]);
+});
+
 test("everything still ahead is tagged and hatched, and the past is solid", () => {
     const { container: c } = render(<MetalMarket />);
     const tagged = (selector: string) => [...c.querySelectorAll(selector)].map((x) => x.querySelector(".pj-tag") !== null);

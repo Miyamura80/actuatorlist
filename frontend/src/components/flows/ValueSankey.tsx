@@ -32,6 +32,8 @@ export interface ValueSankeyProps {
     // A node's own value text, when a plain total would mislead (say, shares
     // of different wholes meeting in one node).
     nodeValue?: (id: string, v: number) => string;
+    // Caption of the screen-reader table, when it needs more than the label.
+    caption?: string;
     // Resting readout in place of the sinks' total; null shows the label alone.
     headline?: string | null;
     // Makes each band readable on its own: hover, tap or focus one and the
@@ -70,7 +72,7 @@ function usdFormat(unit: string) {
 // Value-added Sankey: band width is the value that flows, left to right
 // (top to bottom on narrow screens). Hover or focus a node to light its
 // upstream and downstream paths; click to select it (`onSelectNode`).
-export function ValueSankey({ nodes, links, label, unit = "USD", format, linkText, nodeValue, headline, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, keepOrder, orientation = "auto", height = 400 }: ValueSankeyProps) {
+export function ValueSankey({ nodes, links, label, caption = label, unit = "USD", format, linkText, nodeValue, headline, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, keepOrder, orientation = "auto", height = 400 }: ValueSankeyProps) {
     const { ref, width } = useWidth<HTMLElement>(720);
     const fmt = format ?? usdFormat(unit);
     const text = (n: LaidNode) => nodeValue?.(n.id, n.value) ?? fmt(n.value);
@@ -185,7 +187,7 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, linkTex
         </div>
         <div className="fk-sr">
             <table>
-                <caption>{label}</caption>
+                <caption>{caption}</caption>
                 <thead><tr><th scope="col">Node</th><th scope="col">Value</th><th scope="col">Value added</th><th scope="col">Flows into</th></tr></thead>
                 <tbody>
                     {layout.nodes.map((n) => <tr key={n.id}>
