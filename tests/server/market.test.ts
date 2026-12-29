@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { MarketSchema } from "@/api/market";
+import { HUMANOIDS } from "@/humanoids";
 import { BOTTOM_UP_FORMULA, MARKET_CHARTS, SOURCES } from "@/market";
 import { mdText } from "@/server/agent/md";
 import { get, getMarkdown } from "./agent-helpers";
@@ -30,7 +31,7 @@ describe("/market", () => {
         expect(md).toContain(BOTTOM_UP_FORMULA);
         expect(md).toContain("borrow the strain-wave price");
         expect(md).toContain("not priced");
-        expect(md).toContain("Hands are left out");
+        expect(md).toContain("Hands and drive wheels are left out");
         expect(md).toContain("our estimate");
         expect(md.match(/our estimate, projected\)/g)).toHaveLength(4);
         expect(md.match(/our estimate, already happened\)/g)).toHaveLength(1);
@@ -66,6 +67,9 @@ describe("/market", () => {
             ...rest.inputs,
         ].flatMap((r) => r.source_ids);
         for (const id of cited) expect(ids.has(id)).toBe(true);
+        const { robots, left_out } = rest.bottom_up.actuators_per_humanoid;
+        expect(robots + left_out.length).toBe(HUMANOIDS.length);
+        expect(left_out.map((r) => r.id)).toContain("sanctuary-phoenix");
         for (const s of rest.sizes) expect(s.projected).toBe(false);
         for (const v of rest.joint_flows.views) expect(v.projected).toBe(v.year > 2025);
         for (const p of rest.bottom_up.points) expect(p.projected).toBe(p.year > 2025);

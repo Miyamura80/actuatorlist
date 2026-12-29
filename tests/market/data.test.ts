@@ -116,15 +116,16 @@ describe("/market bottom-up sum", () => {
         h.joints.filter((j) => !j.canonical.endsWith("-hand"));
     const total = (joints: readonly { count: number }[]) =>
         joints.reduce((s, j) => s + j.count, 0);
-    const counts = HUMANOIDS.map((h) => total(body(h)));
+    const whole = HUMANOIDS.filter((h) => h.bodyGap === null);
+    const counts = whole.map((h) => total(body(h)));
 
     test("hands are in neither the count, the drive mix nor the dollars", () => {
         // Hydraulic and tendon drives: the ones that hands lean on most.
-        const share = HUMANOIDS.reduce((s, h) => {
+        const share = whole.reduce((s, h) => {
             const drives = body(h).filter((j) =>
                 ["hydraulic", "tendon"].includes(j.actuatorType),
             );
-            return s + total(drives) / total(body(h)) / HUMANOIDS.length;
+            return s + total(drives) / total(body(h)) / whole.length;
         }, 0);
         expect(HUMANOID_MIX.tendon ?? 0).toBeCloseTo(share);
         const flow = jointFlows(scenario(1_000_000)).find(
@@ -138,7 +139,7 @@ describe("/market bottom-up sum", () => {
     });
 
     test("today's designs come from the humanoid map", () => {
-        expect(HUMANOID_DESIGNS.robots).toBe(HUMANOIDS.length);
+        expect(HUMANOID_DESIGNS.robots).toBe(whole.length);
         expect(HUMANOID_DESIGNS.low).toBe(Math.min(...counts));
         expect(HUMANOID_DESIGNS.high).toBe(Math.max(...counts));
         const half = counts.length / 2;
@@ -146,6 +147,49 @@ describe("/market bottom-up sum", () => {
         const from = counts.filter((n) => n >= HUMANOID_JOINTS).length;
         expect(Math.min(upTo, from)).toBeGreaterThanOrEqual(half);
         expect(HUMANOID_DESIGNS.withHands).toBeLessThan(HUMANOIDS.length);
+    });
+
+    test("a partly mapped body cannot set the spread, the median or the mix", () => {
+        const left = HUMANOID_DESIGNS.leftOut.map((r) => r.id);
+        expect(left).toContain("sanctuary-phoenix");
+        expect(left).toContain("walden-robotics");
+        expect(left.length + HUMANOID_DESIGNS.robots).toBe(HUMANOIDS.length);
+        // Published DOF above the mapped count needs a reason other than a body gap.
+        const explained: Record<string, string> = {
+            "tesla-optimus": "two 11-DOF hands on 6 mapped motors each",
+            "ubtech-walker-s2": "two 11-DOF hands on 6 mapped motors each",
+            "fourier-gr2": "hands not mapped",
+            "agibot-x1": "the guide lists 29 motors for 34 DOF",
+            "ai2-alphabot-2": "two drive wheels",
+        };
+        for (const h of whole) {
+            const legs = h.joints.some((j) => j.canonical.endsWith("-hip-pitch"));
+            const wheels = /wheel/i.test(h.notCounted ?? "");
+            expect([h.id, legs || wheels]).toEqual([h.id, true]);
+            if ((h.dof ?? 0) > total(h.joints)) expect(explained).toHaveProperty(h.id);
+        }
+    });
+
+    test("the hands note tells published counts from our assumptions", () => {
+        const hands = (basis: string) =>
+            HUMANOIDS.filter((h) => h.handCount === basis).map(
+                (h) => total(h.joints) - total(body(h)),
+            );
+        for (const h of HUMANOIDS) {
+            const mapped = total(h.joints) > total(body(h));
+            expect([h.id, h.handCount !== undefined]).toEqual([h.id, mapped]);
+        }
+        for (const id of ["1x-neo", "sanctuary-phoenix", "walden-robotics"])
+            expect(HUMANOIDS.find((h) => h.id === id)?.handCount).toBe("assumed");
+        const [listed, assumed] = [hands("published"), hands("assumed")];
+        expect(HUMANOID_DESIGNS.withHands).toBe(listed.length);
+        const note = HUMANOID_DESIGNS.handsNote;
+        expect(note).toContain(`Only ${listed.length} of the ${HUMANOIDS.length} have`);
+        expect(note).toContain(
+            `${Math.min(...listed)} to ${Math.max(...listed)} a robot`,
+        );
+        expect(note).toContain(`${assumed.length} more we assume`);
+        expect(note).toContain(`up to ${Math.max(...assumed)}.`);
     });
 
     test("actuators and dollars are the count times the per-robot figures", () => {

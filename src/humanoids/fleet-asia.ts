@@ -14,6 +14,8 @@ const CYBERONE_LAYOUT =
 
 const cyberone = robot({
     id: "xiaomi-cyberone",
+    bodyGap: null,
+    handCount: "assumed",
     name: "CyberOne",
     brand: "Xiaomi",
     country: "CN",
@@ -86,6 +88,7 @@ const KALEIDO_TYPE =
 
 const kaleido = robot({
     id: "kawasaki-kaleido-9",
+    bodyGap: "30 axes without the hands; 27 are mapped.",
     name: "Kaleido 9",
     brand: "Kawasaki Heavy Industries",
     country: "JP",

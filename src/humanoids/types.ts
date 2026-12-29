@@ -121,6 +121,13 @@ export interface Humanoid {
     // Joints the sources do not cover (e.g. undocumented hands), so totals
     // read as a floor.
     notCounted?: string;
+    // Why the map does not cover the whole main body, or null when it does.
+    // Hands and drive wheels do not count as a gap. A robot with a gap is left
+    // out of the per-robot counts on /market.
+    bodyGap: string | null;
+    // Set when hands are mapped: whether a source counts their actuators, or we
+    // assume one per published axis or gripper.
+    handCount?: "published" | "assumed";
     joints: HumanoidJoint[];
     sources: string[];
 }
