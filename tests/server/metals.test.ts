@@ -41,7 +41,7 @@ describe("/metals page and twin", () => {
                 expect(md).toContain(h);
             expect(md).toContain("| SH | High-performance motors | 4.2%[^");
             expect(md).toContain("| Dy | Separation | 🇨🇳 China ~95%[^");
-            expect(md).toContain("| Dy | Mining | n/a | China and Myanmar together");
+            expect(md).toContain("| Dy | Mining | n/a |  | Myanmar mined over 40%");
             expect(md).toContain("| 🇨🇳 China | ~270 kt[^");
             expect(md).toContain("| 163 years[^");
             expect(md).toContain("| Tb metal | Export, FOB China | $1,532/kg[^");
@@ -92,7 +92,13 @@ describe("REST /api/v1/metals and /api/v1/metal-prices", () => {
             await (await get("/api/v1/metals/co")).json(),
         );
         expect(co.reserves.rows[0]?.country).toBe("CD");
-        expect(co.stages.find((s) => s.stage === "separation")?.status).toBe("gap");
+        expect(co.stages.map((s) => [s.stage, s.top_country])).toEqual([
+            ["mining", "CD"],
+            ["separation", "CN"],
+            ["metal-alloy", null],
+            ["magnet", null],
+        ]);
+        expect(co.stages[1]?.top_share).toBeCloseTo(147 / 180, 4);
     });
 
     test("price history filters by month and lists related events", async () => {
