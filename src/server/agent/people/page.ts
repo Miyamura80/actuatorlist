@@ -39,7 +39,7 @@ function works(p: DirectoryPerson): string {
 // Their own LinkedIn and X accounts, where confirmed.
 function profiles(p: DirectoryPerson): string {
     return p.links
-        .filter((l) => l.kind !== "web")
+        .filter((l) => l.kind === "linkedin" || l.kind === "x")
         .map((l) => mdLink(LINK_LABEL[l.kind], l.url))
         .join(", ");
 }

@@ -63,7 +63,7 @@ describe("/people directory", () => {
 
     test("LinkedIn and X links are personal profile URLs, one per person", () => {
         const shape = {
-            linkedin: /^https:\/\/www\.linkedin\.com\/in\/[\w%-]+\/$/,
+            linkedin: /^https:\/\/www\.linkedin\.com\/in\/(?:[\w-]|%[\dA-F]{2})+\/$/i,
             x: /^https:\/\/x\.com\/\w{1,15}$/,
         };
         for (const [kind, re] of Object.entries(shape)) {

@@ -117,6 +117,13 @@ async function asset(kind: keyof typeof KINDS, args: string[]) {
     }
     const { dir, encode } = KINDS[kind];
     const sourceUrl = flag(args, "source-url") ?? src;
+    if (
+        licence === "x-profile" &&
+        (kind !== "headshot" || !/^https:\/\/x\.com\/\w+$/.test(sourceUrl))
+    )
+        throw new Error(
+            "x-profile is for headshots with --source-url https://x.com/<handle>",
+        );
     const { bytes, svg } = await load(src);
     const out = await encode(bytes, svg);
     const path = `/${dir}/${id}.${out.ext}`;
