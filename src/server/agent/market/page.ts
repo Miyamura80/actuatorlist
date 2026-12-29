@@ -220,7 +220,7 @@ export function marketBody(): string {
         ...splits,
         "## Sources",
         sources,
-        `Related: ${mdLink("Bill of materials", absoluteUrl("/bom"))}, ${mdLink("Humanoid joint map", absoluteUrl("/humanoids"))}, ${mdLink("Price history", absoluteUrl("/prices"))}, ${mdLink("Trends", absoluteUrl("/trends"))}.`,
+        `Related: ${mdLink("Magnet metal market", absoluteUrl("/metals/market"))}, ${mdLink("Bill of materials", absoluteUrl("/bom"))}, ${mdLink("Humanoid joint map", absoluteUrl("/humanoids"))}, ${mdLink("Price history", absoluteUrl("/prices"))}, ${mdLink("Trends", absoluteUrl("/trends"))}.`,
     ].join("\n\n");
 }
 
