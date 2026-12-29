@@ -284,4 +284,63 @@ export const INDUSTRY: DirectoryRecord[] = [
             x: "adcock_brett",
         }),
     },
+    // To verify: the X and LinkedIn profiles describe Caldera's business but do
+    // not name it; the maintainer supplied both accounts as its founders.
+    {
+        id: "raghav-kumar",
+        name: "Raghav Kumar",
+        role: "Co-founder and CEO, Caldera",
+        orgId: "caldera",
+        domain: "industry",
+        criterion: "leads",
+        whyTheyMatter:
+            "Runs Caldera, which builds robotic lines to assemble motors and actuators; earlier did failure analysis on Tesla drive units.",
+        keyWorks: [
+            {
+                title: "Caldera, robotic assembly lines (co-founder)",
+                year: 2026,
+                url: "https://calderaindustries.ai/",
+                kind: "company",
+            },
+        ],
+        sources: src("linkedin-raghav-kumar", "ef-caldera", "ashby-caldera"),
+        links: web("https://calderaindustries.ai/", {
+            linkedin: "raghav2956",
+            x: "raghav2956",
+        }),
+    },
+    {
+        id: "yeok-tatt-cheah",
+        name: "Yeok Tatt Cheah",
+        role: "Co-founder, Caldera",
+        orgId: "caldera",
+        domain: "industry",
+        criterion: "leads",
+        whyTheyMatter:
+            "Co-founded Caldera to train robots for automated motor and actuator factories; earlier wrote vision software for warehouse robots.",
+        keyWorks: [
+            {
+                title: "Caldera, robotic assembly lines (co-founder)",
+                year: 2026,
+                url: "https://calderaindustries.ai/",
+                kind: "company",
+            },
+            {
+                title: "OPA-Pack: robotic bin packing (co-author)",
+                year: 2025,
+                url: "https://arxiv.org/abs/2505.13339",
+                kind: "paper",
+            },
+        ],
+        sources: src(
+            "linkedin-yeok-tatt-cheah",
+            "ef-caldera",
+            "ashby-caldera",
+            "arxiv-opa-pack-2025",
+        ),
+        links: web("https://calderaindustries.ai/", {
+            linkedin: "yeok-tatt-cheah",
+            x: "yeokch",
+        }),
+    },
 ];

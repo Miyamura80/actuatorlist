@@ -89,6 +89,20 @@
             "licence": "x-profile",
             "credit": "X profile picture, @MBazilian",
             "retrieved": "2026-12-29"
+        },
+        "raghav-kumar": {
+            "path": "/people/raghav-kumar.webp",
+            "sourceUrl": "https://x.com/raghav2956",
+            "licence": "x-profile",
+            "credit": "X profile picture, @raghav2956",
+            "retrieved": "2026-12-29"
+        },
+        "yeok-tatt-cheah": {
+            "path": "/people/yeok-tatt-cheah.webp",
+            "sourceUrl": "https://x.com/yeokch",
+            "licence": "x-profile",
+            "credit": "X profile picture, @yeokch",
+            "retrieved": "2026-12-29"
         }
     },
     "orgs": {
