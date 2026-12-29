@@ -71,7 +71,7 @@ export function pickOffer(
     );
     const best = ranked[0] as PricedOffer;
     const tied = ranked.filter(
-        (o) => score(o) === score(best) && Math.abs(o.priceUsd - best.priceUsd) > 0.01,
+        (o) => score(o) === score(best) && o.priceUsd !== best.priceUsd,
     );
     return {
         offer: best,

@@ -275,6 +275,12 @@ describe("accepted variants", () => {
         expect(pickOffer(offers, { name, referenceUsd: 255 })?.ambiguous).toBe(true);
     });
 
+    test("even a one-cent difference is not settled by a guess", () => {
+        const [a, b] = offers.map((o, i) => ({ ...o, priceUsd: 161 + i / 100 }));
+        const pick = pickOffer([a, b] as typeof offers, { name, referenceUsd: 161 });
+        expect(pick?.ambiguous).toBe(true);
+    });
+
     test("the accepted title wins over the closer price", () => {
         const pick = pickOffer(offers, {
             name,
