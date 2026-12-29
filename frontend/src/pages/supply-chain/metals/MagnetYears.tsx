@@ -18,7 +18,7 @@ const vars = Object.fromEntries([
 ]) as CSSProperties;
 
 // Names that fit a small tile; the key below spells them out.
-const TILE: Record<string, string> = { offshore: "Wind", wind: "Wind", ev: "EVs", electronics: "Devices", industrial: "Industry", "car-motors": "Cars", tools: "Tools", "bonded-uses": "Bonded" };
+const TILE: Record<string, string> = { offshore: "Wind", wind: "Wind", ev: "EVs", electronics: "Tech", industrial: "Motors", "car-motors": "Cars", tools: "Tools", "bonded-uses": "Bonded" };
 
 const pairOf = (metric: Metric, a: (typeof MAGNET_APPLICATIONS)[number], year: (typeof MAGNET_TOTALS)[number]["year"]) => both(metric, magnetUsd(a, year).value, a.tonnes[year].value);
 
