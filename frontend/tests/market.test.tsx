@@ -41,7 +41,7 @@ test("the driver sum is one closed fold below the maps, with its result on the r
     const fold = part(view, "ma-drivers") as HTMLDetailsElement;
     expect(fold.tagName).toBe("DETAILS");
     expect(fold.open).toBe(false);
-    expect(fold.querySelector("summary")?.textContent).toContain(`${formatCount(DEFAULT_HUMANOIDS)} humanoids need ~${roughUsd(bottomUp(DEFAULT_HUMANOIDS).usd)} of actuators`);
+    expect(fold.querySelector("summary")?.textContent).toContain(`If ${formatCount(DEFAULT_HUMANOIDS)} humanoids ship: ~${roughUsd(bottomUp(DEFAULT_HUMANOIDS).usd)} of actuators`);
     // Folds inside it hold no further folds.
     expect([...fold.querySelectorAll("details")].filter((d) => d.querySelector("details"))).toHaveLength(0);
     const maps = part(view, "ma-compare");
@@ -64,7 +64,7 @@ test("the slider drives the sum, the spoken value and the drive chart", () => {
     const check = (n: number) => {
         const b = bottomUp(n);
         const result = section.querySelector(".ma-result")?.textContent ?? "";
-        expect(result).toContain(`${formatCount(n)} humanoids need about ${formatCount(b.actuators)} actuators`);
+        expect(result).toContain(`If ${formatCount(n)} humanoids ship in a year, they need about ${formatCount(b.actuators)} actuators`);
         expect(result).toContain(roughUsd(b.usd));
         expect(slider.getAttribute("aria-valuetext")).toContain(`${n.toLocaleString("en-US")} humanoids`);
         expect(section.querySelector(`.fk-node-hit[aria-label="Humanoids: ${roughUsd(b.usd)}"]`)).toBeTruthy();
@@ -110,7 +110,7 @@ test("2025 and every 2030 forecast show at once, on one scale", () => {
         expect(area[i]! / area[0]!).toBeCloseTo(dollarTotal(v)! / dollarTotal(FLOW_VIEWS[0]!)!, 5);
     }
     const key = part(view, "ma-compare").querySelector(".ma-key")?.textContent;
-    expect(key).toContain("Quadrupedsnot priced or drawn, 552k joints in 2025");
+    expect(key).toContain("Quadrupedsnot priced, 552k jointsno forecast found");
 });
 
 test("a tile's area is the same per dollar, and per joint, on every map", () => {
@@ -137,6 +137,31 @@ test("the factory robot treemaps draw every tile and tag ours", () => {
     expect(splits).toHaveLength(MARKET_SPLITS.length);
     for (const [i, s] of MARKET_SPLITS.entries()) expect(splits[i]!.querySelectorAll(".su-tile")).toHaveLength(s.tiles.length);
     expect(splits[0]!.querySelector(".ma-note")?.textContent).toContain("our estimate Rest of Asia, Rest of Americas, Elsewhere.");
+});
+
+test("every 2030 map is drawn, grouped and named as projected, and 2025 is not", () => {
+    const view = render(<Market />);
+    const groups = [...part(view, "ma-compare").querySelectorAll(".ma-group")];
+    expect(groups.map((g) => g.querySelector("h3")?.textContent)).toEqual(["2025", "2030 Projected"]);
+    expect(groups.map((g) => g.querySelectorAll("li").length)).toEqual([1, FLOW_VIEWS.length - 1]);
+    for (const [i, projected] of [false, true].entries()) {
+        for (const tile of groups[i]!.querySelectorAll(".su-tile")) {
+            expect(tile.classList.contains("is-projected")).toBe(projected);
+            expect(tile.querySelector("title")?.textContent?.endsWith(", projected")).toBe(projected);
+        }
+        for (const svg of groups[i]!.querySelectorAll("svg")) expect(svg.getAttribute("aria-label")?.endsWith(", projected")).toBe(projected);
+    }
+});
+
+test("the driver sum reads as a what-if, except at the count that shipped", () => {
+    const view = render(<Market />);
+    const section = part(view, "ma-drivers");
+    const bars = () => [...section.querySelectorAll(".ma-chain-bar i")].map((i) => i.classList.contains("is-projected"));
+    expect(bars()).toEqual([true, false]);
+    for (const b of section.querySelectorAll(".ma-presets button")) expect(b.textContent?.includes("projected")).toBe(!b.textContent?.includes("2025"));
+    fireEvent.click(view.getByRole("button", { name: /^13k/ }));
+    expect(bars()).toEqual([false, false]);
+    expect(section.querySelector(".ma-drives")?.classList.contains("pj-zone")).toBe(false);
 });
 
 test("a footnote opens the folded source list", () => {

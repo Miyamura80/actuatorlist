@@ -37,6 +37,10 @@ import { schemaRegistry } from "./schemas";
 
 const sourceIds = z.array(z.string()).describe("Ids in `sources`.");
 
+const projected = z
+    .boolean()
+    .describe("True for a forecast, false for a year that has happened.");
+
 const marketOut = z.object({
     as_of: z.string(),
     url: z.string(),
@@ -46,6 +50,7 @@ const marketOut = z.object({
             label: z.string(),
             year: z.number().int(),
             usd: z.number(),
+            projected,
             counts: z.string(),
             source_ids: sourceIds,
         }),
@@ -71,6 +76,7 @@ const marketOut = z.object({
                             low: z.number().optional(),
                             high: z.number().optional(),
                             kind: z.enum(["actual", "estimate", "projection"]),
+                            projected,
                             note: z.string().optional(),
                         }),
                     ),
@@ -105,6 +111,7 @@ const marketOut = z.object({
                     publisher: z.string(),
                     year: z.number().int(),
                     humanoids: z.number(),
+                    projected,
                     actuators: z.number(),
                     usd: z.number(),
                     times_factory_joints: z.number(),
@@ -125,6 +132,7 @@ const marketOut = z.object({
                 id: z.string(),
                 title: z.string(),
                 year: z.number().int(),
+                projected,
                 humanoid_count_by: z.string(),
                 total_joints: z.number(),
                 total_usd: z
@@ -209,6 +217,7 @@ export function marketView(): z.infer<typeof marketOut> {
             label: s.label,
             year: s.year,
             usd: s.value,
+            projected: false,
             counts: s.counts,
             source_ids: [...s.sources],
         })),
@@ -224,7 +233,10 @@ export function marketView(): z.infer<typeof marketOut> {
                 ...(s.published ? { published: s.published } : {}),
                 estimated_by_us: Boolean(s.own),
                 source_ids: [...s.sources],
-                points: s.points.map((p) => ({ ...p })),
+                points: s.points.map((p) => ({
+                    ...p,
+                    projected: p.kind === "projection",
+                })),
             })),
         })),
         bottom_up: {
@@ -254,6 +266,7 @@ export function marketView(): z.infer<typeof marketOut> {
                     publisher: p.publisher,
                     year: p.year,
                     humanoids: p.humanoids,
+                    projected: p.projected,
                     actuators: b.actuators,
                     usd: Math.round(b.usd),
                     times_factory_joints: Number(b.timesFactory.toFixed(2)),
@@ -270,6 +283,7 @@ export function marketView(): z.infer<typeof marketOut> {
                 id: v.id,
                 title: v.title,
                 year: v.year,
+                projected: v.projected,
                 humanoid_count_by: v.publisher,
                 total_joints: jointTotal(v),
                 total_usd: whole(dollarTotal(v)),

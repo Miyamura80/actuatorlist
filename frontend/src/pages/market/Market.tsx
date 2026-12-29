@@ -37,6 +37,14 @@ export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
                 <header className="tool-head">
                     <h1>The market for robot actuators</h1>
                     <p className="tool-lede">Small today. Most of the growth forecasters expect comes from humanoids.</p>
+                    <ul className="pj-legend" aria-label="How to read the charts">
+                        <li>
+                            <i className="pj-fill" /> Already happened
+                        </li>
+                        <li>
+                            <i className="pj-fill is-projected" /> Projected
+                        </li>
+                    </ul>
                 </header>
 
                 <section className="ma-section" aria-labelledby="ma-size">

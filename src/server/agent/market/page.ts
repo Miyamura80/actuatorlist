@@ -64,7 +64,7 @@ function chartSection(c: MarketChart): string {
             p.low !== undefined && p.high !== undefined
                 ? `${fmt(p.low)} to ${fmt(p.high)}`
                 : "",
-            s.own ? "our estimate" : p.kind,
+            s.own ? `our estimate, ${p.kind}` : p.kind,
             mdText(s.scope),
             refs(s.sources),
             mdText(p.note ?? ""),
@@ -96,7 +96,7 @@ function flowSection(v: FlowView): string {
     const left = unpricedRobots(v).map((r) => robotLabel(r).toLowerCase());
     const gap = left.length ? ` The dollars leave out ${left.join(" and ")}.` : "";
     return [
-        `### ${mdText(v.title)} (our estimate)`,
+        `### ${mdText(v.title)} (our estimate, ${v.projected ? "projected" : "already happened"})`,
         `About ${usdText(dollarTotal(v))} of joints, ${exactCount(jointTotal(v))} joints in total.${gap}`,
         mdTable(
             [
@@ -154,7 +154,9 @@ function bottomUpSection(): string {
                 const b = bottomUp(p.humanoids);
                 return [
                     exactCount(p.humanoids),
-                    mdText(`${p.year}, ${p.publisher}`),
+                    mdText(
+                        `${p.year}${p.projected ? " projected" : ""}, ${p.publisher}`,
+                    ),
                     exactCount(b.actuators),
                     formatTimes(b.timesFactory),
                     roughUsd(b.usd),
@@ -202,12 +204,12 @@ export function marketBody(): string {
         `# ${TITLE}`,
         `Published sizes and forecasts for robot actuators, and our estimate of which robots they go into. As of ${MARKET_AS_OF}. Same data as JSON: ${mdLink("/api/v1/market", absoluteUrl("/api/v1/market"))}, or MCP get_market.`,
         "## How big it is",
-        "Different publishers, years and definitions. The sizes do not add up or nest exactly.",
+        "Past years, not projections. Different publishers, years and definitions. The sizes do not add up or nest exactly.",
         scopes,
         "## Where it is heading",
         ...MARKET_CHARTS.map(chartSection),
-        "## 2025 against 2030",
-        "Our estimate: robots shipped times joints per robot, at a flat price per joint. No publisher splits this. Each 2030 view uses one publisher's humanoid forecast.",
+        "## 2025 against 2030 (projected)",
+        "2025 has happened; every 2030 view is a projection. Our estimate: robots shipped times joints per robot, at a flat price per joint. No publisher splits this. Each 2030 view uses one publisher's humanoid forecast.",
         ...FLOW_VIEWS.map(flowSection),
         "Left out:",
         bullets(FLOW_GAPS.map(mdText)),
