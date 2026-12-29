@@ -26,6 +26,11 @@ export interface BrandEntry {
     // "light" for a dark mark that disappears on the black HUD: drawn on a
     // pale tile with the provider's light-theme variant.
     tile?: "light";
+    // A wide wordmark that cannot be read in a small tile: below this size
+    // (px) the UI draws the initials.
+    minSize?: number;
+    // The company's own short form, when it is not the first letters.
+    initials?: string;
 }
 
 type Row = [id: string, name: string, domain: string | null, aliases?: string[]];
@@ -480,10 +485,11 @@ const STARTUP_ENTRIES: BrandEntry[] = STARTUPS.filter((s) => !MAKER_IDS.has(s.id
 // it came from (company site, its GitHub org, Wikimedia or simple-icons). They
 // win over the logo provider, so these render without a provider token.
 const SELF_HOSTED = new Map(
-    (selfHosted as { id: string; logo: string; tile?: "light" }[]).map((r) => [
-        r.id,
-        r,
-    ]),
+    (
+        selfHosted as (Pick<BrandEntry, "id" | "tile" | "minSize" | "initials"> & {
+            logo: string;
+        })[]
+    ).map((r) => [r.id, r]),
 );
 
 // Dark logos that need a pale tile to read on black (checked by eye).
@@ -497,6 +503,8 @@ const fromRow = ([id, name, domain, aliases]: Row): BrandEntry => {
         domain,
         ...(aliases ? { aliases } : {}),
         ...(own ? { logo: own.logo } : {}),
+        ...(own?.minSize ? { minSize: own.minSize } : {}),
+        ...(own?.initials ? { initials: own.initials } : {}),
         ...(LIGHT_TILE.has(id) || own?.tile === "light"
             ? { tile: "light" as const }
             : {}),

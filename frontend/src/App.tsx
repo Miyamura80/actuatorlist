@@ -85,10 +85,6 @@ export default function App({ menuOpen = false }: { menuOpen?: boolean }) {
                 <Hero count={ACTUATORS.length} />
 
                 <section id="highlights" className="block">
-                    <h2 className="block-title">
-                        <BrandGlyph className="block-tag" />
-                        Highlights
-                    </h2>
                     <HighlightCards actuators={ACTUATORS} onSelect={openById} />
                 </section>
 
