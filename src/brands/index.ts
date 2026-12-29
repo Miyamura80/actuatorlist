@@ -356,7 +356,7 @@ const SUPPLY_CHAIN: Row[] = [
     ["x-square", "X Square Robot", "x2robot.com", ["X Square"]],
     ["ai2-robotics", "AI² Robotics", "ai2robotics.com", ["AI2 Robotics"]],
     ["kinetix-ai", "Kinetix AI", "kinetixai.tech"],
-    ["shuzi-huaxia", "Shuzi Huaxia", "digit.com.cn", ["数字华夏"]],
+    ["shuzi-huaxia", "Shuzi Huaxia", "digit.com.cn"],
     ["ufactory", "UFactory", "ufactory.cc", ["UFACTORY"]],
     ["elephant-robotics", "Elephant Robotics", "elephantrobotics.com"],
     ["energize-lab", "Energize Lab", "energizelab.com"],
