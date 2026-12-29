@@ -10,7 +10,6 @@ export function Fold({
     count,
     defaultOpen = false,
     className = "",
-    onToggle,
     children,
 }: {
     title: ReactNode;
@@ -18,11 +17,10 @@ export function Fold({
     count?: number;
     defaultOpen?: boolean;
     className?: string;
-    onToggle?: (open: boolean) => void;
     children: ReactNode;
 }) {
     return (
-        <details className={`fold ${className}`} open={defaultOpen} onToggle={onToggle && ((e) => onToggle(e.currentTarget.open))}>
+        <details className={`fold ${className}`} open={defaultOpen}>
             <summary className="fold-summary">
                 <svg className="fold-chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
                     <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />

@@ -2,7 +2,7 @@ import { StrictMode, Suspense, lazy, useLayoutEffect } from "react";
 import { createRoot, hydrateRoot, type Root as ReactRoot } from "react-dom/client";
 import App from "./App.tsx";
 import { usePath } from "./lib/router";
-import { RobotsPage } from "./pages/robots/RobotsPage";
+import { Home } from "./pages/Home";
 import { ActuatorsPage } from "./pages/actuators/ActuatorsPage";
 import { ExplodedView } from "./pages/ExplodedView";
 import { CommandPalette } from "./components/CommandPalette";
@@ -144,7 +144,7 @@ function PatentsLoading({ menuOpen }: { menuOpen: boolean }) {
 function Page({ menuOpen }: { menuOpen: boolean }) {
     const path = usePath();
     if (path === "/compare") return <Compare menuOpen={menuOpen} />;
-    if (path === "/robots" || path === "/robot") return <RobotsPage menuOpen={menuOpen} />;
+    if (path === "/robots" || path === "/robot") return <Home menuOpen={menuOpen} />;
     if (path === "/actuators") return <ActuatorsPage menuOpen={menuOpen} />;
     if (path === "/agents") return <Agents menuOpen={menuOpen} />;
     if (path === ARM_TORQUE_PATH) return <ArmTorqueCalculator menuOpen={menuOpen} />;

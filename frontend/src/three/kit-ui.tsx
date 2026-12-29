@@ -5,8 +5,6 @@ import type { RobotKind } from "../lib/robot-art";
 
 export const posterUrl = (id: string) => `/posters/${id}.webp`;
 export const robotPoster = (kind: RobotKind) => posterUrl(`robot-${kind === "robot_arm" ? "arm" : kind}`);
-// The whole robot standing, for /robots; the plain poster crops the humanoid.
-export const figurePoster = (kind: RobotKind) => posterUrl(`robot-figure-${kind === "robot_arm" ? "arm" : kind}`);
 
 export function Poster({ src, alt, eager }: { src: string; alt: string; eager?: boolean }) {
     const [missing, setMissing] = useState(false);

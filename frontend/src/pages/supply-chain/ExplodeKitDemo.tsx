@@ -15,14 +15,13 @@ const TABS = [
     ...SCENES.map((s) => ({ id: s.id, label: s.title })),
     { id: MAGNET_PRESS_LOOP.id, label: MAGNET_PRESS_LOOP.title },
     ...ROBOTS,
-    ...ROBOTS.map((r) => ({ id: `figure-${r.id}`, label: `${r.label}, whole` })),
 ];
 
 // The kit's demo bench: one stage, one live scene at a time.
 export default function ExplodeKitDemo() {
     const [tab, setTab] = useState(TABS[0]?.id ?? "");
     const scene = SCENES.find((s) => s.id === tab);
-    const robot = ROBOTS.find((r) => tab.endsWith(r.id));
+    const robot = ROBOTS.find((r) => r.id === tab);
     return (
         <div className="sc-lab-3d">
             <div className="sc-lab-tabs" role="tablist" aria-label="Demo scenes">
@@ -43,7 +42,7 @@ export default function ExplodeKitDemo() {
             </div>
             <div id="x3-panel" role="tabpanel" aria-labelledby={`x3-tab-${tab}`}>
                 {robot ? (
-                    <RobotScene key={tab} kind={robot.id} title={robot.label} figure={tab !== robot.id} />
+                    <RobotScene key={robot.id} kind={robot.id} title={robot.label} />
                 ) : scene ? (
                     <ExplodeScene key={scene.id} {...scene} />
                 ) : (

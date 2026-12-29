@@ -3,9 +3,6 @@
 
 .x3 { margin: 0; border: 1px solid var(--line); background: var(--black); min-width: 0; }
 .x3-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--black); }
-/* Whole robots, in the shape /robots shows them. */
-.x3-figure .x3-stage { width: 704px; aspect-ratio: 704 / 496; }
-.x3-figure-humanoid .x3-stage { width: 512px; aspect-ratio: 4 / 5; }
 .x3-stage > div:first-child { position: absolute !important; inset: 0; }
 .x3-stage canvas { display: block; outline: none; }
 .x3-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
