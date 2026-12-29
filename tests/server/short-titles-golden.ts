@@ -141,6 +141,7 @@ test("the full catalog has distinct reviewed metadata", async () => {
         "/market",
         "/prices",
         "/patents",
+        "/index",
     ]);
     const pages = registered.filter((page) => !added.has(page.path));
     expect(ACTUATORS).toHaveLength(68);
