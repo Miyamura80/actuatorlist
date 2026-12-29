@@ -22,13 +22,24 @@ test("renders four sections, two Sankeys, a treemap, the charts and one call to 
     expect(c.querySelectorAll(".cta-primary")).toHaveLength(1);
 });
 
+test("dollars lead: every size card and both charts open on value, with tonnes one press away", () => {
+    const { container: c } = render(<MetalMarket />);
+    for (const big of c.querySelectorAll(".mm-big")) expect(big.textContent).toContain("$");
+    const tabs = [...c.querySelectorAll(".mm-outlook .mt-seg")].map((g) => [...g.querySelectorAll("button")].map((b) => b.textContent));
+    expect(tabs).toEqual([["Value", "Tonnes", "Cobalt"], ["Value", "Tonnes"]]);
+    const titles = () => [...c.querySelectorAll(".mk-head h3")].map((h) => h.textContent);
+    expect(titles()).toEqual(["Value of magnet rare earth oxides consumed", "Rare earth magnet sales"]);
+    press(c, "Tonnes");
+    expect(titles()[0]).toBe("Demand for the magnet rare earths");
+});
+
 test("sources behind closed tabs are numbered and listed from the start", () => {
     const { container: c } = render(<MetalMarket />);
     const listed = () => c.querySelectorAll(".sc-sources li").length;
     const before = listed();
     expect(before).toBeGreaterThan(10);
     expect(c.querySelector(".sc-sources")?.textContent).toContain("Adamas Intelligence");
-    press(c, "Value");
+    press(c, "Tonnes");
     expect(listed()).toBe(before);
 });
 

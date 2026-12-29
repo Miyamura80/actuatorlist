@@ -4,6 +4,7 @@ import { formatValue, percent } from "../../../../../src/supply-chain/format";
 import { METALS_PATH } from "../../../../../src/supply-chain/metals";
 import {
     ADAMAS_MAGNET_CAGR,
+    COBALT_VALUE_2024,
     DEMAND_VIEWS,
     type DemandView,
     MAGNET_APPLICATIONS,
@@ -19,6 +20,7 @@ import {
     USE_LABEL,
     VALUE_BASIS,
     chartSeries,
+    magnetMetalValue2024,
 } from "../../../../../src/supply-chain/metals/demand";
 import { getMetal } from "../../../../../src/supply-chain/metals/elements";
 import { type Sourced, isSourced } from "../../../../../src/supply-chain/sourced";
@@ -96,7 +98,7 @@ function Sizes() {
                     <SourcedValue value={s.reeVolume} /> of element, 2024
                 </p>
                 <p className="mm-sub mm-basis">
-                    Valued by the IEA
+                    The IEA's valuation. Ours, for the magnet four at USGS prices: {formatValue(magnetMetalValue2024(), "USD")}
                     <InfoTip label="About the value of rare earths">{VALUE_BASIS}</InfoTip>
                 </p>
                 <PartBar label="Magnet metals, by value" share={s.magnetValueShare} />
@@ -115,9 +117,15 @@ function Sizes() {
             <section>
                 <h3>Cobalt, all uses</h3>
                 <p className="mm-big">
-                    <SourcedValue value={s.cobaltVolume} />
+                    <SourcedValue value={COBALT_VALUE_2024} />
                 </p>
-                <p className="mm-sub">2025</p>
+                <p className="mm-sub mm-basis">
+                    Our estimate, 2024
+                    <InfoTip label="About the value of cobalt">{COBALT_VALUE_2024.note}</InfoTip>
+                </p>
+                <p className="mm-sub">
+                    <SourcedValue value={s.cobaltVolume} /> used, 2025
+                </p>
                 <PartBar label="Batteries, by weight, our estimate" share={COBALT_BATTERIES} />
             </section>
         </div>

@@ -2,6 +2,7 @@ import { formatValue, percent } from "@/supply-chain/format";
 import { METALS_PATH } from "@/supply-chain/metals";
 import {
     ADAMAS_MAGNET_CAGR,
+    COBALT_VALUE_2024,
     DEMAND_VIEWS,
     MAGNET_APPLICATIONS,
     MAGNET_YEARS,
@@ -31,16 +32,16 @@ import { type Footnotes, footnotes } from "./footnotes";
 
 const TITLE = "Magnet metal market";
 const DESCRIPTION =
-    "How big the rare earth, cobalt and NdFeB magnet markets are, demand projections to 2050 and what the metals and magnets go into, every figure cited.";
+    "What the rare earth, cobalt and NdFeB magnet markets are worth in dollars and tonnes, projections to 2050 and what the metals and magnets go into, every figure cited.";
 
 function size(fn: Footnotes): string {
     const s = MARKET_SIZE;
     return `## How big it is
 
-- **Rare earths, all uses, 2024:** ${fn.value(s.reeValue)}, ${fn.value(s.reeVolume)} of element. Nd, Pr, Dy and Tb are ${fn.value(s.magnetValueShare)} of the value and ${fn.value(s.magnetVolumeShare)} of the weight.
+- **Rare earths, all uses, 2024:** ${fn.value(s.reeValue)}, ${fn.value(s.reeVolume)} of element. Nd, Pr, Dy and Tb are ${fn.value(s.magnetValueShare)} of the value and ${fn.value(s.magnetVolumeShare)} of the weight. ${mdText(VALUE_BASIS)}
 - **Rare earth magnets (NdFeB and SmCo), 2025:** ${fn.value(s.magnetValue)}.
 - **NdFeB magnets, 2020:** ${fn.value(s.magnetVolume)} of magnet in products sold.
-- **Cobalt, all uses, 2025:** ${fn.value(s.cobaltVolume)}.`;
+- **Cobalt, all uses:** ${fn.value(COBALT_VALUE_2024)} in 2024, our estimate. ${mdText(COBALT_VALUE_2024.note ?? "")} ${fn.value(s.cobaltVolume)} used in 2025.`;
 }
 
 function outlook(fn: Footnotes): string {
@@ -51,7 +52,7 @@ function outlook(fn: Footnotes): string {
                 String(p.year),
                 p.kind,
                 fn.value(p.value),
-                `${mdText(s.scope)} Published ${s.published}.`,
+                `${mdText(s.scope)}${s.published ? ` Published ${s.published}.` : " Our estimate."}`,
             ]),
         );
         return `### ${v.title}

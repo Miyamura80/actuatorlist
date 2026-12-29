@@ -118,7 +118,47 @@ const at = (
     value: Sourced<number>,
 ): Dated => ({ year, kind, value });
 
+// Dollars first in each group: the first view is the one a chart opens on.
 export const DEMAND_VIEWS: readonly DemandView[] = [
+    {
+        id: "ree-value",
+        label: "Value",
+        group: "metals",
+        title: "Value of magnet rare earth oxides consumed",
+        note: "Same firm, one edition apart: the later one starts and ends lower.",
+        series: [
+            {
+                id: "adamas-2023",
+                label: "Adamas, 2023 edition",
+                unit: "USD",
+                scope: "Magnet rare earth oxides consumed.",
+                published: "2023-05",
+                points: [
+                    at(2023, "estimate", fig(10.8 * BN, "USD", ADAMAS_2023, "2023")),
+                    at(
+                        2040,
+                        "projection",
+                        fig(56.7 * BN, "USD", ADAMAS_2023, "2023-05"),
+                    ),
+                ],
+            },
+            {
+                id: "adamas-2024",
+                label: "Adamas, 2024 edition",
+                unit: "USD",
+                scope: "Magnet rare earth oxides consumed.",
+                published: "2024-08",
+                points: [
+                    at(2024, "estimate", fig(7.8 * BN, "USD", ADAMAS_2024, "2024")),
+                    at(
+                        2040,
+                        "projection",
+                        fig(44.1 * BN, "USD", ADAMAS_2024, "2024-08"),
+                    ),
+                ],
+            },
+        ],
+    },
     {
         id: "ree-tonnes",
         label: "Tonnes",
@@ -168,45 +208,6 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
         ],
     },
     {
-        id: "ree-value",
-        label: "Value",
-        group: "metals",
-        title: "Value of magnet rare earth oxides consumed",
-        note: "Same firm, one edition apart: the later one starts and ends lower.",
-        series: [
-            {
-                id: "adamas-2023",
-                label: "Adamas, 2023 edition",
-                unit: "USD",
-                scope: "Magnet rare earth oxides consumed.",
-                published: "2023-05",
-                points: [
-                    at(2023, "estimate", fig(10.8 * BN, "USD", ADAMAS_2023, "2023")),
-                    at(
-                        2040,
-                        "projection",
-                        fig(56.7 * BN, "USD", ADAMAS_2023, "2023-05"),
-                    ),
-                ],
-            },
-            {
-                id: "adamas-2024",
-                label: "Adamas, 2024 edition",
-                unit: "USD",
-                scope: "Magnet rare earth oxides consumed.",
-                published: "2024-08",
-                points: [
-                    at(2024, "estimate", fig(7.8 * BN, "USD", ADAMAS_2024, "2024")),
-                    at(
-                        2040,
-                        "projection",
-                        fig(44.1 * BN, "USD", ADAMAS_2024, "2024-08"),
-                    ),
-                ],
-            },
-        ],
-    },
-    {
         id: "cobalt-tonnes",
         label: "Cobalt",
         group: "metals",
@@ -236,6 +237,25 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
         ],
     },
     {
+        id: "magnet-value",
+        label: "Value",
+        group: "magnets",
+        title: "Rare earth magnet sales",
+        series: [
+            {
+                id: "mnm",
+                label: "MarketsandMarkets",
+                unit: "USD",
+                scope: "NdFeB and SmCo magnets.",
+                published: "2025-12",
+                points: [
+                    at(2025, "estimate", MARKET_SIZE.magnetValue),
+                    at(2030, "projection", fig(30.01 * BN, "USD", MNM, "2025-12")),
+                ],
+            },
+        ],
+    },
+    {
         id: "magnet-tonnes",
         label: "Tonnes",
         group: "magnets",
@@ -252,25 +272,6 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
                     at(2020, "estimate", MARKET_SIZE.magnetVolume),
                     at(2030, "projection", fig(387 * KT, "t", DOE, "2022-02")),
                     at(2050, "projection", fig(753.2 * KT, "t", DOE, "2022-02")),
-                ],
-            },
-        ],
-    },
-    {
-        id: "magnet-value",
-        label: "Value",
-        group: "magnets",
-        title: "Rare earth magnet sales",
-        series: [
-            {
-                id: "mnm",
-                label: "MarketsandMarkets",
-                unit: "USD",
-                scope: "NdFeB and SmCo magnets.",
-                published: "2025-12",
-                points: [
-                    at(2025, "estimate", MARKET_SIZE.magnetValue),
-                    at(2030, "projection", fig(30.01 * BN, "USD", MNM, "2025-12")),
                 ],
             },
         ],
@@ -577,6 +578,9 @@ export const METAL_VALUE_2024: readonly TreemapSlice[] = [
     { ...worth("dy", "Dysprosium", DY_2024, "dy-oxide", true), short: "Dy" },
     { ...worth("tb", "Terbium", TB_2024, "tb-oxide", true), short: "Tb" },
 ];
+
+// Our estimate, for the size card beside its tonnes.
+export const COBALT_VALUE_2024 = METAL_VALUE_2024[0]?.value as Sourced<number>;
 
 export const magnetMetalValue2024 = (): number =>
     METAL_VALUE_2024.filter((s) => s.id !== "co").reduce(

@@ -112,7 +112,7 @@ ${link("Leading people", "/people.md", "researched directory of leading voices i
 ## Supply chain (markdown)
 
 ${link("Magnet metals", "/metals.md", "Nd, Pr, Dy, Tb, Sm and Co: country share at each stage from mine to magnet, USGS reserves and years of supply, cited price history and the events behind it; MCP get_metal_supply and get_metal_prices, REST /api/v1/metals, /api/v1/metals/{element} and /api/v1/metal-prices/{series}")}
-${link("Magnet metal market", "/metals/market.md", "size of the rare earth, cobalt and NdFeB and SmCo magnet markets, demand projections to 2050 by publisher (IEA, McKinsey, Adamas, US DOE), what robots add, and the end uses of each metal and of NdFeB magnets, every figure with its source and scope")}
+${link("Magnet metal market", "/metals/market.md", "value and tonnes of the rare earth, cobalt and NdFeB and SmCo magnet markets, demand projections to 2050 by publisher (IEA, McKinsey, Adamas, US DOE), what robots add, and the end uses of each metal and of NdFeB magnets, every figure with its source and scope")}
 ${link("Magnet metal startups", "/metals/startups.md", "startups separating, refining, recycling and pressing rare earths and cobalt, sized by disclosed money raised, each round with its source")}
 ${link("Magnet metal investors", "/metals/investors.md", "named backers of each magnet metal startup by kind of money (corporates, governments, asset managers, venture funds), each round with its source, and which top venture funds have no bet")}
 ${link("Actuator chain policy", "/policy.md", "export controls, tariffs, subsidies and standards from mine to robot with status history and primary sources; MCP list_policy_measures, REST /api/v1/policy, Atom feed /policy/feed.xml")}
