@@ -2,6 +2,7 @@ import "./happydom";
 import { afterEach, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { buildersOutsideChina } from "../../src/supply-chain/metals/builders";
+import { METAL_PHOTOS } from "../../src/supply-chain/metals/photos";
 import type { MetalStage } from "../../src/supply-chain/metals/stage-shares";
 import { Metals } from "../src/pages/supply-chain/metals/Metals";
 import { readState, writeState } from "../src/pages/supply-chain/metals/url-state";
@@ -115,17 +116,80 @@ test("each stage folds its own companies outside China, with one set of links", 
     expect(c.querySelectorAll('.mt-where a[href="/metals/investors"]')).toHaveLength(1);
 });
 
-test("grade picker changes the composition and the humanoid grams", () => {
+test("no grade picker: old ?grade= links open and drop the param on the next pick", () => {
     setURL("/metals?grade=eh");
-    const view = render(<Metals />);
-    const c = view.container;
-    expect(pressed(c, "Temperature grade")).toEqual(["EH"]);
-    expect(c.querySelector(".mt-bar")?.getAttribute("aria-label")).toContain("Dy 8.5%-11%");
+    const c = render(<Metals />).container;
+    expect(c.querySelector('[aria-label="Temperature grade"], .mt-comp, .mt-grade-use')).toBeNull();
+    expect(c.querySelector("#what-goes-in")?.textContent).not.toMatch(/grade|NdFeB by weight|Used in/i);
     act(() => {
-        fireEvent.click(view.getByRole("button", { name: "N" }));
+        fireEvent.click(c.querySelector('.mt-tile[data-element="tb"]')!);
     });
-    expect(window.location.search).toBe("?grade=n");
-    expect(c.querySelector(".mt-humanoid dt")?.textContent).toBe("One humanoid, N grade");
+    expect(window.location.search).toBe("?element=tb");
+});
+
+test("one humanoid reads in plain words, with the assumption in the tooltip", () => {
+    setURL("/metals");
+    const c = render(<Metals />).container;
+    const line = c.querySelector(".mt-humanoid")!;
+    expect(line.querySelector("dt")?.textContent).toBe("Magnets in one humanoid");
+    expect([...line.querySelectorAll("dd > span:first-child")].map((e) => e.textContent)).toEqual([
+        "Nd",
+        "Pr",
+        "Dy",
+    ]);
+    expect(line.textContent).toContain("4.2% Dy, typical of magnets for high-performance motors");
+});
+
+test("each tile shows a photo and a price tier, never a price", () => {
+    setURL("/metals");
+    const c = render(<Metals />).container;
+    const tiles = [...c.querySelectorAll(".mt-tile")];
+    const lit = (root: Element) => root.querySelectorAll(".is-lit").length;
+    expect(tiles.map((t) => [t.getAttribute("data-element"), lit(t)])).toEqual([
+        ["nd", 3],
+        ["pr", 3],
+        ["dy", 4],
+        ["tb", 5],
+        ["sm", 1],
+        ["co", 2],
+    ]);
+    for (const t of tiles) {
+        // All five signs are drawn, so the scale shows.
+        expect(t.querySelector(".mt-signs")?.textContent).toBe("$$$$$");
+        expect(t.textContent).not.toMatch(/\d/);
+        expect(t.querySelector("img.mt-photo")?.getAttribute("alt")).not.toBe("");
+    }
+    expect(tiles[3]?.querySelector(".mt-price")?.getAttribute("aria-label")).toBe("Price: 5 out of 5, very expensive");
+});
+
+test("price legend opens on tap, closes on Escape or a tap elsewhere", () => {
+    setURL("/metals");
+    const c = render(<Metals />).container;
+    const button = c.querySelector<HTMLButtonElement>(".mt-legend button")!;
+    const tip = c.querySelector(".mt-legend-tip")!;
+    expect(button.getAttribute("aria-describedby")).toBe(tip.id);
+    expect(tip.querySelectorAll(".mt-legend-row")).toHaveLength(5);
+    expect(tip.textContent).toContain("$150 to $500");
+    const open = () => button.getAttribute("aria-expanded");
+    act(() => { fireEvent.click(button); });
+    expect(open()).toBe("true");
+    act(() => { fireEvent.keyDown(button, { key: "Escape" }); });
+    expect(open()).toBe("false");
+    act(() => { fireEvent.click(button); });
+    act(() => { fireEvent.pointerDown(document.body); });
+    expect(open()).toBe("false");
+});
+
+test("photo credit names author and licence of every photo and links each original", () => {
+    setURL("/metals");
+    const credits = render(<Metals />).container.querySelector(".mt-credits")!;
+    const links = [...credits.querySelectorAll("a")].map((a) => a.getAttribute("href"));
+    expect(credits.textContent).toContain("cropped");
+    for (const p of Object.values(METAL_PHOTOS)) {
+        expect(credits.textContent).toContain(p.author);
+        expect(credits.textContent).toContain(p.licence);
+        expect(links).toContain(p.sourceUrl);
+    }
 });
 
 test("price chart toggles series and scale, with events and the CN/export gap", () => {
@@ -165,9 +229,6 @@ test("reduced motion holds the page still", () => {
 });
 
 test("URL state drops defaults and rejects unknown values", () => {
-    expect(readState("?element=XX&stage=nope&grade=uh")).toEqual({
-        element: "nd",
-        grade: "uh",
-    });
-    expect(writeState("?ref=x&stage=magnet&chain=1", { element: "nd", grade: "eh" })).toBe("?ref=x&grade=eh");
+    expect(readState("?element=XX&stage=nope&grade=uh")).toEqual({ element: "nd" });
+    expect(writeState("?ref=x&stage=magnet&chain=1&grade=eh", { element: "dy" })).toBe("?ref=x&element=dy");
 });

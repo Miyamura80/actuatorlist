@@ -39,6 +39,14 @@ describe("/metals page and twin", () => {
                 "## Sources",
             ])
                 expect(md).toContain(h);
+            // The same price tiers and humanoid grams as the page's tiles.
+            expect(md).toContain(
+                "| Tb Terbium | Heavy rare earth | NdFeB | \\$\\$\\$\\$\\$ (5/5) |",
+            );
+            expect(md).toContain(
+                "| Sm Samarium | Light rare earth | SmCo | \\$ (1/5) |",
+            );
+            expect(md).toContain("4 is $150 to $500 (expensive)");
             expect(md).toContain("| SH | High-performance motors | 4.2%[^");
             expect(md).toContain("| Dy | Separation | 🇨🇳 China ~95%[^");
             expect(md).toContain("| Dy | Mining | n/a |  | Myanmar mined over 40%");

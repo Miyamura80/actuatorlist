@@ -11,6 +11,7 @@ export * from "./elements";
 export * from "./events";
 export * from "./grades";
 export * from "./market";
+export * from "./price-tier";
 export * from "./prices";
 export * from "./reserves";
 export * from "./stage-shares";

@@ -1,3 +1,4 @@
+import { percentDigits } from "../format";
 import { NDFEB_PER_HUMANOID } from "../perspective";
 import type { Sourced } from "../sourced";
 
@@ -175,6 +176,7 @@ export interface ElementMass {
 // published 2 to 4.5 kg of NdFeB per humanoid times the grade's fractions.
 export function humanoidElementMass(id: GradeId): ElementMass {
     const c = gradeComposition(id);
+    const use = MAGNET_GRADES.find((x) => x.id === c.grade)?.use ?? "motors";
     const [kgLo, kgHi] = NDFEB_PER_HUMANOID.range ?? [
         NDFEB_PER_HUMANOID.value,
         NDFEB_PER_HUMANOID.value,
@@ -215,7 +217,7 @@ export function humanoidElementMass(id: GradeId): ElementMass {
             NDFEB_PER_HUMANOID.value * c.dy.value,
             [kgLo * dyLo, kgHi * dyHi],
             c.dy.sources,
-            `${base} x this grade's Dy share.`,
+            `${base} x ${percentDigits(c.dy.value)} Dy, typical of magnets for ${use.toLowerCase()}.`,
         ),
     };
 }
