@@ -6,6 +6,7 @@ import { HUMANOIDS_AS_OF } from "./build";
 import { ASIA_FLEET } from "./fleet-asia";
 import { CHINA_FLEET } from "./fleet-china";
 import { OPEN_FLEET } from "./fleet-open";
+import { SHENZHEN_FLEET } from "./fleet-shenzhen";
 import { URDF_FLEET } from "./fleet-urdf";
 import { US_FLEET } from "./fleet-us";
 import { REE_FRACTION, reeSplit } from "./magnet";
@@ -60,6 +61,7 @@ export const HUMANOIDS: readonly Humanoid[] = [
     ...OPEN_FLEET.slice(0, 2),
     ...URDF_FLEET,
     ...CHINA_FLEET,
+    ...SHENZHEN_FLEET,
     ...ASIA_FLEET,
     ...OPEN_FLEET.slice(2),
 ];
