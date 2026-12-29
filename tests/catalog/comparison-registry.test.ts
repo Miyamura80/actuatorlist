@@ -5,7 +5,11 @@ function model(id: string) {
     if (!record) throw new Error(`Missing test model: ${id}`);
     return record;
 }
-import { buildComparisonRegistry } from "@/catalog/comparison-registry";
+import {
+    KEPT_COMPARISONS,
+    buildComparisonRegistry,
+    comparisonDirectory,
+} from "@/catalog/comparison-registry";
 
 test("catalog comparisons choose bounded same-category peers without manual pairs", async () => {
     const registry = await import("../../src/catalog/comparison-registry").catch(
@@ -135,4 +139,20 @@ test("pairs share every mechanical field and stay within a 3x torque ratio", () 
     const unrated = { ...base, id: "unrated", rated_torque_nm: null };
     expect(buildComparisonRegistry([base, strong])).toEqual([]);
     expect(buildComparisonRegistry([base, unrated])).toEqual([]);
+});
+
+test("published pairs displaced by a catalog update stay in the directory", () => {
+    const kept = KEPT_COMPARISONS.map((ids) => `/comparisons/${ids.join("-vs-")}`);
+    const paths = comparisonDirectory(ACTUATORS).map((pair) => pair.path);
+    expect(new Set(paths).size).toBe(paths.length);
+    expect(kept.filter((path) => !paths.includes(path))).toEqual([]);
+    // Each entry must earn its place: selection alone no longer proposes it.
+    const selected = buildComparisonRegistry(ACTUATORS).map((pair) => pair.path);
+    expect(kept.filter((path) => selected.includes(path))).toEqual([]);
+    const [first] = KEPT_COMPARISONS;
+    if (!first) return;
+    const without = ACTUATORS.filter((record) => record.id !== first[0]);
+    expect(comparisonDirectory(without).some((pair) => pair.path === kept[0])).toBe(
+        false,
+    );
 });
