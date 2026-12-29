@@ -37,10 +37,10 @@ test("bars use the shared logo: the maker's image, then its initials when it fai
     // Markup before any image has loaded: the real logo file.
     const html = renderToString(<HighlightCards actuators={ACTUATORS} onSelect={() => {}} />);
     expect(html).toContain('src="/logos/brands/robstride.png"');
-    // DAMIAO's wordmark is unreadable at this size; TC Drive and ZeroErr have
-    // no hosted logo. Everyone else starts with an image.
+    // DAMIAO's wordmark is unreadable at this size; TC Drive, ZeroErr
+    // and Yahboom have no hosted logo. Everyone else starts with an image.
     const mono = [...html.matchAll(/company-logo-mono[^>]*>([^<]*)</g)].map((m) => m[1]);
-    expect([...new Set(mono)]).toEqual(["DM", "TD", "ZE"]);
+    expect([...new Set(mono)]).toEqual(["DM", "TD", "ZE", "YA"]);
     // happy-dom loads no images, so CompanyLogo sees each one as failed.
     const { container } = draw();
     const bar = container.querySelector('[aria-label="RobStride 04 by RobStride"]');
