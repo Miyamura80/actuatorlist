@@ -10,7 +10,7 @@ afterEach(cleanup);
 test("drawer primary links are instrumented but citations are not", () => {
     const a = ACTUATORS.find((product) => product.product_url && product.datasheet_url);
     if (!a) throw new Error("Need catalog product with both primary links");
-    const view = render(<DetailPanel actuator={a} onClose={() => {}} />);
+    const view = render(<DetailPanel actuator={a} onClose={() => {}} raw={false} onRaw={() => {}} />);
     expect(view.getByText("Product page").getAttribute("data-measure-event")).toBe("manufacturer_click");
     expect(view.getByText("Datasheet").getAttribute("data-product-id")).toBe(a.id);
     expect(document.querySelector(".drawer-sources [data-measure-event]")).toBeNull();

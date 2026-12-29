@@ -100,7 +100,7 @@ test("icon levels carry their figure, and a tap uncovers it", () => {
     const view = render(<ActuatorsPage />);
     const priced = ACTUATORS.find(a => a.price_usd === 399)!;
     const cell = [...view.container.querySelectorAll(`tr[data-id="${priced.id}"] td`)].find(td => td.textContent === "$399")!;
-    expect(cell.querySelector(".ac-tier")?.getAttribute("data-n")).toBe("3");
+    expect(cell.querySelector(".tier")?.getAttribute("data-n")).toBe("3");
     fireEvent.click(cell);
     expect(cell.hasAttribute("data-open")).toBe(true);
     fireEvent.click(cell);

@@ -11,7 +11,7 @@ import { ACTUATORS } from "../src/lib/data";
 
 test("MYACT product power row preserves the catalog value beside its revision conflict", () => {
     const actuator = ACTUATORS.find(a => a.id === "myactuator-rmd-x8-pro-v2")!;
-    const view = render(<DetailPanel actuator={actuator} onClose={() => {}} />);
+    const view = render(<DetailPanel actuator={actuator} onClose={() => {}} raw={false} onRaw={() => {}} />);
     const power = Array.from(view.container.querySelectorAll(".spec")).find(row => row.querySelector("dt")?.textContent === "Power")!;
     expect(power.querySelector("dd")?.textContent).toContain("166 W");
     expect(power.querySelector("dd small")?.textContent).toContain("125 W");

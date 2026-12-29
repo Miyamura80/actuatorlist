@@ -87,7 +87,7 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
                 Picking requires JavaScript. Open product links for specifications, or use a shared /compare?compare=id,id URL.
             </noscript>
             <PublicFooter />
-            <DetailPanel actuator={state.selected} onClose={() => update({ selected: null })} />
+            <DetailPanel actuator={state.selected} onClose={() => update({ selected: null })} raw={state.raw} onRaw={(raw) => update({ raw })} />
         </div>
     );
 }

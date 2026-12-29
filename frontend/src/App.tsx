@@ -25,6 +25,7 @@ const NAV: NavItem[] = [
 
 export default function App({ menuOpen = false }: { menuOpen?: boolean }) {
     const [selected, setSelected] = useState<Actuator | null>(null);
+    const [raw, setRaw] = useState(false);
     const [active, setActive] = useState("highlights");
 
     const legend = useMemo(() => legendFor(ACTUATORS.map((a) => a.brand)), []);
@@ -124,7 +125,7 @@ export default function App({ menuOpen = false }: { menuOpen?: boolean }) {
                 </section>
             </main>
 
-            <DetailPanel actuator={selected} onClose={() => setSelected(null)} />
+            <DetailPanel actuator={selected} onClose={() => setSelected(null)} raw={raw} onRaw={setRaw} />
         </div>
         <PublicFooter path="/" />
         </>

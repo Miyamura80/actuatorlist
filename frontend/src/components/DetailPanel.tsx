@@ -9,16 +9,23 @@ import { CopyLinkButton } from "./CopyLinkButton";
 import { makerOf } from "../../../src/brands";
 import { CompanyLogo } from "./CompanyLogo";
 import { CountryFlag } from "./CountryFlag";
+import { COLUMN_MAP, tierOf } from "../lib/columns";
 import { Fold } from "./ui/Fold";
+import { TierSwap } from "./ui/Tier";
 
 interface Props {
     actuator: Actuator | null;
     onClose: () => void;
+    // Figures instead of icon levels, as the page around the panel has it.
+    raw: boolean;
+    onRaw: (raw: boolean) => void;
 }
 
 interface Spec {
     label: string;
     value: ReactNode;
+    // Catalog column whose icon level stands in for the figure.
+    column?: string;
 }
 
 const evidenceFields: Record<string, string> = {
@@ -30,10 +37,10 @@ const evidenceFields: Record<string, string> = {
 // The four numbers read first; everything else waits in folds.
 function headline(a: Actuator): Spec[] {
     return [
-        { label: "Peak torque", value: a.peak_torque_nm == null ? dash() : <><b>{num(a.peak_torque_nm, 1)}</b> N·m</> },
-        { label: "Torque density", value: a.torque_density_nm_per_kg == null ? dash() : <><b>{num(a.torque_density_nm_per_kg, 1)}</b> N·m/kg</> },
-        { label: "Weight", value: a.weight_g == null ? dash() : <><b>{num(a.weight_g)}</b> g</> },
-        { label: "Price", value: <b>{price(a.price_usd)}</b> },
+        { label: "Peak torque", column: "peak_torque_nm", value: a.peak_torque_nm == null ? dash() : <><b>{num(a.peak_torque_nm, 1)}</b> N·m</> },
+        { label: "Torque density", column: "torque_density_nm_per_kg", value: a.torque_density_nm_per_kg == null ? dash() : <><b>{num(a.torque_density_nm_per_kg, 1)}</b> N·m/kg</> },
+        { label: "Weight", column: "weight_g", value: a.weight_g == null ? dash() : <><b>{num(a.weight_g)}</b> g</> },
+        { label: "Price", column: "price_usd", value: <b>{price(a.price_usd)}</b> },
     ];
 }
 
@@ -42,8 +49,8 @@ function specGroups(a: Actuator): { title: string; specs: Spec[] }[] {
         {
             title: "Mechanical",
             specs: [
-                { label: "Rated torque", value: a.rated_torque_nm == null ? dash() : `${num(a.rated_torque_nm, 1)} N·m` },
-                { label: "Max speed", value: a.max_speed_rpm == null ? dash() : `${num(a.max_speed_rpm)} rpm` },
+                { label: "Rated torque", column: "rated_torque_nm", value: a.rated_torque_nm == null ? dash() : `${num(a.rated_torque_nm, 1)} N·m` },
+                { label: "Max speed", column: "max_speed_rpm", value: a.max_speed_rpm == null ? dash() : `${num(a.max_speed_rpm)} rpm` },
                 { label: "Gear ratio", value: a.gear_ratio ?? dash() },
                 { label: "Backdrivable", value: bool(a.backdrivable) },
                 { label: "Backlash", value: a.backlash_arcmin == null ? dash() : `${num(a.backlash_arcmin, 1)} arcmin` },
@@ -54,8 +61,8 @@ function specGroups(a: Actuator): { title: string; specs: Spec[] }[] {
             title: "Electrical",
             specs: [
                 { label: "Voltage", value: voltage(a.voltage_v) },
-                { label: "Peak current", value: a.peak_current_a == null ? dash() : `${num(a.peak_current_a, 1)} A` },
-                { label: "Power", value: a.power_w == null ? dash() : `${num(a.power_w)} W` },
+                { label: "Peak current", column: "peak_current_a", value: a.peak_current_a == null ? dash() : `${num(a.peak_current_a, 1)} A` },
+                { label: "Power", column: "power_w", value: a.power_w == null ? dash() : `${num(a.power_w)} W` },
                 { label: "Torque constant", value: a.kt_nm_per_a == null ? dash() : `${num(a.kt_nm_per_a, 3)} N·m/A` },
                 { label: "Encoder", value: a.encoder ?? dash() },
             ],
@@ -72,14 +79,14 @@ function specGroups(a: Actuator): { title: string; specs: Spec[] }[] {
         {
             title: "Cost and origin",
             specs: [
-                { label: "$ / peak N·m", value: a.price_per_nm == null ? dash() : `$${num(a.price_per_nm, 1)}` },
+                { label: "$ / peak N·m", column: "price_per_nm", value: a.price_per_nm == null ? dash() : `$${num(a.price_per_nm, 1)}` },
                 { label: "Origin", value: a.country ? <CountryFlag country={a.country} /> : dash() },
             ],
         },
     ];
 }
 
-function SpecList({ a, specs, className }: { a: Actuator; specs: Spec[]; className: string }) {
+function SpecList({ a, specs, raw, className }: { a: Actuator; specs: Spec[]; raw: boolean; className: string }) {
     return (
         <dl className={className}>
             {specs.map((s) => {
@@ -87,7 +94,7 @@ function SpecList({ a, specs, className }: { a: Actuator; specs: Spec[]; classNa
                 return (
                     <div className="spec" key={s.label}>
                         <dt>{s.label}</dt>
-                        <dd>{s.value}{caveat && <small style={{ display: "block" }}>{caveat}</small>}</dd>
+                        <dd><Figure a={a} spec={s} raw={raw} />{caveat && <small style={{ display: "block" }}>{caveat}</small>}</dd>
                     </div>
                 );
             })}
@@ -95,7 +102,15 @@ function SpecList({ a, specs, className }: { a: Actuator; specs: Spec[]; classNa
     );
 }
 
-export function DetailPanel({ actuator, onClose }: Props) {
+function Figure({ a, spec, raw }: { a: Actuator; spec: Spec; raw: boolean }) {
+    const column = spec.column ? COLUMN_MAP[spec.column] : undefined;
+    const level = column ? tierOf(column, a) : null;
+    if (raw || !column?.tiers || !level) return spec.value;
+    // Keyed, so a figure uncovered for one part is covered again for the next.
+    return <TierSwap key={a.id} icon={column.tiers.icon} level={level}>{spec.value}</TierSwap>;
+}
+
+export function DetailPanel({ actuator, onClose, raw, onRaw }: Props) {
     const closeRef = useRef<HTMLButtonElement>(null);
     const closeLatest = useRef(onClose);
     useEffect(() => {
@@ -164,7 +179,11 @@ export function DetailPanel({ actuator, onClose }: Props) {
 
                 <p className={evidenceClass}>{evidence.label}</p>
 
-                <SpecList a={a} specs={headline(a)} className="drawer-headline" />
+                <div className="drawer-mode" role="group" aria-label="Show specs as">
+                    <button type="button" aria-pressed={!raw} onClick={() => onRaw(false)}>Icons</button>
+                    <button type="button" aria-pressed={raw} onClick={() => onRaw(true)}>Numbers</button>
+                </div>
+                <SpecList a={a} raw={raw} specs={headline(a)} className="drawer-headline" />
 
                 <div className="drawer-links">
                     {a.product_url && (
@@ -182,7 +201,7 @@ export function DetailPanel({ actuator, onClose }: Props) {
 
                 {specGroups(a).map((g) => (
                     <Fold key={g.title} title={g.title} count={g.specs.length}>
-                        <SpecList a={a} specs={g.specs} className="spec-grid" />
+                        <SpecList a={a} raw={raw} specs={g.specs} className="spec-grid" />
                     </Fold>
                 ))}
 

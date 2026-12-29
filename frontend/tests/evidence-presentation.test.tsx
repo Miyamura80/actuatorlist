@@ -16,7 +16,7 @@ test("detail evidence reserves green for ordinary spot-checked records", () => {
         ...["cubemars-ak80-9", "leaderdrive-lcs", "leaderdrive-lhd", "leaderdrive-lhs", "nidec-flexwave-wpg", "nidec-smart-flexwave-srh"].map(id => ({ ...ACTUATORS.find(a => a.id === id)!, verified: true, green: false })),
     ];
     for (const a of cases) {
-        const view = render(<DetailPanel actuator={a} onClose={() => {}} />);
+        const view = render(<DetailPanel actuator={a} onClose={() => {}} raw={false} onRaw={() => {}} />);
         const status = view.container.querySelector(".drawer > p");
         expect(status?.classList.contains("verified-note")).toBe(a.green);
         if (!a.green) expect(status?.classList.contains("evidence-note")).toBe(true);
@@ -44,7 +44,7 @@ test("sticky tray compare remains a native link with a visible 44px primary targ
 test("detail drawer leads with four big numbers, folds the rest, and closes on Escape", () => {
     const a = ACTUATORS.find(product => product.product_url)!;
     let closed = 0;
-    const view = render(<DetailPanel actuator={a} onClose={() => { closed++; }} />);
+    const view = render(<DetailPanel actuator={a} onClose={() => { closed++; }} raw={false} onRaw={() => {}} />);
     const headline = [...view.container.querySelectorAll(".drawer-headline dt")].map(dt => dt.textContent);
     expect(headline).toEqual(["Peak torque", "Torque density", "Weight", "Price"]);
     expect(view.container.querySelectorAll(".drawer details.fold").length).toBeGreaterThan(0);

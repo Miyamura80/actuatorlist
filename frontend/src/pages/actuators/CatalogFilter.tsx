@@ -3,7 +3,7 @@ import { tierRange } from "../../lib/columns";
 import { AXES } from "./axes";
 import { type CatalogState, filterCount, togglePick } from "./catalog-state";
 import { type Facet, type FacetOption, FLAG_FACETS, MAIN_FACETS, MORE_FACETS } from "./facets";
-import { Tier } from "./Tier";
+import { Tier } from "../../components/ui/Tier";
 
 interface Props {
     state: CatalogState;
