@@ -2177,7 +2177,7 @@
             "runtime_h": null,
             "actuator_sourcing": null,
             "availability": "shipping",
-            "summary": "Two industrial arms on a rover with four steerable wheels, built to load and unload trucks and stack pallets. The arms are made by Kawasaki, with more arm and motion parts from Hiwin. Together they lift 60 kg, span 5.4 m and reach 2.4 m high.",
+            "summary": "Two industrial arms on a rover with four steerable wheels, built to load and unload trucks and stack pallets. The arms are made by Kawasaki, with more arm and motion parts from Hiwin. Each arm lifts 30 kg; together they lift 60 kg, span 5.4 m and reach 2.4 m high.",
             "notes": "Reach is null because Dexterity gives a 5.4 m span across both arms, not the reach of one. DOF, weight, price, runtime and joint motors are not published. The 2025 launch post gives payload as 65 lb an arm, which matches 30 kg.",
             "joints": [],
             "sources": [
