@@ -36,6 +36,10 @@ assert 'rel="canonical" href="https://actuatorlist.com/faq"' in faq
 assert "Frequently asked questions" in get("/faq.md")[0]
 assert "Frequently asked questions" not in get("/index.md")[0]
 assert "https://actuatorlist.com/faq" in get("/sitemap.xml")[0]
+site_index, _ = get("/index")
+assert "<h1>Site index</h1>" in site_index and 'href="/actuators/cubemars-ak80-9"' in site_index
+assert "# Site index" in get("/site-index.md")[0]
+assert "# Site index" not in get("/index.md")[0], "/index.md must stay the homepage twin"
 assert 'data-ga4-id' not in home, "Analytics must default off in smoke image"
 assert 'class="site-stage">beta</span>' in home, "Missing beta badge in the public header"
 assets = re.findall(r'src="(/assets/[^" ]+\.js)"', home)

@@ -74,6 +74,9 @@ export function ExplodedView({ id, menuOpen = false }: Props) {
                     <Link to="/actuators" className="page-nav-link">
                         Back to the gallery
                     </Link>
+                    <Link to="/index" className="page-nav-link">
+                        Browse all pages
+                    </Link>
                 </div>
             </div>
         );

@@ -228,7 +228,10 @@ export const FOOTER_MORE: readonly FooterGroup[] = [
     },
     {
         label: "Project",
-        links: [["/privacy", "Privacy"]],
+        links: [
+            ["/index", "Site index"],
+            ["/privacy", "Privacy"],
+        ],
     },
 ];
 

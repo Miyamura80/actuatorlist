@@ -20,6 +20,7 @@ function body(pathname: string): string {
     return [
         `# ${TITLE}`,
         `Nothing lives at \`${pathname.replace(/`/g, "")}\` on actuatorlist. The catalog pages, API and agent documents are listed below.`,
+        mdLink("Browse all pages", absoluteUrl(PATHS.siteIndex)),
         bullets([
             mdLink("Leaderboard (home)", absoluteUrl("/")),
             mdLink("All actuators", absoluteUrl("/actuators")),
@@ -37,7 +38,7 @@ function problem(pathname: string): Response {
             type: "about:blank",
             title: "Not Found",
             status: 404,
-            detail: `No resource at ${pathname}. See ${absoluteUrl(PATHS.apiIndex)} for the API index and ${absoluteUrl(PATHS.llms)} for every agent surface.`,
+            detail: `No resource at ${pathname}. See ${absoluteUrl(PATHS.apiIndex)} for the API index, ${absoluteUrl(PATHS.llms)} for every agent surface and ${absoluteUrl(PATHS.siteIndex)} for every page.`,
             instance: pathname,
         },
         "application/problem+json",

@@ -1,0 +1,190 @@
+.site-index [hidden] {
+    display: none !important;
+}
+.site-index .si-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+.site-index .si-crumbs ol {
+    display: flex;
+    justify-content: center;
+    margin: 0 0 2.5rem;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+}
+.site-index .si-crumbs li {
+    color: #9ba4a6;
+}
+.site-index .si-crumbs li + li::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin: 0 12px 2px 9px;
+    border: solid #9ba4a6;
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+}
+.site-index .si-crumbs a {
+    color: #f9f9f9;
+    text-decoration: none;
+}
+.site-index .si-crumbs a:hover {
+    color: #c3fffd;
+}
+.site-index h1 {
+    margin: 0 0 1.25rem;
+}
+.site-index .si-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 48px;
+    border-bottom: 1px solid #383838;
+}
+.site-index .si-bar:focus-within {
+    border-color: #c3fffd;
+}
+.site-index .si-bar input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: #f9f9f9;
+    color-scheme: dark;
+    font: 16px Inter, system-ui, sans-serif;
+}
+.site-index .si-bar input::placeholder {
+    color: #9ba4a6;
+    opacity: 1;
+}
+.site-index :is(.si-total, .si-count) {
+    flex: none;
+    margin-left: auto;
+    color: #9ba4a6;
+    font: 13px "JetBrains Mono", monospace;
+    font-variant-numeric: tabular-nums;
+}
+.site-index .si-empty {
+    margin: 2.5rem 0;
+}
+.site-index .si-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+.site-index .si-actions button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #9ba4a6;
+    font: 14px Inter, system-ui, sans-serif;
+    cursor: pointer;
+}
+.site-index .si-actions button:hover {
+    color: #c3fffd;
+}
+.site-index .si-actions button:focus-visible {
+    outline: 2px solid #c3fffd;
+    outline-offset: 3px;
+}
+.ga-page .site-index .ga-fold > summary {
+    min-height: 48px;
+    padding-inline: 0;
+}
+.ga-page .site-index .si-actions[hidden] + .ga-fold {
+    border-top: 0;
+}
+.ga-page .site-index .ga-fold > summary h2 {
+    font: 400 16px / 1.4 "JetBrains Mono", monospace;
+}
+.site-index .si-folder {
+    flex: none;
+    fill: none;
+    stroke: #c3fffd;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.site-index details:not([open]) .si-open,
+.site-index details[open] .si-shut {
+    display: none;
+}
+.site-index ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.site-index details > ul {
+    margin: 0 0 12px 7px;
+    padding-left: 24px;
+    border-left: 1px solid #383838;
+}
+.site-index section {
+    margin-top: 3rem;
+}
+.site-index section > header {
+    display: flex;
+    align-items: baseline;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #383838;
+}
+.ga-page .site-index section > header h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 18px;
+    line-height: 1.4;
+}
+/* Skips filtered-out rows, so the first one shown has no line above it. */
+.site-index [data-group] li:not([hidden]) ~ li {
+    border-top: 1px solid #242424;
+}
+.site-index [data-group] li a {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 4px 24px;
+    padding: 12px 0;
+    text-decoration: none;
+}
+.site-index .si-path {
+    color: #c3fffd;
+    font: 13px / 1.7 "JetBrains Mono", monospace;
+}
+.site-index a:hover .si-path {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+.site-index .si-text {
+    min-width: 0;
+}
+.site-index .si-title {
+    display: block;
+    color: #f9f9f9;
+    font-size: 15px;
+    line-height: 1.5;
+}
+.site-index .si-desc {
+    display: block;
+    overflow: hidden;
+    color: #9ba4a6;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (max-width: 640px) {
+    .site-index [data-group] li a {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .site-index details > ul {
+        padding-left: 16px;
+    }
+}
