@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { M, type Shot, arm, box, cyl, floor, part, shot, torus } from "./lib";
+import { M, type Shot, arm, box, cyl, floor, part, shot } from "./lib";
 
 // Manufacturing: a robot line, a milling cell, a press and a whole plant.
 

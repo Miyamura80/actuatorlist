@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { METAL_STARTUPS, startupRaised } from "../../../src/supply-chain/metals/startups";
-import { M, type Mat, type Shot, box, cyl, group, lathe, mesh, part, rod, seeded, shot, stars, torus } from "./lib";
+import { M, type Mat, type Shot, box, cyl, group, lathe, mesh, shot, stars } from "./lib";
 
 // Metal startups: launch, orbit and off-world mining.
 

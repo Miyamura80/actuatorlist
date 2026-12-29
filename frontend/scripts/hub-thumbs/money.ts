@@ -1,9 +1,8 @@
 import * as THREE from "three";
-import { METAL_INVESTORS } from "../../../src/supply-chain/metals/investors";
 import { METALS } from "../../../src/supply-chain/metals";
-import { M, type Mat, type Shot, type V3, coin, cyl, dollar, floor, mesh, seeded, shot, torus } from "./lib";
+import { type Shot, type V3, cyl, dollar, floor, mesh, seeded, shot, torus } from "./lib";
 
-// Metal investors as a poker game: chips, cards and a dealer button.
+// Metal investors as a poker game: a hand of cards and chips.
 
 const felt = new THREE.MeshStandardMaterial({ color: "#041110", roughness: 1, metalness: 0, envMapIntensity: 0.3 });
 const ivory = new THREE.MeshStandardMaterial({ color: "#a9b2b2", roughness: 0.45, metalness: 0, side: THREE.DoubleSide });
@@ -147,42 +146,10 @@ function card(rank: string, suit: Suit, name?: string) {
     return g;
 }
 
-const lay = (c: THREE.Group, pos: V3, turn: number, up = true, k = 1) => {
-    const g = new THREE.Group();
-    c.rotation.x = up ? -Math.PI / 2 : Math.PI / 2;
-    g.add(c);
-    g.position.set(...pos);
-    g.rotation.y = turn;
-    g.scale.setScalar(k);
-    return g;
-};
-
 function table(s: Shot) {
     floor(s, 0, 26);
     const top = mesh(new THREE.PlaneGeometry(300, 300), felt, [0, 0.004, 0], [-Math.PI / 2, 0, 0]);
     s.scene.add(top);
-}
-
-// Deals per year, oldest first.
-function dealsPerYear() {
-    const m = new Map<number, number>();
-    for (const inv of METAL_INVESTORS) for (const d of inv.deals) m.set(d.year, (m.get(d.year) ?? 0) + 1);
-    return [...m].sort((a, b) => a[0] - b[0]).map(([, n]) => n);
-}
-
-// One chip per deal, one stack per year, with a pair of aces in front.
-export function chips(): Shot {
-    const s = shot([2.6, 5.2, 15.5], [0.1, 1.3, 0.4], 28);
-    table(s);
-    const years = dealsPerYear();
-    const colors: ChipColor[] = ["grey", "white", "black", "grey", "cyan"];
-    years.forEach((n, i) => s.scene.add(chipStack(n, [(i - (years.length - 1) / 2) * 2.4, 0, -0.6], i === years.length - 1 ? "cyan" : colors[i % 4]!, 13 + i * 5)));
-    s.scene.add(lay(card("A", "\u2660"), [-2.9, 0.03, 2.7], 0.22, true, 0.8), lay(card("A", "\u2666"), [-1.4, 0.06, 2.8], -0.12, true, 0.8));
-    const lean = chip("cyan");
-    lean.position.set(2.1, 0.97, 1.35);
-    lean.rotation.set(1.3, 0.2, 0.3);
-    s.scene.add(lean);
-    return s;
 }
 
 // A hand of the magnet metals, fanned over a bank of chips.
@@ -202,56 +169,3 @@ export function hand(): Shot {
     return s;
 }
 
-// All in: one chip in the pot for every investor on file.
-export function pot(): Shot {
-    const s = shot([0, 7.2, 13.5], [0, 0.75, 0.2], 30);
-    table(s);
-    const rnd = seeded(77);
-    const colors: ChipColor[] = ["cyan", "black", "grey", "white", "cyan"];
-    METAL_INVESTORS.forEach((_, i) => {
-        // Settle outwards from a mound: inner chips sit higher.
-        const k = i / METAL_INVESTORS.length;
-        const d = 0.3 + Math.sqrt(k) * 3.9;
-        const a = i * 2.399;
-        const c = chip(colors[i % 5]!);
-        const h = Math.max(0, 1.5 * (1 - d / 3.6));
-        c.position.set(Math.cos(a) * d * 1.3, 0.13 + h + (h > 0 ? 0.12 : 0), Math.sin(a) * d * 0.72);
-        const tilt = h > 0 ? 0.42 : 0;
-        c.rotation.set(Math.sin(a) * tilt, rnd() * 6, -Math.cos(a) * tilt);
-        s.scene.add(c);
-    });
-    s.scene.add(lay(card("A", "\u2660"), [-5.7, 0.03, 1.9], 0.35, true, 0.75), lay(card("K", "\u2660"), [-4.6, 0.06, 2.9], 0.1, true, 0.75));
-    s.scene.add(lay(card("Q", "\u2666"), [4.6, 0.03, -2.9], 0.2, false, 0.75), lay(card("Q", "\u2665"), [5.7, 0.06, -2.5], -0.1, false, 0.75));
-    return s;
-}
-
-// The table: a royal flush on the board, stacks at every seat.
-export function board(): Shot {
-    const s = shot([0, 10.5, 13.5], [0, 0, 0.35], 31);
-    floor(s, -0.6, 34);
-    const oval = (r: number, h: number, y: number, mat: Mat) => {
-        const m = cyl(r, r, h, mat, [0, y, 0], undefined, 128);
-        m.scale.z = 0.56;
-        return m;
-    };
-    s.scene.add(oval(8.4, 0.5, -0.27, M.black), oval(7.75, 0.5, -0.245, felt));
-    for (const [r, t, m] of [[8.08, 0.3, M.dark], [7.74, 0.03, M.glow], [6.1, 0.018, M.cyanDim]] as const) {
-        const ring = torus(r, t, m, [0, 0.02, 0], [Math.PI / 2, 0, 0]);
-        ring.scale.y = 0.56;
-        s.scene.add(ring);
-    }
-    ["10", "J", "Q", "K", "A"].forEach((r, i) => s.scene.add(lay(card(r, "\u2660"), [(i - 2) * 1.72, 0.03, -0.35], 0, true, 0.62)));
-    const seats: [number, number, ChipColor, number][] = [[-5.6, -0.9, "grey", 6], [5.6, -0.9, "black", 8], [-4.6, 1.75, "cyan", 9], [4.6, 1.75, "cyan", 5], [-1.9, -2.9, "white", 4], [2, -2.9, "grey", 7]];
-    seats.forEach(([x, z, c, n], i) => {
-        const a = chipStack(n, [x, 0, z], c, 21 + i);
-        a.scale.setScalar(0.48);
-        const b = chipStack(Math.ceil(n / 2), [x + 1.05, 0, z + 0.1], c === "cyan" ? "black" : "cyan", 41 + i);
-        b.scale.setScalar(0.48);
-        s.scene.add(a, b);
-    });
-    const button = coin(M.steel, M.black);
-    button.scale.setScalar(0.5);
-    button.position.set(0, 0.06, 2.1);
-    s.scene.add(button);
-    return s;
-}

@@ -14,10 +14,7 @@ import * as startups from "./startups";
 
 const SHOTS: Record<string, (() => Shot) | (() => Shot)[]> = {
     "startups-fleet": startups.fleet,
-    "investors-chips": money.chips,
     "investors-hand": money.hand,
-    "investors-pot": money.pot,
-    "investors-table": money.board,
     "making-line": factory.line,
     "bom-pedestals": bom.pedestals,
     "alts-quad": alts.quad,

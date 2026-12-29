@@ -1,4 +1,3 @@
-import { Suspense, lazy } from "react";
 import { PublicFooter } from "../../../components/PublicFooter";
 import { PublicHeader } from "../../../components/PublicHeader";
 import { countryFlag } from "../../../../../src/country-flag";
@@ -6,10 +5,6 @@ import { HUB_COUNTRIES, HUB_STOPS, SC_LEDE, SC_PATH, SC_TITLE } from "../../../.
 import { CountryThumb, StopThumb } from "./Thumbs";
 import "../../tools.css";
 import "./hub.css";
-
-// ?variants shows the thumbnail options to choose from (preview only).
-const Variants = lazy(() => import("./variants/Variants"));
-const showVariants = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("variants");
 
 // /sc: the supply chain hub. One card per atlas page in chain order, each led
 // by a thumbnail, then one map card per country.
@@ -22,8 +17,6 @@ export function Hub({ menuOpen = false }: { menuOpen?: boolean }) {
                 <h1>{SC_TITLE}</h1>
                 <p className="tool-lede">{SC_LEDE}</p>
             </header>
-
-            {showVariants() && <Suspense fallback={null}><Variants /></Suspense>}
 
             <section className="hub-section" aria-labelledby="hub-chain">
                 <h2 id="hub-chain" className="hub-label">The chain</h2>
