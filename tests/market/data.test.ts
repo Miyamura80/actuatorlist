@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { ACTUATORS } from "@/catalog";
-import { HUMANOIDS, humanoidTotals } from "@/humanoids";
+import { HUMANOIDS } from "@/humanoids";
 import {
     CROSS_CHECK,
     DEFAULT_HUMANOIDS,
@@ -112,7 +112,30 @@ describe("/market joint flows", () => {
 });
 
 describe("/market bottom-up sum", () => {
-    const counts = HUMANOIDS.map((h) => humanoidTotals(h).actuators);
+    const body = (h: (typeof HUMANOIDS)[number]) =>
+        h.joints.filter((j) => !j.canonical.endsWith("-hand"));
+    const total = (joints: readonly { count: number }[]) =>
+        joints.reduce((s, j) => s + j.count, 0);
+    const counts = HUMANOIDS.map((h) => total(body(h)));
+
+    test("hands are in neither the count, the drive mix nor the dollars", () => {
+        // Hydraulic and tendon drives: the ones that hands lean on most.
+        const share = HUMANOIDS.reduce((s, h) => {
+            const drives = body(h).filter((j) =>
+                ["hydraulic", "tendon"].includes(j.actuatorType),
+            );
+            return s + total(drives) / total(body(h)) / HUMANOIDS.length;
+        }, 0);
+        expect(HUMANOID_MIX.tendon ?? 0).toBeCloseTo(share);
+        const flow = jointFlows(scenario(1_000_000)).find(
+            (f) => f.robot === "humanoid" && f.joint === "tendon",
+        );
+        expect(flow?.usd ?? 0).toBeCloseTo(
+            1_000_000 * CROSS_CHECK.perRobot * share,
+            -4,
+        );
+        expect(HUMANOID_DESIGNS.withHands).toBeGreaterThan(0);
+    });
 
     test("today's designs come from the humanoid map", () => {
         expect(HUMANOID_DESIGNS.robots).toBe(HUMANOIDS.length);

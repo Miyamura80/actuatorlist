@@ -4,8 +4,9 @@ import { FundingTreemap } from "../../components/treemap/FundingTreemap";
 import { Fold } from "../../components/ui/Fold";
 import { InfoTip } from "../../components/ui/InfoTip";
 import { FLOW_GAPS, FLOW_VIEWS, type FlowView, type RobotType, SIZE_CHECK, dollarTotal, jointTotal, robotLabel } from "../../../../src/market";
-import { type Metric, amount, both, jointsText, usdOr } from "./metric";
+import { METRICS, type Metric, amount, both, jointsText, usdOr } from "./metric";
 import { Refs } from "./sources";
+import { Switch } from "./Switch";
 import { ViewsTable } from "./Workings";
 import "../startups.css";
 
@@ -21,7 +22,7 @@ const span = (a: string, b: string) => (a === b ? a : `${bare(a)} to ${b}`);
 
 // 2025 and every 2030 forecast at once: one treemap each, all areas on one
 // scale, so a map twice the size is twice the amount.
-export function Compare({ metric }: { metric: Metric }) {
+export function Compare({ metric, setMetric }: { metric: Metric; setMetric: (m: Metric) => void }) {
     const [focus, setFocus] = useState<string | null>(null);
     const { ref, width } = useWidth<HTMLUListElement>(1000);
     const sides = FLOW_VIEWS.map((v) => Math.sqrt(amount(v, metric) ?? 0));
@@ -42,6 +43,7 @@ export function Compare({ metric }: { metric: Metric }) {
                     ))}
                 </InfoTip>
                 <span className="mk-own">our estimate</span>
+                <Switch label="Show estimates in" options={METRICS} value={metric} onChange={setMetric} />
             </div>
             <p className="ma-lead">
                 Humanoids go from <b>{share(TODAY)}%</b> of the {metric === "usd" ? "priced total" : "joints"} to <b>{span(`${Math.min(...later)}%`, `${Math.max(...later)}%`)}</b>, depending on the forecast. <small>Bigger map, bigger total.</small>
@@ -65,10 +67,12 @@ export function Compare({ metric }: { metric: Metric }) {
                                 <FundingTreemap
                                     id={`market-${v.id}`}
                                     caption={v.title}
-                                    items={v.inputs.map((r) => {
+                                    // No tile without an amount: the area is only what adds up to the total.
+                                    items={v.inputs.flatMap((r) => {
                                         const n = amount(v, metric, r.robot);
+                                        if (n === null) return [];
                                         const text = both(metric, dollarTotal(v, r.robot), jointTotal(v, r.robot));
-                                        return { id: r.robot, name: SHORT[r.robot], value: n, valueText: bare(text[0]), color: FILL[r.robot], group: r.robot, title: `${robotLabel(r.robot)}, ${text.join(", ")}`, logo: false };
+                                        return [{ id: r.robot, name: SHORT[r.robot], value: n, valueText: bare(text[0]), color: FILL[r.robot], group: r.robot, title: `${robotLabel(r.robot)}, ${text.join(", ")}`, logo: false }];
                                     })}
                                     turnLabels
                                     W={W}
@@ -85,26 +89,24 @@ export function Compare({ metric }: { metric: Metric }) {
             <ul className="ma-key">
                 {[...TODAY.inputs].reverse().map(({ robot, price }) => {
                     const future = LATER.map((v) => (v.inputs.some((i) => i.robot === robot) ? both(metric, dollarTotal(v, robot), jointTotal(v, robot))[0] : null));
-                    const hatched = metric === "usd" && price.usd === null;
+                    const left = metric === "usd" && price.usd === null;
                     const now = jointTotal(TODAY, robot);
                     return (
                         <li key={robot} className={focus && focus !== robot ? "is-dim" : undefined}>
-                            <i className={hatched ? "is-hatched" : undefined} style={hatched ? undefined : { background: FILL[robot] }} />
+                            <i className={left ? "is-left-out" : undefined} style={left ? undefined : { background: FILL[robot] }} />
                             <b>{robotLabel(robot)}</b>
                             <span>
-                                {hatched ? `not priced, ${jointsText(now)}` : both(metric, dollarTotal(TODAY, robot), now)[0]}
-                                {future[0] ? ` → ${span(future[0], future[future.length - 1] ?? "")}` : ", no 2030 forecast found"}
+                                {left ? `not priced or drawn, ${jointsText(now)} in 2025` : `${both(metric, dollarTotal(TODAY, robot), now)[0]}${future[0] ? ` → ${span(future[0], future[future.length - 1] ?? "")}` : ", no 2030 forecast found"}`}
                             </span>
                         </li>
                     );
                 })}
             </ul>
-            <p className="ma-note">
-                {metric === "usd" && `Totals leave out the robots marked not priced: ${jointsText(TODAY.inputs.reduce((s, i) => s + (i.price.usd === null ? jointTotal(TODAY, i.robot) : 0), 0))} in 2025. `}
-                Sources <Refs ids={[...new Set(FLOW_VIEWS.flatMap((v) => v.inputs.flatMap((i) => [...i.sources, ...i.price.sources])))]} />
-            </p>
             <Fold title="Every figure" count={FLOW_VIEWS.length} headline={`${usdOr(dollarTotal(TODAY))} in 2025`}>
                 <ViewsTable />
+                <p className="ma-note">
+                    Sources <Refs ids={[...new Set(FLOW_VIEWS.flatMap((v) => v.inputs.flatMap((i) => [...i.sources, ...i.price.sources])))]} />
+                </p>
                 <p className="ma-note">Left out:</p>
                 <ul className="ma-gaps">
                     {FLOW_GAPS.map((g) => (

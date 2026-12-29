@@ -33,7 +33,22 @@ test("every size is cited, and only the robot-only one is marked", () => {
     expect(container.querySelectorAll(".ma-scopes .is-robots")).toHaveLength(1);
 });
 
-const part = (view: ReturnType<typeof render>, id: string) => view.container.querySelector(`[aria-labelledby="${id}"]`) as HTMLElement;
+// A section by its heading, or the fold whose row holds it.
+const part = (view: ReturnType<typeof render>, id: string) => view.container.querySelector(`#${id}`)?.closest("section, details") as HTMLElement;
+
+test("the driver sum is one closed fold below the maps, with its result on the row", () => {
+    const view = render(<Market />);
+    const fold = part(view, "ma-drivers") as HTMLDetailsElement;
+    expect(fold.tagName).toBe("DETAILS");
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector("summary")?.textContent).toContain(`${formatCount(DEFAULT_HUMANOIDS)} humanoids need ~${roughUsd(bottomUp(DEFAULT_HUMANOIDS).usd)} of actuators`);
+    // Folds inside it hold no further folds.
+    expect([...fold.querySelectorAll("details")].filter((d) => d.querySelector("details"))).toHaveLength(0);
+    const maps = part(view, "ma-compare");
+    expect(maps.compareDocumentPosition(fold) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(maps.querySelector(".ma-switch")).toBeTruthy();
+    expect(maps.closest("details")).toBeNull();
+});
 
 test("every published forecast chart is in the fold, and every count from it on the page", () => {
     const view = render(<Market />);
@@ -92,11 +107,28 @@ test("2025 and every 2030 forecast show at once, on one scale", () => {
         return w! * h!;
     });
     for (const [i, v] of FLOW_VIEWS.entries()) {
-        expect(maps[i]!.querySelectorAll(".su-tile")).toHaveLength(v.inputs.length);
         expect(area[i]! / area[0]!).toBeCloseTo(dollarTotal(v)! / dollarTotal(FLOW_VIEWS[0]!)!, 5);
     }
     const key = part(view, "ma-compare").querySelector(".ma-key")?.textContent;
-    expect(key).toContain("Quadrupedsnot priced, 552k joints, no 2030 forecast found");
+    expect(key).toContain("Quadrupedsnot priced or drawn, 552k joints in 2025");
+});
+
+test("a tile's area is the same per dollar, and per joint, on every map", () => {
+    const view = render(<Market />);
+    const check = (value: (v: (typeof FLOW_VIEWS)[number], r: (typeof FLOW_VIEWS)[number]["inputs"][number]["robot"]) => number | null) => {
+        const maps = [...part(view, "ma-compare").querySelectorAll(".ma-compare li")] as HTMLElement[];
+        const rates = FLOW_VIEWS.flatMap((v, i) => {
+            const drawn = v.inputs.flatMap(({ robot }) => value(v, robot) ?? []).sort((a, b) => b - a);
+            // Each tile is drawn 1 unit short of its cell on every side.
+            const cells = [...maps[i]!.querySelectorAll(".su-tile > rect")].map((r) => (Number(r.getAttribute("width")) + 2) * (Number(r.getAttribute("height")) + 2)).sort((a, b) => b - a);
+            expect(cells).toHaveLength(drawn.length);
+            return cells.map((c, n) => c / drawn[n]!);
+        });
+        for (const r of rates) expect(r / rates[0]!).toBeCloseTo(1, 5);
+    };
+    check(dollarTotal);
+    fireEvent.click(view.getByRole("button", { name: "Joints" }));
+    check(jointTotal);
 });
 
 test("the factory robot treemaps draw every tile and tag ours", () => {
@@ -119,4 +151,6 @@ test("a footnote opens the folded source list", () => {
 test("figures we worked out are tagged without opening anything", () => {
     const view = render(<Market />);
     for (const id of ["ma-drivers", "ma-compare"]) expect(part(view, id).querySelectorAll(".ma-head .mk-own")).toHaveLength(1);
+    // The closed row says "~", so it reads as rough before the tag shows.
+    expect(part(view, "ma-drivers").querySelector("summary")?.textContent).toContain("~");
 });
