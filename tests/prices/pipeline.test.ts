@@ -75,7 +75,7 @@ describe("readPage", () => {
         expect(read.pageCurrency).toBe("USD");
         expect(seen[0]?.url).toBe("https://shop.example.com/robots.txt");
         expect(seen.every((s) => s.ua === USER_AGENT)).toBe(true);
-        expect(USER_AGENT).toContain("github.com/miyamura80/getactuators");
+        expect(USER_AGENT).toContain("github.com/miyamura80/actuatorlist");
     });
 
     test("WooCommerce: Store API price", async () => {

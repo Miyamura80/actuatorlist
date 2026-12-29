@@ -13,7 +13,13 @@ export const REVIEW_RATIO = 1.6;
 
 export type Outcome =
     | { kind: "point"; record: PriceRecord }
-    | { kind: "review"; record: PriceRecord; reason: string }
+    | {
+          kind: "review";
+          record: PriceRecord;
+          reason: string;
+          // Every variant on the page, when the pick among them is unclear.
+          options?: { title: string; priceUsd: number }[];
+      }
     | { kind: "failure"; reason: string };
 
 export interface ReadInput {
@@ -27,6 +33,8 @@ export interface ReadInput {
     // "wayback" for back-fill points; else the extractor's method.
     method?: PriceMethod;
     referenceUsd: number | null;
+    // Title of the variant last accepted into the history for this page.
+    acceptedVariant?: string;
 }
 
 // Every offer in US dollars, or why not. One offer without a currency or a
@@ -55,6 +63,7 @@ export function toOutcome(input: ReadInput): Outcome {
         name: input.target.name,
         referenceUsd: input.referenceUsd,
         variant: input.target.override.variant,
+        accepted: input.acceptedVariant,
     });
     if (!pick) return { kind: "failure", reason: "no offers" };
     const o = pick.offer;
@@ -78,6 +87,10 @@ export function toOutcome(input: ReadInput): Outcome {
             kind: "review",
             record,
             reason: `${offers.length} variants, no clear match`,
+            options: offers.map((x) => ({
+                title: x.title ?? "(untitled)",
+                priceUsd: x.priceUsd,
+            })),
         };
     const ref = input.referenceUsd;
     if (ref && (o.priceUsd / ref > REVIEW_RATIO || ref / o.priceUsd > REVIEW_RATIO))

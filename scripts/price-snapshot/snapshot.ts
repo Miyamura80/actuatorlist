@@ -1,8 +1,14 @@
 #!/usr/bin/env bun
 import { type FxTable, fetchFx } from "./currency";
 import { readPage } from "./extract";
-import { PoliteFetcher, RobotsDenied } from "./fetch";
-import { lastPrices, mergePoints, readHistory, writeHistory } from "./history-file";
+import { PoliteFetcher, RateLimited, RobotsDenied, RobotsUnreachable } from "./fetch";
+import {
+    acceptedVariant,
+    lastPrices,
+    mergePoints,
+    readHistory,
+    writeHistory,
+} from "./history-file";
 import { toOutcome } from "./record";
 import { type RunReport, renderReport } from "./report";
 import { type Target, targets } from "./targets";
@@ -44,12 +50,19 @@ export function parseArgs(argv: string[]): CliArgs {
     };
 }
 
+function failureReason(e: unknown): string {
+    if (e instanceof RobotsUnreachable || e instanceof RateLimited) return e.message;
+    if (e instanceof RobotsDenied) return "robots.txt disallows the page";
+    return String(e);
+}
+
 async function readTarget(
     fetcher: PoliteFetcher,
     t: Target,
     fx: FxTable,
     date: string,
     reference: number | null,
+    accepted?: string,
 ) {
     try {
         const read = await readPage(fetcher, t.url, t.override.selector);
@@ -60,11 +73,10 @@ async function readTarget(
             date,
             url: t.url,
             referenceUsd: reference,
+            acceptedVariant: accepted,
         });
     } catch (e) {
-        const reason =
-            e instanceof RobotsDenied ? "robots.txt disallows the page" : String(e);
-        return { kind: "failure" as const, reason };
+        return { kind: "failure" as const, reason: failureReason(e) };
     }
 }
 
@@ -97,6 +109,7 @@ export async function runSnapshot(
             fx,
             date,
             refs.get(t.actuatorId) ?? t.catalogUsd,
+            acceptedVariant(history, t),
         );
         if (out.kind === "point") report.added.push(out.record);
         else if (out.kind === "review") report.review.push(out);

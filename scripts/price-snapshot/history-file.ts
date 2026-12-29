@@ -54,3 +54,17 @@ export async function writeHistory(
 ): Promise<void> {
     await Bun.write(path, `${JSON.stringify(file, null, 4)}\n`);
 }
+
+// Title of the variant in the newest point read from this page, if that point
+// names one. Points from other pages (archives, an older shop) do not count.
+export function acceptedVariant(
+    file: HistoryFile,
+    page: { actuatorId: string; url: string },
+): string | undefined {
+    return file.points
+        .filter((p) => p.actuatorId === page.actuatorId && p.url === page.url)
+        .sort(
+            (a, b) => a.date.localeCompare(b.date) || trust(a.method) - trust(b.method),
+        )
+        .at(-1)?.variant;
+}

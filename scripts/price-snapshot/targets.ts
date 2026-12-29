@@ -17,6 +17,48 @@ export interface Override {
 
 export const OVERRIDES: Record<string, Override> = {};
 
+// Pages with no price by nature (spec sheets, documentation, news). None gave
+// a price in any weekly run from 2026-11-16 to 2026-12-28, and the catalog has
+// no price for these actuators either. Keyed by URL, so a new product_url in
+// the catalog is read again without an edit here.
+const SPEC_PAGE = "manufacturer spec page, no list price";
+const SHOWROOM_PAGE = "reseller showroom page, no list price";
+
+export const NO_PRICE_PAGES: Record<string, string> = {
+    "https://www.nabtesco.de/en/product/rv-42n": SPEC_PAGE,
+    "https://www.unitree.com/h1/": "robot product page, no price for the joint motor",
+    "https://docs.robotis.com/docs/dxl/model_reference/pro_series/pro_h_series/h54-200-s500-r/":
+        "documentation page of a discontinued model",
+    "https://www.hackster.io/news/innfos-unveils-a-modular-robotic-arm-driven-by-sca-actuators-e436f9b29823":
+        "news article",
+    "https://www.spinea.com/en/products/drivespin/standard/ds110": SPEC_PAGE,
+    "https://www.atarrobot.com/cycloidal-robot/arc-serie/Arc-cycloidal-joint-actuators.html":
+        SPEC_PAGE,
+    "https://www.alliedmotion.com/brushless-motors/brushless-direct-drive-torque-motors/megaflux-frameless-direct-drive-torque-motors/":
+        SPEC_PAGE,
+    "https://harmonicdrive.de/en/products/servo-actuators-with-hollow-shaft/cha":
+        SPEC_PAGE,
+    "https://www.gigager.net/showroom/leaderdrive-lhs-i-series-harmonic-drive-speed-reducer-for-high-precision.html":
+        SHOWROOM_PAGE,
+    "https://www.gigager.net/showroom/leaderdrive-lhd-series-harmonic-drive-speed-reducer-for-robot-arms.html":
+        SHOWROOM_PAGE,
+    "https://www.nidec-dtc.com/product/wpg-gearhead/": SPEC_PAGE,
+    "https://www.nidec-dtc.com/product/srh-series-wpu-srh-bd/": SPEC_PAGE,
+    "https://solution.mabuchi-motor.com/en/products/iaib_series/iaib_a3bza": SPEC_PAGE,
+    "https://solution.mabuchi-motor.com/products/iaib_series/iaib_b4bza": SPEC_PAGE,
+    "https://solution.mabuchi-motor.com/products/iaib_series/iaib_c5bza": SPEC_PAGE,
+    "https://solution.mabuchi-motor.com/products/iaib_series/iaib_d5bza": SPEC_PAGE,
+    "https://product.minebeamitsumi.com/en/product/category/rotary/brushless/frameless/index.html":
+        SPEC_PAGE,
+};
+
+function overrideFor(id: string, productUrl: string): Override {
+    const own = OVERRIDES[id];
+    if (own) return own;
+    const skip = NO_PRICE_PAGES[productUrl];
+    return skip ? { skip } : {};
+}
+
 export interface Target {
     actuatorId: string;
     name: string;
@@ -38,7 +80,7 @@ export function targets(only?: string[]): Target[] {
     }
     return ACTUATORS.filter((a) => a.product_url && (!only || only.includes(a.id))).map(
         (a) => {
-            const override = OVERRIDES[a.id] ?? {};
+            const override = overrideFor(a.id, a.product_url as string);
             return {
                 actuatorId: a.id,
                 name: `${a.brand} ${a.name}`,
