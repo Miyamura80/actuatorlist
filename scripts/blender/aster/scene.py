@@ -20,21 +20,15 @@ from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import parts as P  # noqa: E402
+from parts import ease, mix  # noqa: E402
+from tradeoffs import Tradeoffs  # noqa: E402
 
 FRAMES = {"drone": 150, "wrap": 120, "hero": 24, "explode": 96, "dive": 60, "gaps": 1, "swap": 72, "make": 216, "heat": 1, "alu": 36, "metals": 60}
+FRAMES |= {"loss": 96, "joints": 120, "coating": 72, "tooling": 96, "layout": 72, "warm": 48}
 SLOT = math.pi / P.TEETH  # turns the stator so one slot sits at the top of frame
 
 
-def ease(t, a=0.0, b=1.0):
-    t = min(1, max(0, (t - a) / (b - a)))
-    return t * t * t * (t * (6 * t - 15) + 10)
-
-
-def mix(a, b, t):
-    return a + (b - a) * t
-
-
-class Film:
+class Film(Tradeoffs):
     def __init__(self, scale, samples):
         bpy.ops.wm.read_factory_settings(use_empty=True)
         self.scene = s = bpy.context.scene

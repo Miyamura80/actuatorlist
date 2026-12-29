@@ -27,6 +27,15 @@ GLOW = (0.55, 1.0, 0.98)
 ALUMINIUM, COPPER = (0.88, 0.89, 0.9), (0.86, 0.4, 0.22)
 
 
+def ease(t, a=0.0, b=1.0):
+    t = min(1, max(0, (t - a) / (b - a)))
+    return t * t * t * (t * (6 * t - 15) + 10)
+
+
+def mix(a, b, t):
+    return a + (b - a) * t
+
+
 def room(x):
     """Free width beside a tooth at radius x, up to the middle of the slot."""
     return x * TAN - 0.003 - TOOTH - CLEAR
@@ -110,6 +119,22 @@ def box(name, size, at, mat, parent=None, edge=0.0):
         mod = obj.modifiers.new("edge", "BEVEL")
         mod.width, mod.segments = edge, 3
     return obj
+
+
+def bar(name, wide, tall, corner, y0, y1, at, mat, parent=None):
+    """A rounded rectangle in x and z, extruded along y."""
+    ring = []
+    for q, (sx, sz) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for k in range(9):
+            a = math.pi / 2 * (q + k / 8)
+            ring.append((
+                at[0] + sx * (wide / 2 - corner) + corner * math.cos(a),
+                at[1] + sz * (tall / 2 - corner) + corner * math.sin(a),
+            ))  # fmt: skip
+    n = len(ring)
+    verts = [(x, y, z) for y in (y0, y1) for x, z in ring]
+    faces = [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+    return add(name, verts, [*faces, tuple(range(n))[::-1], tuple(range(n, 2 * n))], mat, parent)
 
 
 def instance(src, name, parent=None):
@@ -265,10 +290,11 @@ def stator_half(name, z0, z1, mat, parent):
     return add(name, verts, faces, mat, parent, smooth=12)
 
 
-def tooth_half(name, z0, z1, mat, parent):
-    """One tooth with its slice of the ring: the steel a single coil sits on."""
+def tooth_half(name, z0, z1, mat, parent, tip=0.0):
+    """One tooth with its slice of the ring. `tip` is the half width of a flared end."""
     edge = math.pi / TEETH
-    outline = [(TIP, -TOOTH), (TIP, TOOTH), (YOKE_IN, TOOTH), (YOKE_IN, YOKE_IN * TAN)]
+    flare = [(TIP + 0.1, -TOOTH), (TIP + 0.04, -tip), (TIP - 0.06, -tip), (TIP - 0.06, tip), (TIP + 0.04, tip), (TIP + 0.1, TOOTH)]
+    outline = [*(flare if tip else [(TIP, -TOOTH), (TIP, TOOTH)]), (YOKE_IN, TOOTH), (YOKE_IN, YOKE_IN * TAN)]
     outline += [(YOKE_OUT * math.cos(edge * (1 - k / 8)), YOKE_OUT * math.sin(edge * (1 - k / 8))) for k in range(17)]
     outline += [(YOKE_IN, -YOKE_IN * TAN), (YOKE_IN, -TOOTH)]
     n = len(outline)

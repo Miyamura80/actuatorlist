@@ -67,6 +67,43 @@
         "Aluminium is far cheaper per kilo, and easier to find. But it's harder to join.",
         "So pick aluminium when it has to fly. Pick copper when you need the most power from a small space."
     ],
+    "loss": [
+        "So what's the catch? In our view, there are six.",
+        "First, extra heat at high speed.",
+        "The faster the motor spins, the faster the current reverses, and thick metal stops sharing it evenly.",
+        "The plates are thickest at the tooth tip, where the stray field is strongest. So that's where the extra heat builds.",
+        "Aster's own engineers have said this loss dominates in coils with a large cross-section."
+    ],
+    "joints": [
+        "Second, the joints.",
+        "Round wire is one unbroken length. This coil, as we've drawn it, has twenty-four joints.",
+        "All the current goes through every one of them, so a single bad joint becomes a hot spot."
+    ],
+    "coating": [
+        "Third, the insulation.",
+        "It goes on last, so it has to reach into narrow gaps, and wrap around edges, where coatings run thin.",
+        "One thin spot can short two turns together."
+    ],
+    "tooling": [
+        "Fourth, cost and flexibility.",
+        "One spool of wire can wind many different motors. A set of plates fits only one.",
+        "Change the number of turns, and you need a whole new set of shapes."
+    ],
+    "layout": [
+        "Fifth, the shape of the motor.",
+        "Many motors flare the tip of each tooth, to smooth out the pull of the magnets.",
+        "A finished coil can't slide past that.",
+        "So the teeth stay straight, which can add ripple, or the steel ring has to be built in pieces."
+    ],
+    "warm": [
+        "And sixth, the housing.",
+        "The coil gets its heat out faster, but the housing still has to shed it.",
+        "So expect the biggest gain in short bursts, not in running flat out all day."
+    ],
+    "verdict": [
+        "So where does it fit? Motors that turn slowly, push hard, and have to stay light. Like the ones on this drone.",
+        "For very high speed, high voltage, or the lowest price, other windings may still win."
+    ],
     "close": [
         "Same parts. Same slots.",
         "Just far more metal, where the current flows."
