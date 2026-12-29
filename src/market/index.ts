@@ -10,4 +10,4 @@ export { FACTS } from "./facts";
 export * from "./flows";
 export { SOURCES, sourceNumber } from "./sources";
 export { MARKET_SPLITS } from "./splits";
-export { formatCount, formatUsd } from "./format";
+export { exactCount, exactUsd, formatCount, formatUsd } from "./format";

@@ -3,7 +3,7 @@ import { afterEach, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { mountApp } from "../src/startup";
 import { Market } from "../src/pages/market/Market";
-import { DRIVER_CHARTS, MARKET_SCOPES, MARKET_SPLITS, SOURCES } from "../../src/market";
+import { DRIVER_CHARTS, FLOW_VIEWS, jointFlows, MARKET_SCOPES, MARKET_SPLITS, SOURCES } from "../../src/market";
 
 afterEach(cleanup);
 
@@ -44,10 +44,14 @@ test("the driver switch swaps the chart", () => {
 test("the 2030 view of the joint flow says what is missing", () => {
     const view = render(<Market />);
     const section = view.container.querySelector('[aria-labelledby="ma-flows"]') as HTMLElement;
-    expect(section.textContent).toContain("Quadrupeds");
+    expect(section.querySelector(".ma-lead")?.textContent).not.toContain("Not counted");
+    expect(section.querySelectorAll(".ma-flow-table tbody tr")).toHaveLength(jointFlows(FLOW_VIEWS[0]!).length);
     fireEvent.click(view.getByRole("button", { name: "2030, low" }));
     expect(section.textContent).toContain("Humanoids take 73%");
-    expect(section.textContent).toContain("no forecast for them");
+    const low = jointFlows(FLOW_VIEWS[1]!);
+    expect([...section.querySelectorAll(".ma-flow-table tbody tr td:last-child")].map((c) => c.textContent)).toEqual(low.map((f) => f.joints.toLocaleString("en-US")));
+    expect(section.querySelector(".ma-lead")?.textContent).toContain("here. Not counted: mobile robots, quadrupeds.");
+    expect(section.querySelector(".info-tip-text")?.textContent).toContain("no forecast for them");
 });
 
 test("the treemap switches split and draws every tile", () => {
@@ -66,4 +70,15 @@ test("a footnote opens the folded source list", () => {
     expect(list.querySelectorAll("li")).toHaveLength(Object.keys(SOURCES).length);
     fireEvent.click(container.querySelector(".ma-refs a") as HTMLElement);
     expect(list.open).toBe(true);
+});
+
+test("figures we worked out are tagged without opening anything", () => {
+    const view = render(<Market />);
+    const tags = (id: string) => view.container.querySelectorAll(`[aria-labelledby="${id}"] .ma-head .mk-own`).length;
+    expect(tags("ma-flows")).toBe(1);
+    expect(tags("ma-splits")).toBe(1);
+    fireEvent.click(view.getByRole("button", { name: "Factory robots by region" }));
+    expect(tags("ma-splits")).toBe(0);
+    const note = view.container.querySelector('[aria-labelledby="ma-splits"] > .ma-note')?.textContent;
+    expect(note).toContain("our estimate Rest of Asia, Rest of Americas, Elsewhere.");
 });

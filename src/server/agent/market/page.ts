@@ -9,6 +9,8 @@ import {
     MARKET_SPLITS,
     type MarketChart,
     SOURCES,
+    exactCount,
+    exactUsd,
     formatCount,
     formatUsd,
     jointFlows,
@@ -32,9 +34,12 @@ const refs = (ids: readonly string[]) =>
     ids.map((id) => `[${sourceNumber(id)}]`).join(" ");
 
 function chartSection(c: MarketChart): string {
-    const fmt = c.unit === "USD" ? formatUsd : formatCount;
-    const rows = c.series.flatMap((s) =>
-        s.points.map((p) => [
+    const [short, exact] =
+        c.unit === "USD" ? [formatUsd, exactUsd] : [formatCount, exactCount];
+    const rows = c.series.flatMap((s) => {
+        // Published figures keep every digit; ours are not that precise.
+        const fmt = s.own ? short : exact;
+        return s.points.map((p) => [
             mdText(s.label),
             String(p.year),
             fmt(p.value),
@@ -45,8 +50,8 @@ function chartSection(c: MarketChart): string {
             mdText(s.scope),
             refs(s.sources),
             mdText(p.note ?? ""),
-        ]),
-    );
+        ]);
+    });
     return [
         `### ${mdText(c.title)}`,
         mdText(c.note),
@@ -68,15 +73,15 @@ function chartSection(c: MarketChart): string {
 
 function flowSection(v: FlowView): string {
     return [
-        `### ${mdText(v.title)}`,
-        `${formatCount(jointTotal(v))} joints in total.`,
+        `### ${mdText(v.title)} (our estimate)`,
+        `${exactCount(jointTotal(v))} joints in total.`,
         mdTable(
             ["Robot", "Units", "Joints each", "Joints", "Basis", "Sources"],
             v.inputs.map((i) => [
                 robotLabel(i.robot),
                 i.units.toLocaleString("en-US"),
                 String(Number(jointsPerRobot(i).toFixed(1))),
-                formatCount(jointTotal(v, i.robot)),
+                exactCount(jointTotal(v, i.robot)),
                 mdText(`${i.unitsNote} ${i.jointsNote}`),
                 refs(i.sources),
             ]),
@@ -86,7 +91,7 @@ function flowSection(v: FlowView): string {
             jointFlows(v).map((f) => [
                 mdText(jointLabel(f.joint)),
                 robotLabel(f.robot),
-                formatCount(f.joints),
+                exactCount(f.joints),
             ]),
         ),
     ].join("\n\n");
@@ -98,7 +103,7 @@ export function marketBody(): string {
         MARKET_SCOPES.map((s) => [
             mdText(s.label),
             String(s.year),
-            formatUsd(s.value),
+            exactUsd(s.value),
             mdText(s.counts),
             refs(s.sources),
         ]),
@@ -112,7 +117,7 @@ export function marketBody(): string {
                 s.tiles.map((t) => [
                     mdText(t.group),
                     mdText(t.label),
-                    Math.round(t.value).toLocaleString("en-US"),
+                    exactCount(t.value),
                 ]),
             ),
         ].join("\n\n"),
@@ -124,6 +129,7 @@ export function marketBody(): string {
         )
         .join("\n");
     return [
+        `# ${TITLE}`,
         `Published sizes and forecasts for robot actuators, and our estimate of which robots they go into. As of ${MARKET_AS_OF}. Same data as JSON: ${mdLink("/api/v1/market", absoluteUrl("/api/v1/market"))}, or MCP get_market.`,
         "## How big it is",
         "Different publishers, years and definitions. The sizes do not add up or nest exactly.",

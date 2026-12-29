@@ -123,6 +123,7 @@ export function FundingTreemap({
     W,
     H,
     grouped,
+    turnLabels = false,
     focus,
     setFocus,
 }: {
@@ -133,6 +134,8 @@ export function FundingTreemap({
     W: number;
     H: number;
     grouped: boolean;
+    // Run the label down tall tiles that are too narrow for it.
+    turnLabels?: boolean;
     focus: string | null;
     setFocus: (id: string | null) => void;
 }) {
@@ -157,6 +160,7 @@ export function FundingTreemap({
                     // Tiles too small for a label rely on the hover title and the list below.
                     const name = t.h >= 46 ? fit(t.name, t.x + t.w - textX - 8, 14) : "";
                     const value = t.h >= 72 ? fit(t.valueText, t.w - 24, roomy ? 23 : 12) : "";
+                    const turned = turnLabels && t.w >= 36 && t.name.length * 14 > t.w - 24 && t.h > t.w * 1.5 && fit(t.name, t.h - 32, 14) === t.name;
                     return (
                         <g
                             key={t.id}
@@ -186,17 +190,25 @@ export function FundingTreemap({
                                     <CompanyLogo name={t.id} size={30} className="su-tile-logo" />
                                 </foreignObject>
                             )}
-                            <text clipPath={`url(#${clip})`} x={textX} y={t.y + 36} className={`su-name${known ? "" : " muted"}`}>
-                                {name}
-                            </text>
-                            <text
-                                clipPath={`url(#${clip})`}
-                                x={t.x + 16}
-                                y={t.y + (roomy ? 80 : 62)}
-                                className={`su-value${known ? "" : " muted"}${roomy ? " big" : ""}`}
-                            >
-                                {value}
-                            </text>
+                            {turned ? (
+                                <text transform={`translate(${t.x + t.w / 2} ${t.y + 16}) rotate(90)`} dominantBaseline="middle" className="su-name">
+                                    {fit(`${t.name} ${t.valueText}`, t.h - 32, 14) === `${t.name} ${t.valueText}` ? `${t.name} ${t.valueText}` : t.name}
+                                </text>
+                            ) : (
+                                <>
+                                    <text clipPath={`url(#${clip})`} x={textX} y={t.y + 36} className={`su-name${known ? "" : " muted"}`}>
+                                        {name}
+                                    </text>
+                                    <text
+                                        clipPath={`url(#${clip})`}
+                                        x={t.x + 16}
+                                        y={t.y + (roomy ? 80 : 62)}
+                                        className={`su-value${known ? "" : " muted"}${roomy ? " big" : ""}`}
+                                    >
+                                        {value}
+                                    </text>
+                                </>
+                            )}
                         </g>
                     );
                 })}

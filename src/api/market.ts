@@ -168,18 +168,18 @@ export function marketView(): z.infer<typeof marketOut> {
             views: FLOW_VIEWS.map((v) => ({
                 id: v.id,
                 title: v.title,
-                total_joints: Math.round(jointTotal(v)),
+                total_joints: jointTotal(v),
                 robots: v.inputs.map((i) => ({
                     robot: robotLabel(i.robot),
                     units: i.units,
-                    joints: Math.round(jointTotal(v, i.robot)),
+                    joints: jointTotal(v, i.robot),
                     basis: `${i.unitsNote} ${i.jointsNote}`,
                     source_ids: [...i.sources],
                 })),
                 flows: jointFlows(v).map((f) => ({
                     drive: jointLabel(f.joint),
                     robot: robotLabel(f.robot),
-                    joints: Math.round(f.joints),
+                    joints: f.joints,
                 })),
             })),
         },
@@ -192,7 +192,7 @@ export function marketView(): z.infer<typeof marketOut> {
             tiles: s.tiles.map((t) => ({
                 group: t.group,
                 label: t.label,
-                value: Math.round(t.value),
+                value: t.value,
                 estimated_by_us: t.derived,
             })),
         })),

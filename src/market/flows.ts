@@ -123,14 +123,18 @@ function factory(installs: number, cobots: number, year: string): RobotInput[] {
                     ? "IFR count for 2025."
                     : "2025's cobot share of industrial robots, held constant.",
             jointsNote: "Six strain-wave joints.",
-            sources: ["insidedeeptech-ifr", "evst-arm-anatomy"],
+            sources: [
+                ...(year === "2025" ? [] : (["ifr-industrial-2026"] as const)),
+                "insidedeeptech-ifr",
+                "evst-arm-anatomy",
+            ],
         },
     ];
 }
 
 function humanoid(
     units: number,
-    source: MarketSourceId,
+    sources: readonly MarketSourceId[],
     unitsNote: string,
 ): RobotInput {
     return {
@@ -144,7 +148,7 @@ function humanoid(
         ),
         unitsNote,
         jointsNote: `Median of the ${HUMANOIDS.length} robots on /humanoids, with each model's joint mix weighted equally. Hands count only where that map has their joints.`,
-        sources: [source, "own-humanoids"],
+        sources: [...sources, "own-humanoids"],
     };
 }
 
@@ -154,7 +158,7 @@ export const FLOW_VIEWS: readonly FlowView[] = [
     {
         id: "today",
         label: "2025",
-        title: "Robot joints shipped in 2025, our estimate",
+        title: "Robot joints shipped in 2025",
         inputs: [
             ...factory(INSTALLS.now, FACTS.cobots2025.value, "2025"),
             {
@@ -177,7 +181,7 @@ export const FLOW_VIEWS: readonly FlowView[] = [
             },
             humanoid(
                 unitsIn("omdia", 2025),
-                "agibot-omdia-2025",
+                ["agibot-omdia-2025", ...FACTS.humanoidsFullSize2025.sources],
                 "Omdia; IFR counts almost 6,900 full-size ones.",
             ),
         ],
@@ -185,12 +189,12 @@ export const FLOW_VIEWS: readonly FlowView[] = [
     {
         id: "2030-low",
         label: "2030, low",
-        title: "Robot joints shipped around 2030, low case, our estimate",
+        title: "Robot joints shipped around 2030, low case",
         inputs: [
             ...factory(INSTALLS.later, later, "2029"),
             humanoid(
                 unitsIn("sag", 2030),
-                "sag-humanoid-2026",
+                ["sag-humanoid-2026"],
                 "Smart Analytics Global forecast for 2030.",
             ),
         ],
@@ -198,12 +202,12 @@ export const FLOW_VIEWS: readonly FlowView[] = [
     {
         id: "2030-high",
         label: "2030, high",
-        title: "Robot joints shipped around 2030, high case, our estimate",
+        title: "Robot joints shipped around 2030, high case",
         inputs: [
             ...factory(INSTALLS.later, later, "2029"),
             humanoid(
                 unitsIn("bofa", 2030),
-                "bofa-physical-ai",
+                ["bofa-physical-ai"],
                 "Bank of America forecast for 2030.",
             ),
         ],
@@ -216,13 +220,23 @@ export interface JointFlow {
     joints: number;
 }
 
+// Whole joints per drive that add up to the robot's own total: round down,
+// then hand the remainder to the largest fractions.
+function wholeJoints(i: RobotInput): [JointType, number][] {
+    const exact = (Object.entries(i.joints) as [JointType, number][]).map(
+        ([joint, n]) => ({ joint, n: n * i.units, whole: Math.floor(n * i.units) }),
+    );
+    const total = Math.round(exact.reduce((s, e) => s + e.n, 0));
+    const spare = total - exact.reduce((s, e) => s + e.whole, 0);
+    const first = [...exact]
+        .sort((a, b) => b.n - b.whole - (a.n - a.whole))
+        .slice(0, spare);
+    return exact.map((e) => [e.joint, e.whole + (first.includes(e) ? 1 : 0)]);
+}
+
 export function jointFlows(view: FlowView): JointFlow[] {
     return view.inputs.flatMap((i) =>
-        (Object.entries(i.joints) as [JointType, number][]).map(([joint, n]) => ({
-            joint,
-            robot: i.robot,
-            joints: n * i.units,
-        })),
+        wholeJoints(i).map(([joint, joints]) => ({ joint, robot: i.robot, joints })),
     );
 }
 
@@ -233,6 +247,12 @@ export const jointTotal = (view: FlowView, robot?: RobotType): number =>
 
 export const jointsPerRobot = (i: RobotInput): number =>
     Object.values(i.joints).reduce((s, n) => s + n, 0);
+
+// Robot types counted in 2025 that this view has no forecast for.
+export const missingRobots = (view: FlowView): RobotType[] =>
+    (FLOW_VIEWS[0] as FlowView).inputs
+        .map((i) => i.robot)
+        .filter((r) => !view.inputs.some((i) => i.robot === r));
 
 // What the estimate leaves out, and why.
 export const FLOW_GAPS: readonly string[] = [

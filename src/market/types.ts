@@ -27,4 +27,6 @@ export interface MarketSeries {
     // When the figures were published, "YYYY" or "YYYY-MM".
     published?: string;
     points: readonly MarketPoint[];
+    // Computed by us from cited inputs: tagged "our estimate" on the chart.
+    own?: true;
 }
