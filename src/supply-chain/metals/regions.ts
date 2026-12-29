@@ -7,7 +7,12 @@ import type { SourceId } from "../sourced";
 import type { MetalId } from "./elements";
 import { METALS_PATH } from "./index";
 import { RESERVES, type ReserveCommodity, type ReserveRow } from "./reserves";
-import { METAL_STAGES, type MetalStage, stageEntry } from "./stage-shares";
+import {
+    COBALT_REFINING_2023,
+    METAL_STAGES,
+    type MetalStage,
+    stageEntry,
+} from "./stage-shares";
 
 // /metals/<region>: the magnet metal chain seen from one country or bloc.
 // Everything here is a filter over the shared datasets (stage shares, USGS
@@ -143,6 +148,8 @@ export type RegionShare =
     // A split exists but none of the region's countries is named in it; the
     // region sits somewhere in the unattributed rest.
     | { kind: "unnamed"; other: number; asOf: string; sources: SourceId[] }
+    // The source lists every producing country and none is in the region.
+    | { kind: "unlisted"; asOf: string; sources: SourceId[] }
     // No public country split for this stage.
     | { kind: "gap"; text: string; sources: string[] };
 
@@ -163,11 +170,29 @@ function fullMiningShare(r: MetalRegion, sources: readonly string[]): number | n
     return sum / table.world.production2025.value;
 }
 
+// Cobalt refining: the drawn split folds small refiners into "other", but the
+// USGS table behind it lists them all, so the region is summed over that.
+function cobaltRefiningShare(r: MetalRegion): RegionShare {
+    const s = COBALT_REFINING_2023;
+    const base = { asOf: s.asOf, sources: s.sources };
+    const mine = normalizeShares(s.value).countries.filter((c) =>
+        inRegion(r, c.country),
+    );
+    if (mine.length === 0) return { kind: "unlisted", ...base };
+    return {
+        kind: "named",
+        share: mine.reduce((t, c) => t + c.share, 0),
+        estimated: s.confidence === "estimated",
+        ...base,
+    };
+}
+
 export function regionShare(
     r: MetalRegion,
     metal: MetalId,
     stage: MetalStage,
 ): RegionShare {
+    if (metal === "co" && stage === "separation") return cobaltRefiningShare(r);
     const e = stageEntry(metal, stage);
     if (e.kind === "gap") return e;
     const base = { asOf: e.shares.asOf ?? "", sources: e.shares.sources };

@@ -52,21 +52,18 @@ function shareCell(fn: Footnotes, s: RegionShare): string {
     if (s.kind === "gap") return "no country split";
     if (s.kind === "unnamed")
         return `not named; unnamed countries hold ${percent(s.other)}${fn.ref(s.sources)}`;
+    if (s.kind === "unlisted") return `none listed${fn.ref(s.sources)}, ${s.asOf}`;
     return `${s.estimated ? "~" : ""}${percent(s.share)}${fn.ref(s.sources)}, ${s.asOf}`;
 }
 
 function shares(fn: Footnotes, r: MetalRegion): string {
     const rows = METAL_STAGES.map((stage) => [
         STAGE_LABEL[stage],
-        ...REGION_METALS.map((m) =>
-            m.id === "co" && stage !== "mining"
-                ? "n/a"
-                : shareCell(fn, regionShare(r, m.id, stage)),
-        ),
+        ...REGION_METALS.map((m) => shareCell(fn, regionShare(r, m.id, stage))),
     ]);
     return `## Share of world supply
 
-Public sources split most stages only into China and the rest, so a region outside China is often not named.
+Public sources split most stages only into China and the rest, so a region outside China is often not named. For cobalt, separation means refining.
 
 ${mdTable(["Stage", ...REGION_METALS.map((m) => m.label)], rows)}`;
 }
@@ -133,7 +130,7 @@ function companies(fn: Footnotes, r: MetalRegion): string {
     });
     return `## Who leads, by stage
 
-Companies headquartered in ${r.name} or running a plant there at that stage, with each one's share where a source gives company figures. Rare-earth-free magnet makers are left out.
+Rare earth companies headquartered in ${r.name} or running a plant there at that stage, with each one's share where a source gives company figures. Rare-earth-free magnet makers are left out.
 
 ${lines.join("\n")}`;
 }

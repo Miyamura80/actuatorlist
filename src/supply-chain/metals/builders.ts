@@ -12,13 +12,35 @@ import type { MetalStage } from "./stage-shares";
 // so cobalt gets no list rather than a list of rare earth firms. Makers of
 // rare-earth-free magnets (Niron's iron nitride) are left out too.
 
+// The tags are by stage, not by element. Miners dig every rare earth at once,
+// so all of them count for samarium; past the mine only the companies whose
+// own record shows a samarium product, made or planned, do.
+
 const RARE_EARTHS: ReadonlySet<MetalId> = new Set(["nd", "pr", "dy", "tb", "sm"]);
+const SAMARIUM: Partial<Record<MetalStage, ReadonlySet<string>>> = {
+    separation: new Set(["energy-fuels", "lynas", "mp-materials", "solvay", "ucore"]),
+    "metal-alloy": new Set([
+        "electron-energy",
+        "less-common-metals",
+        "ls-eco-energy",
+        "santoku",
+    ]),
+    magnet: new Set([
+        "arnold-magnetic",
+        "electron-energy",
+        "irel",
+        "shin-etsu-chemical",
+        "vac",
+    ]),
+};
 const RARE_EARTH_FREE: ReadonlySet<string> = new Set(ALT_COMPANIES.map((c) => c.id));
 
 export function buildersOutsideChina(metal: MetalId, stage: MetalStage): Company[] {
     if (!RARE_EARTHS.has(metal)) return [];
+    const only = metal === "sm" ? SAMARIUM[stage] : undefined;
     return COMPANIES.filter(
         (c) =>
+            (!only || only.has(c.id)) &&
             c.hqCountry !== "CN" &&
             !RARE_EARTH_FREE.has(c.id) &&
             c.stages.includes(stage),
