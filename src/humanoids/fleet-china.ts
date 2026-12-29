@@ -1,8 +1,9 @@
 import { robot } from "./build";
 import type { Humanoid } from "./types";
 
-// UBTech, AgiBot, Fourier, Kepler and XPeng. Fourier and AgiBot publish URDFs
-// and actuator families; the rest publish DOF counts only.
+// UBTech, AgiBot, Fourier, Kepler, XPeng and EngineAI. Fourier, AgiBot and
+// EngineAI publish URDFs and actuator families; the rest publish DOF counts
+// only.
 
 const WALKER_SRC = ["walker-sdk", "walker-press"];
 const WALKER_TYPE =
@@ -514,4 +515,73 @@ const iron = robot({
     ],
 });
 
-export const CHINA_FLEET: Humanoid[] = [walker, x1, gr1, gr2, k2, iron];
+const PM01_SRC = ["pm01-urdf", "pm01-joints"];
+
+const pm01 = robot({
+    id: "engineai-pm01",
+    name: "PM01",
+    brand: "EngineAI",
+    country: "CN",
+    dof: 24,
+    height_m: 1.4,
+    weight_kg: 44,
+    price_usd: null,
+    price_max_usd: null,
+    product_url: "https://en.engineai.com.cn/product-pm01.html",
+    summary:
+        "Small, open research humanoid with two in-house planetary joint motors: the Q90H at the hip pitch, hip roll and knee, the Q25H-L at the hip and waist yaw, and the Q25H everywhere else.",
+    sources: [...PM01_SRC, "pm01-site"],
+    joints: [
+        {
+            at: ["hip-pitch", "hip-roll", "knee"],
+            type: "planetary",
+            motor: "EngineAI Q90H",
+            reducer: "planetary, 25:1",
+            torque: 164,
+            figureNote:
+                "URDF effort limit, matching the 2026 spec page; the development guide rates the Q90H at 145 N·m",
+            src: [...PM01_SRC, "pm01-site"],
+        },
+        {
+            at: ["hip-yaw", "waist"],
+            type: "planetary",
+            inferredFrom:
+                "the development guide assigns the Q25H-L here but describes only the Q90H and Q25H, both fully planetary",
+            motor: "EngineAI Q25H-L",
+            torque: 61,
+            figureNote:
+                "URDF effort limit; the development guide gives no separate rating for the Q25H-L",
+            src: PM01_SRC,
+        },
+        {
+            at: [
+                "ankle-pitch",
+                "ankle-roll",
+                "neck",
+                "shoulder-pitch",
+                "shoulder-roll",
+                "shoulder-yaw",
+                "elbow",
+            ],
+            type: "planetary",
+            motor: "EngineAI Q25H",
+            reducer: "planetary, 25:1",
+            torque: 61,
+            figureNote:
+                "URDF effort limit; the development guide rates the Q25H at 50 N·m",
+            src: PM01_SRC,
+        },
+        {
+            at: ["wrist"],
+            type: "planetary",
+            motor: "EngineAI Q25H",
+            reducer: "planetary, 25:1",
+            torque: 61,
+            figureNote:
+                "elbow yaw (forearm rotation) in the URDF; the development guide rates the Q25H at 50 N·m",
+            src: PM01_SRC,
+        },
+    ],
+});
+
+export const CHINA_FLEET: Humanoid[] = [walker, x1, gr1, gr2, k2, iron, pm01];

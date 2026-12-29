@@ -92,7 +92,7 @@ export function WhatGoesIn({ element, grade, onElement, onGrade }: {
                 <span>{k === "nd" ? "Nd" : k === "pr" ? "Pr" : "Dy"}</span>
                 <SourcedValue value={mass[k]} format={grams} />
             </dd>)}
-            <dd className="mt-more"><a href="/humanoids">Per joint, 21 robots</a></dd>
+            <dd className="mt-more"><a href="/humanoids">Per joint, by robot</a></dd>
         </dl>
     </div>;
 }

@@ -1,4 +1,5 @@
 import { countryFlag, countryName } from "@/country-flag";
+import { HUMANOIDS } from "@/humanoids";
 import type { Company } from "@/supply-chain/companies";
 import { concentration } from "@/supply-chain/concentration";
 import { percent, percentDigits } from "@/supply-chain/format";
@@ -91,7 +92,7 @@ Sintered NdFeB by temperature grade. Dysprosium replaces part of the neodymium, 
 
 ${grades}
 
-One humanoid with SH-grade magnets holds about ${fn.value(m.nd)} of Nd, ${fn.value(m.pr)} of Pr and ${fn.value(m.dy)} of Dy. Per-joint estimates for 21 humanoids: ${absoluteUrl("/humanoids")}.`;
+One humanoid with SH-grade magnets holds about ${fn.value(m.nd)} of Nd, ${fn.value(m.pr)} of Pr and ${fn.value(m.dy)} of Dy. Per-joint estimates for ${HUMANOIDS.length} humanoids: ${absoluteUrl("/humanoids")}.`;
 }
 
 function whereFrom(fn: Footnotes): string {

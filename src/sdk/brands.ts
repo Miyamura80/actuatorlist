@@ -5,7 +5,8 @@
 //   aliases      terms the seeding matcher looks for (word-bounded, lowercase)
 //   searchTerms  queries sent to Reddit, HN, ROS Discourse and GitHub search
 //   repos        repositories the objective checks read (official or not)
-//   kind "none"  a reducer or bare frameless motor: no software to score
+//   kind "none"  a reducer or bare frameless motor: no software to score,
+//                or a brand the last seeding run did not cover yet
 
 export interface SdkRepo {
     repo: string;
@@ -26,6 +27,10 @@ export interface SdkBrand {
 const REDUCER = "Mechanical reducer: no electronics, so no SDK to score.";
 const FRAMELESS =
     "Frameless motor sold without a drive: the SDK is whichever controller you pair it with.";
+// Sells drives with software, but joined the catalog after the last seeding run.
+// Move these to brand() when it next runs, so the scores rest on evidence.
+const UNSCORED =
+    "Not scored yet: this brand joined the catalog after the last SDK review.";
 
 function brand(
     id: string,
@@ -246,6 +251,14 @@ export const SDK_BRANDS: readonly SdkBrand[] = [
     none("nidec", "Nidec", ["Nidec Drive Technology (Nidec-Shimpo)"], REDUCER),
     none("mabuchi-motor", "Mabuchi Motor", ["Mabuchi Motor"], FRAMELESS),
     none("minebea-mitsumi", "MinebeaMitsumi", ["MinebeaMitsumi"], FRAMELESS),
+    none("leadshine", "Leadshine", ["Leadshine"], FRAMELESS),
+    none("picea", "Picea Motion", ["Picea Motion"], REDUCER),
+    none("zeroerr", "ZeroErr", ["ZeroErr"], UNSCORED),
+    none("tc-drive", "TC Drive", ["TC Drive"], UNSCORED),
+    none("fashion-star", "Fashion Star", ["Fashion Star"], UNSCORED),
+    none("elephant-robotics", "Elephant Robotics", ["Elephant Robotics"], UNSCORED),
+    none("energize-lab", "Energize Lab", ["Energize Lab"], UNSCORED),
+    none("yahboom", "Yahboom", ["Yahboom"], UNSCORED),
 ];
 
 const byCatalogBrand = new Map(

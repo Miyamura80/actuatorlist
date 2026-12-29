@@ -32,6 +32,14 @@ const CANON: [string, string][] = [
     ["trinamic", "Trinamic"],
     ["lkm", "LKMTech"],
     ["atar", "ATAR"],
+    ["zeroerr", "ZeroErr"],
+    ["tc drive", "TC Drive"],
+    ["leadshine", "Leadshine"],
+    ["fashion star", "Fashion Star"],
+    ["picea", "Picea Motion"],
+    ["elephant robotics", "Elephant Robotics"],
+    ["energize lab", "Energize Lab"],
+    ["yahboom", "Yahboom"],
 ];
 
 export function canonicalBrand(brand: string): string {
