@@ -182,7 +182,7 @@ export function ClusterZoom({ pins, radius = 28, clusters = [], activeCluster, o
                     onClick={() => (hub && onHub?.(hub) ? undefined : tiny ? setOpen(open === key ? null : key) : zoomTo(roomRight(box, inset), MAX_K))}>
                     <SegmentMix mix={mix} size={GROUP_TILE} />
                 </button>
-                {tiny && open === key ? <ul className="mk-group-list">
+                {tiny && open === key ? <ul className="mk-group-list" ref={fitList}>
                     {members.map((m) => <li key={m.id}>
                         <button type="button" aria-label={pinName(m)} aria-pressed={m.id === selectedId}
                             onClick={() => { setOpen(null); onSelect?.(m); }}>
@@ -194,6 +194,19 @@ export function ClusterZoom({ pins, radius = 28, clusters = [], activeCluster, o
         })}
         <PinTable caption={table} pins={pins} />
     </>;
+}
+
+// The stage clips its overflow: keep an open list inside it, on the side of
+// the marker with more room, and let it scroll there.
+function fitList(list: HTMLUListElement | null) {
+    const stage = list?.closest(".mk-stage")?.getBoundingClientRect();
+    const marker = list?.parentElement?.getBoundingClientRect();
+    if (!list || !stage || !marker) return;
+    const below = stage.bottom - marker.bottom;
+    const above = marker.top - stage.top;
+    const up = above > below && list.scrollHeight + 8 > below;
+    list.classList.toggle("is-up", up);
+    list.style.maxHeight = `${Math.max(64, (up ? above : below) - 8)}px`;
 }
 
 // One group per hub, at the mean of its pins; pins in no hub stay single.

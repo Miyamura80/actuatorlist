@@ -27,12 +27,15 @@ test("every shortlisted entry is humanoid-tagged and documents enough torque", (
             expect(block).toContain(`(/actuators/${a.id})`);
         }
     }
-    // The knee exceeds every tagged rated torque: the guide must say so.
+    // One tagged entry is rated for the knee; the guide leads with it.
     const knee = JOINTS.find((j) => j.id === "knee");
     if (!knee) throw new Error("knee missing");
-    expect(jointBlock(knee)).toContain(
-        "No humanoid-tagged entry documents a rated torque this high",
-    );
+    const rated = jointShortlist(knee).rows.filter((r) => r.torque === "rated");
+    expect(rated.map((r) => r.actuator.id)).toEqual(["tc-drive-tchl-25x"]);
+    const peakOnly = "No humanoid-tagged entry documents a rated torque this high";
+    expect(jointBlock(knee)).not.toContain(peakOnly);
+    // A load above every tagged rated torque: the guide must say so.
+    expect(jointBlock({ ...knee, torqueNm: 90 })).toContain(peakOnly);
 });
 
 test("humanoid guide is an app page whose guide text stays below the joint map", async () => {
@@ -61,7 +64,7 @@ test("humanoid guide is an app page whose guide text stays below the joint map",
     for (const j of JOINTS)
         expect(persistent).toContain(`<h2 id="${j.id}">${j.name}</h2>`);
     // Each joint's catalog list renders as part rows with a gauge against
-    // that joint's estimate; the knee has no rated fit, so its gauges read peak.
+    // that joint's estimate; the knee has one rated fit, the rest read peak.
     expect(persistent.match(/<ol class="req-rows">/g)?.length).toBe(JOINTS.length);
     expect(persistent).toContain("<span>Dynamic and thermal duty</span></summary>");
     const knee = persistent.slice(
@@ -69,7 +72,7 @@ test("humanoid guide is an app page whose guide text stays below the joint map",
         persistent.indexOf('<h2 id="ankle">'),
     );
     expect(knee).toContain('class="fit-gauge peak"');
-    expect(knee).not.toContain('class="fit-gauge rated"');
+    expect(knee.match(/class="fit-gauge rated"/g)?.length).toBe(1);
     const graph = JSON.parse(
         /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ??
             "{}",

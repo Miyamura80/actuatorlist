@@ -1,5 +1,6 @@
 import { CHINA_EXTRA_SITES } from "./china-extra";
 import { CHINA_MORE_SITES } from "./china-more";
+import { CHINA_SHENZHEN_SITES } from "./china-shenzhen";
 import { type Site, hq } from "./types";
 
 // Headquarters of the /china companies, pinned to their city. "region"
@@ -214,4 +215,5 @@ export const CHINA_SITES: Site[] = [
     ]),
     ...CHINA_MORE_SITES,
     ...CHINA_EXTRA_SITES,
+    ...CHINA_SHENZHEN_SITES,
 ];

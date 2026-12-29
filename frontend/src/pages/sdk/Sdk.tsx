@@ -131,7 +131,7 @@ export function Sdk({ menuOpen = false }: { menuOpen?: boolean }) {
                                 ? <><b>n/a</b><small>0 gold claims</small></>
                                 : <><b>{Math.round(a.agreement * 100)}%</b><small>{a.goldItems} gold claim{a.goldItems === 1 ? "" : "s"}, overlap {Math.round(a.overlap * 100)}%</small></>}</li>)}
                         </ul>
-                        <p>Not scored: {UNSCORED_BRANDS.map((b) => b.name).join(", ")} (reducers or bare motors with no software of their own).</p>
+                        <p>Not scored: {UNSCORED_BRANDS.map((b) => b.name).join(", ")} (reducers and bare motors with no software of their own, or brands not reviewed yet).</p>
                     </Fold>
                 </div>
 
