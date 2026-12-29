@@ -447,6 +447,38 @@
     outline: 2px solid #91b9ff;
     outline-offset: 3px;
 }
+/* A menu with its own page: the label is a link, the arrow opens the panel. */
+.site-split {
+    position: relative;
+    display: flex;
+    border-radius: 6px;
+}
+.site-menu .site-split > a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 6px;
+    border-radius: 6px 0 0 6px;
+}
+.site-menu .site-split > a.is-current {
+    background: #242424;
+    color: #fff;
+}
+.site-split > .site-sub > summary {
+    justify-content: center;
+    min-width: 28px;
+    height: 100%;
+    padding: 0 8px;
+    border-radius: 0 6px 6px 0;
+}
+.site-split:has(> a.is-current) > .site-sub > summary {
+    background: #242424;
+    color: #fff;
+}
+.site-menu .site-split > a.is-current + .site-sub > summary:hover,
+.site-menu .site-split > a.is-current:hover {
+    background: #333;
+}
 .site-sub-panel {
     position: absolute;
     top: calc(100% + 6px);
@@ -500,6 +532,9 @@
     white-space: nowrap;
 }
 .site-menu .site-sub-panel a {
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
     border-radius: 2px;
 }
 .site-sub-soon {
@@ -518,6 +553,23 @@
     }
     .site-sub > summary {
         padding: 12px;
+    }
+    /* The link sits over the row; the arrow keeps a 48px target at its end. */
+    .site-split {
+        display: block;
+        grid-column: 1 / -1;
+    }
+    .site-menu .site-split > a {
+        position: absolute;
+        inset: 0 48px auto 0;
+        z-index: 1;
+        height: 44px;
+        padding: 0 12px;
+    }
+    .site-split > .site-sub > summary {
+        width: 48px;
+        height: 44px;
+        margin-left: auto;
     }
     .site-sub-panel {
         position: static;
@@ -545,7 +597,7 @@
     margin-right: 0.35em;
     vertical-align: -0.125em;
 }
-@media (861px <= width <= 1024px) {
+@media (861px <= width <= 1080px) {
     .site-header {
         gap: 6px;
         padding-inline: 12px;
@@ -554,8 +606,21 @@
         font-size: 16px;
     }
     .site-menu > nav > a,
+    .site-menu .site-split > a,
     .site-sub > summary {
         gap: 5px;
         padding-inline: 4px;
+    }
+    .site-split > .site-sub > summary {
+        min-width: 24px;
+        padding-inline: 4px;
+    }
+}
+/* Text-only items keep the header on one line at the narrowest desktop widths. */
+@media (861px <= width <= 960px) {
+    .site-menu > nav > a > .site-nav-icon,
+    .site-menu .site-split > a > .site-nav-icon,
+    .site-menu .site-sub > summary > .site-nav-icon {
+        display: none;
     }
 }
