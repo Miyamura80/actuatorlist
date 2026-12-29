@@ -1,4 +1,5 @@
 import { robotLicenceErrors } from "../catalog/robot-licence";
+import { marketLicenceErrors } from "../market/licence";
 import { openSourceLicenceErrors } from "../open-source/licence";
 import { patentsLicenceErrors } from "../patents/licence";
 import { DIRECTORY_RECORDS } from "../people/records";
@@ -317,6 +318,7 @@ export function auditRegistry(
         ...openSourceLicenceErrors(),
         ...robotLicenceErrors(),
         ...trendsLicenceErrors(today),
+        ...marketLicenceErrors(),
         ...pricesLicenceErrors(today),
         ...patentsLicenceErrors(),
     );

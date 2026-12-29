@@ -35,6 +35,7 @@ const PAGES = [
     "/humanoids",
     "/benchmarks",
     "/trends",
+    "/market",
     "/prices",
     "/patents",
 ];
@@ -47,6 +48,7 @@ const DATASETS = [
     "/api/v1/alts",
     "/api/v1/humanoids",
     "/api/v1/trends",
+    "/api/v1/market",
     "/api/v1/benchmarks",
 ];
 

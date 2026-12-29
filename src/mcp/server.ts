@@ -9,6 +9,7 @@ import { benchmarkTools } from "./tools/benchmarks";
 import { bomTools } from "./tools/bom";
 import { compareTools } from "./tools/compare";
 import { engineeringTools } from "./tools/engineering";
+import { marketTools } from "./tools/market";
 import { patentTools } from "./tools/patents";
 import { peopleTools } from "./tools/people";
 import { priceTools } from "./tools/prices";
@@ -43,6 +44,7 @@ export const CATALOG_TOOLS: readonly ToolDef[] = [
     ...peopleTools,
     ...altTools,
     ...bomTools,
+    ...marketTools,
     ...trendTools,
     ...priceTools,
     ...patentTools,
@@ -67,6 +69,7 @@ Which tool to use:
 - Measured performance (dyno and bench tests, not datasheet claims): get_benchmarks gives torque-speed curves, thermal derating, backlash and friction per run with its rig, data method, uncertainty, source, independence and the measured over datasheet ratio. Say whether a figure was digitised from a plot or is vendor data; only independent runs carry a verdict.
 - Which actuator brand has the best SDK (drivers, ROS 2, docs, firmware, support), with linked developer posts: get_sdk_score. get_actuator also returns the brand's SDK score as sdk.
 - Who matters in actuators and rare-earth magnet supply (researchers, founders, magnet and rare earth executives, analysts, policy leads) with affiliation, key works and sources: list_people, optionally by domain.
+- How big the robot actuator market is, what each forecaster expects (humanoid actuator sales, humanoid and industrial robot units) and which robots the joints go into: get_market.
 - How prices, market shares and runtimes have moved over time (actuator list prices and $/N·m, humanoid shipments by company, roller screw cost, the price of AI against electricity and batteries, humanoid battery runtime), every point dated and cited: get_trends.
 - Who files patents in an actuator technology (robot joints, strain-wave, cycloidal and planetary gears, roller and ball screws, NdFeB and rare-earth-free magnets, reluctance and axial-flux motors, artificial muscles, electrohydrostatic actuators): families per year and applicant country, top assignees with 3-year growth, and the largest families: get_patent_landscape.
 - One actuator's dated list prices (weekly snapshots, Wayback, curated and catalog points, each with method, page URL and FX rate), latest price and 1-year change: get_price_history.

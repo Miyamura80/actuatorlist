@@ -53,6 +53,7 @@ export function whenToUse(): string[] {
         "Compare two or more specific actuators side by side (peak and rated torque, gear ratio, weight, voltage, bus, encoder, price).",
         "Find which motors a real robot uses in each joint, or which robots use a given actuator.",
         "Look up one actuator's datasheet-level specs with source links before recommending it.",
+        "Size the robot actuator market and compare forecasts to 2035, or see which robots actuators go into (/market, MCP get_market), with every figure cited and our own estimates marked.",
         "See how actuator prices, humanoid market share, roller screw cost, AI prices and humanoid battery runtime have moved over time (/trends, MCP get_trends), with every point dated and cited.",
         "Check how one actuator's list price has moved, with the page, method and FX rate behind every point (/prices, MCP get_price_history, REST /api/v1/prices/{actuatorId}).",
         "See who files patents in an actuator technology and where, deduplicated by patent family (/patents, MCP get_patent_landscape, REST /api/v1/patents/{technology}).",

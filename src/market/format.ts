@@ -1,0 +1,14 @@
+const digits = (v: number) => (v >= 100 || Number.isInteger(v) ? 0 : v >= 10 ? 1 : 2);
+
+function short(v: number): string {
+    const [div, suffix] = v >= 1e9 ? [1e9, "B"] : v >= 1e6 ? [1e6, "M"] : [1e3, "k"];
+    if (v < 1000) return String(Math.round(v));
+    const n = v / div;
+    return `${Number(n.toFixed(digits(n)))}${suffix}`;
+}
+
+// "$62.9B", "$290M".
+export const formatUsd = (v: number): string => `$${short(v)}`;
+
+// "603k", "1.2M".
+export const formatCount = short;

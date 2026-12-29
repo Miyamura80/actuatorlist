@@ -17,7 +17,7 @@
 .mk-line { fill: none; stroke: currentColor; stroke-width: 2; }
 .mk-dot { fill: currentColor; stroke: var(--black); stroke-width: 1.5; }
 .mk-dot.is-projected { fill: var(--black); stroke: currentColor; stroke-width: 2; }
-.mk-end { fill: var(--text); font: 600 12px var(--mono); }
+.mk-end { fill: var(--text); font: 600 12px var(--mono); paint-order: stroke; stroke: var(--black); stroke-width: 3px; stroke-linejoin: round; }
 
 .mk-hit { position: absolute; padding: 0; border: 0; background: none; cursor: crosshair; }
 .mk-hit:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
@@ -47,7 +47,7 @@
 .mk-legend button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .mk-legend button[aria-pressed="true"] .mk-name { text-decoration: underline; text-underline-offset: 4px; }
 .mk-key { flex: none; }
-.mk-scope { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.mk-scope { display: block; color: var(--muted); font: 12px/1.45 var(--sans); }
 .mk-help { margin: 12px 0; color: var(--muted); font-size: 12px; }
 
 .mk-table-wrap { overflow-x: auto; }

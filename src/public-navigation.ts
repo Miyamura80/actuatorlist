@@ -82,6 +82,7 @@ export const MARKET_INTEL_GROUPS = [
     {
         label: "Data",
         links: [
+            ["/market", "Market size and forecasts"],
             ["/benchmarks", "Measured benchmarks"],
             ["/prices", "Price history"],
             ["/trends", "Trends"],

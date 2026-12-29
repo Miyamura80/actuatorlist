@@ -1,0 +1,54 @@
+/* /market: tools.css drafting sheet. Cyan marks the robot-only figure and the
+   pressed switch; chart series keep the data hues. */
+
+.ma-section { padding: 32px 0 28px; border-bottom: 1px solid var(--line); }
+.ma-section h2 { margin: 0 0 16px; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.2; letter-spacing: -0.01em; }
+.ma-title { margin: 0 0 8px; font: 500 14px/1.4 var(--sans); }
+.ma-lead { margin: 0 0 12px; font-size: 15px; }
+.ma-lead b { font-family: var(--mono); color: var(--cyan); }
+.ma-note { margin: 12px 0; max-width: 78ch; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.ma-asof { margin: 0 0 32px; font: 12px var(--mono); color: var(--muted); }
+
+.ma-scopes { list-style: none; margin: 0; padding: 0; }
+.ma-scopes li { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr) 150px; gap: 20px; align-items: center; padding: 10px 0; }
+.ma-scope-name { font-size: 14px; font-weight: 500; }
+.ma-scope-name small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.ma-scope-bar { height: 22px; background: var(--panel); }
+.ma-scope-bar i { display: block; height: 100%; min-width: 3px; background: var(--line-strong); }
+.is-robots .ma-scope-bar i { background: var(--cyan); }
+.ma-scope-value { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.ma-scope-value b { font-size: 16px; color: var(--text); }
+
+.ma-switch { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.ma-switch button { min-height: 34px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--panel); color: var(--muted); font: 500 13px var(--sans); cursor: pointer; }
+.ma-switch button:hover { color: var(--text); }
+.ma-switch button[aria-pressed="true"] { border-color: var(--cyan); color: var(--text); }
+.ma-switch button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.ma-legend { margin: 0 0 12px; }
+
+.ma-refs { margin-left: 3px; font: 10px var(--mono); }
+.ma-refs a { padding: 0 2px; color: var(--muted); }
+.ma-refs a:hover { color: var(--text); }
+
+.ma-table-wrap { overflow-x: auto; }
+.ma-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ma-table th, .ma-table td { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.ma-table td { font-family: var(--mono); white-space: nowrap; }
+.ma-table th { font-weight: 500; }
+.ma-table thead th { color: var(--muted); }
+.ma-table .ma-basis { min-width: 220px; font-family: var(--sans); white-space: normal; color: var(--muted); line-height: 1.5; }
+.ma-gaps { margin: 0 0 12px; padding-left: 18px; font-size: 12px; line-height: 1.6; color: var(--muted); }
+
+.ma-related { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 20px 0; font-size: 14px; }
+.ma-sources { padding: 12px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.ma-sources summary { min-height: 32px; line-height: 32px; cursor: pointer; }
+.ma-sources summary span, .ma-sources small { color: var(--muted); }
+.ma-sources ol { margin: 8px 0; padding-left: 28px; line-height: 1.7; color: var(--muted); }
+.ma-sources li { scroll-margin-top: 80px; }
+.ma-sources a { color: var(--text); }
+.ma-sources li:target { background: var(--panel); }
+
+@media (max-width: 640px) {
+    .ma-scopes li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+    .ma-scope-bar { grid-column: 1 / -1; grid-row: 2; height: 14px; }
+}

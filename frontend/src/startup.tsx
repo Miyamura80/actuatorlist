@@ -37,6 +37,8 @@ import { POLICY_PATH } from "../../src/supply-chain/policy";
 import { OpenSource } from "./pages/open-source/OpenSource";
 import { Trends } from "./pages/trends/Trends";
 import { TRENDS_PATH } from "../../src/trends";
+import { Market } from "./pages/market/Market";
+import { MARKET_PATH } from "../../src/market/path";
 import { Prices } from "./pages/prices/Prices";
 import { PRICES_PATH } from "../../src/prices";
 import { PATENTS_PATH } from "../../src/patents/path";
@@ -147,6 +149,7 @@ function Page({ menuOpen }: { menuOpen: boolean }) {
     if (path === POLICY_PATH) return <Policy menuOpen={menuOpen} />;
     if (path === OPEN_SOURCE_PATH) return <OpenSource menuOpen={menuOpen} />;
     if (path === TRENDS_PATH) return <Trends menuOpen={menuOpen} />;
+    if (path === MARKET_PATH) return <Market menuOpen={menuOpen} />;
     if (path === PRICES_PATH) return <Prices menuOpen={menuOpen} />;
     if (path === PATENTS_PATH) return <Suspense fallback={<PatentsLoading menuOpen={menuOpen} />}><Patents menuOpen={menuOpen} /></Suspense>;
     if (path === BENCHMARKS_PATH) return <Benchmarks menuOpen={menuOpen} />;

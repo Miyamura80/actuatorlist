@@ -39,7 +39,9 @@ export interface ProjectionLayout {
     lastActual: number | null;
 }
 
-const LABEL_GAP = 13;
+const LABEL_GAP = 15;
+// End labels run to the right, so ends closer than a label's width collide.
+const LABEL_WIDTH = 58;
 
 export function lastActualYear(series: readonly MarketSeries[]): number | null {
     const points = series.flatMap((s) => s.points);
@@ -110,10 +112,15 @@ export function layoutProjection(series: readonly MarketSeries[], box: Box, log 
         };
     });
 
-    // Push end labels that share a column apart, keeping their order.
-    const columns = new Map<number, PlacedSeries[]>();
-    for (const s of placed) columns.set(s.end.x, [...(columns.get(s.end.x) ?? []), s]);
-    for (const column of columns.values()) {
+    // Push end labels that share a column, or nearly do, apart in order.
+    const columns: PlacedSeries[][] = [];
+    for (const s of [...placed].sort((a, b) => a.end.x - b.end.x)) {
+        const column = columns[columns.length - 1];
+        const near = column?.[column.length - 1];
+        if (column && near && s.end.x - near.end.x < LABEL_WIDTH) column.push(s);
+        else columns.push([s]);
+    }
+    for (const column of columns) {
         column.sort((a, b) => a.end.y - b.end.y);
         for (let i = 1; i < column.length; i++) {
             const above = column[i - 1] as PlacedSeries;

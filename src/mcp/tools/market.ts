@@ -1,0 +1,17 @@
+import { MarketSchema, marketView } from "@/api/market";
+import { z } from "zod";
+import { defineTool } from "../tool";
+
+// /market over MCP: sizes, forecasts and our joint demand estimate.
+
+const getMarket = defineTool({
+    name: "get_market",
+    title: "Get the robot actuator market",
+    description:
+        "How big the robot actuator market is and where it is heading, from /market: published sizes at each scope (all actuators, robotics and automation, humanoid actuators), forecasts per publisher that are never blended (humanoid actuator sales, humanoid shipments from Goldman Sachs, Bank of America, IDC and Smart Analytics Global, IFR industrial robot installations), our estimate of robot joints shipped by drive type and robot type for 2025 and around 2030, and 2025 demand split by region and industry. Every figure names its sources; estimated_by_us marks what we computed.",
+    input: z.object({}),
+    output: MarketSchema,
+    run: () => marketView(),
+});
+
+export const marketTools = [getMarket];
