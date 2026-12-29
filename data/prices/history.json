@@ -101,6 +101,36 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "cubemars-ak10-9",
+            "date": "2026-12-14",
+            "priceUsd": 698.9,
+            "currency": "USD",
+            "originalPrice": 698.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak10-9",
+            "date": "2026-12-21",
+            "priceUsd": 698.9,
+            "currency": "USD",
+            "originalPrice": 698.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak10-9",
+            "date": "2026-12-28",
+            "priceUsd": 698.9,
+            "currency": "USD",
+            "originalPrice": 698.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "cubemars-ak60-6",
             "date": "2025-06-25",
             "priceUsd": 298.9,
@@ -193,6 +223,36 @@
         {
             "actuatorId": "cubemars-ak60-6",
             "date": "2026-12-07",
+            "priceUsd": 229.9,
+            "currency": "USD",
+            "originalPrice": 229.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak60-6",
+            "date": "2026-12-14",
+            "priceUsd": 229.9,
+            "currency": "USD",
+            "originalPrice": 229.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak60-6",
+            "date": "2026-12-21",
+            "priceUsd": 229.9,
+            "currency": "USD",
+            "originalPrice": 229.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak60-6",
+            "date": "2026-12-28",
             "priceUsd": 229.9,
             "currency": "USD",
             "originalPrice": 229.9,
@@ -301,6 +361,36 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "cubemars-ak70-10",
+            "date": "2026-12-14",
+            "priceUsd": 398.9,
+            "currency": "USD",
+            "originalPrice": 398.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak70-10",
+            "date": "2026-12-21",
+            "priceUsd": 398.9,
+            "currency": "USD",
+            "originalPrice": 398.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak70-10",
+            "date": "2026-12-28",
+            "priceUsd": 398.9,
+            "currency": "USD",
+            "originalPrice": 398.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "cubemars-ak80-6",
             "date": "2025-07-13",
             "priceUsd": 469.9,
@@ -383,6 +473,36 @@
         {
             "actuatorId": "cubemars-ak80-6",
             "date": "2026-12-07",
+            "priceUsd": 469.9,
+            "currency": "USD",
+            "originalPrice": 469.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak80-6",
+            "date": "2026-12-14",
+            "priceUsd": 469.9,
+            "currency": "USD",
+            "originalPrice": 469.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak80-6",
+            "date": "2026-12-21",
+            "priceUsd": 469.9,
+            "currency": "USD",
+            "originalPrice": 469.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak80-6",
+            "date": "2026-12-28",
             "priceUsd": 469.9,
             "currency": "USD",
             "originalPrice": 469.9,
@@ -501,6 +621,36 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "cubemars-ak80-9",
+            "date": "2026-12-14",
+            "priceUsd": 479.9,
+            "currency": "USD",
+            "originalPrice": 479.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak80-9",
+            "date": "2026-12-21",
+            "priceUsd": 479.9,
+            "currency": "USD",
+            "originalPrice": 479.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ak80-9",
+            "date": "2026-12-28",
+            "priceUsd": 479.9,
+            "currency": "USD",
+            "originalPrice": 479.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "cubemars-r60-kv115",
             "date": "2026-11-23",
             "priceUsd": 177.9,
@@ -523,6 +673,36 @@
         {
             "actuatorId": "cubemars-r60-kv115",
             "date": "2026-12-07",
+            "priceUsd": 177.9,
+            "currency": "USD",
+            "originalPrice": 177.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/goods-943-R60+KV115.html",
+            "method": "selector"
+        },
+        {
+            "actuatorId": "cubemars-r60-kv115",
+            "date": "2026-12-14",
+            "priceUsd": 177.9,
+            "currency": "USD",
+            "originalPrice": 177.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/goods-943-R60+KV115.html",
+            "method": "selector"
+        },
+        {
+            "actuatorId": "cubemars-r60-kv115",
+            "date": "2026-12-21",
+            "priceUsd": 177.9,
+            "currency": "USD",
+            "originalPrice": 177.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/goods-943-R60+KV115.html",
+            "method": "selector"
+        },
+        {
+            "actuatorId": "cubemars-r60-kv115",
+            "date": "2026-12-28",
             "priceUsd": 177.9,
             "currency": "USD",
             "originalPrice": 177.9,
@@ -583,6 +763,36 @@
         {
             "actuatorId": "cubemars-ri60-kv120",
             "date": "2026-12-07",
+            "priceUsd": 98.9,
+            "currency": "USD",
+            "originalPrice": 98.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ri60-kv120-frameless-inrunner-torque-motor.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ri60-kv120",
+            "date": "2026-12-14",
+            "priceUsd": 98.9,
+            "currency": "USD",
+            "originalPrice": 98.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ri60-kv120-frameless-inrunner-torque-motor.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ri60-kv120",
+            "date": "2026-12-21",
+            "priceUsd": 98.9,
+            "currency": "USD",
+            "originalPrice": 98.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ri60-kv120-frameless-inrunner-torque-motor.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ri60-kv120",
+            "date": "2026-12-28",
             "priceUsd": 98.9,
             "currency": "USD",
             "originalPrice": 98.9,
@@ -681,6 +891,36 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "cubemars-ri80-v2-kv75",
+            "date": "2026-12-14",
+            "priceUsd": 132.9,
+            "currency": "USD",
+            "originalPrice": 132.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ri80-v2-0-kv75-frameless-inrunner-torque-motor.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ri80-v2-kv75",
+            "date": "2026-12-21",
+            "priceUsd": 132.9,
+            "currency": "USD",
+            "originalPrice": 132.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ri80-v2-0-kv75-frameless-inrunner-torque-motor.html",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "cubemars-ri80-v2-kv75",
+            "date": "2026-12-28",
+            "priceUsd": 132.9,
+            "currency": "USD",
+            "originalPrice": 132.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ri80-v2-0-kv75-frameless-inrunner-torque-motor.html",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "damiao-dm-j10010-2ec",
             "date": "2025-08-07",
             "priceUsd": 503,
@@ -741,6 +981,36 @@
             "method": "selector"
         },
         {
+            "actuatorId": "damiao-dm-j10010-2ec",
+            "date": "2026-12-14",
+            "priceUsd": 382,
+            "currency": "USD",
+            "originalPrice": 382,
+            "fxRate": 1,
+            "url": "https://store.foxtech.com/dm-j10010-2ec-mit-driven-brushless-servo-joint-motor/",
+            "method": "selector"
+        },
+        {
+            "actuatorId": "damiao-dm-j10010-2ec",
+            "date": "2026-12-21",
+            "priceUsd": 382,
+            "currency": "USD",
+            "originalPrice": 382,
+            "fxRate": 1,
+            "url": "https://store.foxtech.com/dm-j10010-2ec-mit-driven-brushless-servo-joint-motor/",
+            "method": "selector"
+        },
+        {
+            "actuatorId": "damiao-dm-j10010-2ec",
+            "date": "2026-12-28",
+            "priceUsd": 382,
+            "currency": "USD",
+            "originalPrice": 382,
+            "fxRate": 1,
+            "url": "https://store.foxtech.com/dm-j10010-2ec-mit-driven-brushless-servo-joint-motor/",
+            "method": "selector"
+        },
+        {
             "actuatorId": "damiao-dm-j4340p-2ec",
             "date": "2026-03-27",
             "priceUsd": 175,
@@ -792,6 +1062,61 @@
             "method": "wayback"
         },
         {
+            "actuatorId": "damiao-dm-j4340p-2ec",
+            "date": "2026-12-14",
+            "priceUsd": 175,
+            "currency": "USD",
+            "originalPrice": 175,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/DM4340P-Actuator-p-6663.html",
+            "method": "jsonld",
+            "variant": "Damiao 4340P Actuator Motor, CAN, OpenArm, ROS2, Python, C++ China Warehouse"
+        },
+        {
+            "actuatorId": "damiao-dm-j4340p-2ec",
+            "date": "2026-12-21",
+            "priceUsd": 175,
+            "currency": "USD",
+            "originalPrice": 175,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/DM4340P-Actuator-p-6663.html",
+            "method": "jsonld",
+            "variant": "Damiao 4340P Actuator Motor, CAN, OpenArm, ROS2, Python, C++ China Warehouse"
+        },
+        {
+            "actuatorId": "damiao-dm-j4340p-2ec",
+            "date": "2026-12-28",
+            "priceUsd": 175,
+            "currency": "USD",
+            "originalPrice": 175,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/DM4340P-Actuator-p-6663.html",
+            "method": "jsonld",
+            "variant": "Damiao 4340P Actuator Motor, CAN, OpenArm, ROS2, Python, C++ China Warehouse"
+        },
+        {
+            "actuatorId": "damiao-dm-j6248p-2ec",
+            "date": "2026-12-14",
+            "priceUsd": 265,
+            "currency": "USD",
+            "originalPrice": 265,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/damiao-dm-j6248p-2ec-motor",
+            "method": "shopify",
+            "variant": "DAMIAO DM-J6248P-2EC Motor Include Driver / NOT Include / NOT Include"
+        },
+        {
+            "actuatorId": "damiao-dm-j6248p-2ec",
+            "date": "2026-12-21",
+            "priceUsd": 265,
+            "currency": "USD",
+            "originalPrice": 265,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/damiao-dm-j6248p-2ec-motor",
+            "method": "shopify",
+            "variant": "DAMIAO DM-J6248P-2EC Motor Include Driver / NOT Include / NOT Include"
+        },
+        {
             "actuatorId": "dynamixel-ph54-200-s500-r",
             "date": "2026-11-23",
             "priceUsd": 3541.89,
@@ -822,6 +1147,26 @@
             "method": "shopify"
         },
         {
+            "actuatorId": "dynamixel-ph54-200-s500-r",
+            "date": "2026-12-14",
+            "priceUsd": 3541.89,
+            "currency": "USD",
+            "originalPrice": 3541.89,
+            "fxRate": 1,
+            "url": "https://robotis.us/products/dynamixel-ph54-200-s500-r",
+            "method": "shopify"
+        },
+        {
+            "actuatorId": "dynamixel-ph54-200-s500-r",
+            "date": "2026-12-21",
+            "priceUsd": 3541.89,
+            "currency": "USD",
+            "originalPrice": 3541.89,
+            "fxRate": 1,
+            "url": "https://robotis.us/products/dynamixel-ph54-200-s500-r",
+            "method": "shopify"
+        },
+        {
             "actuatorId": "dynamixel-pm54-060-s250-r",
             "date": "2026-11-23",
             "priceUsd": 2196.39,
@@ -844,6 +1189,26 @@
         {
             "actuatorId": "dynamixel-pm54-060-s250-r",
             "date": "2026-12-07",
+            "priceUsd": 2196.39,
+            "currency": "USD",
+            "originalPrice": 2196.39,
+            "fxRate": 1,
+            "url": "https://robotis.us/products/dynamixel-pm54-060-s250-r",
+            "method": "shopify"
+        },
+        {
+            "actuatorId": "dynamixel-pm54-060-s250-r",
+            "date": "2026-12-14",
+            "priceUsd": 2196.39,
+            "currency": "USD",
+            "originalPrice": 2196.39,
+            "fxRate": 1,
+            "url": "https://robotis.us/products/dynamixel-pm54-060-s250-r",
+            "method": "shopify"
+        },
+        {
+            "actuatorId": "dynamixel-pm54-060-s250-r",
+            "date": "2026-12-21",
             "priceUsd": 2196.39,
             "currency": "USD",
             "originalPrice": 2196.39,
@@ -1102,6 +1467,26 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "dynamixel-xc430-w150-t",
+            "date": "2026-12-14",
+            "priceUsd": 137.89,
+            "currency": "USD",
+            "originalPrice": 137.89,
+            "fxRate": 1,
+            "url": "https://www.robotis.us/dynamixel-xc430-w150-t/",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "dynamixel-xc430-w150-t",
+            "date": "2026-12-21",
+            "priceUsd": 137.89,
+            "currency": "USD",
+            "originalPrice": 137.89,
+            "fxRate": 1,
+            "url": "https://www.robotis.us/dynamixel-xc430-w150-t/",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "dynamixel-xc430-w240-t",
             "date": "2026-11-23",
             "priceUsd": 137.89,
@@ -1124,6 +1509,26 @@
         {
             "actuatorId": "dynamixel-xc430-w240-t",
             "date": "2026-12-07",
+            "priceUsd": 137.89,
+            "currency": "USD",
+            "originalPrice": 137.89,
+            "fxRate": 1,
+            "url": "https://robotis.us/products/dynamixel-xc430-w240-t",
+            "method": "shopify"
+        },
+        {
+            "actuatorId": "dynamixel-xc430-w240-t",
+            "date": "2026-12-14",
+            "priceUsd": 137.89,
+            "currency": "USD",
+            "originalPrice": 137.89,
+            "fxRate": 1,
+            "url": "https://robotis.us/products/dynamixel-xc430-w240-t",
+            "method": "shopify"
+        },
+        {
+            "actuatorId": "dynamixel-xc430-w240-t",
+            "date": "2026-12-21",
             "priceUsd": 137.89,
             "currency": "USD",
             "originalPrice": 137.89,
@@ -1412,6 +1817,26 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "dynamixel-xh540-w270-t",
+            "date": "2026-12-14",
+            "priceUsd": 620.89,
+            "currency": "USD",
+            "originalPrice": 620.89,
+            "fxRate": 1,
+            "url": "https://www.robotis.us/dynamixel-xh540-w270-t/",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "dynamixel-xh540-w270-t",
+            "date": "2026-12-21",
+            "priceUsd": 620.89,
+            "currency": "USD",
+            "originalPrice": 620.89,
+            "fxRate": 1,
+            "url": "https://www.robotis.us/dynamixel-xh540-w270-t/",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "dynamixel-xl330-m077-t",
             "date": "2026-11-23",
             "priceUsd": 27.49,
@@ -1434,6 +1859,26 @@
         {
             "actuatorId": "dynamixel-xl330-m077-t",
             "date": "2026-12-07",
+            "priceUsd": 27.49,
+            "currency": "USD",
+            "originalPrice": 27.49,
+            "fxRate": 1,
+            "url": "https://robotis.us/products/dynamixel-xl330-m077-t",
+            "method": "shopify"
+        },
+        {
+            "actuatorId": "dynamixel-xl330-m077-t",
+            "date": "2026-12-14",
+            "priceUsd": 27.49,
+            "currency": "USD",
+            "originalPrice": 27.49,
+            "fxRate": 1,
+            "url": "https://robotis.us/products/dynamixel-xl330-m077-t",
+            "method": "shopify"
+        },
+        {
+            "actuatorId": "dynamixel-xl330-m077-t",
+            "date": "2026-12-21",
             "priceUsd": 27.49,
             "currency": "USD",
             "originalPrice": 27.49,
@@ -1664,6 +2109,26 @@
         {
             "actuatorId": "dynamixel-xl330-m288-t",
             "date": "2026-12-07",
+            "priceUsd": 27.49,
+            "currency": "USD",
+            "originalPrice": 27.49,
+            "fxRate": 1,
+            "url": "https://www.robotis.us/dynamixel-xl330-m288-t/",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "dynamixel-xl330-m288-t",
+            "date": "2026-12-14",
+            "priceUsd": 27.49,
+            "currency": "USD",
+            "originalPrice": 27.49,
+            "fxRate": 1,
+            "url": "https://www.robotis.us/dynamixel-xl330-m288-t/",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "dynamixel-xl330-m288-t",
+            "date": "2026-12-21",
             "priceUsd": 27.49,
             "currency": "USD",
             "originalPrice": 27.49,
@@ -2632,6 +3097,26 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "dynamixel-xm430-w350-t",
+            "date": "2026-12-14",
+            "priceUsd": 310.39,
+            "currency": "USD",
+            "originalPrice": 310.39,
+            "fxRate": 1,
+            "url": "https://www.robotis.us/dynamixel-xm430-w350-t/",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "dynamixel-xm430-w350-t",
+            "date": "2026-12-21",
+            "priceUsd": 310.39,
+            "currency": "USD",
+            "originalPrice": 310.39,
+            "fxRate": 1,
+            "url": "https://www.robotis.us/dynamixel-xm430-w350-t/",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "dynamixel-xm540-w270-t",
             "date": "2018-12-02",
             "priceUsd": 349.9,
@@ -2932,6 +3417,136 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "dynamixel-xm540-w270-t",
+            "date": "2026-12-14",
+            "priceUsd": 482.89,
+            "currency": "USD",
+            "originalPrice": 482.89,
+            "fxRate": 1,
+            "url": "https://www.robotis.us/dynamixel-xm540-w270-t/",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "dynamixel-xm540-w270-t",
+            "date": "2026-12-21",
+            "priceUsd": 482.89,
+            "currency": "USD",
+            "originalPrice": 482.89,
+            "fxRate": 1,
+            "url": "https://www.robotis.us/dynamixel-xm540-w270-t/",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "encos-ec-a3814-h14-107",
+            "date": "2026-12-14",
+            "priceUsd": 1375,
+            "currency": "USD",
+            "originalPrice": 1375,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/encos-ec-a3814-h14-107-motor",
+            "method": "shopify",
+            "variant": "ENCOS EC-A3814-H14-107 Motor EC-A3814-H14-107 (CAN & Dual Encoder) / NOT Include"
+        },
+        {
+            "actuatorId": "encos-ec-a3814-h14-107",
+            "date": "2026-12-21",
+            "priceUsd": 1375,
+            "currency": "USD",
+            "originalPrice": 1375,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/encos-ec-a3814-h14-107-motor",
+            "method": "shopify",
+            "variant": "ENCOS EC-A3814-H14-107 Motor EC-A3814-H14-107 (CAN & Dual Encoder) / NOT Include"
+        },
+        {
+            "actuatorId": "encos-ec-a4310-p2-36",
+            "date": "2026-12-14",
+            "priceUsd": 700,
+            "currency": "USD",
+            "originalPrice": 700,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/encos-ec-a4310-p2-36-motor",
+            "method": "shopify",
+            "variant": "ENCOS EC-A4310-P2-36 Motor EC-A4310-P2-36 (CAN & Dual Encoder) / NOT Include"
+        },
+        {
+            "actuatorId": "encos-ec-a4310-p2-36",
+            "date": "2026-12-21",
+            "priceUsd": 700,
+            "currency": "USD",
+            "originalPrice": 700,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/encos-ec-a4310-p2-36-motor",
+            "method": "shopify",
+            "variant": "ENCOS EC-A4310-P2-36 Motor EC-A4310-P2-36 (CAN & Dual Encoder) / NOT Include"
+        },
+        {
+            "actuatorId": "encos-ec-a4315-p2-36",
+            "date": "2026-12-14",
+            "priceUsd": 750,
+            "currency": "USD",
+            "originalPrice": 750,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/encos-ec-a4315-p2-36-motor",
+            "method": "shopify",
+            "variant": "ENCOS EC-A4315-P2-36 Motor EC-A4315-P2-36 (CAN & Dual Encoder) / NOT Include"
+        },
+        {
+            "actuatorId": "encos-ec-a4315-p2-36",
+            "date": "2026-12-21",
+            "priceUsd": 750,
+            "currency": "USD",
+            "originalPrice": 750,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/encos-ec-a4315-p2-36-motor",
+            "method": "shopify",
+            "variant": "ENCOS EC-A4315-P2-36 Motor EC-A4315-P2-36 (CAN & Dual Encoder) / NOT Include"
+        },
+        {
+            "actuatorId": "encos-ec-a5013-h17-100",
+            "date": "2026-12-14",
+            "priceUsd": 1500,
+            "currency": "USD",
+            "originalPrice": 1500,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/encos-ec-a5013-h17-100-motor",
+            "method": "shopify",
+            "variant": "ENCOS EC-A5013-H17-100 Motor EC-A5013-H17-100 (CAN & Dual Encoder) / NOT Include"
+        },
+        {
+            "actuatorId": "encos-ec-a5013-h17-100",
+            "date": "2026-12-21",
+            "priceUsd": 1500,
+            "currency": "USD",
+            "originalPrice": 1500,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/encos-ec-a5013-h17-100-motor",
+            "method": "shopify",
+            "variant": "ENCOS EC-A5013-H17-100 Motor EC-A5013-H17-100 (CAN & Dual Encoder) / NOT Include"
+        },
+        {
+            "actuatorId": "encos-ec-a6416-p2-25",
+            "date": "2026-12-14",
+            "priceUsd": 925,
+            "currency": "USD",
+            "originalPrice": 925,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/encos-ec-a6416-p2-25-motor",
+            "method": "shopify",
+            "variant": "ENCOS EC-A6416-P2-25 Motor EC-A6416-P2-25 (CAN & Dual Encoder) / NOT Include"
+        },
+        {
+            "actuatorId": "encos-ec-a6416-p2-25",
+            "date": "2026-12-21",
+            "priceUsd": 925,
+            "currency": "USD",
+            "originalPrice": 925,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/encos-ec-a6416-p2-25-motor",
+            "method": "shopify",
+            "variant": "ENCOS EC-A6416-P2-25 Motor EC-A6416-P2-25 (CAN & Dual Encoder) / NOT Include"
+        },
+        {
             "actuatorId": "feetech-sts3215-c001",
             "date": "2025-06-13",
             "priceUsd": 20,
@@ -3122,6 +3737,16 @@
             "method": "shopify"
         },
         {
+            "actuatorId": "hiwonder-lx-16a",
+            "date": "2026-12-14",
+            "priceUsd": 16.99,
+            "currency": "USD",
+            "originalPrice": 16.99,
+            "fxRate": 1,
+            "url": "https://www.hiwonder.com/products/lx-16a",
+            "method": "shopify"
+        },
+        {
             "actuatorId": "ipower-gm8112-80t",
             "date": "2023-12-03",
             "priceUsd": 129.9,
@@ -3214,6 +3839,36 @@
         {
             "actuatorId": "ipower-gm8112-80t",
             "date": "2026-12-07",
+            "priceUsd": 129.9,
+            "currency": "USD",
+            "originalPrice": 129.9,
+            "fxRate": 1,
+            "url": "https://shop.iflight.com/ipower-motor-gm8112-brushless-gimbal-motor-pro195",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "ipower-gm8112-80t",
+            "date": "2026-12-14",
+            "priceUsd": 129.9,
+            "currency": "USD",
+            "originalPrice": 129.9,
+            "fxRate": 1,
+            "url": "https://shop.iflight.com/ipower-motor-gm8112-brushless-gimbal-motor-pro195",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "ipower-gm8112-80t",
+            "date": "2026-12-21",
+            "priceUsd": 114.31,
+            "currency": "USD",
+            "originalPrice": 114.31,
+            "fxRate": 1,
+            "url": "https://shop.iflight.com/ipower-motor-gm8112-brushless-gimbal-motor-pro195",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "ipower-gm8112-80t",
+            "date": "2026-12-28",
             "priceUsd": 129.9,
             "currency": "USD",
             "originalPrice": 129.9,
@@ -3334,6 +3989,26 @@
         {
             "actuatorId": "mjbots-moteus-c1",
             "date": "2026-12-07",
+            "priceUsd": 69,
+            "currency": "USD",
+            "originalPrice": 69,
+            "fxRate": 1,
+            "url": "https://mjbots.com/products/moteus-c1",
+            "method": "shopify"
+        },
+        {
+            "actuatorId": "mjbots-moteus-c1",
+            "date": "2026-12-14",
+            "priceUsd": 69,
+            "currency": "USD",
+            "originalPrice": 69,
+            "fxRate": 1,
+            "url": "https://mjbots.com/products/moteus-c1",
+            "method": "shopify"
+        },
+        {
+            "actuatorId": "mjbots-moteus-c1",
+            "date": "2026-12-21",
             "priceUsd": 69,
             "currency": "USD",
             "originalPrice": 69,
@@ -3583,6 +4258,26 @@
             "method": "shopify"
         },
         {
+            "actuatorId": "mjbots-moteus-r4-11",
+            "date": "2026-12-14",
+            "priceUsd": 94,
+            "currency": "USD",
+            "originalPrice": 94,
+            "fxRate": 1,
+            "url": "https://mjbots.com/products/moteus-r4-11",
+            "method": "shopify"
+        },
+        {
+            "actuatorId": "mjbots-moteus-r4-11",
+            "date": "2026-12-21",
+            "priceUsd": 94,
+            "currency": "USD",
+            "originalPrice": 94,
+            "fxRate": 1,
+            "url": "https://mjbots.com/products/moteus-r4-11",
+            "method": "shopify"
+        },
+        {
             "actuatorId": "mjbots-qdd100",
             "date": "2022-08-16",
             "priceUsd": 539,
@@ -3781,6 +4476,28 @@
         {
             "actuatorId": "mjbots-qdd100",
             "date": "2026-12-07",
+            "priceUsd": 879,
+            "currency": "USD",
+            "originalPrice": 879,
+            "fxRate": 1,
+            "url": "https://mjbots.com/products/qdd100-beta-3",
+            "method": "shopify",
+            "outOfStock": true
+        },
+        {
+            "actuatorId": "mjbots-qdd100",
+            "date": "2026-12-14",
+            "priceUsd": 879,
+            "currency": "USD",
+            "originalPrice": 879,
+            "fxRate": 1,
+            "url": "https://mjbots.com/products/qdd100-beta-3",
+            "method": "shopify",
+            "outOfStock": true
+        },
+        {
+            "actuatorId": "mjbots-qdd100",
+            "date": "2026-12-21",
             "priceUsd": 879,
             "currency": "USD",
             "originalPrice": 879,
@@ -3994,6 +4711,28 @@
         {
             "actuatorId": "odrive-pro",
             "date": "2026-12-07",
+            "priceUsd": 229,
+            "currency": "USD",
+            "originalPrice": 229,
+            "fxRate": 1,
+            "url": "https://shop.odriverobotics.com/products/odrive-pro",
+            "method": "shopify",
+            "variant": "ODrive Pro Screw terminal"
+        },
+        {
+            "actuatorId": "odrive-pro",
+            "date": "2026-12-14",
+            "priceUsd": 229,
+            "currency": "USD",
+            "originalPrice": 229,
+            "fxRate": 1,
+            "url": "https://shop.odriverobotics.com/products/odrive-pro",
+            "method": "shopify",
+            "variant": "ODrive Pro Screw terminal"
+        },
+        {
+            "actuatorId": "odrive-pro",
+            "date": "2026-12-21",
             "priceUsd": 229,
             "currency": "USD",
             "originalPrice": 229,
@@ -4225,6 +4964,28 @@
             "variant": "ODrive S1 Screw Terminals"
         },
         {
+            "actuatorId": "odrive-s1",
+            "date": "2026-12-14",
+            "priceUsd": 149,
+            "currency": "USD",
+            "originalPrice": 149,
+            "fxRate": 1,
+            "url": "https://shop.odriverobotics.com/products/odrive-s1",
+            "method": "shopify",
+            "variant": "ODrive S1 Screw Terminals"
+        },
+        {
+            "actuatorId": "odrive-s1",
+            "date": "2026-12-21",
+            "priceUsd": 149,
+            "currency": "USD",
+            "originalPrice": 149,
+            "fxRate": 1,
+            "url": "https://shop.odriverobotics.com/products/odrive-s1",
+            "method": "shopify",
+            "variant": "ODrive S1 Screw Terminals"
+        },
+        {
             "actuatorId": "odrive-v36",
             "date": "2024-09-10",
             "priceUsd": 259,
@@ -4330,6 +5091,30 @@
             "variant": "ODrive v3.6 (NRND) 56V / Yes"
         },
         {
+            "actuatorId": "odrive-v36",
+            "date": "2026-12-14",
+            "priceUsd": 259,
+            "currency": "USD",
+            "originalPrice": 259,
+            "fxRate": 1,
+            "url": "https://shop.odriverobotics.com/products/odrive-v36",
+            "method": "shopify",
+            "outOfStock": true,
+            "variant": "ODrive v3.6 (NRND) 56V / Yes"
+        },
+        {
+            "actuatorId": "odrive-v36",
+            "date": "2026-12-21",
+            "priceUsd": 259,
+            "currency": "USD",
+            "originalPrice": 259,
+            "fxRate": 1,
+            "url": "https://shop.odriverobotics.com/products/odrive-v36",
+            "method": "shopify",
+            "outOfStock": true,
+            "variant": "ODrive v3.6 (NRND) 56V / Yes"
+        },
+        {
             "actuatorId": "robstride-00",
             "date": "2026-01-20",
             "priceUsd": 135,
@@ -4380,6 +5165,39 @@
             "method": "wayback"
         },
         {
+            "actuatorId": "robstride-00",
+            "date": "2026-12-14",
+            "priceUsd": 125,
+            "currency": "USD",
+            "originalPrice": 125,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-00-Actuator-p-6664.html",
+            "method": "jsonld",
+            "variant": "RobStride 00 QDD Actuator Module - 14 N.m China Warehouse"
+        },
+        {
+            "actuatorId": "robstride-00",
+            "date": "2026-12-21",
+            "priceUsd": 125,
+            "currency": "USD",
+            "originalPrice": 125,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-00-Actuator-p-6664.html",
+            "method": "jsonld",
+            "variant": "RobStride 00 QDD Actuator Module - 14 N.m China Warehouse"
+        },
+        {
+            "actuatorId": "robstride-00",
+            "date": "2026-12-28",
+            "priceUsd": 125,
+            "currency": "USD",
+            "originalPrice": 125,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-00-Actuator-p-6664.html",
+            "method": "jsonld",
+            "variant": "RobStride 00 QDD Actuator Module - 14 N.m China Warehouse"
+        },
+        {
             "actuatorId": "robstride-01",
             "date": "2026-04-23",
             "priceUsd": 130,
@@ -4388,6 +5206,39 @@
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260423035814/https://www.seeedstudio.com/Robostride-01-Actuator-p-6773.html",
             "method": "wayback"
+        },
+        {
+            "actuatorId": "robstride-01",
+            "date": "2026-12-14",
+            "priceUsd": 130,
+            "currency": "USD",
+            "originalPrice": 130,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-01-Actuator-p-6773.html",
+            "method": "jsonld",
+            "variant": "RobStride 01 QDD Actuator Module - 17 N.m China Warehouse"
+        },
+        {
+            "actuatorId": "robstride-01",
+            "date": "2026-12-21",
+            "priceUsd": 130,
+            "currency": "USD",
+            "originalPrice": 130,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-01-Actuator-p-6773.html",
+            "method": "jsonld",
+            "variant": "RobStride 01 QDD Actuator Module - 17 N.m China Warehouse"
+        },
+        {
+            "actuatorId": "robstride-01",
+            "date": "2026-12-28",
+            "priceUsd": 130,
+            "currency": "USD",
+            "originalPrice": 130,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-01-Actuator-p-6773.html",
+            "method": "jsonld",
+            "variant": "RobStride 01 QDD Actuator Module - 17 N.m China Warehouse"
         },
         {
             "actuatorId": "robstride-02",
@@ -4430,6 +5281,39 @@
             "method": "wayback"
         },
         {
+            "actuatorId": "robstride-03",
+            "date": "2026-12-14",
+            "priceUsd": 225,
+            "currency": "USD",
+            "originalPrice": 225,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-03-Actuator-p-6774.html",
+            "method": "jsonld",
+            "variant": "RobStride 03 QDD Actuator Module - 60 N.m China Warehouse"
+        },
+        {
+            "actuatorId": "robstride-03",
+            "date": "2026-12-21",
+            "priceUsd": 225,
+            "currency": "USD",
+            "originalPrice": 225,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-03-Actuator-p-6774.html",
+            "method": "jsonld",
+            "variant": "RobStride 03 QDD Actuator Module - 60 N.m China Warehouse"
+        },
+        {
+            "actuatorId": "robstride-03",
+            "date": "2026-12-28",
+            "priceUsd": 225,
+            "currency": "USD",
+            "originalPrice": 225,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-03-Actuator-p-6774.html",
+            "method": "jsonld",
+            "variant": "RobStride 03 QDD Actuator Module - 60 N.m China Warehouse"
+        },
+        {
             "actuatorId": "robstride-04",
             "date": "2026-06-05",
             "priceUsd": 255,
@@ -4438,6 +5322,63 @@
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260605101824/https://www.seeedstudio.com/Robostride-04-Actuator-p-6775.html",
             "method": "wayback"
+        },
+        {
+            "actuatorId": "robstride-04",
+            "date": "2026-12-14",
+            "priceUsd": 255,
+            "currency": "USD",
+            "originalPrice": 255,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-04-Actuator-p-6775.html",
+            "method": "jsonld",
+            "variant": "RobStride 04 QDD Actuator Module - 120 N.m China Warehouse"
+        },
+        {
+            "actuatorId": "robstride-04",
+            "date": "2026-12-21",
+            "priceUsd": 255,
+            "currency": "USD",
+            "originalPrice": 255,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-04-Actuator-p-6775.html",
+            "method": "jsonld",
+            "variant": "RobStride 04 QDD Actuator Module - 120 N.m China Warehouse"
+        },
+        {
+            "actuatorId": "robstride-04",
+            "date": "2026-12-28",
+            "priceUsd": 255,
+            "currency": "USD",
+            "originalPrice": 255,
+            "fxRate": 1,
+            "url": "https://www.seeedstudio.com/Robostride-04-Actuator-p-6775.html",
+            "method": "jsonld",
+            "variant": "RobStride 04 QDD Actuator Module - 120 N.m China Warehouse"
+        },
+        {
+            "actuatorId": "steadywin-gim6010-36",
+            "date": "2026-12-14",
+            "priceUsd": 208.4,
+            "currency": "USD",
+            "originalPrice": 208.4,
+            "fxRate": 1,
+            "url": "https://steadywin-motor.com/products/planetary-torque-motor-1-36-bipolar-reduction-joint-module-servo-motor-robot",
+            "method": "shopify",
+            "outOfStock": true,
+            "variant": "SteadyWin GIM6010-36 Planetary Torque Motor 1:36  Two-stage Gear Reducer Bipolar Reduction Joint Module Servo Motor Robot with GDK468 Driver (12-60V)"
+        },
+        {
+            "actuatorId": "steadywin-gim6010-36",
+            "date": "2026-12-21",
+            "priceUsd": 208.4,
+            "currency": "USD",
+            "originalPrice": 208.4,
+            "fxRate": 1,
+            "url": "https://steadywin-motor.com/products/planetary-torque-motor-1-36-bipolar-reduction-joint-module-servo-motor-robot",
+            "method": "shopify",
+            "outOfStock": true,
+            "variant": "SteadyWin GIM6010-36 Planetary Torque Motor 1:36  Two-stage Gear Reducer Bipolar Reduction Joint Module Servo Motor Robot with GDK468 Driver (12-60V)"
         },
         {
             "actuatorId": "trampa-vesc-6-mkvi",
@@ -4662,6 +5603,28 @@
             "method": "wayback"
         },
         {
+            "actuatorId": "unitree-go-m8010-6",
+            "date": "2026-12-14",
+            "priceUsd": 369,
+            "currency": "USD",
+            "originalPrice": 369,
+            "fxRate": 1,
+            "url": "https://shop.unitree.com/products/go1-motor",
+            "method": "shopify",
+            "variant": "GO-M8010-6 Motor GO-M8010-6 Motor * 1"
+        },
+        {
+            "actuatorId": "unitree-go-m8010-6",
+            "date": "2026-12-21",
+            "priceUsd": 369,
+            "currency": "USD",
+            "originalPrice": 369,
+            "fxRate": 1,
+            "url": "https://shop.unitree.com/products/go1-motor",
+            "method": "shopify",
+            "variant": "GO-M8010-6 Motor GO-M8010-6 Motor * 1"
+        },
+        {
             "actuatorId": "waveshare-sc15",
             "date": "2023-03-29",
             "priceUsd": 17.99,
@@ -4802,6 +5765,36 @@
             "method": "jsonld"
         },
         {
+            "actuatorId": "waveshare-sc15",
+            "date": "2026-12-14",
+            "priceUsd": 17.99,
+            "currency": "USD",
+            "originalPrice": 17.99,
+            "fxRate": 1,
+            "url": "https://www.waveshare.com/sc15-servo.htm",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "waveshare-sc15",
+            "date": "2026-12-21",
+            "priceUsd": 17.99,
+            "currency": "USD",
+            "originalPrice": 17.99,
+            "fxRate": 1,
+            "url": "https://www.waveshare.com/sc15-servo.htm",
+            "method": "jsonld"
+        },
+        {
+            "actuatorId": "waveshare-sc15",
+            "date": "2026-12-28",
+            "priceUsd": 17.99,
+            "currency": "USD",
+            "originalPrice": 17.99,
+            "fxRate": 1,
+            "url": "https://www.waveshare.com/sc15-servo.htm",
+            "method": "jsonld"
+        },
+        {
             "actuatorId": "waveshare-st3215",
             "date": "2022-08-16",
             "priceUsd": 21.99,
@@ -4934,6 +5927,36 @@
         {
             "actuatorId": "waveshare-st3215",
             "date": "2026-11-30",
+            "priceUsd": 16.99,
+            "currency": "USD",
+            "originalPrice": 16.99,
+            "fxRate": 1,
+            "url": "https://www.waveshare.com/st3215-servo.htm",
+            "method": "selector"
+        },
+        {
+            "actuatorId": "waveshare-st3215",
+            "date": "2026-12-14",
+            "priceUsd": 16.99,
+            "currency": "USD",
+            "originalPrice": 16.99,
+            "fxRate": 1,
+            "url": "https://www.waveshare.com/st3215-servo.htm",
+            "method": "selector"
+        },
+        {
+            "actuatorId": "waveshare-st3215",
+            "date": "2026-12-21",
+            "priceUsd": 16.99,
+            "currency": "USD",
+            "originalPrice": 16.99,
+            "fxRate": 1,
+            "url": "https://www.waveshare.com/st3215-servo.htm",
+            "method": "selector"
+        },
+        {
+            "actuatorId": "waveshare-st3215",
+            "date": "2026-12-28",
             "priceUsd": 16.99,
             "currency": "USD",
             "originalPrice": 16.99,
