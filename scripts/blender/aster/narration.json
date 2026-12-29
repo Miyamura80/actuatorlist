@@ -1,7 +1,11 @@
 {
+    "drone": [
+        "This is a heavy-lift drone.",
+        "Every arm ends in a motor, and that motor sets how much it can carry.",
+        "Take off the propeller, slide the arm away, and here it is."
+    ],
     "hero": [
-        "This is a sealed drone motor.",
-        "No vents, no fan, nothing for dust or water to get into.",
+        "It's sealed. No vents, no fan, nothing for dust or water to get into.",
         "What lets it run closed up like this is the coil inside, made by Aster, a motor company in Akita, Japan."
     ],
     "explode": [
@@ -12,9 +16,15 @@
         "And a housing.",
         "Most of that is standard. The coils are not."
     ],
+    "wrap": [
+        "Here's one tooth from each kind of motor, with its coil.",
+        "On the left, the traditional way. Copper wire, wound around and around.",
+        "On the right, Aster's coil. One solid block, slid into place.",
+        "Now cut both of them in half."
+    ],
     "round": [
-        "Slice through the stator, and look at one slot.",
-        "In most motors, it's filled with round wire.",
+        "Take the round wire first, and look at one slot.",
+        "Most motors are wound this way, with round copper wire.",
         "Round wires can't pack tightly, so only about half the slot is metal.",
         "The rest is coating and trapped air, and air holds heat in."
     ],
@@ -22,7 +32,7 @@
         "Aster fills that same slot with flat plates.",
         "Where the slot is wide, the plate is wide and thin.",
         "Where the slot narrows, the plate gets narrower and thicker.",
-        "By Aster's figures, that takes the fill from about fifty percent, to ninety."
+        "By Aster's figures, that raises the metal in the slot from about half, to about ninety percent."
     ],
     "make": [
         "A shape like that is hard to wind, so it's built up instead.",
@@ -37,10 +47,25 @@
         "Heat moves into the steel, through the ring, and out through the housing.",
         "That is why Aster says it can seal the motor, and still keep it cool."
     ],
+    "curve": [
+        "So how long can it run?",
+        "Engineers at I H I put about one hundred amps through a coil made with Aster.",
+        "It ran for fifteen minutes before it hit three hundred degrees, the limit of its special coating.",
+        "Ordinary coatings stop at about one eighty. This coil takes five minutes to get there.",
+        "We estimate round wire, in the same slot, would get there in under a minute and a half."
+    ],
     "alu": [
         "It also makes aluminium practical.",
         "Aluminium has one point six times the resistance of copper.",
         "But it's so light that, for the same current, the conductor weighs about half as much."
+    ],
+    "metals": [
+        "So, copper or aluminium? Put the same coil in the same slot.",
+        "Aluminium is less than a third of the weight.",
+        "But at the same current, it makes sixty percent more heat.",
+        "Hold the heat equal, and it carries about twenty percent less current, so less power.",
+        "Aluminium is far cheaper per kilo, and easier to find. But it's harder to join.",
+        "So pick aluminium when it has to fly. Pick copper when you need the most power from a small space."
     ],
     "close": [
         "Same parts. Same slots.",

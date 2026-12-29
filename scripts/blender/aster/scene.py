@@ -16,12 +16,12 @@ import time
 
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
-from mathutils import Euler, Vector
+from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import parts as P  # noqa: E402
 
-FRAMES = {"hero": 24, "explode": 96, "dive": 60, "gaps": 1, "swap": 72, "make": 216, "heat": 1, "alu": 36}
+FRAMES = {"drone": 150, "wrap": 120, "hero": 24, "explode": 96, "dive": 60, "gaps": 1, "swap": 72, "make": 216, "heat": 1, "alu": 36, "metals": 60}
 SLOT = math.pi / P.TEETH  # turns the stator so one slot sits at the top of frame
 
 
@@ -79,20 +79,25 @@ class Film:
         self.magnet = m("magnet", (0.55, 0.57, 0.58), 1.0, 0.3)
         self.rubber = m("rubber", (0.012, 0.012, 0.013), 0.0, 0.6)
         self.enamel = m("enamel", P.CYAN, 0.0, 0.3, None, 0.6)
-        self.bare = m("bare plate", (0.8, 0.81, 0.82), 1.0, 0.28)
-        self.wire = m("round wire", (0.42, 0.43, 0.44), 0.9, 0.38)
+        self.bare = m("aluminium", P.ALUMINIUM, 0.9, 0.42)
+        self.wire = m("enamelled copper", (0.42, 0.12, 0.045), 0.75, 0.32, None, 0.5)
+        self.cut_copper = m("cut copper", P.COPPER, 0.6, 0.45)
+        self.cut_alu = m("cut aluminium", P.ALUMINIUM, 0.5, 0.45)
         self.gap = m("air gap", (0, 0, 0), 0, 1, None, 0, P.CYAN)
         self.spark = m("spark", (0, 0, 0), 0, 1, None, 0, P.GLOW)
         self.spark.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 5
-        self.copper = m("copper, drawn grey", (0.3, 0.3, 0.31), 1.0, 0.35)
+        self.copper = m("copper", P.COPPER, 1.0, 0.34)
 
     def glow(self, mat, strength):
         mat.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = strength
 
     def light(self, target, reach, powers):
         spots = {"key": (-0.3, -0.4, 1), "left": (-1, 0.2, 0.25), "right": (1, 0.35, 0.3), "fill": (0.3, -1, 0.35)}
-        for name, power in zip(("key", "left", "right", "fill"), powers):
+        sizes = ((6, 3), (1.2, 9), (1.2, 9), (8, 8))
+        for name, power, size in zip(("key", "left", "right", "fill"), powers, sizes):
             lamp = self.lights[name]
+            grow = max(1, reach / 9)
+            lamp.data.size, lamp.data.size_y = size[0] * grow, size[1] * grow
             lamp.location = Vector(target) + Vector(spots[name]) * reach
             lamp.rotation_euler = (Vector(target) - lamp.location).to_track_quat("-Z", "Y").to_euler()
             lamp.data.energy = power * reach * reach
@@ -158,11 +163,11 @@ class Film:
             curve = bpy.data.curves.new(f"cable{k}", "CURVE")
             curve.dimensions, curve.bevel_depth, curve.bevel_resolution = "3D", 0.1, 6
             line = curve.splines.new("BEZIER")
-            line.bezier_points.add(1)
+            line.bezier_points.add(2)
             a = -1.83 + (k - 1) * 0.095
             d = Vector((math.cos(a), math.sin(a), 0))
-            for point, reach in zip(line.bezier_points, (3.3, 8.5)):
-                point.co = d * reach + Vector(((k - 1) * 0.05 * (reach - 3.3), 0, -0.65 - 0.02 * (reach - 3.3) ** 2))
+            for point, reach in zip(line.bezier_points, (3.3, 8.5, 16)):
+                point.co = d * reach + Vector(((k - 1) * 0.05 * (reach - 3.3), 0, -0.65 - 0.1 * (reach - 3.3)))
                 point.handle_left_type = point.handle_right_type = "AUTO"
             obj = bpy.data.objects.new(curve.name, curve)
             curve.materials.append(self.rubber)
@@ -185,6 +190,9 @@ class Film:
         wires = {k: P.add(f"wire {k}", *P.round_half(s), self.wire, None, 50) for k, s in (("lower", -1), ("upper", 1))}
         rows = [P.add(f"turn{i}", v, f, self.enamel) for i, (_, v, f) in
                 enumerate(p for p in P.coil_pieces(0.86) if p[0] == "lower")]  # fmt: skip
+        for part in (shapes["lower"], *rows):
+            P.bare_ends(part, self.cut_alu)
+        P.bare_ends(wires["lower"], self.cut_copper)
         for k in range(P.TEETH):
             turn = P.empty(f"tooth{k}", parent)
             turn.rotation_euler.z = 2 * math.pi * k / P.TEETH
@@ -216,6 +224,125 @@ class Film:
             self.mark(name, (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), 0), self.root)
 
     # ----------------------------------------------------------------- clips
+
+    def build_drone(self):
+        """The hero motor on a quadcopter. The motor stays at the origin throughout."""
+        self.motor()
+        self.arm = Vector((math.cos(1.92), math.sin(1.92), 0))
+        self.craft = craft = P.empty("craft")
+        hub = self.arm * 36
+        self.band = P.material("motor band", (0, 0, 0), 0, 1, None, 0, P.CYAN)
+        carbon = P.material("carbon", (0.03, 0.031, 0.034), 0.0, 0.36, ("noise", 6, 0.08), 0.5)
+        pod = P.empty("pod", craft)
+        pod.location = hub
+        pod.rotation_euler.z = 1.92
+        for name, z0, z1, r in (("deck low", -4.4, -3.9, 10), ("deck up", -0.3, 0.2, 9)):
+            P.lathe(name, P.tube(0, r, z0, z1, 0.12), carbon, pod, 8)
+        P.box("bay", (11, 7.5, 3.4), (0, 0, -2.1), self.black, pod, 0.5)
+        P.box("battery", (13, 6.4, 4.4), (0, 0, 2.5), self.dark, pod, 0.6)
+        for x in (-3.6, 3.6):
+            P.box(f"strap{x}", (1.1, 6.6, 4.6), (x, 0, 2.5), self.rubber, pod, 0.6)
+        for side in (-1, 1):
+            leg = P.lathe(f"leg{side}", P.tube(0, 0.45, -16, -4, 0.05), carbon, pod, 24)
+            leg.location.y = side * 4.5
+            leg.rotation_euler.x = math.radians(16) * side
+            P.box(f"skid{side}", (20, 0.9, 0.9), (0, side * 9, -16), carbon, pod, 0.4)
+        self.props = []
+        for k in range(4):
+            seat = P.empty(f"seat{k}", craft)
+            seat.location = hub + Vector((math.cos(1.92 + math.pi + k * math.pi / 2), math.sin(1.92 + math.pi + k * math.pi / 2), 0)) * 36
+            seat.rotation_euler.z = 1.92 + k * math.pi / 2
+            tube = P.lathe(f"arm{k}", P.tube(0, 0.95, 0, 28, 0.05), carbon, seat, 48)
+            tube.rotation_euler.y = math.pi / 2
+            tube.location = (2.5, 0, -2.25)
+            P.lathe(f"mount{k}", P.tube(0, 2.7, -1.75, -1.15), self.dark, seat, 96)
+            P.box(f"clamp{k}", (4.6, 2.6, 2.6), (1.6, 0, -2.4), self.dark, seat, 0.3)
+            P.box(f"root{k}", (4.4, 3.2, 3), (27.5, 0, -2.25), self.dark, seat, 0.3)
+            if k:
+                body = P.empty(f"motor{k}", seat)
+                for part in ("housing", "cover", "hub"):
+                    for piece in self.groups[part].children:
+                        if piece.type == "MESH":
+                            P.instance(piece, f"{piece.name} {k}", body).location = piece.location
+            prop = P.empty(f"prop{k}", None if k == 0 else seat)
+            P.blade(f"blade{k}", carbon, prop)
+            P.lathe(f"cap{k}", P.tube(0, 1.0, -0.3, 0.45, 0.08), self.steel, prop, 64)
+            prop.location.z = 1.95
+            self.props.append(prop)
+            P.lathe(f"band{k}", P.tube(3.34, 3.4, -0.35, 0.35, 0.01), self.band, self.root if k == 0 else seat)
+        self.mark("prop", (6, 0, 0.1), self.props[0])
+        self.mark("motor", (0, 0, 1.4), self.root)
+        self.mark("body", (0, 0, 4.7), pod)
+
+    def pose_drone(self, t):
+        near = ease(t, 0.14, 0.64)
+        gone = ease(t, 0.7, 1)
+        for k, prop in enumerate(self.props):
+            # Spin eases to a stop, so the angle is the integral of a falling rate.
+            s = min(t / 0.42, 1)
+            turn = 26 * (s - s**3 / 3)
+            prop.rotation_euler.z = (1 if k % 2 else -1) * turn - 1.47
+        self.props[0].location = (0, 0, 1.95 + 14 * ease(t, 0.42, 0.72))
+        self.props[0].rotation_euler.x = 0.25 * ease(t, 0.45, 0.7)
+        self.props[0].hide_render = t > 0.76
+        for child in self.props[0].children:
+            child.hide_render = t > 0.76
+        self.craft.location = self.arm * 75 * gone
+        self.root.rotation_euler.z = mix(1.92 + 1.83, 2 * math.pi, ease(t, 0.72, 1))
+        self.glow(self.band, 1.6 * (1 - ease(t, 0.45, 0.68)))
+        bpy.data.objects["band0"].hide_render = t > 0.68
+        goal = Vector((0, 0, -0.1))
+        target = (self.arm * 36).lerp(goal, ease(t, 0.06, 0.42))
+        wide, close = Vector((0.32, -0.86, 0.42)).normalized(), (Vector((2.2, -14, 9.5)) - goal).normalized()
+        reach = math.exp(mix(math.log(150), math.log((Vector((2.2, -14, 9.5)) - goal).length), near))
+        self.aim(target + wide.lerp(close, near).normalized() * reach, target, mix(46, 56, near))
+        size = math.exp(mix(math.log(70), math.log(9), near))
+        self.light(target, size, (mix(34, 14, near), mix(34, 22, near), mix(34, 24, near), mix(16, 3.5, near)))
+
+    def build_wrap(self):
+        """One tooth of each design, stood on its slice of ring and wound in view."""
+        self.root = P.empty("pair")
+        axes = Matrix(((0, 1, 0), (0, 0, -1), (-1, 0, 0))).to_4x4()
+        self.sides, self.fronts = {}, []
+        turns = len(P.wire_table())
+        for name, x in (("round", -1.2), ("aster", 1.2)):
+            base = P.empty(name, self.root)
+            base.matrix_world = Matrix.Translation((x, 0, 2.36)) @ axes
+            front = P.empty(name + " front", base)
+            self.fronts.append(front)
+            P.tooth_half(name + " back", -P.HALF, 0, self.lam, base)
+            P.tooth_half(name + " fore", 0, P.HALF, self.lam, front)
+            if name == "round":
+                self.loops = []
+                for i in range(turns):
+                    low = P.add(f"low{i}", *P.round_half(-1, i), self.wire, base, 50)
+                    P.bare_ends(low, self.cut_copper)
+                    self.loops.append((low, P.add(f"high{i}", *P.round_half(1, i), self.wire, front, 50)))
+            else:
+                self.slide = [P.empty("slide back", base), P.empty("slide fore", front)]
+                for i, (kind, v, f) in enumerate(P.coil_pieces(0.8)):
+                    obj = P.add(f"turn{i}", v, f, self.enamel, self.slide[0 if kind == "lower" else 1])
+                    if kind == "lower":
+                        P.bare_ends(obj, self.cut_alu)
+        for name, x, off in (("round_coil", -1.2, -0.62), ("aster_coil", 1.2, 0.62)):
+            self.mark(name, (x + off, -0.5, 0.0), None)
+            self.mark(name + "_foot", (x, -0.45, -0.72), None)
+
+    def pose_wrap(self, t):
+        # Wound from the ring outwards, layer by layer.
+        count = len(self.loops) * min(1, max(0, (t - 0.03) / 0.45))
+        for i, pair in enumerate(self.loops):
+            for loop in pair:
+                loop.hide_render = i >= count
+        for slide in self.slide:
+            slide.location.x = -2.6 * (1 - ease(t, 0.08, 0.5))
+        cut = ease(t, 0.62, 0.96)
+        for front in self.fronts:
+            front.location.z = 4.5 * cut
+            front.location.x = 3.2 * cut**1.5
+        k = ease(t, 0.5, 1)
+        self.aim((mix(1.6, 0, k), mix(-7.4, -7.6, k), mix(3.1, 1.5, k)), (0, 0, mix(0.15, 0, k)), 58)
+        self.light((0, 0, 0), 6, (13, 11, 11, mix(6, 9, k)))
 
     def build_hero(self):
         self.motor()
@@ -345,7 +472,7 @@ class Film:
         reach, target = mix(11.5, 7.5, k), (0, 0, mix(2.9, 2.27, k))
         pos = (reach * math.cos(a), reach * math.sin(a), target[2] + mix(3.4, 3.1, k))
         self.aim(pos, target, 62, 11)
-        self.light(target, 6, (10, 11, 11, 4))
+        self.light(target, 6, (13, 13, 13, 8))
 
     def build_alu(self):
         """A balance: two conductors that carry the same current over the same length."""
@@ -354,16 +481,7 @@ class Film:
         self.beam = P.empty("beam", self.root)
         self.beam.location.z = 2.5
 
-        def bar(name, size, mat, parent, at=(0, 0, 0)):
-            x, y, z = (s / 2 for s in size)
-            v = [(a * x + at[0], b * y + at[1], c * z + at[2]) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]
-            f = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
-            obj = P.add(name, v, f, mat, parent, 0)
-            mod = obj.modifiers.new("edge", "BEVEL")
-            mod.width, mod.segments = 0.025, 3
-            return obj
-
-        bar("arm", (4.4, 0.1, 0.12), self.steel, self.beam)
+        P.box("arm", (4.4, 0.1, 0.12), (0, 0, 0), self.steel, self.beam, 0.025)
         self.pans = []
         for side, name, mat, edge in ((-1, "cu", self.copper, 0.5), (1, "al", self.bare, 0.5 * math.sqrt(1.6))):
             pan = P.empty(name, self.root)
@@ -371,7 +489,7 @@ class Film:
                 rod = P.lathe(f"rod{name}{x}", [(0, -1.7), (0.012, -1.7), (0.012, 0), (0, 0)], self.steel, pan, 12)
                 rod.rotation_euler.y = math.atan2(-x, 1.5)
             P.lathe(f"pan{name}", P.tube(0, 0.95, -1.56, -1.5), self.dark, pan)
-            block = bar(f"block {name}", (edge, 1.1, edge), mat, pan, (0, 0, -1.5 + edge / 2))
+            block = P.box(f"block {name}", (edge, 1.1, edge), (0, 0, -1.5 + edge / 2), mat, pan, 0.025)
             block.rotation_euler.z = math.radians(24)
             self.pans.append((pan, side))
             self.mark(name + "_pan", (0, -0.9, -1.56), pan)
@@ -382,7 +500,27 @@ class Film:
         for pan, side in self.pans:
             pan.location = (side * 2.15 * math.cos(tilt), 0, 2.5 - side * 2.15 * math.sin(tilt))
         self.aim((0.6, -11, 3.6), (0, 0, 1.45), 60, 11)
-        self.light((0, 0, 1.2), 7, (12, 11, 11, 4))
+        self.light((0, 0, 1.2), 7, (15, 13, 13, 11))
+
+    def build_metals(self):
+        """The same coil twice, uncoated: one in copper, one in aluminium."""
+        self.root = P.empty("two coils")
+        self.pair = []
+        for name, x, mat in (("cu", -3.5, self.copper), ("al", -1.05, self.bare)):
+            stand = P.empty(name, self.root)
+            stand.location = (x, 0, -2.2)
+            coil = P.empty(name + " coil", stand)
+            coil.rotation_euler = (0, -math.pi / 2, 0)
+            for i, (_, v, f) in enumerate(P.coil_pieces(0.8)):
+                P.add(f"{name}{i}", v, f, mat, coil)
+            self.pair.append(stand)
+            self.mark(name + "_foot", (x, 0, -0.62), None)
+
+    def pose_metals(self, t):
+        for stand in self.pair:
+            stand.rotation_euler.z = math.radians(mix(-80, 35, ease(t)))
+        self.aim((0, -14.6, 5.3), (0, 0, -0.05), 52, 11)
+        self.light((-2.2, 0, 0), 6.5, (15, 14, 14, 10))
 
     # ---------------------------------------------------------------- output
 

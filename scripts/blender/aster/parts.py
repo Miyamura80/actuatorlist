@@ -7,6 +7,7 @@ so hiding the upper halves gives a true section with no booleans.
 
 import math
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -15,19 +16,20 @@ POLES = 14
 YOKE_OUT, YOKE_IN, TIP = 3.0, 2.7, 1.72
 TOOTH = 0.25  # half width
 HALF = 0.45  # half stack height
-CLEAR = 0.006
+CLEAR = 0.003
 TURNS = 12
-PLATE_GAP = 0.006
+PLATE_GAP = 0.003
 TAN = math.tan(math.pi / TEETH)
-COIL_IN, COIL_OUT = 1.728, 2.694
+COIL_IN, COIL_OUT = 1.722, 2.698
 WIRE_PITCH, WIRE_R = 0.09, 0.0396
 CYAN = (0.20, 0.79, 0.76)
 GLOW = (0.55, 1.0, 0.98)
+ALUMINIUM, COPPER = (0.88, 0.89, 0.9), (0.86, 0.4, 0.22)
 
 
 def room(x):
     """Free width beside a tooth at radius x, up to the middle of the slot."""
-    return x * TAN - 0.006 - TOOTH - CLEAR
+    return x * TAN - 0.003 - TOOTH - CLEAR
 
 
 def plate_table():
@@ -82,6 +84,31 @@ def add(name, verts, faces, mat, parent=None, smooth=35):
         mesh.shade_smooth()
         mesh.set_sharp_from_angle(angle=math.radians(smooth))
     obj.parent = parent
+    return obj
+
+
+def bare_ends(obj, metal, rim=0.007):
+    """Give the section faces at z=0 a bare metal core inside a coating rim."""
+    obj.data.materials.append(metal)
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    ends = [f for f in mesh.faces if all(abs(v.co.z) < 1e-6 for v in f.verts)]
+    bmesh.ops.inset_individual(mesh, faces=ends, thickness=rim)
+    for face in ends:
+        face.material_index = 1
+    mesh.to_mesh(obj.data)
+    mesh.free()
+    return obj
+
+
+def box(name, size, at, mat, parent=None, edge=0.0):
+    x, y, z = (s / 2 for s in size)
+    verts = [(a * x + at[0], b * y + at[1], c * z + at[2]) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]
+    faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
+    obj = add(name, verts, faces, mat, parent, 0)
+    if edge:
+        mod = obj.modifiers.new("edge", "BEVEL")
+        mod.width, mod.segments = edge, 3
     return obj
 
 
@@ -182,10 +209,10 @@ def coil_pieces(lead):
     return pieces
 
 
-def round_half(sign):
-    """One half (lower or upper) of the round-wire coil, as one mesh."""
+def round_half(sign, only=None):
+    """One half (lower or upper) of the round-wire coil, or of a single turn."""
     verts, faces, ring, steps = [], [], 14, 6
-    for x, y in wire_table():
+    for x, y in wire_table() if only is None else [wire_table()[only]]:
         off, path = y - TOOTH, []
         z = HALF + off
         rad = min(off, 0.2)
@@ -238,6 +265,43 @@ def stator_half(name, z0, z1, mat, parent):
     return add(name, verts, faces, mat, parent, smooth=12)
 
 
+def tooth_half(name, z0, z1, mat, parent):
+    """One tooth with its slice of the ring: the steel a single coil sits on."""
+    edge = math.pi / TEETH
+    outline = [(TIP, -TOOTH), (TIP, TOOTH), (YOKE_IN, TOOTH), (YOKE_IN, YOKE_IN * TAN)]
+    outline += [(YOKE_OUT * math.cos(edge * (1 - k / 8)), YOKE_OUT * math.sin(edge * (1 - k / 8))) for k in range(17)]
+    outline += [(YOKE_IN, -YOKE_IN * TAN), (YOKE_IN, -TOOTH)]
+    n = len(outline)
+    verts = [(*p, z) for z in (z0, z1) for p in outline]
+    faces = [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)]
+    faces += [tuple(range(n)), tuple(range(n, 2 * n))[::-1]]
+    return add(name, verts, faces, mat, parent, smooth=12)
+
+
+def blade(name, mat, parent, length=24.0):
+    """Two-blade propeller: a tapered, twisted aerofoil each side of the hub."""
+    verts, faces, ring, steps = [], [], 16, 28
+    for side in (1, -1):
+        base = len(verts)
+        for i in range(steps + 1):
+            u = i / steps
+            chord = 0.8 + 2.4 * math.exp(-(((u - 0.28) / 0.3) ** 2)) + 0.9 * (1 - u)
+            chord *= math.sqrt(max(0.02, 1 - max(0, (u - 0.93) / 0.07) ** 2))
+            twist = math.radians(24 - 16 * u)
+            for k in range(ring):
+                a = 2 * math.pi * k / ring
+                x, z = chord * 0.5 * math.cos(a), (0.13 - 0.07 * u) * chord * 0.6 * math.sin(a) + 0.02 * math.sin(a)
+                verts.append((
+                    side * (0.5 + length * u), side * (x * math.cos(twist) - z * math.sin(twist)),
+                    x * math.sin(twist) + z * math.cos(twist),
+                ))  # fmt: skip
+        for i in range(steps):
+            p, q = base + i * ring, base + (i + 1) * ring
+            faces += [(p + j, p + (j + 1) % ring, q + (j + 1) % ring, q + j) for j in range(ring)]
+        faces += [tuple(range(base, base + ring))[::-1], tuple(range(base + steps * ring, base + steps * ring + ring))]
+    return add(name, verts, faces, mat, parent, 50)
+
+
 # ------------------------------------------------------------------- materials
 
 
@@ -271,7 +335,7 @@ def material(name, color, metallic=0.0, rough=0.4, bump=None, coat=0.0, emit=Non
 
 def coating_material():
     """Bare aluminium turning to enamel below a moving world-height level."""
-    mat = material("coating", (0.8, 0.81, 0.82), 1.0, 0.28)
+    mat = material("coating", ALUMINIUM, 0.9, 0.42)
     tree = mat.node_tree
     bare = tree.nodes["Principled BSDF"]
     enamel = tree.nodes.new("ShaderNodeBsdfPrincipled")

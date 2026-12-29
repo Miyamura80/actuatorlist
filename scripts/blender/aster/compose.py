@@ -16,16 +16,17 @@ import numpy as np
 import skia
 
 W, H, FPS = 1920, 1080, 24
-LAST = {"explode": 95, "dive": 59, "swap": 71, "make": 215, "alu": 35}
 WHITE, GREY, CYAN, BLACK, LINE = 0xFFF9F9F9, 0xFF9BA4A6, 0xFFC3FFFD, 0xF20A0A0A, 0xFF383838
+COPPER, ALUMINIUM = 0xFFE8925F, 0xFFDDE1E4
 FONTS = {
     "sans": "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",
     "text": "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
     "mono": "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Regular.ttf",
 }
 CHAPTERS = {
-    "hero": "THE MOTOR", "explode": "EXPLODED VIEW", "round": "ROUND WIRE", "plates": "ASTER COIL",
-    "make": "HOW IT IS BUILT", "heat": "HEAT PATH", "alu": "WHY ALUMINIUM",
+    "drone": "THE DRONE", "hero": "THE MOTOR", "explode": "EXPLODED VIEW", "wrap": "TWO WAYS TO MAKE A COIL", "round": "ROUND WIRE", "plates": "ASTER COIL",
+    "make": "HOW IT IS BUILT", "heat": "HEAT PATH", "curve": "HOW LONG IT CAN RUN",
+    "alu": "WHY ALUMINIUM", "metals": "COPPER OR ALUMINIUM",
 }  # fmt: skip
 CUTS = 0.4  # seconds of dissolve between beats
 FRAMES = AUDIO = CUES = None
@@ -64,6 +65,14 @@ def run(t, start, first, last):
 def source(beat, t):
     """(clip, frame, zoom, second clip and its opacity) on screen at beat time t."""
     zoom = 1 + 0.045 * t / CUES[beat]["length"]
+    if beat == "drone":
+        return "drone", run(t, CUES[beat]["length"] - 149 / FPS - 0.1, 0, 149), 1, None
+    if beat == "wrap":
+        if t < cue("wrap", 3) + 0.5:
+            return "wrap", run(t, cue("wrap", 1) + 0.4, 0, 73), 1, None
+        return "wrap", run(t, cue("wrap", 3) + 0.5, 73, 119), 1, None
+    if beat == "metals":
+        return "metals", run(t, 0.2, 0, 59), 1, None
     if beat == "hero":
         return "hero", int(t * FPS) % 24, 1, None
     if beat == "explode":
@@ -77,7 +86,7 @@ def source(beat, t):
         if t < cue("make", 3) + 0.4:
             return "make", run(t, cue("make", 1) + 1.6, 0, 160), 1, None
         return "make", run(t, cue("make", 3) + 0.4, 160, 215), 1, None
-    if beat == "heat":
+    if beat in ("heat", "curve"):
         return "heat", 0, 1, None
     if beat == "alu":
         return "alu", run(t, cue("alu", 2) + 0.5, 0, 35), zoom, None
@@ -139,12 +148,28 @@ def meter(c, value, title, alpha):
     x, y = 90, 806
     panel(c, x, y, 430, 190, alpha)
     text(c, title, x + 24, y + 42, "text", 24, GREY, alpha)
-    text(c, f"~{value:.0f}%", x + 24, y + 122, "mono", 76, CYAN if value > 60 else WHITE, alpha)
+    text(c, f"~{value:.0f}%", x + 24, y + 122, "mono", 76, CYAN if value > 60 else COPPER, alpha)
     c.drawRect(skia.Rect.MakeXYWH(x + 24, y + 150, 382, 10), paint(LINE, alpha))
-    c.drawRect(skia.Rect.MakeXYWH(x + 24, y + 150, 3.82 * value, 10), paint(CYAN if value > 60 else WHITE, alpha))
+    c.drawRect(skia.Rect.MakeXYWH(x + 24, y + 150, 3.82 * value, 10), paint(CYAN if value > 60 else COPPER, alpha))
 
 
 # ------------------------------------------------------------------- overlays
+
+
+def draw_drone(c, t, p):
+    a = ease(t, cue("drone", 1), cue("drone", 1) + 0.4) * (1 - ease(t, cue("drone", 2) - 0.2, cue("drone", 2) + 0.2))
+    label(c, p["motor"], (-230, 110), "Motor", "one on every arm", a, True)
+
+
+def draw_wrap(c, t, p):
+    for name, line, title, note, color in (
+        ("round_coil_foot", 1, "Round copper wire", "wound turn by turn", COPPER),
+        ("aster_coil_foot", 2, "Aster coil", "flat plates, coated cyan here", CYAN),
+    ):  # fmt: skip
+        a = ease(t, cue("wrap", line), cue("wrap", line) + 0.4)
+        x, y = p[name][0] * W, 985
+        text(c, title, x, y, "sans", 36, color, a, 0.5)
+        text(c, note, x, y + 40, "text", 25, GREY, a, 0.5)
 
 
 def draw_explode(c, t, p):
@@ -247,12 +272,104 @@ def draw_heat(c, t, p):
     text(c, "sealed drone motor (ASTER)", 114, 212, "text", 24, GREY, a)
 
 
+# Winding temperature read off IHI Engineering Review 52-1 (2019), Fig. 3.
+IHI = [(20, 27), (100, 80), (200, 130), (300, 172), (400, 205), (500, 230), (600, 250), (700, 268), (800, 285), (900, 301)]
+# First-order fit to those points (2.3 C rms): rise = 318 * (1 - exp(-s / 465)).
+RISE, TAU, START, BASE = 318, 465, 20, 27
+# Same slot and current with 50% metal instead of 90%: 1.8x the heat into 1/1.8 of the metal.
+THIN = 0.9 / 0.5
+
+
+def warm(s, thin=1.0):
+    return BASE + RISE * thin * (1 - math.exp(-max(0, s - START) * thin / TAU))
+
+
+def reach(temp, thin=1.0):
+    return -TAU / thin * math.log(1 - (temp - BASE) / (RISE * thin))
+
+
+def draw_curve(c, t, p):
+    c.drawColor(skia.ColorBLACK)
+    x0, y0, x1, y1 = 230, 880, 1560, 230
+
+    def at(s, temp):
+        return x0 + (x1 - x0) * s / 960, y0 - (y0 - y1) * temp / 340
+
+    a = ease(t, 0.4, 1)
+    for temp in (0, 100, 200, 300):
+        y = at(0, temp)[1]
+        c.drawLine(x0, y, x1, y, paint(LINE, a, 1))
+        text(c, f"{temp}", x0 - 18, y + 9, "mono", 26, GREY, a, 1)
+    for minute in (0, 5, 10, 15):
+        text(c, f"{minute}", at(START + minute * 60, 0)[0], y0 + 44, "mono", 26, GREY, a, 0.5)
+    text(c, "minutes at about 100 A", (x0 + x1) / 2, y0 + 92, "text", 26, GREY, a, 0.5)
+    text(c, "Winding temperature, \u00b0C", x0 - 60, y1 - 40, "text", 26, GREY, a)
+
+    def limit(temp, title, alpha):
+        y = at(0, temp)[1]
+        line = paint(WHITE, 0.8 * alpha, 2)
+        line.setPathEffect(skia.DashPathEffect.Make([4, 8], 0))
+        c.drawLine(x0, y, x1, y, line)
+        text(c, title, x1 + 20, y + 9, "text", 24, WHITE, alpha)
+
+    def trace(thin, until, color, dashed):
+        path = skia.Path()
+        path.moveTo(*at(START, BASE))
+        s = START
+        while s < until:
+            s = min(until, s + 4)
+            path.lineTo(*at(s, warm(s, thin)))
+        ink = paint(color, 1, 6)
+        ink.setStrokeCap(skia.Paint.kRound_Cap)
+        if dashed:
+            ink.setPathEffect(skia.DashPathEffect.Make([16, 14], 0))
+        c.drawPath(path, ink)
+        head = at(until, warm(until, thin))
+        c.drawCircle(*head, 11, paint(color))
+        return head
+
+    def pin(temp, s, title, color, alpha, dx, dy):
+        x, y = at(s, temp)
+        c.drawCircle(x, y, 11, paint(color, alpha))
+        c.drawLine(x, y, x, y0, paint(color, 0.55 * alpha, 2))
+        text(c, title, x + dx, y + dy, "mono", 40, color, alpha, 1 if dx < 0 else 0)
+
+    go, end = cue("curve", 1) + 0.6, cue("curve", 2) + 2.6
+    if t > go:
+        grow = min(1, (t - go) / (end - go))
+        s = START + 880 * grow
+        trace(1, s, CYAN, False)
+        for q, temp in IHI:
+            if q <= s:
+                c.drawCircle(*at(q, temp), 8, paint(WHITE))
+        name = ease(t, go + 1.2, go + 1.7)
+        text(c, "Coil made with Aster", *at(560, 145), "sans", 32, CYAN, name)
+        text(c, "dots: measured by IHI", at(560, 145)[0], at(560, 145)[1] + 38, "text", 25, GREY, name)
+    b = ease(t, cue("curve", 2) + 1.4, cue("curve", 2) + 2)
+    limit(300, "special coating", b)
+    pin(300, 900, "15 min", CYAN, ease(t, end, end + 0.4), -24, -22)
+    s = cue("curve", 3)
+    limit(180, "ordinary coating", ease(t, s, s + 0.4))
+    pin(180, START + reach(180), "5 min", CYAN, ease(t, s + 2.4, s + 2.8), 22, 48)
+    s = cue("curve", 4)
+    if t > s:
+        full = START + reach(180, THIN)
+        trace(THIN, START + (full - START) * ease(t, s, s + 1.8), COPPER, True)
+        b = ease(t, s + 1.8, s + 2.2)
+        pin(180, full, "~80 s", COPPER, b, 18, -58)
+        x, y = at(full, 180)
+        text(c, "Round wire, our estimate", x + 18, y - 26, "text", 25, COPPER, b)
+    note = ease(t, go, go + 0.5)
+    text(c, "IHI bench test of a stator about 110 mm across, with a 300 \u00b0C coating (IHI Engineering Review, 2019). It is not the drone motor.", 90, 1012, "text", 22, GREY, note)
+    note = ease(t, cue("curve", 4), cue("curve", 4) + 0.5)
+    text(c, "Estimate: same slot, current and cooling, with the slot half full of metal instead of 90%.", 90, 1044, "text", 22, GREY, note)
+
+
 def draw_alu(c, t, p):
     s = cue("alu", 1)
-    for name, title, ohm, mass, hot in (("cu", "Copper", "1.0x", "1.00x", False), ("al", "Aluminium", "1.6x", "0.47x", True)):
+    for name, title, ohm, mass, color in (("cu", "Copper", "1.0x", "1.00x", COPPER), ("al", "Aluminium", "1.6x", "0.47x", ALUMINIUM)):
         x, y = p[name + "_pan"][0] * W, p[name + "_pan"][1] * H + 10
         a, b = ease(t, s, s + 0.4), ease(t, cue("alu", 2) + 1.6, cue("alu", 2) + 2.1)
-        color = CYAN if hot else WHITE
         panel(c, x - 170, y, 340, 150, a)
         text(c, title, x, y + 42, "sans", 30, color, a, 0.5)
         text(c, "resistivity", x - 150, y + 84, "text", 23, GREY, a)
@@ -262,6 +379,40 @@ def draw_alu(c, t, p):
     text(c, "Same current, same length. Source: ASTER / NEDO, 2023", 90, 168, "text", 25, GREY, ease(t, 3.4, 4))
 
 
+def draw_metals(c, t, p):
+    a = ease(t, 0.6, 1.1)
+    for name, title, color in (("cu", "Copper", COPPER), ("al", "Aluminium", ALUMINIUM)):
+        text(c, title, p[name + "_foot"][0] * W, max(p[name + "_foot"][1] * H + 110, 780), "sans", 36, color, a, 0.5)
+    x, wide, top, step = 1040, 560, 190, 134
+    rows = (
+        (1, 0.0, "Weight", "same coil", 1.0, 0.30, "1.0x", "0.3x"),
+        (2, 0.6, "Heat", "same current", 1.0, 1.6, "1.0x", "1.6x"),
+        (3, 1.6, "Current", "same heat", 1.0, 0.79, "1.0x", "0.8x"),
+        (4, 0.0, "Metal price", "per kg", 1.0, 0.23, "1.0x", "0.2x"),
+    )
+    for i, (line, wait, title, note, cu, al, cu_text, al_text) in enumerate(rows):
+        s = cue("metals", line) + wait
+        a, y, grow = ease(t, s, s + 0.35), top + i * step, ease(t, s, s + 0.9)
+        text(c, title, x, y, "sans", 30, WHITE, a)
+        text(c, note, x + font("sans", 30).measureText(title) + 16, y, "text", 25, GREY, a)
+        for j, (value, words, color) in enumerate(((cu, cu_text, COPPER), (al, al_text, ALUMINIUM))):
+            size = wide * value / 1.6 * grow
+            c.drawRect(skia.Rect.MakeXYWH(x, y + 18 + j * 36, size, 26), paint(color, a))
+            text(c, words, x + size + 14, y + 41 + j * 36, "mono", 26, color, a)
+    s = cue("metals", 4) + 1.9
+    a = ease(t, s, s + 0.4)
+    y = top + 4 * step
+    text(c, "Joining", x, y, "sans", 30, WHITE, a)
+    text(c, "copper is easier, aluminium oxidises", x + 130, y, "text", 25, GREY, a)
+    for i, (title, use, color) in enumerate((("Aluminium", "drones, anything that flies", ALUMINIUM), ("Copper", "most power in a small space", COPPER))):
+        s = cue("metals", 5) + 0.2 + 2.6 * i
+        a, y = ease(t, s, s + 0.4), 800 + i * 96
+        panel(c, x, y, 760, 80, a)
+        text(c, title, x + 24, y + 51, "sans", 32, color, a)
+        text(c, use, x + 230, y + 51, "text", 28, WHITE, a)
+    text(c, "ASTER / NEDO resistivity and density. World Bank prices, Aug 2026.", 90, 1030, "text", 22, GREY, ease(t, 1, 1.5))
+
+
 def draw_close(c, t, p):
     s = cue("close", 1, True)
     a = ease(t, s - 0.2, s + 0.5)
@@ -269,14 +420,27 @@ def draw_close(c, t, p):
     text(c, "The Aster coil", W / 2, 430, "sans", 84, WHITE, a, 0.5)
     text(c, "~50%  \u2192  ~90% slot fill", W / 2, 520, "mono", 44, CYAN, a, 0.5)
     for i, row in enumerate((
-        "Sources: ast-aster.biz/en/technology, NEDO results deck (Feb 2023), US 12,068,653 B2, JMAG case study",
-        "Figures are ASTER's own. The motor layout is illustrative. Independent explainer, not made by ASTER.",
+        "Sources: ast-aster.biz/en/technology, NEDO deck (2023), US 12,068,653 B2, JMAG case study, IHI Engineering Review 52-1 (2019)",
+        "Fill figures are ASTER's own. The drone and motor layout are illustrative. Independent explainer, not made by ASTER.",
     )):  # fmt: skip
         text(c, row, W / 2, 880 + i * 42, "text", 25, GREY, a, 0.5)
 
 
 def draw_beat(c, beat, t):
     clip, index, zoom, second = source(beat, t)
+    if beat == "curve":
+        draw_curve(c, t, None)
+        clip = None
+    if clip:
+        draw_shot(c, beat, t, clip, index, zoom, second)
+    if beat in CHAPTERS and not (beat == "heat" and t > cue("heat", 4)):
+        a = ease(t, 0.3, 0.8)
+        name = CHAPTERS[beat]
+        panel(c, 90, 76, font("mono", 26).measureText(name) + 40, 52, a)
+        text(c, name, 110, 111, "mono", 26, CYAN, a)
+
+
+def draw_shot(c, beat, t, clip, index, zoom, second):
     # Bicubic from 1600x900 straight to the zoomed output size.
     k = W / 1600 * zoom
     c.save()
@@ -292,11 +456,6 @@ def draw_beat(c, beat, t):
     draw = globals().get(f"draw_{beat}")
     if draw:
         draw(c, t, p)
-    if beat in CHAPTERS and not (beat == "heat" and t > cue("heat", 4)):
-        a = ease(t, 0.3, 0.8)
-        name = CHAPTERS[beat]
-        panel(c, 90, 76, font("mono", 26).measureText(name) + 40, 52, a)
-        text(c, name, 110, 111, "mono", 26, CYAN, a)
 
 
 def compose(n):
@@ -309,7 +468,7 @@ def compose(n):
     c.clear(skia.ColorBLACK)
     i = beats.index(beat)
     # Clips that share a pose cut straight through; the others dissolve.
-    if i and local < CUTS and beat not in ("explode", "plates"):
+    if i and local < CUTS and beat not in ("hero", "explode", "plates"):
         before = beats[i - 1]
         draw_beat(c, before, CUES[before]["length"])
         c.saveLayerAlpha(None, int(255 * ease(local, 0, CUTS)))
