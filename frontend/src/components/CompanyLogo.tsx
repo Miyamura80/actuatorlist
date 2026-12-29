@@ -19,12 +19,16 @@ interface Props {
 }
 
 // A company's mark in a small square tile: a self-hosted logo when we have one,
-// else the provider's logo (logoUrl), else the company's initials. Never shifts layout.
+// else the provider's logo (logoUrl), else the company's initials, which
+// also stand in for a wordmark below its `minSize`. Never shifts layout.
 export function CompanyLogo({ name, size = 16, theme = "dark", standalone = false, className }: Props) {
     const brand = resolveBrand(name);
     const label = brand?.name ?? name;
     const light = brand?.tile === "light";
-    const src = brand?.logo ?? (brand?.domain ? logoUrl(brand.domain, size, LOGO_TOKEN, light ? "light" : theme) : null);
+    const tooSmall = size < (brand?.minSize ?? 0);
+    const src = tooSmall
+        ? null
+        : (brand?.logo ?? (brand?.domain ? logoUrl(brand.domain, size, LOGO_TOKEN, light ? "light" : theme) : null));
     // Remember which URL failed so a new src gets a fresh attempt.
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
     const failed = src !== null && failedSrc === src;
@@ -49,7 +53,7 @@ export function CompanyLogo({ name, size = 16, theme = "dark", standalone = fals
                 aria-hidden={standalone ? undefined : true}
                 title={standalone ? label : undefined}
             >
-                {brandInitials(label)}
+                {brand?.initials ?? brandInitials(label)}
             </span>
         );
     }
