@@ -3,7 +3,7 @@ import { afterEach, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { mountApp } from "../src/startup";
 import { People } from "../src/pages/people/People";
-import { DIRECTORY, ORGS } from "../../src/people";
+import { DIRECTORY, ORGS, initials } from "../../src/people";
 import { orgLogoUrl } from "../../src/people/views";
 import { shortName } from "../src/pages/people/labels";
 
@@ -147,10 +147,21 @@ test("hub nodes are always named; other names appear on hover or focus", () => {
 test("people without a photo get a domain-coloured disc with initials", () => {
     setUrl("http://localhost:1/people");
     const view = render(<People />);
-    const node = view.container.querySelector('.pp-net a[href="?p=hugh-herr"]')!;
-    expect(node.classList.contains("pp-research")).toBe(true);
+    const p = DIRECTORY.find((d) => !d.headshot)!;
+    const node = view.container.querySelector(`.pp-net a[href="?p=${p.id}"]`)!;
+    expect(node.classList.contains(`pp-${p.domain}`)).toBe(true);
     expect(node.querySelector("circle.pp-av")).not.toBeNull();
-    expect(node.querySelector("text")?.textContent).toBe("HH");
+    expect(node.querySelector("image")).toBeNull();
+    expect(node.querySelector("text")?.textContent).toBe(initials(p.name));
+});
+
+test("people with a photo get it in place of their initials", () => {
+    setUrl("http://localhost:1/people");
+    const view = render(<People />);
+    const p = DIRECTORY.find((d) => d.headshot)!;
+    const node = view.container.querySelector(`.pp-net a[href="?p=${p.id}"]`)!;
+    expect(node.querySelector("image")?.getAttribute("href")).toBe(p.headshot!.path);
+    expect(node.querySelector("text")).toBeNull();
 });
 
 test("clicking a node focuses it: neighbours lit and named, the rest dimmed, details folded in a card", () => {

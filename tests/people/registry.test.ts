@@ -49,6 +49,17 @@ describe("people registry", () => {
         }
     });
 
+    test("x-profile pictures are only for people, and link to the X account", () => {
+        for (const [id, a] of assets)
+            if (a.licence === "x-profile") {
+                expect({ id, person: a.path.startsWith("/people/") }).toEqual({
+                    id,
+                    person: true,
+                });
+                expect(a.sourceUrl).toMatch(/^https:\/\/x\.com\/\w{1,15}$/);
+            }
+    });
+
     test("every image in public/people, public/orgs and public/schools has a record", () => {
         const recorded = new Set(assets.map(([, a]) => a.path));
         for (const dir of ["people", "orgs", "schools"]) {

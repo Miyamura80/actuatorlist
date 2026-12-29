@@ -17,6 +17,7 @@ import {
     PEOPLE_DOMAINS,
     PEOPLE_PATH,
     type PeopleDomain,
+    PHOTO_NOTE,
     getDirectoryPerson,
     initials,
     orgOf,
@@ -220,7 +221,7 @@ export function People({ menuOpen = false }: { menuOpen?: boolean }) {
                 <details>
                     <summary><h2 id="pp-crit-h">Who is listed</h2></summary>
                     <ul>{Object.entries(CRITERIA).map(([k, v]) => <li key={k}>{v}</li>)}</ul>
-                    <p>{EXCLUSIONS} Photos appear only with a clear licence; everyone else gets initials.</p>
+                    <p>{EXCLUSIONS} {PHOTO_NOTE}</p>
                 </details>
                 <div className="ctb-foot">
                     <a className="req-cta" href="/contact">Suggest someone</a>

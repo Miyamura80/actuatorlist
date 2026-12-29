@@ -48,6 +48,10 @@ export const KEY_WORK_KINDS = [
 ] as const;
 export type KeyWorkKind = (typeof KEY_WORK_KINDS)[number];
 
+// Where the photos come from, printed next to EXCLUSIONS.
+export const PHOTO_NOTE =
+    "Photos are used with consent or are the person's public X profile picture, and come down on request; everyone else gets initials.";
+
 export interface KeyWork {
     title: string;
     // Omitted when no source we checked dates it.

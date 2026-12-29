@@ -32,7 +32,9 @@ export const RESEARCH: DirectoryRecord[] = [
             "mit-cheetah-proprioceptive-2017",
             "mit-news-mini-cheetah-backflip-2019",
         ),
-        links: web("https://en.wikipedia.org/wiki/Sangbae_Kim"),
+        links: web("https://en.wikipedia.org/wiki/Sangbae_Kim", {
+            linkedin: "sangbae-kim-a945599",
+        }),
     },
     // To verify: the role comes from a 2021 article.
     {
@@ -83,7 +85,7 @@ export const RESEARCH: DirectoryRecord[] = [
             },
         ],
         sources: src("nd-wensing", "mit-cheetah-proprioceptive-2017"),
-        links: web("https://sites.nd.edu/pwensing/"),
+        links: web("https://sites.nd.edu/pwensing/", { linkedin: "pwensing" }),
     },
     {
         id: "gill-pratt",
@@ -110,6 +112,7 @@ export const RESEARCH: DirectoryRecord[] = [
         ),
         links: web(
             "https://global.toyota/en/company/profile/executives/fellow/gill_a_pratt.html",
+            { linkedin: "gillpratt" },
         ),
     },
     {
@@ -133,6 +136,7 @@ export const RESEARCH: DirectoryRecord[] = [
         sources: src("techcrunch-persona-2024"),
         links: web(
             "https://techcrunch.com/2024/06/26/personas-founders-are-certain-the-world-can-use-another-humanoid-robot",
+            { linkedin: "jerry-pratt" },
         ),
     },
     {
@@ -152,7 +156,10 @@ export const RESEARCH: DirectoryRecord[] = [
             },
         ],
         sources: src("mit-media-herr-publications", "clinicaltrials-ami"),
-        links: web("https://www.media.mit.edu/people/hherr/publications/"),
+        links: web("https://www.media.mit.edu/people/hherr/publications/", {
+            linkedin: "hugh-herr-023697b",
+            x: "hughherr",
+        }),
     },
     {
         id: "christoph-keplinger",
@@ -216,7 +223,9 @@ export const RESEARCH: DirectoryRecord[] = [
             },
         ],
         sources: src("wweek-hurst-2026", "osu-agility-2020"),
-        links: web("https://engineering.oregonstate.edu/people/jonathan-hurst"),
+        links: web("https://engineering.oregonstate.edu/people/jonathan-hurst", {
+            linkedin: "jonathanwhurst",
+        }),
     },
     {
         id: "alin-albu-schaeffer",
@@ -256,7 +265,9 @@ export const RESEARCH: DirectoryRecord[] = [
             },
         ],
         sources: src("wiki-sami-haddadin", "mbzuai-research"),
-        links: web("https://en.wikipedia.org/wiki/Sami_Haddadin"),
+        links: web("https://en.wikipedia.org/wiki/Sami_Haddadin", {
+            linkedin: "sami-haddadin-b5a46010a",
+        }),
     },
     {
         id: "koichi-suzumori",
@@ -282,6 +293,8 @@ export const RESEARCH: DirectoryRecord[] = [
             },
         ],
         sources: src("titech-hydraulic-muscle-2017", "jsme-thin-muscle-2020"),
-        links: web("https://www.titech.ac.jp/english/news/2017/037286.html"),
+        links: web("https://www.titech.ac.jp/english/news/2017/037286.html", {
+            linkedin: "koichi-suzumori-8a9715a1",
+        }),
     },
 ];

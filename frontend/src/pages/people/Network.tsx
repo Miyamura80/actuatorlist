@@ -60,7 +60,7 @@ function OrgMark({ n, logo, light, onFail }: { n: NetNode; logo: string | null; 
     </>;
 }
 
-// A person: their licensed headshot clipped to a disc when one is recorded,
+// A person: their headshot clipped to a disc when one is recorded,
 // else a disc in their domain's colour with initials.
 function PersonMark({ n }: { n: NetNode }) {
     const r = personRadius(n);

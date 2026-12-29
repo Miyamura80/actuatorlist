@@ -22,6 +22,7 @@ export const POLICY: DirectoryRecord[] = [
         sources: src("mining-castilloux-hype", "adamas-magnet-outlook-2040"),
         links: web(
             "https://www.mining.com/web/ryan-castilloux-sorting-reality-from-hype-in-the-crowded-rare-earth-industry/",
+            { linkedin: "ryan-castilloux", x: "ryancastilloux" },
         ),
     },
     {
@@ -44,6 +45,7 @@ export const POLICY: DirectoryRecord[] = [
         sources: src("csis-baskaran-2024", "senate-baskaran-testimony"),
         links: web(
             "https://www.csis.org/news/csis-names-gracelin-baskaran-director-critical-minerals-security-program",
+            { linkedin: "gracelinbaskaran", x: "GraceBaskaran" },
         ),
     },
     {
@@ -71,6 +73,7 @@ export const POLICY: DirectoryRecord[] = [
         sources: src("ameslab-lograsso-2025", "house-lograsso-testimony"),
         links: web(
             "https://www.ameslab.gov/cmi/research-highlights/cmi-director-tom-lograsso-named-2025-r-d-leader-of-the-year",
+            { linkedin: "thomas-lograsso-1949a1ab" },
         ),
     },
     {
@@ -93,6 +96,7 @@ export const POLICY: DirectoryRecord[] = [
         sources: src("benchmark-events-tae-yoon-kim", "iea-gcmo-2026"),
         links: web(
             "https://benchmarkevents.benchmarkminerals.com/summit-toronto/speaker/2162420/tae-yoon-kim",
+            { linkedin: "tykim1" },
         ),
     },
     // To verify: sources differ on the exact title. The Anchor House interview
@@ -139,7 +143,9 @@ export const POLICY: DirectoryRecord[] = [
             },
         ],
         sources: src("benchmark-mukherjee", "tribune-mukherjee-2025"),
-        links: web("https://source.benchmarkminerals.com/authors/neha-mukherjee"),
+        links: web("https://source.benchmarkminerals.com/authors/neha-mukherjee", {
+            linkedin: "neha-mukherjee-5825b0135",
+        }),
     },
     // To verify: the move to Montana is undated in our sources.
     {
@@ -162,6 +168,7 @@ export const POLICY: DirectoryRecord[] = [
         sources: src("umt-vekasi", "uscc-vekasi-2022"),
         links: web(
             "https://www.umt.edu/mansfield/dialogues/mansfield-dialogues/speaker-pages/kristin_vekasi.php",
+            { linkedin: "kristin-vekasi-89701235" },
         ),
     },
     {
@@ -184,6 +191,7 @@ export const POLICY: DirectoryRecord[] = [
         sources: src("cfr-bazilian", "mines-critical-minerals-report-2023"),
         links: web(
             "https://www.cfr.org/podcasts/critical-minerals-and-china-morgan-bazilian",
+            { linkedin: "morganbazilian", x: "MBazilian" },
         ),
     },
 ];
