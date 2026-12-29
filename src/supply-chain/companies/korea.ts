@@ -445,10 +445,15 @@ export const KOREA_COMPANIES: Company[] = [
         segment: "magnets-motors",
         products: [
             "Rare earth permanent magnets",
+            "Samarium cobalt magnets (VACOMAX)",
             "Magnetic alloys and inductive components",
         ],
         url: "https://vacuumschmelze.com/",
-        sources: ["vac-press-cyclic-2025", "vac-sustainability-statement"],
+        sources: [
+            "vac-press-cyclic-2025",
+            "vac-sustainability-statement",
+            "vac-vacomax",
+        ],
     },
     {
         id: "figure",

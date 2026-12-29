@@ -36,8 +36,10 @@ export const COMPANIES: Company[] = [
             "NdPr oxide",
             "NdPr metal",
             "NdFeB magnets",
+            "Samarium oxide (planned by 2028)",
         ],
         url: "https://mpmaterials.com/",
+        sources: ["rusi-rare-earths-2026"],
     },
     {
         id: "china-northern-rare-earth",
@@ -94,8 +96,13 @@ export const COMPANIES: Company[] = [
         revenue: yenRevenue(2573969, "year to March 2026", "2026-03", [
             "envalith-shinetsu",
         ]),
-        products: ["Sintered NdFeB magnets", "Rare earth smelting"],
+        products: [
+            "Sintered NdFeB magnets",
+            "Samarium cobalt magnets",
+            "Rare earth smelting",
+        ],
         url: "https://www.shinetsu.co.jp/en/",
+        sources: ["shinetsu-rare-earth-magnets"],
     },
     {
         id: "jl-mag",
