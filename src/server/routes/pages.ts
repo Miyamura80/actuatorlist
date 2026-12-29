@@ -147,6 +147,7 @@ const PAGE_PATHS = [
     "/tools/:slug",
     "/lab/supply-chain",
     "/humanoids",
+    "/sc",
     "/metals",
     "/metals/:slug",
     "/policy",

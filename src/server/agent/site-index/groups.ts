@@ -34,12 +34,12 @@ function navSections(): { label: string; paths: string[] }[] {
             label: "Catalog",
             paths: [...PUBLIC_LINKS.map(([href]) => href), ...footerPaths("Catalog")],
         },
-        ...headerMenus().flatMap((menu) =>
-            menu.groups.map((g) => ({
-                label: g.label,
-                paths: g.links.map((l) => l.href),
-            })),
-        ),
+        // A menu with several columns is one section under the menu's own name:
+        // a column label such as "Chain" says little without it.
+        ...headerMenus().map((menu) => ({
+            label: (menu.groups.length === 1 && menu.groups[0]?.label) || menu.label,
+            paths: menu.groups.flatMap((g) => g.links.map((l) => l.href)),
+        })),
         {
             label: "Agents and docs",
             paths: [...footerPaths("Agents"), ...SITE_DOCUMENTS.map((d) => d.path)],

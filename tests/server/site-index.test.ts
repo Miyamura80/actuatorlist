@@ -70,8 +70,17 @@ describe("/index lists the whole site", () => {
             groups.find((g) => g.label === label)?.entries.map((e) => e.path);
         expect(paths("/metals")).toContain("/metals/brand-new");
         expect(paths("More")).toEqual(["/brand-new"]);
-        for (const g of headerMenus().flatMap((m) => m.groups))
-            expect(groups.map((x) => x.label)).toContain(g.label);
+        // One section per header menu, holding its links that are in no folder.
+        const inFolder = new Set(
+            groups.filter((g) => g.folder).flatMap((g) => g.entries.map((e) => e.path)),
+        );
+        const menuPaths = headerMenus().map((m) =>
+            m.groups
+                .flatMap((g) => g.links.map((l) => l.href))
+                .filter((path) => !inFolder.has(path)),
+        );
+        expect([paths("Market intel"), paths("Supply chain")]).toEqual(menuPaths);
+        expect(paths("Supply chain")).toContain("/sc");
         // Every page of today has a home in the navigation.
         expect(siteIndexGroups(allPages()).map((g) => g.label)).not.toContain("More");
     });
