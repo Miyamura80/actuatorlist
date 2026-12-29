@@ -9,6 +9,7 @@ import {
     readHistory,
     writeHistory,
 } from "./history-file";
+import { AddressRefused } from "./public-url";
 import { toOutcome } from "./record";
 import { type RunReport, renderReport } from "./report";
 import { NO_PRICE_PAGES, type Target, targets } from "./targets";
@@ -51,7 +52,12 @@ export function parseArgs(argv: string[]): CliArgs {
 }
 
 function failureReason(e: unknown): string {
-    if (e instanceof RobotsUnreachable || e instanceof RateLimited) return e.message;
+    if (
+        e instanceof RobotsUnreachable ||
+        e instanceof RateLimited ||
+        e instanceof AddressRefused
+    )
+        return e.message;
     if (e instanceof RobotsDenied) return "robots.txt disallows the page";
     return String(e);
 }

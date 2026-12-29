@@ -33,6 +33,7 @@ function scripted(answers: Record<string, (() => Response)[]>, delayMs = 0) {
     const waits: number[] = [];
     const fetcher = new PoliteFetcher({
         delayMs,
+        resolve: async () => ["93.184.216.34"],
         sleep: async (ms) => {
             waits.push(ms);
         },

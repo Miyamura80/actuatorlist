@@ -38,6 +38,7 @@ function fakeFetcher(pages: Record<string, string | number | (() => Response)>) 
     const seen: { url: string; ua: string | null }[] = [];
     const fetcher = new PoliteFetcher({
         delayMs: 0,
+        resolve: async () => ["93.184.216.34"],
         sleep: async () => {},
         fetchImpl: async (url, init) => {
             seen.push({ url, ua: new Headers(init?.headers).get("user-agent") });
