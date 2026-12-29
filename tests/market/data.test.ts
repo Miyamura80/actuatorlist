@@ -1,20 +1,37 @@
 import { describe, expect, test } from "bun:test";
+import { ACTUATORS } from "@/catalog";
+import { HUMANOIDS, humanoidTotals } from "@/humanoids";
 import {
     CROSS_CHECK,
+    DEFAULT_HUMANOIDS,
+    FACTORY,
+    FACTORY_PRICE,
     FACTS,
     FLOW_VIEWS,
     HUMANOID_ACTUATOR_CHART,
+    HUMANOID_DESIGNS,
+    HUMANOID_JOINTS,
     HUMANOID_MIX,
+    HUMANOID_POINTS,
+    HUMANOID_STOPS,
     INSTALLS,
     MARKET_CHARTS,
     MARKET_SPLITS,
+    OVERTAKE,
+    bottomUp,
+    dollarTotal,
     exactCount,
     exactUsd,
     formatCount,
+    formatTimes,
     formatUsd,
     jointFlows,
     jointTotal,
     jointsPerRobot,
+    missingRobots,
+    roughUsd,
+    scenario,
+    unpricedRobots,
 } from "@/market";
 import { marketCitations, marketLicenceErrors } from "@/market/licence";
 
@@ -55,7 +72,7 @@ describe("/market joint estimate", () => {
         for (const v of FLOW_VIEWS) {
             const factory = v.inputs.filter((i) => ["arm", "cobot"].includes(i.robot));
             const units = factory.reduce((s, i) => s + i.units, 0);
-            expect(units).toBe(v.id === "today" ? INSTALLS.now : INSTALLS.later);
+            expect(units).toBe(v.year === 2025 ? INSTALLS.now : INSTALLS.later);
             for (const i of factory) expect(jointsPerRobot(i)).toBe(6);
         }
     });
@@ -89,8 +106,86 @@ describe("/market joint flows", () => {
         const cites = (view: number, robot: string) =>
             FLOW_VIEWS[view]?.inputs.find((i) => i.robot === robot)?.sources;
         expect(cites(1, "cobot")).toContain("ifr-industrial-2026");
-        expect(cites(2, "cobot")).toContain("ifr-industrial-2026");
+        expect(cites(4, "cobot")).toContain("ifr-industrial-2026");
         expect(cites(0, "humanoid")).toContain("ifr-service-2026");
+    });
+});
+
+describe("/market bottom-up sum", () => {
+    const counts = HUMANOIDS.map((h) => humanoidTotals(h).actuators);
+
+    test("today's designs come from the humanoid map", () => {
+        expect(HUMANOID_DESIGNS.robots).toBe(HUMANOIDS.length);
+        expect(HUMANOID_DESIGNS.low).toBe(Math.min(...counts));
+        expect(HUMANOID_DESIGNS.high).toBe(Math.max(...counts));
+        const half = counts.length / 2;
+        const upTo = counts.filter((n) => n <= HUMANOID_JOINTS).length;
+        const from = counts.filter((n) => n >= HUMANOID_JOINTS).length;
+        expect(Math.min(upTo, from)).toBeGreaterThanOrEqual(half);
+        expect(HUMANOID_DESIGNS.withHands).toBeLessThan(HUMANOIDS.length);
+    });
+
+    test("actuators and dollars are the count times the per-robot figures", () => {
+        for (const n of [13_000, DEFAULT_HUMANOIDS, 1_000_000]) {
+            const b = bottomUp(n);
+            expect(b.actuators).toBe(Math.round(n * HUMANOID_JOINTS));
+            expect(b.usd).toBeCloseTo(n * CROSS_CHECK.perRobot, -3);
+            expect(b.low).toBeLessThan(b.actuators);
+            expect(b.high).toBeGreaterThan(b.actuators);
+            expect(b.timesFactory).toBeCloseTo(b.actuators / FACTORY.actuators);
+        }
+        expect(FACTORY.actuators).toBe(INSTALLS.now * 6);
+        expect(bottomUp(DEFAULT_HUMANOIDS).usd).toBeCloseTo(CROSS_CHECK.low, -3);
+    });
+
+    test("humanoids level with factory robots at the marked counts", () => {
+        expect(bottomUp(Math.round(OVERTAKE.joints)).timesFactory).toBeCloseTo(1, 3);
+        expect(bottomUp(Math.round(OVERTAKE.usd)).timesFactoryUsd).toBeCloseTo(1, 3);
+    });
+
+    test("the slider rises evenly and stops on every published count", () => {
+        for (const p of HUMANOID_POINTS) expect(HUMANOID_STOPS).toContain(p.humanoids);
+        expect(HUMANOID_STOPS).toContain(DEFAULT_HUMANOIDS);
+        expect(HUMANOID_STOPS).toContain(1_000_000);
+        for (const [i, s] of HUMANOID_STOPS.entries())
+            if (i) expect(s).toBeGreaterThan(HUMANOID_STOPS[i - 1] as number);
+    });
+
+    test("at 2025's count the sum is the 2025 view", () => {
+        const today = FLOW_VIEWS[0] as (typeof FLOW_VIEWS)[number];
+        expect(jointFlows(scenario(13_000))).toEqual(jointFlows(today));
+    });
+});
+
+describe("/market dollars", () => {
+    test("factory joints take the rounded median of our strain-wave list prices", () => {
+        const listed = ACTUATORS.filter(
+            (a) => a.category === "harmonic_precision" && a.price_usd,
+        );
+        expect((FACTORY_PRICE.usd as number) % 100).toBe(0);
+        expect(FACTORY_PRICE.note).toContain(`${listed.length} list prices`);
+        for (const a of listed)
+            expect(
+                Math.abs((a.price_usd as number) / (FACTORY_PRICE.usd as number) - 1),
+            ).toBeLessThan(0.5);
+    });
+
+    test("a robot without a price is never $0, and the total leaves it out", () => {
+        const today = FLOW_VIEWS[0] as (typeof FLOW_VIEWS)[number];
+        expect(unpricedRobots(today)).toEqual(["mobile", "quadruped"]);
+        for (const r of unpricedRobots(today)) {
+            expect(dollarTotal(today, r)).toBeNull();
+            expect(jointTotal(today, r)).toBeGreaterThan(0);
+        }
+        const priced = (["arm", "cobot", "humanoid"] as const).map(
+            (r) => dollarTotal(today, r) as number,
+        );
+        expect(dollarTotal(today)).toBeCloseTo(
+            priced.reduce((s, v) => s + v, 0),
+            2,
+        );
+        for (const v of FLOW_VIEWS.slice(1))
+            expect(missingRobots(v)).toEqual(["mobile", "quadruped"]);
     });
 });
 
@@ -115,4 +210,8 @@ test("figures shorten to a readable size", () => {
     expect(exactUsd(68.9184e9)).toBe("$68.9184B");
     expect(exactUsd(396.4e6)).toBe("$396.4M");
     expect(exactCount(603_307)).toBe("603,307");
+    expect(roughUsd(5_180_488_800)).toBe("$5.2B");
+    expect(roughUsd(112_710_000)).toBe("$110M");
+    expect(formatTimes(3.522)).toBe("3.5");
+    expect(formatTimes(0.8554)).toBe("0.86");
 });

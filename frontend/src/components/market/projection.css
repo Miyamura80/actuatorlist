@@ -53,7 +53,7 @@
 /* The one tag that sets our own figures apart from published ones. */
 .mk-own { padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 2px; color: var(--text); font: 11px/1.5 var(--sans); white-space: nowrap; }
 
-.mk-table-wrap { overflow-x: auto; }
+.mk-table-wrap { position: relative; overflow-x: auto; }
 .mk-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .mk-table caption { padding-bottom: 6px; color: var(--muted); text-align: left; }
 .mk-table th, .mk-table td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }

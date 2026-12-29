@@ -1,24 +1,42 @@
 import {
+    BOTTOM_UP_FORMULA,
+    CROSS_CHECK,
+    FACTORY,
+    FACTORY_JOINTS_EACH,
+    FACTORY_PRICE,
     FLOW_GAPS,
     FLOW_VIEWS,
     type FlowView,
+    HUMANOID_DESIGNS,
+    HUMANOID_JOINTS,
+    HUMANOID_POINTS,
     MARKET_AS_OF,
     MARKET_CHARTS,
     MARKET_PATH,
     MARKET_SCOPES,
     MARKET_SPLITS,
     type MarketChart,
+    OVERTAKE,
+    PRICE_CHECK,
+    RV_NOTE,
+    SIZE_CHECK,
     SOURCES,
+    bottomUp,
+    dollarTotal,
     exactCount,
     exactUsd,
     formatCount,
+    formatTimes,
     formatUsd,
     jointFlows,
     jointLabel,
     jointTotal,
+    jointUsd,
     jointsPerRobot,
     robotLabel,
+    roughUsd,
     sourceNumber,
+    unpricedRobots,
 } from "@/market";
 import { DATA_LICENSE, absoluteUrl } from "../../site";
 import * as ld from "../jsonld";
@@ -71,29 +89,81 @@ function chartSection(c: MarketChart): string {
     ].join("\n\n");
 }
 
+const usdText = (v: number | null) => (v === null ? "not priced" : roughUsd(v));
+const roundCount = (v: number) => formatCount(Number(v.toPrecision(2)));
+
 function flowSection(v: FlowView): string {
+    const left = unpricedRobots(v).map((r) => robotLabel(r).toLowerCase());
+    const gap = left.length ? ` The dollars leave out ${left.join(" and ")}.` : "";
     return [
         `### ${mdText(v.title)} (our estimate)`,
-        `${exactCount(jointTotal(v))} joints in total.`,
+        `About ${usdText(dollarTotal(v))} of joints, ${exactCount(jointTotal(v))} joints in total.${gap}`,
         mdTable(
-            ["Robot", "Units", "Joints each", "Joints", "Basis", "Sources"],
+            [
+                "Robot",
+                "Units",
+                "Joints each",
+                "Joints",
+                "Per joint",
+                "Dollars",
+                "Basis",
+                "Sources",
+            ],
             v.inputs.map((i) => [
                 robotLabel(i.robot),
                 i.units.toLocaleString("en-US"),
                 String(Number(jointsPerRobot(i).toFixed(1))),
                 exactCount(jointTotal(v, i.robot)),
-                mdText(`${i.unitsNote} ${i.jointsNote}`),
-                refs(i.sources),
+                i.price.usd === null ? "not priced" : jointUsd(i.price.usd),
+                usdText(dollarTotal(v, i.robot)),
+                mdText(`${i.unitsNote} ${i.jointsNote} ${i.price.note}`),
+                refs([...i.sources, ...i.price.sources]),
             ]),
         ),
         mdTable(
-            ["Drive", "Goes into", "Joints"],
+            ["Drive", "Goes into", "Dollars", "Joints"],
             jointFlows(v).map((f) => [
                 mdText(jointLabel(f.joint)),
                 robotLabel(f.robot),
+                usdText(f.usd),
                 exactCount(f.joints),
             ]),
         ),
+    ].join("\n\n");
+}
+
+function bottomUpSection(): string {
+    const d = HUMANOID_DESIGNS;
+    return [
+        BOTTOM_UP_FORMULA,
+        `Today's designs: ${HUMANOID_JOINTS} actuators in the median humanoid, ${d.low} to ${d.high} across ${d.robots} robots. Hand actuators are counted for ${d.withHands} of them; the rest do not publish theirs. Each humanoid carries $${exactCount(CROSS_CHECK.perRobot)} of actuators (Bank of America, 2030 parts cost, hands left out).`,
+        `Factory robots in 2025: ${exactCount(FACTORY.robots)} robots x ${FACTORY_JOINTS_EACH} joints = ${exactCount(FACTORY.actuators)} joints, about ${roughUsd(FACTORY.usd)}. ${FACTORY_PRICE.note} ${RV_NOTE}`,
+        `Humanoids match factory robots at about ${roundCount(OVERTAKE.joints)} humanoids a year by joints, and about ${roundCount(OVERTAKE.usd)} by dollars.`,
+        "Robots shipped in one year, not robots in use. Both prices stay flat in every year.",
+        mdTable(
+            [
+                "Humanoids in a year",
+                "Year and publisher",
+                "Actuators needed",
+                "Times factory joints",
+                "Dollars",
+                "Times factory dollars",
+                "Sources",
+            ],
+            HUMANOID_POINTS.map((p) => {
+                const b = bottomUp(p.humanoids);
+                return [
+                    exactCount(p.humanoids),
+                    mdText(`${p.year}, ${p.publisher}`),
+                    exactCount(b.actuators),
+                    formatTimes(b.timesFactory),
+                    roughUsd(b.usd),
+                    formatTimes(b.timesFactoryUsd),
+                    refs(p.sources),
+                ];
+            }),
+        ),
+        ...[PRICE_CHECK, ...SIZE_CHECK].map(mdText),
     ].join("\n\n");
 }
 
@@ -113,7 +183,7 @@ export function marketBody(): string {
             `### ${mdText(s.title)}`,
             `${mdText(s.note)} Sources: ${refs(s.sources)}`,
             mdTable(
-                ["Group", "Part", s.unit === "joints" ? "Joints" : "Robots"],
+                ["Group", "Part", "Robots"],
                 s.tiles.map((t) => [
                     mdText(t.group),
                     mdText(t.label),
@@ -136,12 +206,14 @@ export function marketBody(): string {
         scopes,
         "## Where it is heading",
         ...MARKET_CHARTS.map(chartSection),
-        "## Which robots they go into",
-        "Our estimate: robots shipped times joints per robot. No publisher splits this.",
+        "## What drives it (our estimate)",
+        bottomUpSection(),
+        "## 2025 against 2030",
+        "Our estimate: robots shipped times joints per robot, at a flat price per joint. No publisher splits this. Each 2030 view uses one publisher's humanoid forecast.",
         ...FLOW_VIEWS.map(flowSection),
         "Left out:",
         bullets(FLOW_GAPS.map(mdText)),
-        "## Where the demand sits",
+        "## Factory robots by region and industry",
         ...splits,
         "## Sources",
         sources,

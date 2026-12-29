@@ -8,7 +8,7 @@ const getMarket = defineTool({
     name: "get_market",
     title: "Get the robot actuator market",
     description:
-        "How big the robot actuator market is and where it is heading, from /market: published sizes at each scope (all actuators, robotics and automation, humanoid actuators), forecasts per publisher that are never blended (humanoid actuator sales, humanoid shipments from Goldman Sachs, Bank of America, IDC and Smart Analytics Global, IFR industrial robot installations), our estimate of robot joints shipped by drive type and robot type for 2025 and around 2030, and 2025 demand split by region and industry. Every figure names its sources; estimated_by_us marks what we computed.",
+        "How big the robot actuator market is and where it is heading, from /market: published sizes at each scope (all actuators, robotics and automation, humanoid actuators), forecasts per publisher that are never blended (humanoid actuator sales, humanoid shipments from Goldman Sachs, Bank of America, IDC and Smart Analytics Global, IFR industrial robot installations), our bottom-up estimate of the actuators and dollars each published humanoid count needs next to factory robots, our estimate of robot joints shipped and their dollar value by drive type and robot type for 2025 and for each 2030 forecast, and 2025 factory robots by region and industry. Every figure names its sources; estimated_by_us marks what we computed.",
     input: z.object({}),
     output: MarketSchema,
     run: () => marketView(),

@@ -3,7 +3,7 @@ import { afterEach, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { mountApp } from "../src/startup";
 import { Market } from "../src/pages/market/Market";
-import { DRIVER_CHARTS, FLOW_VIEWS, jointFlows, MARKET_SCOPES, MARKET_SPLITS, SOURCES } from "../../src/market";
+import { bottomUp, DEFAULT_HUMANOIDS, dollarTotal, DRIVER_CHARTS, FLOW_VIEWS, formatCount, HUMANOID_POINTS, HUMANOID_STOPS, jointTotal, MARKET_SCOPES, MARKET_SPLITS, roughUsd, SOURCES } from "../../src/market";
 
 afterEach(cleanup);
 
@@ -33,34 +33,78 @@ test("every size is cited, and only the robot-only one is marked", () => {
     expect(container.querySelectorAll(".ma-scopes .is-robots")).toHaveLength(1);
 });
 
-test("the driver switch swaps the chart", () => {
+const part = (view: ReturnType<typeof render>, id: string) => view.container.querySelector(`[aria-labelledby="${id}"]`) as HTMLElement;
+
+test("every published forecast chart is in the fold, and every count from it on the page", () => {
     const view = render(<Market />);
-    for (const c of DRIVER_CHARTS) {
-        fireEvent.click(view.getByRole("button", { name: c.tab }));
-        expect(view.container.querySelector(`figure[aria-label="${c.title}"]`)).toBeTruthy();
-    }
+    for (const c of DRIVER_CHARTS) expect(view.container.querySelector(`figure[aria-label="${c.title}"]`)).toBeTruthy();
+    const text = part(view, "ma-drivers").textContent ?? "";
+    for (const p of HUMANOID_POINTS) expect(text).toContain(p.humanoids.toLocaleString("en-US"));
 });
 
-test("the 2030 view of the joint flow says what is missing", () => {
+test("the slider drives the sum, the spoken value and the drive chart", () => {
     const view = render(<Market />);
-    const section = view.container.querySelector('[aria-labelledby="ma-flows"]') as HTMLElement;
-    expect(section.querySelector(".ma-lead")?.textContent).not.toContain("Not counted");
-    expect(section.querySelectorAll(".ma-flow-table tbody tr")).toHaveLength(jointFlows(FLOW_VIEWS[0]!).length);
-    fireEvent.click(view.getByRole("button", { name: "2030, low" }));
-    expect(section.textContent).toContain("Humanoids take 73%");
-    const low = jointFlows(FLOW_VIEWS[1]!);
-    expect([...section.querySelectorAll(".ma-flow-table tbody tr td:last-child")].map((c) => c.textContent)).toEqual(low.map((f) => f.joints.toLocaleString("en-US")));
-    expect(section.querySelector(".ma-lead")?.textContent).toContain("here. Not counted: mobile robots, quadrupeds.");
-    expect(section.querySelector(".info-tip-text")?.textContent).toContain("no forecast for them");
+    const section = part(view, "ma-drivers");
+    const slider = view.getByRole("slider", { name: /humanoids ship in a year/ }) as HTMLInputElement;
+    const check = (n: number) => {
+        const b = bottomUp(n);
+        const result = section.querySelector(".ma-result")?.textContent ?? "";
+        expect(result).toContain(`${formatCount(n)} humanoids need about ${formatCount(b.actuators)} actuators`);
+        expect(result).toContain(roughUsd(b.usd));
+        expect(slider.getAttribute("aria-valuetext")).toContain(`${n.toLocaleString("en-US")} humanoids`);
+        expect(section.querySelector(`.fk-node-hit[aria-label="Humanoids: ${roughUsd(b.usd)}"]`)).toBeTruthy();
+    };
+    check(DEFAULT_HUMANOIDS);
+    // happy-dom never fires React's change for a range input, so call its handler.
+    const props = Object.entries(slider).find(([k]) => k.startsWith("__reactProps"))?.[1] as { onChange: (e: unknown) => void };
+    act(() => props.onChange({ currentTarget: { value: String(HUMANOID_STOPS.indexOf(1_000_000)) } }));
+    check(1_000_000);
+    fireEvent.click(view.getByRole("button", { name: /^13k/ }));
+    check(13_000);
 });
 
-test("the treemap switches split and draws every tile", () => {
+test("one switch moves the drive chart and the maps from dollars to joints", () => {
     const view = render(<Market />);
-    const section = view.container.querySelector('[aria-labelledby="ma-splits"]') as HTMLElement;
-    for (const s of MARKET_SPLITS) {
-        fireEvent.click(view.getByRole("button", { name: s.tab }));
-        expect(section.querySelectorAll(".su-tile")).toHaveLength(s.tiles.length);
+    const drivers = part(view, "ma-drivers");
+    const totals = () => [...part(view, "ma-compare").querySelectorAll(".ma-compare p b")].map((b) => b.textContent);
+    expect(view.getByRole("button", { name: "Dollars" }).getAttribute("aria-pressed")).toBe("true");
+    expect(totals()).toEqual(FLOW_VIEWS.map((v) => roughUsd(dollarTotal(v)!)));
+    expect(drivers.querySelector(".ma-drives")?.textContent).toContain("Not priced, so left out of these dollars: mobile robots (234k joints) and quadrupeds (552k joints)");
+    expect(drivers.querySelector(".fk-node-hit[aria-label^='Quadrupeds']")).toBeNull();
+    fireEvent.click(view.getByRole("button", { name: "Joints" }));
+    expect(totals()).toEqual(FLOW_VIEWS.map((v) => formatCount(jointTotal(v))));
+    expect(drivers.querySelector(".fk-node-hit[aria-label^='Quadrupeds']")).toBeTruthy();
+});
+
+test("a focused band shows dollars and joints", () => {
+    const view = render(<Market />);
+    const drives = view.container.querySelector(".ma-drives") as HTMLElement;
+    fireEvent.focus(drives.querySelector('.fk-link-key[aria-label^="Humanoids to"]') as HTMLElement);
+    expect(drives.querySelector(".fk-readout")?.textContent).toMatch(/^Humanoids to .+\$.+ joints$/);
+});
+
+test("2025 and every 2030 forecast show at once, on one scale", () => {
+    const view = render(<Market />);
+    const maps = [...part(view, "ma-compare").querySelectorAll(".ma-compare li")] as HTMLElement[];
+    expect(maps).toHaveLength(FLOW_VIEWS.length);
+    const area = maps.map((m) => {
+        const [, , w, h] = (m.querySelector("svg")?.getAttribute("viewBox") ?? "").split(" ").map(Number);
+        return w! * h!;
+    });
+    for (const [i, v] of FLOW_VIEWS.entries()) {
+        expect(maps[i]!.querySelectorAll(".su-tile")).toHaveLength(v.inputs.length);
+        expect(area[i]! / area[0]!).toBeCloseTo(dollarTotal(v)! / dollarTotal(FLOW_VIEWS[0]!)!, 5);
     }
+    const key = part(view, "ma-compare").querySelector(".ma-key")?.textContent;
+    expect(key).toContain("Quadrupedsnot priced, 552k joints, no 2030 forecast found");
+});
+
+test("the factory robot treemaps draw every tile and tag ours", () => {
+    const view = render(<Market />);
+    const splits = view.container.querySelectorAll(".ma-split");
+    expect(splits).toHaveLength(MARKET_SPLITS.length);
+    for (const [i, s] of MARKET_SPLITS.entries()) expect(splits[i]!.querySelectorAll(".su-tile")).toHaveLength(s.tiles.length);
+    expect(splits[0]!.querySelector(".ma-note")?.textContent).toContain("our estimate Rest of Asia, Rest of Americas, Elsewhere.");
 });
 
 test("a footnote opens the folded source list", () => {
@@ -74,11 +118,5 @@ test("a footnote opens the folded source list", () => {
 
 test("figures we worked out are tagged without opening anything", () => {
     const view = render(<Market />);
-    const tags = (id: string) => view.container.querySelectorAll(`[aria-labelledby="${id}"] .ma-head .mk-own`).length;
-    expect(tags("ma-flows")).toBe(1);
-    expect(tags("ma-splits")).toBe(1);
-    fireEvent.click(view.getByRole("button", { name: "Factory robots by region" }));
-    expect(tags("ma-splits")).toBe(0);
-    const note = view.container.querySelector('[aria-labelledby="ma-splits"] > .ma-note')?.textContent;
-    expect(note).toContain("our estimate Rest of Asia, Rest of Americas, Elsewhere.");
+    for (const id of ["ma-drivers", "ma-compare"]) expect(part(view, id).querySelectorAll(".ma-head .mk-own")).toHaveLength(1);
 });

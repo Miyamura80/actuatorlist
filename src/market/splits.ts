@@ -1,15 +1,8 @@
 import { INSTALLS } from "./charts";
 import { FACTS } from "./facts";
-import {
-    FLOW_VIEWS,
-    type FlowView,
-    JOINT_SHORT,
-    jointFlows,
-    robotLabel,
-} from "./flows";
 import type { MarketSourceId } from "./sources";
 
-// The /market treemaps: one total cut into parts that add up to it.
+// The factory robot treemaps: IFR's 2025 count cut into parts that add up to it.
 
 export interface SplitTile {
     id: string;
@@ -22,7 +15,6 @@ export interface SplitTile {
 
 export interface MarketSplit {
     id: string;
-    tab: string;
     title: string;
     unit: string;
     note: string;
@@ -39,29 +31,9 @@ const tile = (
     derived = false,
 ): SplitTile => ({ id, label, group, value, derived });
 
-const today = FLOW_VIEWS[0] as FlowView;
-
 export const MARKET_SPLITS: readonly MarketSplit[] = [
     {
-        id: "joints",
-        tab: "Joints by robot",
-        title: "Robot joints shipped in 2025, by robot and drive",
-        unit: "joints",
-        note: "Our estimate, the same numbers as the flow chart above.",
-        sources: [...new Set(today.inputs.flatMap((i) => i.sources))],
-        tiles: jointFlows(today).map((x) =>
-            tile(
-                `${x.robot}-${x.joint}`,
-                JOINT_SHORT[x.joint],
-                robotLabel(x.robot),
-                x.joints,
-                true,
-            ),
-        ),
-    },
-    {
         id: "regions",
-        tab: "Factory robots by region",
         title: "Industrial robots installed in 2025, by region",
         unit: "robots",
         note: "IFR counts. Rest-of-region tiles are the region less the country shown; the last tile is the world less the three regions.",
@@ -98,7 +70,6 @@ export const MARKET_SPLITS: readonly MarketSplit[] = [
     },
     {
         id: "industries",
-        tab: "Factory robots by industry",
         title: "Industrial robots installed in 2025, by customer industry",
         unit: "robots",
         note: "IFR counts. The last tile is the world less the three industries named, some of it unspecified.",
