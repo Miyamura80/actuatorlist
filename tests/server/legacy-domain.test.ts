@@ -56,6 +56,59 @@ describe("legacy domain redirect", () => {
         expect(res.headers.get("location")).toBe(`${SITE_URL}/llms.txt`);
     });
 
+    test("actu.fyi and www.actu.fyi redirect with path and query kept", async () => {
+        for (const host of ["actu.fyi", "www.actu.fyi", "ACTU.fyi:443"]) {
+            for (const method of ["GET", "HEAD"]) {
+                const res = await send("/metals?element=dy", { host, method });
+                expect(res.status).toBe(301);
+                expect(res.headers.get("location")).toBe(
+                    `${SITE_URL}/metals?element=dy`,
+                );
+            }
+        }
+    });
+
+    test("on actu.fyi, /mcp, /api and /healthz redirect too; POST gets a 308", async () => {
+        const post = await send("/mcp", {
+            host: "actu.fyi",
+            method: "POST",
+            body: "{}",
+        });
+        expect(post.status).toBe(308);
+        expect(post.headers.get("location")).toBe(`${SITE_URL}/mcp`);
+        for (const path of ["/api", "/healthz"]) {
+            const res = await send(path, { host: "actu.fyi" });
+            expect(res.status).toBe(301);
+            expect(res.headers.get("location")).toBe(`${SITE_URL}${path}`);
+        }
+    });
+
+    test("only exact hosts redirect, so lookalikes are served normally", async () => {
+        for (const host of [
+            "actu.fyi.evil.example",
+            "notactu.fyi",
+            "evil.actu.fyi",
+            "evil.example",
+        ]) {
+            const res = await send("/healthz", { host });
+            expect(res.status).toBe(200);
+            expect(res.headers.get("location")).toBeNull();
+        }
+    });
+
+    test("the path cannot change the redirect origin", async () => {
+        for (const path of [
+            "//evil.example/x",
+            "/@evil.example",
+            "/.evil.example",
+            "/?next=https://evil.example",
+        ]) {
+            const res = await send(path, { host: "actu.fyi" });
+            const location = new URL(res.headers.get("location") ?? "");
+            expect(location.origin).toBe(new URL(SITE_URL).origin);
+        }
+    });
+
     test("canonical and local hosts are served normally", async () => {
         expect((await send("/healthz", { host: "actuatorlist.com" })).status).toBe(200);
         expect((await send("/healthz")).status).toBe(200);

@@ -54,7 +54,8 @@ function Headshot({ person }: { person: Person }) {
 // One person: headshot, name and links. The core card (person.contributor
 // "core") is larger and adds the role; every other card adds the affiliation,
 // plus the role when it says more than "Contributor". `children` (the /people
-// role, why and key works) sits under the affiliation.
+// role, why and key works) replaces that role line and sits under the links, so
+// those show without scrolling.
 export function PersonCard({ person, children }: { person: Person; children?: ReactNode }) {
     const core = person.contributor === "core";
     return (
@@ -67,8 +68,7 @@ export function PersonCard({ person, children }: { person: Person; children?: Re
                 </div>
                 {core && <p className="pc-role">{person.role}</p>}
                 {!core && <OrgLogo org={orgOf(person)} />}
-                {!core && person.role !== "Contributor" && <p className="pc-role pc-role-member">{person.role}</p>}
-                {children}
+                {!core && !children && person.role !== "Contributor" && <p className="pc-role pc-role-member">{person.role}</p>}
                 {person.links.length > 0 && (
                     <div className="pc-links">
                         {person.links.map((l) => (
@@ -78,6 +78,7 @@ export function PersonCard({ person, children }: { person: Person; children?: Re
                         ))}
                     </div>
                 )}
+                {children}
             </div>
         </article>
     );

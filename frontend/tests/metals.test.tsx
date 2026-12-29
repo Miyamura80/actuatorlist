@@ -1,6 +1,8 @@
 import "./happydom";
 import { afterEach, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
+import { buildersOutsideChina } from "../../src/supply-chain/metals/builders";
+import type { MetalStage } from "../../src/supply-chain/metals/stage-shares";
 import { Metals } from "../src/pages/supply-chain/metals/Metals";
 import { readState, writeState } from "../src/pages/supply-chain/metals/url-state";
 
@@ -29,49 +31,85 @@ test("renders the five sections, six element tiles and the sources", () => {
         "05Who sets the price",
     ]);
     expect(c.querySelectorAll(".mt-tile")).toHaveLength(6);
-    // Default view: Nd mining as one waffle with China on top.
-    expect(c.querySelectorAll(".mt-stage")).toHaveLength(1);
+    // Default view: every Nd stage, mining first with China on top.
+    expect(c.querySelectorAll(".mt-stages > *")).toHaveLength(4);
     expect(c.querySelector(".mt-top")?.getAttribute("aria-label")).toBe("Top country: China 69%");
     expect(c.querySelector("details.sc-sources")).not.toBeNull();
     // Exactly one call to action.
     expect(c.querySelectorAll(".mt-cta")).toHaveLength(1);
 });
 
-test("deep link ?element=dy&stage=separation opens that view", () => {
-    setURL("/metals?element=dy&stage=separation");
+const stagesShown = (root: ParentNode) =>
+    [...root.querySelectorAll(".mt-stages [data-stage]")].map((e) => e.getAttribute("data-stage"));
+const ALL_STAGES: MetalStage[] = ["mining", "separation", "metal-alloy", "magnet"];
+
+test("element deep link shows the full chain, with gaps where no split exists", () => {
+    setURL("/metals?element=dy");
     const view = render(<Metals />);
     const c = view.container;
     expect(c.querySelector('.mt-tile[data-element="dy"]')?.getAttribute("aria-pressed")).toBe("true");
-    expect(pressed(c, "Stage")).toEqual(["Separation"]);
+    expect(stagesShown(c)).toEqual(ALL_STAGES);
     expect(c.querySelector('.mt-stage[data-stage="separation"] .mt-top')?.getAttribute("aria-label")).toBe(
         "Top country: China 95%",
     );
     // Heavy rare earth mining has no country split: drawn as a gap.
-    act(() => {
-        fireEvent.click(view.getByRole("button", { name: "Mining" }));
-    });
     expect(c.querySelector('.mt-gap[data-stage="mining"]')?.textContent).toContain("Myanmar");
-    expect(window.location.search).toBe("?element=dy");
 });
 
-test("toggles write the URL and the whole chain stacks four stages", () => {
+test("there is no stage picker, and picking an element keeps the full chain", () => {
     setURL("/metals");
     const view = render(<Metals />);
     const c = view.container;
-    act(() => {
-        fireEvent.click(view.getByRole("button", { name: "Whole chain" }));
-    });
-    expect(c.querySelectorAll(".mt-stages.is-chain > *")).toHaveLength(4);
-    expect(window.location.search).toBe("?chain=1");
+    expect(c.querySelector('[aria-label="Stage"]')).toBeNull();
+    expect(view.queryByRole("button", { name: "Whole chain" })).toBeNull();
     act(() => {
         fireEvent.click(c.querySelector('.mt-tile[data-element="co"]')!);
     });
-    expect(window.location.search).toBe("?element=co&chain=1");
-    // Cobalt mining is Congo-led; its refining is a gap; reserves follow.
+    expect(window.location.search).toBe("?element=co");
+    expect(stagesShown(c)).toEqual(ALL_STAGES);
+    // Cobalt mining is Congo-led; China leads refining; reserves follow.
     expect(c.querySelector('.mt-stage[data-stage="mining"] .mt-top')?.getAttribute("aria-label")).toContain("Congo");
-    expect(c.querySelector('.mt-gap[data-stage="separation"] figcaption')?.textContent).toBe("Refining");
+    const refining = c.querySelector('.mt-stage[data-stage="separation"]');
+    expect(refining?.textContent).toContain("Refining");
+    expect(refining?.querySelector(".mt-top")?.getAttribute("aria-label")).toContain("China");
+    expect(c.querySelector('.mt-gap[data-stage="magnet"]')).not.toBeNull();
     expect(pressed(c, "Commodity")).toEqual(["Cobalt"]);
     expect(c.querySelector('.mt-res-list li[data-country="CD"]')).not.toBeNull();
+    // The registry tracks no cobalt companies.
+    expect(c.querySelector(".mt-outside, .mt-outside-more")).toBeNull();
+});
+
+test.each(["?stage=separation", "?chain=1", "?element=nd&stage=magnet&chain=1"])(
+    "old link %s opens the full chain and loses the stale params on the next pick",
+    (search) => {
+        setURL(`/metals${search}&event=controls-2025-10&at=2025-10`);
+        const view = render(<Metals />);
+        const c = view.container;
+        expect(stagesShown(c)).toEqual(ALL_STAGES);
+        act(() => {
+            fireEvent.click(c.querySelector('.mt-tile[data-element="dy"]')!);
+        });
+        expect(window.location.search).toBe("?event=controls-2025-10&at=2025-10&element=dy");
+        expect(stagesShown(c)).toEqual(ALL_STAGES);
+    },
+);
+
+test("each stage folds its own companies outside China, with one set of links", () => {
+    setURL("/metals");
+    const c = render(<Metals />).container;
+    const lists = [...c.querySelectorAll<HTMLDetailsElement>("details.mt-outside")];
+    const stageOf = (d: Element) => d.parentElement?.querySelector("[data-stage]")?.getAttribute("data-stage");
+    expect(lists.map(stageOf)).toEqual(ALL_STAGES);
+    for (const d of lists) {
+        const names = buildersOutsideChina("nd", stageOf(d) as MetalStage).map((b) => b.name);
+        expect(d.open).toBe(false);
+        expect(d.querySelector("summary")?.textContent).toBe(`Outside China ${names.length}`);
+        expect([...d.querySelectorAll("li")].map((li) => li.textContent)).toEqual(
+            names.map((n) => expect.stringContaining(n)),
+        );
+    }
+    expect(c.querySelectorAll('.mt-where a[href="/metals/startups"]')).toHaveLength(1);
+    expect(c.querySelectorAll('.mt-where a[href="/metals/investors"]')).toHaveLength(1);
 });
 
 test("grade picker changes the composition and the humanoid grams", () => {
@@ -126,9 +164,7 @@ test("reduced motion holds the page still", () => {
 test("URL state drops defaults and rejects unknown values", () => {
     expect(readState("?element=XX&stage=nope&grade=uh")).toEqual({
         element: "nd",
-        stage: "mining",
-        chain: false,
         grade: "uh",
     });
-    expect(writeState("?ref=x", { element: "nd", stage: "magnet", chain: false, grade: "sh" })).toBe("?ref=x&stage=magnet");
+    expect(writeState("?ref=x&stage=magnet&chain=1", { element: "nd", grade: "eh" })).toBe("?ref=x&grade=eh");
 });

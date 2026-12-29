@@ -27,7 +27,7 @@
 .mt-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .mt-controls .mt-note { margin: 0; }
 .mt-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line-strong); }
-.mt-seg button, .mt-chain {
+.mt-seg button {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -40,10 +40,9 @@
     cursor: pointer;
 }
 .mt-seg button + button { border-left: 1px solid var(--line-strong); }
-.mt-seg button.is-on, .mt-chain.is-on { box-shadow: inset 0 0 0 1px var(--text); color: var(--text); }
-.mt-seg button:focus-visible, .mt-chain:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.mt-seg button.is-on { box-shadow: inset 0 0 0 1px var(--text); color: var(--text); }
+.mt-seg button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
 .mt-seg i { width: 8px; height: 8px; }
-.mt-chain { border: 1px solid var(--line-strong); }
 
 /* 01 What goes in */
 .mt-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--line); }
@@ -88,28 +87,26 @@
 .mt-humanoid a { color: var(--cyan); }
 
 /* 02 Where it comes from */
-.mt-stages { display: grid; gap: 0; }
-.mt-stages.is-chain { grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); }
-.mt-stages.is-chain > * + * { border-left: 1px solid var(--line); }
-.mt-stages.is-chain .sc-waffles { border: 0; }
+/* Each stage spans two rows, the split and its companies, so the folded
+   lists line up across stages. */
+.mt-stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); }
+.mt-link { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-content: start; min-width: 0; }
+.mt-link + .mt-link { border-left: 1px solid var(--line); }
 .mt-stage { position: relative; min-width: 0; }
-.mt-stages .sc-waffles { grid-template-columns: 1fr; }
-/* One stage: waffle and legend side by side in a bounded card. */
-.mt-stages:not(.is-chain) .sc-waffles { max-width: 560px; }
-.mt-stages:not(.is-chain) .sc-waffle {
-    display: grid;
-    grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
-    column-gap: 24px;
-    align-items: start;
-}
-.mt-stages:not(.is-chain) .sc-waffle figcaption { grid-column: 1 / -1; }
-.mt-stages:not(.is-chain) .sc-waffle-legend { flex-direction: column; margin: 0; max-width: none; }
-.mt-top { display: flex; align-items: baseline; gap: 6px; margin: 0 0 8px; font: 600 22px var(--mono); }
-.mt-stages.is-chain .mt-top { padding: 14px 16px 0; margin: 0; font-size: 18px; }
+.mt-stages .sc-waffles { grid-template-columns: 1fr; border: 0; }
+.mt-top { display: flex; align-items: baseline; gap: 6px; margin: 0; padding: 14px 16px 0; font: 600 18px var(--mono); }
 .mt-gap { margin: 0; padding: 14px 16px; min-width: 0; color: var(--muted); font-size: 13px; }
-.mt-stages:not(.is-chain) .mt-gap { border: 1px dashed var(--line-strong); max-width: 520px; }
 .mt-gap figcaption { margin-bottom: 8px; color: var(--text); font-size: 14px; }
 .mt-gap p { margin: 0; }
+.mt-outside { min-width: 0; padding: 0 16px 14px; }
+.mt-outside summary { cursor: pointer; color: var(--muted); font: 12px var(--mono); }
+.mt-outside summary:hover, .mt-outside summary b { color: var(--text); }
+.mt-outside summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.mt-outside ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.mt-outside .flag { flex: none; }
+.mt-outside-more { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0 0; font: 500 12px var(--mono); }
+.mt-outside-more a { color: var(--muted); }
+.mt-outside-more a:hover { color: var(--text); }
 
 /* 03 How much is left */
 .mt-res-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -241,12 +238,13 @@
     .mt-driver:nth-child(n) { border-left: 0; border-top: 1px solid var(--line); }
     .mt-driver:nth-child(-n + 2) { border-top: 0; }
     .mt-driver:nth-child(even) { border-left: 1px solid var(--line); }
-    .mt-stages.is-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .mt-stages.is-chain > :nth-child(3) { border-left: 0; }
-    .mt-stages.is-chain > :nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .mt-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mt-link:nth-child(3) { border-left: 0; }
+    .mt-link:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 720px) {
     .mt-cta { position: static; display: inline-flex; margin-top: 14px; }
+    .mt-stages .sc-waffle { padding-inline: 16px; }
     .mt-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .mt-tile:nth-child(4) { border-left: 0; }
     .mt-tile:nth-child(n + 4) { border-top: 1px solid var(--line); }
@@ -261,19 +259,13 @@
     .mt-spread-num { display: none; }
 }
 @media (max-width: 520px) {
-    .mt-flow, .mt-drivers, .mt-stages.is-chain { grid-template-columns: 1fr; }
-    .mt-flow li, .mt-driver, .mt-stages.is-chain > * { border-left: 0 !important; }
-    .mt-flow li + li, .mt-driver + .mt-driver, .mt-stages.is-chain > * + * { border-top: 1px solid var(--line); }
+    .mt-flow, .mt-drivers, .mt-stages { grid-template-columns: 1fr; }
+    .mt-flow li, .mt-driver, .mt-link { border-left: 0 !important; }
+    .mt-flow li + li, .mt-driver + .mt-driver, .mt-link + .mt-link { border-top: 1px solid var(--line); }
     .mt-humanoid .mt-more { margin-left: 0; }
-    .mt-stages:not(.is-chain) .sc-waffle { grid-template-columns: minmax(0, 1fr); }
-    .mt-stages:not(.is-chain) .sc-waffle-legend { flex-direction: row; margin-top: 12px; }
 }
 
-/* Companies outside China at the picked stage. */
-.mt-outside { margin-top: 20px; }
-.mt-outside h3 { margin: 0 0 10px; font: 500 12px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.mt-outside h3 span { color: var(--text); }
-.mt-outside ul { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+/* A company with its flag, linked when its page is live. */
 .mt-co { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; }
 a.mt-co { color: var(--cyan-dim); }
 a.mt-co:hover, a.mt-co:focus-visible { color: var(--cyan); }
@@ -417,9 +409,6 @@ a.mt-co:hover, a.mt-co:focus-visible { color: var(--cyan); }
     .mt-rg-focus > div + div { border-left: 0; border-top: 1px solid var(--line); }
     .mt-rg-controls { position: static; }
 }
-.mt-outside-more { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0 0; font: 500 12px var(--mono); color: var(--muted); }
-.mt-outside-more a { color: var(--muted); }
-.mt-outside-more a:hover { color: var(--text); }
 
 /* /metals/startups: rounds in a folded row, one per line. */
 .mt-su-rounds { margin: 0 0 6px; padding: 0; list-style: none; }

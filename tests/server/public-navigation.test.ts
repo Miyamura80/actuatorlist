@@ -25,6 +25,13 @@ test("static and fallback public headers expose native mobile navigation and act
     }
 });
 
+test("the fallback header wordmark carries the short domain", async () => {
+    const html = await (await get("/faq")).text();
+    expect(html).toContain(
+        'aria-label="actuatorlist home"><span><b>actu</b><span class="site-brand-tail" data-short=".fyi"><b>ator</b>list.com</span></span>',
+    );
+});
+
 test("product footer follows the persistent specifications rather than the transient app root", async () => {
     const html = await (await get("/actuators/cubemars-ak80-9")).text();
     const sectionStart = html.indexOf('id="catalog-content"');

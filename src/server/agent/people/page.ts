@@ -4,9 +4,11 @@ import {
     DOMAIN_LABEL,
     type DirectoryPerson,
     EXCLUSIONS,
+    LINK_LABEL,
     PEOPLE_AS_OF,
     PEOPLE_DOMAINS,
     PEOPLE_PATH,
+    PHOTO_NOTE,
     orgOf,
 } from "@/people";
 import { affiliations, crossLinks, orgHubs } from "@/people/views";
@@ -34,6 +36,14 @@ function works(p: DirectoryPerson): string {
         .join("; ");
 }
 
+// Their own LinkedIn and X accounts, where confirmed.
+function profiles(p: DirectoryPerson): string {
+    return p.links
+        .filter((l) => l.kind === "linkedin" || l.kind === "x")
+        .map((l) => mdLink(LINK_LABEL[l.kind], l.url))
+        .join(", ");
+}
+
 function domainSection(
     fn: ReturnType<typeof footnotes>,
     domain: DirectoryPerson["domain"],
@@ -48,6 +58,7 @@ function domainSection(
             `${mdText(p.role)} (${mdLink(org.name, org.url)})`,
             mdText(p.whyTheyMatter),
             works(p),
+            profiles(p),
             links || "",
         ];
     });
@@ -57,6 +68,7 @@ function domainSection(
             "Role and affiliation",
             "Why they matter",
             "Key works",
+            "Profiles",
             "On this site",
         ],
         rows,
@@ -93,7 +105,7 @@ A person is listed when at least one of these holds, with a public source:
 
 ${criteria}
 
-${EXCLUSIONS} To suggest someone, or to change or remove an entry, use the ${mdLink("contact page", absoluteUrl("/contact"))}. Headshots are shown only with a clear licence; everyone else gets initials.
+${EXCLUSIONS} To suggest someone, or to change or remove an entry, use the ${mdLink("contact page", absoluteUrl("/contact"))}. ${PHOTO_NOTE}
 
 ${fn.section()}`;
 }

@@ -53,3 +53,17 @@ test("the status filter narrows the site list", () => {
     expect(names).toContain("Benson magnet factory");
     expect(names).not.toContain("Independence magnet plant");
 });
+
+test("cobalt names its refining stage and never borrows rare earth companies", () => {
+    setURL("/metals/europe?metal=co");
+    const view = render(<MetalRegionPage region={region("europe")} />);
+    const c = view.container;
+    const refining = c.querySelectorAll(".mt-rg-card")[1] as HTMLElement;
+    expect(refining.textContent).toContain("Refining");
+    expect(refining.textContent).toContain("8%");
+    expect(refining.textContent).toContain("no cobalt companies tracked");
+    fireEvent.click(refining);
+    const focus = c.querySelector(".mt-rg-focus");
+    expect(focus?.textContent).toContain("not cobalt");
+    expect(focus?.textContent).not.toContain("Solvay");
+});

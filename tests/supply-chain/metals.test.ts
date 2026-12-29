@@ -13,6 +13,7 @@ import {
     stageEntry,
     yearsOfSupply,
 } from "@/supply-chain/metals";
+import { buildersOutsideChina } from "@/supply-chain/metals/builders";
 import { getSource } from "@/supply-chain/sources";
 
 describe("priceAt", () => {
@@ -165,5 +166,39 @@ describe("metals dataset", () => {
         const co = reserveTable("co");
         expect(co.rows[0]?.country).toBe("CD");
         expect(co.rows.at(-1)?.country).toBe("other");
+    });
+
+    test("samarium separation is all China in 2025 and its mining is a labelled proxy", () => {
+        const sep = stageEntry("sm", "separation");
+        if (sep.kind !== "shares") throw new Error("samarium separation has no split");
+        expect(concentration(sep.shares.value)?.top).toEqual({
+            country: "CN",
+            share: 1,
+        });
+        for (const [m, st] of [
+            ["sm", "mining"],
+            ["dy", "metal-alloy"],
+            ["tb", "metal-alloy"],
+        ] as const) {
+            const e = stageEntry(m, st);
+            expect(e.kind === "shares" && e.shares.note).toStartWith("Proxy:");
+        }
+    });
+
+    test("samarium lists only companies with a samarium product past the mine", () => {
+        expect(buildersOutsideChina("sm", "mining")).toEqual(
+            buildersOutsideChina("nd", "mining"),
+        );
+        for (const st of ["separation", "metal-alloy", "magnet"] as const) {
+            const sm = buildersOutsideChina("sm", st);
+            const all = buildersOutsideChina("nd", st).map((c) => c.id);
+            expect(sm.length).toBeGreaterThan(0);
+            expect(sm.length).toBeLessThan(all.length);
+            for (const c of sm) {
+                expect(all).toContain(c.id);
+                expect((c.products ?? []).join(" ")).toMatch(/samarium|SmCo/i);
+            }
+        }
+        expect(buildersOutsideChina("co", "separation")).toEqual([]);
     });
 });

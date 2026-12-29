@@ -33,6 +33,62 @@
             "sourceUrl": "https://www.linkedin.com/in/hiroyams",
             "licence": "consent",
             "retrieved": "2026-11-02"
+        },
+        "brett-adcock": {
+            "path": "/people/brett-adcock.webp",
+            "sourceUrl": "https://x.com/adcock_brett",
+            "licence": "x-profile",
+            "credit": "X profile picture, @adcock_brett",
+            "retrieved": "2026-12-29"
+        },
+        "bernt-bornich": {
+            "path": "/people/bernt-bornich.webp",
+            "sourceUrl": "https://x.com/BerntBornich",
+            "licence": "x-profile",
+            "credit": "X profile picture, @BerntBornich",
+            "retrieved": "2026-12-29"
+        },
+        "jeff-cardenas": {
+            "path": "/people/jeff-cardenas.webp",
+            "sourceUrl": "https://x.com/jeffcardn",
+            "licence": "x-profile",
+            "credit": "X profile picture, @jeffcardn",
+            "retrieved": "2026-12-29"
+        },
+        "dhanush-radhakrishnan": {
+            "path": "/people/dhanush-radhakrishnan.webp",
+            "sourceUrl": "https://x.com/dhanushisrad",
+            "licence": "x-profile",
+            "credit": "X profile picture, @dhanushisrad",
+            "retrieved": "2026-12-29"
+        },
+        "hugh-herr": {
+            "path": "/people/hugh-herr.webp",
+            "sourceUrl": "https://x.com/hughherr",
+            "licence": "x-profile",
+            "credit": "X profile picture, @hughherr",
+            "retrieved": "2026-12-29"
+        },
+        "ryan-castilloux": {
+            "path": "/people/ryan-castilloux.webp",
+            "sourceUrl": "https://x.com/ryancastilloux",
+            "licence": "x-profile",
+            "credit": "X profile picture, @ryancastilloux",
+            "retrieved": "2026-12-29"
+        },
+        "gracelin-baskaran": {
+            "path": "/people/gracelin-baskaran.webp",
+            "sourceUrl": "https://x.com/GraceBaskaran",
+            "licence": "x-profile",
+            "credit": "X profile picture, @GraceBaskaran",
+            "retrieved": "2026-12-29"
+        },
+        "morgan-bazilian": {
+            "path": "/people/morgan-bazilian.webp",
+            "sourceUrl": "https://x.com/MBazilian",
+            "licence": "x-profile",
+            "credit": "X profile picture, @MBazilian",
+            "retrieved": "2026-12-29"
         }
     },
     "orgs": {
