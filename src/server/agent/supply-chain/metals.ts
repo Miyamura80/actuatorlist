@@ -20,11 +20,11 @@ import {
     PRICE_SERIES,
     RESERVES,
     type ReserveTable,
-    STAGE_LABEL_FOR,
     buildersOutsideChina,
     companyPageHref,
     gradeComposition,
     humanoidElementMass,
+    metalStageLabel,
     priceSpreads,
     sortedPoints,
     stageEntry,
@@ -97,7 +97,7 @@ One humanoid with SH-grade magnets holds about ${fn.value(m.nd)} of Nd, ${fn.val
 function whereFrom(fn: Footnotes): string {
     const rows = METALS.flatMap((m) =>
         METAL_STAGES.map((stage) => {
-            const label = STAGE_LABEL_FOR[m.id][stage] ?? STAGE_LABEL[stage];
+            const label = metalStageLabel(m.id, stage);
             const e = stageEntry(m.id, stage);
             if (e.kind === "gap")
                 return [

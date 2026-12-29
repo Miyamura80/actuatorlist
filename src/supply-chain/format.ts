@@ -113,6 +113,12 @@ export function percent(share: number): string {
     return `${Math.round(share * 100)}%`;
 }
 
+// A share that never rounds a small nonzero amount to 0%: "0.2%", "<0.1%".
+export function finePercent(share: number): string {
+    if (share > 0 && share < 0.0005) return "<0.1%";
+    return formatValue(share, "fraction");
+}
+
 // A share with the same marks as sourcedText: "~" for an estimate,
 // "(model)" for a model, bare when reported.
 export function sharePercent(
