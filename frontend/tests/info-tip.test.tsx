@@ -46,6 +46,14 @@ test("keyboard focus opens it, Escape and blur close it", () => {
     expect(pop.hidden).toBe(true);
 });
 
+test("a mouse passing over a focused icon does not close it", () => {
+    const { root, button, pop } = setup();
+    fireEvent.focus(button);
+    fireEvent.pointerEnter(root, { pointerType: "mouse" });
+    fireEvent.pointerLeave(root, { pointerType: "mouse" });
+    expect(pop.hidden).toBe(false);
+});
+
 test("one tap opens it, and a second or an outside tap closes it", () => {
     const { button, pop } = setup();
     tap(button);
