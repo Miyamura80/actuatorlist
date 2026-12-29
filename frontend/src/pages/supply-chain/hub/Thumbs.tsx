@@ -5,6 +5,7 @@ import type { Admin1Country } from "../../../../../src/supply-chain/map";
 import {
     type HubCountry,
     type HubThumb,
+    HUB_ELEMENTS,
     INVESTOR_MIX,
     POLICY_DOTS,
     POLICY_LANE_NAMES,
@@ -21,7 +22,25 @@ export function StopThumb({ thumb }: { thumb: HubThumb }) {
         return <img className="hub-poster" src={`/posters/${thumb.poster}.png`} alt={thumb.alt}
             loading="lazy" decoding="async" width={W} height={H} />;
     }
+    if (thumb.chart === "elements") return <ElementTiles />;
     return thumb.chart === "investors" ? <InvestorsChart /> : <PolicyChart />;
+}
+
+// The magnet metals as periodic-table tiles, all but the light ones filled.
+function ElementTiles() {
+    const size = 70;
+    const gap = 10;
+    const x0 = (W - (3 * size + 2 * gap)) / 2;
+    return <svg className="hub-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={HUB_ELEMENTS.map((e) => e.name).join(", ")}>
+        {HUB_ELEMENTS.map((e, i) => {
+            const on = e.light ? "" : "-on";
+            return <g key={e.symbol} transform={`translate(${x0 + (i % 3) * (size + gap)} ${15 + Math.floor(i / 3) * (size + gap)})`}>
+                <rect width={size} height={size} className={`hub-tile hub-tile${on}`} />
+                <text x={size / 2} y={size / 2 + 6} textAnchor="middle" className={`hub-tile-sym hub-tile-sym${on}`}>{e.symbol}</text>
+                <text x={size / 2} y={size - 8} textAnchor="middle" className={`hub-tile-name hub-tile-name${on}`}>{e.name}</text>
+            </g>;
+        })}
+    </svg>;
 }
 
 // One square per investor, grouped by kind, brightest for the largest kind.

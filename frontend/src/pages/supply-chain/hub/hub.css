@@ -83,6 +83,13 @@
 .hub-chart-rule { stroke: var(--line); stroke-width: 1; }
 .hub-chart-dot { fill: var(--cyan); }
 .hub-map-land { fill: #0d1716; stroke: #2c5f5d; stroke-width: 0.5; }
+/* Element tiles (Metals): all but the light rare earths filled. */
+.hub-tile { fill: #000; stroke: var(--cyan-dim); stroke-width: 1; }
+.hub-tile-on { fill: var(--cyan); stroke: var(--cyan); }
+.hub-tile-sym { font: 600 24px var(--sans); fill: var(--text); }
+.hub-tile-sym-on { fill: #000; }
+.hub-tile-name { font: 7px var(--mono); fill: var(--muted); }
+.hub-tile-name-on { fill: #000; }
 
 @media (max-width: 560px) {
     .hub-grid { grid-template-columns: minmax(0, 1fr); }

@@ -17,23 +17,10 @@
     .hub-var-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+.hub-priced { position: relative; display: block; width: 100%; height: 100%; }
+.hub-priced .hub-chart { position: absolute; inset: 0; }
+.hub-price { font: 600 13px var(--mono); fill: var(--cyan); }
+.hub-price-total { font: 600 22px var(--mono); fill: var(--text); }
+.hub-bracket { fill: none; stroke: var(--cyan-dim); stroke-width: 1; }
+.hub-pin { fill: #000; stroke: var(--cyan-dim); stroke-width: 0.8; }
 .hub-chart-value { font: 500 10px var(--mono); fill: var(--text); }
-.hub-big { font: 500 40px var(--mono); fill: var(--text); letter-spacing: -0.02em; }
-.hub-bar-track { fill: #0d1716; }
-.hub-range { stroke: var(--text); stroke-width: 1.5; }
-.hub-link { fill: none; stroke: var(--cyan-dim); stroke-opacity: 0.35; stroke-width: 0.8; }
-.hub-tile { fill: #000; stroke: var(--cyan-dim); stroke-width: 1; }
-.hub-tile-on { fill: var(--cyan); stroke: var(--cyan); }
-.hub-tile-sym { font: 600 24px var(--sans); fill: var(--text); }
-.hub-tile-sym-on { fill: #000; }
-.hub-tile-name { font: 7px var(--mono); fill: var(--muted); }
-.hub-tile-name-on { fill: #000; }
-.hub-montage {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1px;
-    width: 100%;
-    height: 100%;
-    background: var(--line);
-}
-.hub-montage img { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }

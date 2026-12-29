@@ -1,76 +1,48 @@
 import type { ReactNode } from "react";
-import { StopThumb } from "../Thumbs";
-import {
-    ChainDots,
-    DealsBars,
-    Donut,
-    ElementTiles,
-    Montage,
-    Network,
-    Poster,
-    PriceBars,
-    RaiseBars,
-    SegmentTiles,
-    StageBars,
-    StatusBar,
-    TrlDots,
-    TypeBars,
-    WorldShade,
-} from "./charts";
-import { EU_MEMBERS, ND_MINING, POLICY_BY_JURISDICTION, STARTUP_COUNTRIES } from "./data";
+import { FlagBars, FlagMap, FlagTimeline, FlagWall, PricedExplode, PricedGrid, PricedLayout, PricedStacks, Render } from "./charts";
 import "./variants.css";
 
-// /sc?variants: four thumbnail options per chain card, side by side, to pick from.
-
-const POLICY_MAP: Record<string, number> = {
-    ...Object.fromEntries(EU_MEMBERS.map((iso) => [iso, POLICY_BY_JURISDICTION.EU ?? 0])),
-    ...Object.fromEntries(Object.entries(POLICY_BY_JURISDICTION).filter(([k]) => k !== "EU" && k !== "INTL")),
-};
+// /sc?variants: four thumbnail options per chain card, side by side, to pick
+// from. Metals is settled, so it is not listed.
 
 interface Option { name: string; note: string; view: ReactNode }
 
 const ROWS: { label: string; options: Option[] }[] = [
-    { label: "01 · Metals", options: [
-        { name: "A · Mine scene", note: "3D poster: open-pit mine (current)", view: <Poster name="open-pit-mining-loop" alt="Open-pit mine" /> },
-        { name: "B · Element tiles", note: "The six metals, heavy ones lit", view: <ElementTiles /> },
-        { name: "C · Concentration", note: "China's share of Nd, mine to magnet", view: <StageBars /> },
-        { name: "D · Mine map", note: "Nd mine output by country", view: <WorldShade values={ND_MINING} label="Neodymium mine output by country" /> },
-    ] },
     { label: "02 · Metal startups", options: [
-        { name: "A · Refinery scene", note: "3D poster: solvent extraction (current)", view: <Poster name="solvent-extraction-loop" alt="Solvent extraction" /> },
-        { name: "B · Money raised", note: "One bar per startup, largest first", view: <RaiseBars /> },
-        { name: "C · Where they are", note: "Startups per country", view: <WorldShade values={STARTUP_COUNTRIES} label="Metal startups by country" /> },
-        { name: "D · By segment", note: "One block per startup", view: <SegmentTiles /> },
+        { name: "A · Launch", note: "Lift-off", view: <Render name="startups-launch" alt="Rocket lifting off its pad" /> },
+        { name: "B · Fleet", note: "One rocket per startup, height = money raised", view: <Render name="startups-fleet" alt="Eleven rockets climbing by money raised" /> },
+        { name: "C · Orbital refinery", note: "The station's ring is a magnet rotor", view: <Render name="startups-station" alt="Ring-shaped space station above a planet" /> },
+        { name: "D · Asteroid mine", note: "A lander drilling for metal", view: <Render name="startups-asteroid" alt="Lander drilling an asteroid" /> },
     ] },
     { label: "03 · Metal investors", options: [
-        { name: "A · Waffle", note: "One square per investor (current)", view: <StopThumb thumb={{ chart: "investors" }} /> },
-        { name: "B · Network", note: "Every deal, investor to startup", view: <Network /> },
-        { name: "C · Deals per year", note: "Rounds with a named backer", view: <DealsBars /> },
-        { name: "D · Ring", note: "Kinds of money around the total", view: <Donut /> },
+        { name: "A · Coin stacks", note: "One coin per deal, one stack per year", view: <Render name="investors-coins" alt="Coin stacks growing by year" /> },
+        { name: "B · Vault", note: "Bullion behind an open door", view: <Render name="investors-vault" alt="Open bank vault with metal bars" /> },
+        { name: "C · Cash", note: "Banknote bundles", view: <Render name="investors-notes" alt="Stacked bundles of banknotes" /> },
+        { name: "D · Dollar sign", note: "One coin on the floor per investor", view: <Render name="investors-sign" alt="Large steel dollar sign among coins" /> },
     ] },
     { label: "04 · Manufacturing", options: [
-        { name: "A · Magnet press", note: "3D poster (current)", view: <Poster name="magnet-press-loop" alt="Magnet press" /> },
-        { name: "B · Sintering", note: "3D poster: sintering furnace", view: <Poster name="sintering-loop" alt="Sintering furnace" /> },
-        { name: "C · Strain-wave joint", note: "3D poster: the precision chain's product", view: <Poster name="strain-wave-joint" alt="Exploded strain-wave joint" /> },
-        { name: "D · Step chains", note: "Every step of both process chains", view: <ChainDots /> },
+        { name: "A · Robot line", note: "Arms picking motors off a conveyor", view: <Render name="making-line" alt="Robot arms over a conveyor of motors" /> },
+        { name: "B · Gear cutting", note: "Milling a ring gear", view: <Render name="making-milling" alt="Machine cutting a ring gear, sparks flying" /> },
+        { name: "C · Magnet press", note: "Hydraulic press and outfeed belt", view: <Render name="making-press" alt="Hydraulic press over magnet blanks" /> },
+        { name: "D · Whole plant", note: "Factory with the front open", view: <Render name="making-plant" alt="Factory seen from above with two motor lines" /> },
     ] },
     { label: "05 · Bill of materials", options: [
-        { name: "A · Optimus linear", note: "3D poster (current)", view: <Poster name="bom-optimus-linear" alt="Exploded Optimus linear actuator" /> },
-        { name: "B · Unitree QDD", note: "3D poster", view: <Poster name="bom-unitree-qdd" alt="Exploded Unitree QDD motor" /> },
-        { name: "C · Strain-wave + frameless", note: "3D poster", view: <Poster name="bom-harmonic-frameless" alt="Exploded strain-wave cobot joint" /> },
-        { name: "D · Prices", note: "The three teardowns' prices", view: <PriceBars /> },
+        { name: "A · Parts on coins", note: "Optimus: one coin per $20 of cost", view: <PricedStacks /> },
+        { name: "B · Priced explode", note: "Optimus: each group with its price", view: <PricedExplode /> },
+        { name: "C · Laid out", note: "Strain-wave joint: three priced groups", view: <PricedLayout /> },
+        { name: "D · Price grid", note: "Optimus: four groups, four prices", view: <PricedGrid /> },
     ] },
     { label: "06 · Alternatives", options: [
-        { name: "A · Axial flux", note: "3D poster (current)", view: <Poster name="axial-flux-explode" alt="Exploded axial-flux motor" /> },
-        { name: "B · McKibben muscle", note: "3D poster: artificial muscle", view: <Poster name="mckibben-loop" alt="McKibben artificial muscle" /> },
-        { name: "C · Readiness", note: "Every technology by TRL, per family", view: <TrlDots /> },
-        { name: "D · Four families", note: "Motor, muscle, hydraulic, drive", view: <Montage names={["synrm-explode", "hasel-loop", "eha-explode", "cycloidal-loop"]} /> },
+        { name: "A · Line-up", note: "Motor, muscle, hydraulic, drive on one plinth", view: <Render name="alts-lineup" alt="Four alternative actuators on a plinth" /> },
+        { name: "B · Four tiles", note: "Your 6D, redone as one matching set", view: <Render name="alts-quad" alt="Four alternative actuators in a grid" /> },
+        { name: "C · No neodymium", note: "The four around a crossed-out magnet", view: <Render name="alts-around" alt="Four actuators around a crossed-out neodymium magnet" /> },
+        { name: "D · On one shaft", note: "All four strung together", view: <Render name="alts-shaft" alt="Four actuators on one shaft" /> },
     ] },
     { label: "07 · Policy", options: [
-        { name: "A · Timeline", note: "Measures by year and lane (current)", view: <StopThumb thumb={{ chart: "policy" }} /> },
-        { name: "B · Policy map", note: "Measures per country, EU spread to members", view: <WorldShade values={POLICY_MAP} label="Policy measures by country" /> },
-        { name: "C · By type", note: "Export controls, tariffs, subsidies, standards", view: <TypeBars /> },
-        { name: "D · In force", note: "Status of every measure", view: <StatusBar /> },
+        { name: "A · Flag timeline", note: "Measures by start year", view: <FlagTimeline /> },
+        { name: "B · Flag map", note: "Measures per country", view: <FlagMap /> },
+        { name: "C · Flag bars", note: "Measures per country, by type", view: <FlagBars /> },
+        { name: "D · Flag wall", note: "One flag per measure, dim = not in force", view: <FlagWall /> },
     ] },
 ];
 

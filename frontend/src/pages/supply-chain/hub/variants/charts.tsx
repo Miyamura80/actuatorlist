@@ -1,281 +1,172 @@
 import { geoNaturalEarth1, geoPath } from "d3-geo";
+import type { ReactNode } from "react";
+import { countryFlag } from "../../../../../../src/country-flag";
 import { topoFeatures, useTopology } from "../../../../components/maps/geo";
-import {
-    ALT_FAMILIES,
-    ALT_TRL,
-    BOM_PRICES,
-    CHAINS,
-    DEALS_BY_YEAR,
-    ELEMENTS,
-    INVESTOR_LINKS,
-    ND_STAGES,
-    POLICY_BY_STATUS,
-    POLICY_BY_TYPE,
-    STARTUP_RAISES,
-    STARTUP_SEGMENTS,
-} from "./data";
-import { INVESTOR_MIX } from "../../../../../../src/supply-chain/hub";
+import { EU_MEMBERS, JURISDICTIONS, TYPE_LABELS, teardownPrices } from "./data";
 
-// The /sc thumbnail variations: small 16:9 SVG pictures in the site's black,
-// grey and cyan, each drawn from one page's data.
+// The /sc thumbnail options: renders from frontend/scripts/hub-thumbs with
+// live prices on top, and the policy charts with country flags. All 16:9.
 
-export const W = 320;
-export const H = 180;
-export const SHADES = ["var(--cyan)", "var(--cyan-dim)", "#3f8f8c", "#285a58", "#1c3f3e"];
+const W = 320;
+const H = 180;
+const SHADES = ["var(--cyan)", "#58b5b1", "#33706e", "#1d4543"];
 
-function Frame({ label, children }: { label: string; children: React.ReactNode }) {
+function Frame({ label, children }: { label: string; children: ReactNode }) {
     return <svg className="hub-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>{children}</svg>;
 }
 
-const usdShort = (v: number) => (v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `$${Math.round(v / 1e6)}M` : `$${Math.round(v)}`);
-
-export function Poster({ name, alt }: { name: string; alt: string }) {
-    return <img className="hub-poster" src={`/posters/${name}.png`} alt={alt} loading="lazy" decoding="async" width={W} height={H} />;
+export function Render({ name, alt }: { name: string; alt: string }) {
+    return <img className="hub-poster" src={`/sc-thumbs/${name}.webp`} alt={alt} loading="lazy" decoding="async" width={W} height={H} />;
 }
 
-// Four small posters in a 2 by 2 grid.
-export function Montage({ names }: { names: string[] }) {
-    return <span className="hub-montage">{names.map((n) => <img key={n} src={`/posters/${n}.png`} alt="" loading="lazy" decoding="async" />)}</span>;
+// A render with prices set over it, in the picture's own 320 by 180 units.
+function Priced({ name, alt, children }: { name: string; alt: string; children: ReactNode }) {
+    return <span className="hub-priced">
+        <Render name={name} alt={alt} />
+        <svg className="hub-chart" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">{children}</svg>
+    </span>;
 }
 
-// Metals: the six elements as periodic-table tiles, heavy ones filled.
-export function ElementTiles() {
-    const size = 70;
-    const gap = 10;
-    const x0 = (W - (3 * size + 2 * gap)) / 2;
-    return <Frame label={ELEMENTS.map((e) => e.name).join(", ")}>
-        {ELEMENTS.map((e, i) => {
-            const x = x0 + (i % 3) * (size + gap);
-            const y = 12 + Math.floor(i / 3) * (size + gap);
-            return <g key={e.symbol} transform={`translate(${x} ${y})`}>
-                <rect width={size} height={size} className={e.heavy ? "hub-tile hub-tile-on" : "hub-tile"} />
-                <text x={size / 2} y={size / 2 + 6} textAnchor="middle" className={e.heavy ? "hub-tile-sym hub-tile-sym-on" : "hub-tile-sym"}>{e.symbol}</text>
-                <text x={size / 2} y={size - 8} textAnchor="middle" className={e.heavy ? "hub-tile-name hub-tile-name-on" : "hub-tile-name"}>{e.name}</text>
+const usd = (v: number | undefined) => `$${(v ?? 0).toLocaleString("en-US")}`;
+const OPTIMUS = teardownPrices("optimus-linear");
+const COBOT = teardownPrices("harmonic-frameless");
+
+function PriceTag({ x, y, value, anchor = "middle" }: { x: number; y: number; value: number | undefined; anchor?: "start" | "middle" }) {
+    return <text x={x} y={y} textAnchor={anchor} className="hub-price">{usd(value)}</text>;
+}
+
+export function PricedStacks() {
+    return <Priced name="bom-pedestals" alt="Optimus actuator parts standing on coin stacks sized to their cost">
+        {["roller-screw", "force-sensor", "other-parts", "frameless-motor"].map((id, i) =>
+            <PriceTag key={id} x={[55, 125, 194, 267][i]!} y={171} value={OPTIMUS.groups[id]} />)}
+    </Priced>;
+}
+
+export function PricedExplode() {
+    const groups: [string, number, number][] = [["other-parts", 20, 52], ["frameless-motor", 62, 149], ["roller-screw", 156, 252], ["force-sensor", 280, 304]];
+    return <Priced name="bom-exploded" alt="Exploded Optimus linear actuator with the price of each part group">
+        {groups.map(([id, a, b]) => <g key={id}>
+            <path d={`M${a} 57 V52 H${b} V57`} className="hub-bracket" />
+            <PriceTag x={(a + b) / 2} y={45} value={OPTIMUS.groups[id]} />
+        </g>)}
+        <text x="20" y="162" className="hub-price-total">{usd(OPTIMUS.total)}</text>
+        <text x="82" y="162" className="hub-chart-label">per actuator</text>
+    </Priced>;
+}
+
+export function PricedLayout() {
+    return <Priced name="bom-layout" alt="Strain-wave cobot joint parts laid out in three priced groups">
+        {["strain-wave-gear", "frameless-motor", "other-parts"].map((id, i) =>
+            <PriceTag key={id} x={[60, 160, 258][i]!} y={18} value={COBOT.groups[id]} />)}
+    </Priced>;
+}
+
+export function PricedGrid() {
+    return <Priced name="bom-column" alt="Four Optimus actuator part groups, each with its price">
+        <path d="M160 0 V180 M0 90 H320" className="hub-chart-rule" />
+        {["roller-screw", "force-sensor", "other-parts", "frameless-motor"].map((id, i) =>
+            <PriceTag key={id} x={10 + (i % 2) * 160} y={82 + Math.floor(i / 2) * 90} value={OPTIMUS.groups[id]} anchor="start" />)}
+    </Priced>;
+}
+
+// A flag centred on a point; multilateral deals get a globe.
+function FlagMark({ code, x, y, size }: { code: string; x: number; y: number; size: number }) {
+    return <text x={x} y={y + size * 0.36} textAnchor="middle" fontSize={size}>{code === "INTL" ? "🌐" : countryFlag(code)}</text>;
+}
+
+const label = JURISDICTIONS.map((j) => `${j.code} ${j.count}`).join(", ");
+
+// Every measure as a dot by start year, one flagged lane per country.
+export function FlagTimeline() {
+    const years = JURISDICTIONS.flatMap((j) => j.years);
+    const y0 = Math.min(...years);
+    const y1 = Math.max(...years);
+    const x = (y: number) => 48 + ((y - y0) / Math.max(1, y1 - y0)) * 254;
+    const lane = 154 / JURISDICTIONS.length;
+    return <Frame label={`Policy measures by start year: ${label}`}>
+        {JURISDICTIONS.map((j, l) => {
+            const y = 6 + (l + 0.5) * lane;
+            const seen = new Map<number, number>();
+            return <g key={j.code}>
+                <FlagMark code={j.code} x={24} y={y} size={14} />
+                <line x1="44" x2="308" y1={y} y2={y} className="hub-chart-rule" />
+                {j.years.map((year, n) => {
+                    const k = seen.get(year) ?? 0;
+                    seen.set(year, k + 1);
+                    const cols = Math.ceil(j.years.filter((o) => o === year).length / 3);
+                    return <circle key={n} cx={x(year) + (Math.floor(k / 3) - (cols - 1) / 2) * 5} cy={y + [0, -5, 5][k % 3]!} r="2.2" className="hub-chart-dot" />;
+                })}
             </g>;
         })}
+        <text x="44" y={H - 7} className="hub-chart-label">{y0}</text>
+        <text x="308" y={H - 7} textAnchor="end" className="hub-chart-label">{y1}</text>
     </Frame>;
 }
 
-// Metals: the top country's share of neodymium at each stage.
-export function StageBars() {
-    const left = 92;
-    const right = W - 44;
-    return <Frame label={ND_STAGES.map((s) => `${s.stage} ${Math.round(s.share * 100)}% ${s.top}`).join(", ")}>
-        <text x="16" y="22" className="hub-chart-label">Nd · top country share</text>
-        {ND_STAGES.map((s, i) => {
-            const y = 38 + i * 32;
-            return <g key={s.stage}>
-                <text x={left - 8} y={y + 12} textAnchor="end" className="hub-chart-label">{s.stage}</text>
-                <rect x={left} y={y} width={right - left} height="16" className="hub-bar-track" />
-                <rect x={left} y={y} width={(right - left) * s.share} height="16" fill={SHADES[Math.min(3, 3 - i)]} />
-                <text x={right + 6} y={y + 12} className="hub-chart-value">{Math.round(s.share * 100)}%</text>
-            </g>;
-        })}
-    </Frame>;
-}
-
-// Countries shaded by a value from 0 to 1, on the world outline.
-export function WorldShade({ values, label, max }: { values: Record<string, number>; label: string; max?: number }) {
-    const topo = useTopology("world-110m.json");
-    const features = topo ? topoFeatures(topo) : [];
-    const projection = geoNaturalEarth1().rotate([-150, 0]).fitExtent([[6, 6], [W - 6, H - 6]], { type: "Sphere" });
-    const path = geoPath(projection);
-    const top = max ?? Math.max(...Object.values(values), 1e-9);
-    return <Frame label={label}>
-        {features.map((f, n) => {
-            const v = values[f.properties?.iso ?? ""] ?? 0;
-            return <path key={n} d={path(f) ?? undefined} className="hub-map-land"
-                style={v > 0 ? { fill: "var(--cyan)", fillOpacity: 0.25 + 0.75 * (v / top) } : undefined} />;
-        })}
-    </Frame>;
-}
-
-// Startups: money raised, largest first.
-export function RaiseBars() {
-    const max = STARTUP_RAISES[0]?.raised ?? 1;
-    const bw = (W - 32) / STARTUP_RAISES.length;
-    return <Frame label={`${STARTUP_RAISES.length} startups by money raised`}>
-        {STARTUP_RAISES.map((s, i) => {
-            const h = (s.raised / max) * 118;
-            return <rect key={s.name} x={16 + i * bw + 2} y={140 - h} width={bw - 4} height={h} fill={i < 3 ? "var(--cyan)" : "#3f8f8c"} />;
-        })}
-        <line x1="16" x2={W - 16} y1="140.5" y2="140.5" className="hub-chart-rule" />
-        <text x="16" y="160" className="hub-chart-label">{STARTUP_RAISES[0]?.name} {usdShort(max)}</text>
-        <text x={W - 16} y="160" textAnchor="end" className="hub-chart-label">raised</text>
-    </Frame>;
-}
-
-const SEGMENT_SHORT: Record<string, string> = {
-    "Separation and refining": "Refine",
-    "Metal and feedstock": "Metal",
-    Magnets: "Magnet",
-    Recycling: "Recycle",
-    "Rare-earth-free magnets": "REE-free",
+// Where each flag sits on the map, as [lon, lat].
+const PIN: Record<string, [number, number]> = {
+    CN: [92, 40], US: [-98, 40], EU: [12, 50], JP: [158, 42], KR: [142, 20], AU: [134, -25], IN: [72, 12],
 };
 
-// Startups: one tile per company, grouped into its segment's column.
-export function SegmentTiles() {
-    const groups = STARTUP_SEGMENTS.filter((g) => g.names.length);
-    const cw = (W - 24) / groups.length;
-    return <Frame label={groups.map((g) => `${g.names.length} ${g.label}`).join(", ")}>
-        {groups.map((g, gi) => <g key={g.label} transform={`translate(${12 + gi * cw} 0)`}>
-            {g.names.map((name, i) => <rect key={name} x="6" y={124 - (i + 1) * 24} width={cw - 12} height="20" fill={SHADES[gi % SHADES.length]} />)}
-            <text x={cw / 2} y="142" textAnchor="middle" className="hub-chart-value">{g.names.length}</text>
-            <text x={cw / 2} y="158" textAnchor="middle" className="hub-chart-label">{SEGMENT_SHORT[g.label] ?? g.label.split(" ")[0]}</text>
+export function FlagMap() {
+    const topo = useTopology("world-110m.json");
+    const features = topo ? topoFeatures(topo) : [];
+    const projection = geoNaturalEarth1().rotate([-150, 0]).fitExtent([[4, 4], [W - 4, H - 4]], { type: "Sphere" });
+    const path = geoPath(projection);
+    const counts = new Map(JURISDICTIONS.map((j) => [j.code, j.count]));
+    const top = Math.max(...counts.values());
+    return <Frame label={`Policy measures by country: ${label}`}>
+        {features.map((f, n) => {
+            const iso = f.properties?.iso ?? "";
+            const v = counts.get(EU_MEMBERS.includes(iso) ? "EU" : iso) ?? 0;
+            return <path key={n} d={path(f) ?? undefined} className="hub-map-land"
+                style={v ? { fill: "var(--cyan)", fillOpacity: 0.15 + 0.5 * (v / top) } : undefined} />;
+        })}
+        {JURISDICTIONS.map((j) => {
+            const p = PIN[j.code] && projection(PIN[j.code]!);
+            return p ? <g key={j.code} transform={`translate(${p[0]} ${p[1]})`}>
+                <rect x="-17" y="-8" width="34" height="16" rx="8" className="hub-pin" />
+                <FlagMark code={j.code} x={-7} y={0} size={11} />
+                <text x="8" y="3.4" textAnchor="middle" className="hub-chart-value">{j.count}</text>
+            </g> : null;
+        })}
+    </Frame>;
+}
+
+// Measures per country as stacked bars, split by type.
+export function FlagBars() {
+    const top = Math.max(...JURISDICTIONS.map((j) => j.count));
+    const row = 142 / JURISDICTIONS.length;
+    return <Frame label={`Policy measures by country and type: ${label}`}>
+        {JURISDICTIONS.map((j, r) => {
+            const y = 8 + r * row;
+            let x = 42;
+            return <g key={j.code}>
+                <FlagMark code={j.code} x={22} y={y + row / 2} size={14} />
+                {j.types.map((n, t) => {
+                    const w = (n / top) * 236;
+                    const el = n ? <rect key={t} x={x} y={y + 3} width={Math.max(1, w - 1)} height={row - 6} fill={SHADES[t]} /> : null;
+                    x += w;
+                    return el;
+                })}
+                <text x={x + 5} y={y + row / 2 + 3.5} className="hub-chart-value">{j.count}</text>
+            </g>;
+        })}
+        {TYPE_LABELS.map((t, i) => <g key={t} transform={`translate(${14 + [0, 84, 142, 206][i]!} 162)`}>
+            <rect width="8" height="8" fill={SHADES[i]} />
+            <text x="12" y="7.5" className="hub-chart-label">{t.split(" ")[0]}</text>
         </g>)}
     </Frame>;
 }
 
-// Investors: who backed whom, investors on the left, startups on the right.
-export function Network() {
-    const { investors, startups, links } = INVESTOR_LINKS;
-    const iy = (i: number) => 12 + (i / Math.max(1, investors.length - 1)) * (H - 24);
-    const sy = (s: number) => 20 + (s / Math.max(1, startups.length - 1)) * (H - 40);
-    const order = ["venture", "corporate", "state", "finance"];
-    return <Frame label={`${links.length} deals between ${investors.length} investors and ${startups.length} startups`}>
-        {links.map((l, n) => <path key={n} d={`M70 ${iy(l.i)} C160 ${iy(l.i)} 160 ${sy(l.s)} 250 ${sy(l.s)}`} className="hub-link" />)}
-        {investors.map((inv, i) => <circle key={inv.name} cx="70" cy={iy(i)} r="2" fill={SHADES[order.indexOf(inv.type)]} />)}
-        {startups.map((s, i) => <rect key={s} x="248" y={sy(i) - 4} width="8" height="8" fill="var(--cyan)" />)}
-        <text x="62" y="14" textAnchor="end" className="hub-chart-label">{investors.length}</text>
-        <text x="264" y="24" className="hub-chart-label">{startups.length}</text>
-    </Frame>;
-}
-
-// Investors: deals per year.
-export function DealsBars() {
-    const max = Math.max(...DEALS_BY_YEAR.map((d) => d.deals), 1);
-    const bw = (W - 48) / DEALS_BY_YEAR.length;
-    return <Frame label={DEALS_BY_YEAR.map((d) => `${d.year}: ${d.deals} deals`).join(", ")}>
-        {DEALS_BY_YEAR.map((d, i) => {
-            const h = (d.deals / max) * 110;
-            const x = 24 + i * bw;
-            return <g key={d.year}>
-                <rect x={x + 8} y={140 - h} width={bw - 16} height={h} fill={i === DEALS_BY_YEAR.length - 1 ? "var(--cyan)" : "#3f8f8c"} />
-                <text x={x + bw / 2} y={134 - h} textAnchor="middle" className="hub-chart-value">{d.deals}</text>
-                <text x={x + bw / 2} y="158" textAnchor="middle" className="hub-chart-label">{d.year}</text>
-            </g>;
-        })}
-        <line x1="24" x2={W - 24} y1="140.5" y2="140.5" className="hub-chart-rule" />
-    </Frame>;
-}
-
-// Investors: a ring split by kind of money, the total in the middle.
-export function Donut() {
-    const kinds = [...INVESTOR_MIX].sort((a, b) => b.count - a.count);
-    const total = kinds.reduce((t, k) => t + k.count, 0);
-    const r = 58;
-    const c = 2 * Math.PI * r;
-    let at = 0;
-    return <Frame label={kinds.map((k) => `${k.count} ${k.label}`).join(", ")}>
-        <g transform={`translate(96 90) rotate(-90)`}>
-            {kinds.map((k, i) => {
-                const len = (k.count / total) * c;
-                const el = <circle key={k.type} r={r} fill="none" stroke={SHADES[i]} strokeWidth="18"
-                    strokeDasharray={`${len - 2} ${c - len + 2}`} strokeDashoffset={-at} />;
-                at += len;
-                return el;
-            })}
-        </g>
-        <text x="96" y="98" textAnchor="middle" className="hub-big">{total}</text>
-        {kinds.map((k, i) => <g key={k.type} transform={`translate(184 ${52 + i * 22})`}>
-            <rect width="9" height="9" y="1" fill={SHADES[i]} />
-            <text x="15" y="9" className="hub-chart-label">{k.count} {k.type}</text>
-        </g>)}
-    </Frame>;
-}
-
-// Manufacturing: each process chain as a row of step nodes.
-export function ChainDots() {
-    return <Frame label={CHAINS.map((c) => `${c.label}: ${c.steps} steps`).join(", ")}>
-        {CHAINS.map((ch, r) => {
-            const y = 62 + r * 58;
-            const step = (W - 40) / Math.max(1, ch.steps - 1);
-            return <g key={ch.label}>
-                <text x="20" y={y - 16} className="hub-chart-label">{ch.label} · {ch.steps} steps</text>
-                <line x1="20" x2={W - 20} y1={y} y2={y} className="hub-chart-rule" />
-                {Array.from({ length: ch.steps }, (_, k) => <rect key={k} x={20 + k * step - 3} y={y - 3} width="6" height="6"
-                    transform={`rotate(45 ${20 + k * step} ${y})`} fill={k === ch.steps - 1 ? "var(--cyan)" : "#000"} stroke="var(--cyan-dim)" />)}
-            </g>;
-        })}
-    </Frame>;
-}
-
-// Bill of materials: each teardown's price, with the analyst range.
-export function PriceBars() {
-    const max = Math.max(...BOM_PRICES.map((b) => b.range?.[1] ?? b.price));
-    const left = 128;
-    const right = W - 52;
-    const x = (v: number) => left + (v / max) * (right - left);
-    return <Frame label={BOM_PRICES.map((b) => `${b.name} $${b.price}`).join(", ")}>
-        {BOM_PRICES.map((b, i) => {
-            const y = 40 + i * 42;
-            return <g key={b.name}>
-                <text x={left - 8} y={y + 12} textAnchor="end" className="hub-chart-label">{b.name}</text>
-                <rect x={left} y={y} width={x(b.price) - left} height="16" fill={SHADES[i]} />
-                {b.range && <line x1={x(b.range[0])} x2={x(b.range[1])} y1={y + 8} y2={y + 8} className="hub-range" />}
-                <text x={x(b.range?.[1] ?? b.price) + 6} y={y + 12} className="hub-chart-value">${b.price.toLocaleString("en-US")}</text>
-            </g>;
-        })}
-    </Frame>;
-}
-
-// Alternatives: each technology on a 1 to 9 readiness scale, one row per family.
-export function TrlDots() {
-    const left = 82;
-    const right = W - 16;
-    const x = (t: number) => left + ((t - 1) / 8) * (right - left);
-    const seen = new Map<string, number>();
-    return <Frame label={`${ALT_TRL.length} technologies by readiness level`}>
-        {ALT_FAMILIES.map((f, r) => <g key={f}>
-            <line x1={left} x2={right} y1={30 + r * 32} y2={30 + r * 32} className="hub-chart-rule" />
-            <text x={left - 8} y={33 + r * 32} textAnchor="end" className="hub-chart-label">{f.replace("ree-free-", "").replace("artificial-", "")}</text>
-        </g>)}
-        {ALT_TRL.map((t) => {
-            const key = `${t.family}:${t.trl}`;
-            const k = seen.get(key) ?? 0;
-            seen.set(key, k + 1);
-            return <circle key={t.name} cx={x(t.trl) - k * 7} cy={30 + t.family * 32} r="3.5" className="hub-chart-dot" />;
-        })}
-        <text x={left} y={H - 12} className="hub-chart-label">TRL 1</text>
-        <text x={right} y={H - 12} textAnchor="end" className="hub-chart-label">TRL 9</text>
-    </Frame>;
-}
-
-// Policy: measures by type, as horizontal bars.
-export function TypeBars() {
-    const max = Math.max(...POLICY_BY_TYPE.map((t) => t.count));
-    const left = 130;
-    const right = W - 40;
-    return <Frame label={POLICY_BY_TYPE.map((t) => `${t.count} ${t.label}`).join(", ")}>
-        {POLICY_BY_TYPE.map((t, i) => {
-            const y = 32 + i * 32;
-            return <g key={t.label}>
-                <text x={left - 8} y={y + 12} textAnchor="end" className="hub-chart-label">{t.label}</text>
-                <rect x={left} y={y} width={((right - left) * t.count) / max} height="16" fill={SHADES[i]} />
-                <text x={left + ((right - left) * t.count) / max + 6} y={y + 12} className="hub-chart-value">{t.count}</text>
-            </g>;
-        })}
-    </Frame>;
-}
-
-// Policy: one stacked bar of status, big number for measures in force.
-export function StatusBar() {
-    const total = POLICY_BY_STATUS.reduce((t, s) => t + s.count, 0);
-    const inForce = POLICY_BY_STATUS.find((s) => s.label === "In force")?.count ?? 0;
-    const order = [...POLICY_BY_STATUS].sort((a, b) => b.count - a.count);
-    let x = 20;
-    return <Frame label={POLICY_BY_STATUS.map((s) => `${s.count} ${s.label}`).join(", ")}>
-        <text x="20" y="62" className="hub-big">{inForce}</text>
-        <text x="20" y="80" className="hub-chart-label">of {total} measures in force</text>
-        {order.map((s, i) => {
-            const w = ((W - 40) * s.count) / total;
-            const el = <rect key={s.label} x={x} y="96" width={Math.max(0, w - 2)} height="22" fill={SHADES[i]} />;
-            x += w;
-            return el;
-        })}
-        {order.slice(0, 4).map((s, i) => <g key={s.label} transform={`translate(${20 + (i % 2) * 140} ${134 + Math.floor(i / 2) * 18})`}>
-            <rect width="8" height="8" y="1" fill={SHADES[i]} />
-            <text x="12" y="9" className="hub-chart-label">{s.count} {s.label.toLowerCase()}</text>
+// A wall of flags, one per measure; those not in force are dimmed.
+export function FlagWall() {
+    const flags = JURISDICTIONS.flatMap((j) => Array.from({ length: j.count }, (_, k) => ({ code: j.code, on: k < j.inForce })));
+    const cols = 13;
+    const rows = Math.ceil(flags.length / cols);
+    return <Frame label={`One flag per policy measure: ${label}`}>
+        {flags.map((f, i) => <g key={i} opacity={f.on ? 1 : 0.28}>
+            <FlagMark code={f.code} x={22 + (i % cols) * 23} y={90 + (Math.floor(i / cols) - (rows - 1) / 2) * 25} size={17} />
         </g>)}
     </Frame>;
 }

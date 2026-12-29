@@ -33,7 +33,7 @@ export const SC_LEDE =
 // the page's own data.
 export type HubThumb =
     | { poster: string; alt: string }
-    | { chart: "investors" | "policy" };
+    | { chart: "elements" | "investors" | "policy" };
 
 export interface HubStop {
     href: string;
@@ -52,7 +52,7 @@ export const HUB_STOPS: readonly HubStop[] = [
         stage: "Mine",
         count: METALS.length,
         unit: "magnet metals",
-        thumb: { poster: "open-pit-mining-loop", alt: "Open-pit rare earth mine" },
+        thumb: { chart: "elements" },
     },
     {
         href: METAL_STARTUPS_PATH,
@@ -138,6 +138,17 @@ export const HUB_COUNTRIES: readonly HubCountry[] = LIVE_COUNTRY_PAGES.map((p) =
         ]),
     };
 });
+
+// Metals thumbnail: one tile per metal.
+export const HUB_ELEMENTS: readonly {
+    symbol: string;
+    name: string;
+    light: boolean;
+}[] = METALS.map((m) => ({
+    symbol: m.symbol,
+    name: m.name,
+    light: m.class === "light",
+}));
 
 // Investors thumbnail: how many backers of each kind.
 export const INVESTOR_MIX: readonly {
