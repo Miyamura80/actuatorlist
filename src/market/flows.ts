@@ -1,5 +1,5 @@
 import { ROBOTS } from "../catalog";
-import { type ActuatorType, HUMANOIDS } from "../humanoids";
+import { type ActuatorType, HUMANOIDS, type Humanoid } from "../humanoids";
 import { INSTALLS, unitsIn } from "./charts";
 import { FACTS } from "./facts";
 import { median } from "./median";
@@ -63,7 +63,7 @@ const JOINT_OF: Record<ActuatorType, JointType> = {
 
 // Actuators per drive in each humanoid on /humanoids, hands left out: few makers
 // publish theirs, and the dollar figure per robot leaves them out too.
-const BODIES = HUMANOIDS.map((h) => {
+const tally = (h: Humanoid) => {
     const mix: Partial<Record<JointType, number>> = {};
     let body = 0;
     let hands = 0;
@@ -77,20 +77,32 @@ const BODIES = HUMANOIDS.map((h) => {
         mix[drive] = (mix[drive] ?? 0) + j.count;
     }
     return { mix, body, hands };
-});
+};
+
+// A partial tally would pass for a robot with few actuators, so only robots
+// whose main body is mapped in full count.
+const BODIES = HUMANOIDS.filter((h) => h.bodyGap === null).map(tally);
+const PARTIAL = HUMANOIDS.flatMap((h) =>
+    h.bodyGap === null ? [] : [{ id: h.id, name: h.name, why: h.bodyGap }],
+);
 const COUNTS = BODIES.map((b) => b.body);
 
 // Actuators in the median humanoid, hands left out.
 export const HUMANOID_JOINTS = median(COUNTS);
 
 // The spread of today's designs, and what hands add where a maker says.
-const handCounts = BODIES.flatMap((b) => (b.hands ? [b.hands] : []));
+const handsOf = (basis: Humanoid["handCount"]) =>
+    HUMANOIDS.filter((h) => h.handCount === basis).map((h) => tally(h).hands);
+const listed = handsOf("published");
+const assumed = handsOf("assumed");
 export const HUMANOID_DESIGNS = {
-    robots: HUMANOIDS.length,
+    robots: BODIES.length,
+    leftOut: PARTIAL,
+    basisNote: `${BODIES.length} of the ${HUMANOIDS.length} robots on /humanoids; the other ${PARTIAL.length} have main-body joints we could not map.`,
     low: Math.min(...COUNTS),
     high: Math.max(...COUNTS),
-    withHands: handCounts.length,
-    handsNote: `Hands are left out: only ${handCounts.length} of the ${HUMANOIDS.length} designs list theirs, at ${Math.min(...handCounts)} to ${Math.max(...handCounts)} actuators a robot.`,
+    withHands: listed.length,
+    handsNote: `Hands and drive wheels are left out. Only ${listed.length} of the ${HUMANOIDS.length} have a published hand actuator count, at ${Math.min(...listed)} to ${Math.max(...listed)} a robot. For ${assumed.length} more we assume one per axis or gripper, up to ${Math.max(...assumed)}.`,
 } as const;
 
 // Joint mix of the average humanoid body: every model counts once, because
@@ -181,7 +193,7 @@ function humanoid(
             ]),
         ),
         unitsNote,
-        jointsNote: `Median of the ${HUMANOIDS.length} robots on /humanoids, with each model's joint mix weighted equally. ${HUMANOID_DESIGNS.handsNote}`,
+        jointsNote: `Median of ${HUMANOID_DESIGNS.basisNote} Each model's joint mix is weighted equally. ${HUMANOID_DESIGNS.handsNote}`,
         sources: [...sources, "own-humanoids"],
         price: humanoidPrice(HUMANOID_JOINTS),
     };

@@ -44,7 +44,7 @@ export function Drivers({ metric }: { metric: Metric }) {
                 <InfoTip label="About this sum">
                     <span>Robots shipped in one year, not robots in use.</span>
                     <span>
-                        <b>Actuators each</b> is the median of the {HUMANOID_DESIGNS.robots} designs on our humanoids page. {HUMANOID_DESIGNS.handsNote}
+                        <b>Actuators each</b> is the median of {HUMANOID_DESIGNS.basisNote} {HUMANOID_DESIGNS.handsNote}
                     </span>
                     <span>
                         <b>Humanoid price</b> is Bank of America's 2030 parts cost, ${exactCount(CROSS_CHECK.perRobot)} of actuators per robot, also without hands. Spread over {HUMANOID_JOINTS} actuators.

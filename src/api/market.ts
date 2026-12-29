@@ -93,6 +93,13 @@ const marketOut = z.object({
                 low: z.number(),
                 high: z.number(),
                 robots: z.number().int(),
+                left_out: z
+                    .array(
+                        z.object({ id: z.string(), name: z.string(), why: z.string() }),
+                    )
+                    .describe(
+                        "Humanoids whose main body is not fully mapped, so not counted.",
+                    ),
                 hands: z.string(),
             }),
             usd_per_humanoid: z.number(),
@@ -247,6 +254,7 @@ export function marketView(): z.infer<typeof marketOut> {
                 low: HUMANOID_DESIGNS.low,
                 high: HUMANOID_DESIGNS.high,
                 robots: HUMANOID_DESIGNS.robots,
+                left_out: HUMANOID_DESIGNS.leftOut.map((r) => ({ ...r })),
                 hands: HUMANOID_DESIGNS.handsNote,
             },
             usd_per_humanoid: CROSS_CHECK.perRobot,

@@ -136,7 +136,8 @@ function bottomUpSection(): string {
     const d = HUMANOID_DESIGNS;
     return [
         BOTTOM_UP_FORMULA,
-        `Today's designs: ${HUMANOID_JOINTS} actuators in the median humanoid, ${d.low} to ${d.high} across ${d.robots} robots. ${d.handsNote} Each humanoid carries $${exactCount(CROSS_CHECK.perRobot)} of actuators (Bank of America, 2030 parts cost, hands left out).`,
+        `Today's designs: ${HUMANOID_JOINTS} actuators in the median humanoid, ${d.low} to ${d.high} by design, across ${d.basisNote} ${d.handsNote} Each humanoid carries $${exactCount(CROSS_CHECK.perRobot)} of actuators (Bank of America, 2030 parts cost, hands left out).`,
+        `Not counted among the designs: ${d.leftOut.map((r) => `${r.name} (${r.why.replace(/\.$/, "")})`).join("; ")}.`,
         `Factory robots in 2025: ${exactCount(FACTORY.robots)} robots x ${FACTORY_JOINTS_EACH} joints = ${exactCount(FACTORY.actuators)} joints, about ${roughUsd(FACTORY.usd)}. ${FACTORY_PRICE.note} ${RV_NOTE}`,
         `Humanoids match factory robots at about ${roundCount(OVERTAKE.joints)} humanoids a year by joints, and about ${roundCount(OVERTAKE.usd)} by dollars.`,
         "Robots shipped in one year, not robots in use. Both prices stay flat in every year.",
