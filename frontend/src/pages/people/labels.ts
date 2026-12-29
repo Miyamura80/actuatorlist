@@ -20,6 +20,8 @@ export interface LabelNode {
     y: number;
     r: number;
     text: string;
+    // Nodes lit together with this one when it or its org is selected.
+    linked?: ReadonlySet<string>;
 }
 interface Box {
     x0: number;
@@ -66,13 +68,19 @@ function hitsCircle(b: Box, n: LabelNode): boolean {
 // first. Returns every node's spot and the subset that is shown always.
 export function placeLabels(nodes: LabelNode[], priority: string[], width: number, height: number): { spots: Map<string, LabelSpot>; always: Set<string> } {
     const placed: Box[] = [];
+    const chosen = new Map<string, Box>();
     const spots = new Map<string, LabelSpot>();
     const always = new Set<string>();
     const cost = (n: LabelNode, b: Box) => {
         let c = 0;
         if (b.x0 < 0 || b.y0 < 0 || b.x1 > width || b.y1 > height) c += 100;
         for (const p of placed) if (hitsBox(b, p)) c += 10;
-        for (const o of nodes) if (o.id !== n.id && hitsCircle(b, o)) c += 1;
+        for (const o of nodes) if (o.id !== n.id && hitsCircle(b, o)) c += n.linked?.has(o.id) ? 5 : 1;
+        // Labels of linked nodes show at the same time as this one.
+        for (const id of n.linked ?? []) {
+            const other = chosen.get(id);
+            if (other && hitsBox(b, other)) c += 5;
+        }
         return c;
     };
     // The first side wins ties, so labels sit below their node when they can.
@@ -86,11 +94,17 @@ export function placeLabels(nodes: LabelNode[], priority: string[], width: numbe
         if (!n) continue;
         const pick = best(n);
         spots.set(id, pick.spot);
+        chosen.set(id, pick.box);
         if (pick.c === 0) {
             placed.push(pick.box);
             always.add(id);
         }
     }
-    for (const n of nodes) if (!spots.has(n.id)) spots.set(n.id, best(n).spot);
+    for (const n of nodes) {
+        if (spots.has(n.id)) continue;
+        const pick = best(n);
+        spots.set(n.id, pick.spot);
+        chosen.set(n.id, pick.box);
+    }
     return { spots, always };
 }
