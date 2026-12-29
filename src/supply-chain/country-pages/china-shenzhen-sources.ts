@@ -51,7 +51,7 @@ export const CHINA_SHENZHEN_SOURCES: ChinaSource[] = [
         "paxini-dexh13",
         "PaXini",
         "DexH13 GEN2 dexterous hand",
-        "https://paxini.com/dex/gen2",
+        "https://paxini.com/en/dex/gen2",
     ),
     src("rysen-apex-hand", "Rysen Robotics", "Apex Hand", "https://www.rysenbot.com/"),
     src(

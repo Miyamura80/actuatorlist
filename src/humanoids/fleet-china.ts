@@ -529,7 +529,7 @@ const pm01 = robot({
     price_max_usd: null,
     product_url: "https://en.engineai.com.cn/product-pm01.html",
     summary:
-        "Small, open research humanoid with two in-house planetary joint motors: the Q90H at the hip pitch, hip roll and knee, and the Q25H everywhere else.",
+        "Small, open research humanoid with two in-house planetary joint motors: the Q90H at the hip pitch, hip roll and knee, the Q25H-L at the hip and waist yaw, and the Q25H everywhere else.",
     sources: [...PM01_SRC, "pm01-site"],
     joints: [
         {
@@ -543,11 +543,20 @@ const pm01 = robot({
             src: [...PM01_SRC, "pm01-site"],
         },
         {
+            at: ["hip-yaw", "waist"],
+            type: "planetary",
+            inferredFrom:
+                "the development guide assigns the Q25H-L here but describes only the Q90H and Q25H, both fully planetary",
+            motor: "EngineAI Q25H-L",
+            torque: 61,
+            figureNote:
+                "URDF effort limit; the development guide gives no separate rating for the Q25H-L",
+            src: PM01_SRC,
+        },
+        {
             at: [
-                "hip-yaw",
                 "ankle-pitch",
                 "ankle-roll",
-                "waist",
                 "neck",
                 "shoulder-pitch",
                 "shoulder-roll",

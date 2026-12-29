@@ -52,7 +52,7 @@ export const CHINA_SHENZHEN_COMPANIES: Company[] = [
     cn("paxini", "PaXini", "帕西尼", OEM, {
         stages: ["actuator", "robot"],
         products: ["DexH13 dexterous hand", "Tactile sensors", "TORA-ONE humanoid"],
-        url: "https://paxini.com/dex/gen2",
+        url: "https://paxini.com/en/dex/gen2",
         sources: ["paxini-dexh13"],
     }),
     cn("rysen", "Rysen Robotics", "源升智能", OEM, {

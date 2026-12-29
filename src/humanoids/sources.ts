@@ -277,6 +277,44 @@ export const SOURCES = {
         url: "https://en.engineai.com.cn/product-pm01.html",
         reuse: "facts",
     },
+    // LimX Dynamics
+    "oli-model": {
+        title: "LimX Oli model repository: joint torques, gear ratios, height and mass",
+        url: `${GH}/limxdynamics/humanoid-description`,
+        reuse: "facts",
+    },
+    "oli-site": {
+        title: "LimX Oli",
+        url: "https://www.limxdynamics.com/en/products/oli",
+        reuse: "facts",
+    },
+    // Leju Robot
+    "kuavo-config": {
+        title: "Leju Kuavo v4.2 hardware config (motor types, peak torque limits)",
+        url: `${GH}/LejuRobotics/kuavo-ros-opensource/blob/master/src/kuavo_assets/config/kuavo_v42/kuavo.json`,
+        reuse: "facts",
+    },
+    "kuavo-urdf": {
+        title: "Leju Kuavo v4.2 URDF (joint order, mass, effort limits)",
+        url: `${GH}/LejuRobotics/kuavo-ros-opensource/blob/master/src/kuavo_assets/models/biped_s42/urdf/biped_s42.urdf`,
+        reuse: "facts",
+    },
+    "kuavo-readme": {
+        title: "Leju kuavo-ros-opensource README (4 Pro is version 4.2)",
+        url: `${GH}/LejuRobotics/kuavo-ros-opensource`,
+        reuse: "facts",
+    },
+    "kuavo-starx": {
+        title: "Starxrobot: Leju Kuavo 4Pro height, weight and options",
+        url: "https://www.starxrobot.com/product/leju-kuavo-4pro/",
+        reuse: "facts",
+    },
+    // AI² Robotics
+    "alphabot2-hardware": {
+        title: "AI² Robotics AlphaBot 2 hardware guide (joint motor table)",
+        url: "https://docs.ai2robotics.com/alphabot2/hardware/architecture/",
+        reuse: "facts",
+    },
     // Unitree
     "g1-urdf": {
         title: "Unitree G1 23-DOF URDF (joint effort limits)",
