@@ -69,11 +69,19 @@ function outlook(fn: Footnotes): string {
 ${mdTable(["Source", "Year", "Kind", "Value", "Scope"], rows)}${v.note ? `\n\n${mdText(v.note)}` : ""}`;
     });
     const robots = mdTable(
-        ["Demand", "NdPr per year, at 2024 prices", "Tonnes", "Basis", "Arithmetic"],
+        [
+            "Demand",
+            "NdPr per year, at 2024 prices",
+            "Tonnes of oxide",
+            "As published",
+            "Basis",
+            "Arithmetic",
+        ],
         ROBOT_VALUES.map((r) => [
             r.projected ? `${r.label} (projected)` : r.label,
             fn.value(r.usd),
-            fn.value(r.value),
+            fn.value(r.oxide),
+            `${fn.value(r.value)} of ${r.weight}`,
             r.basis,
             mdText(r.usd.note ?? ""),
         ]),
@@ -87,6 +95,8 @@ ${views.join("\n\n")}
 Adamas expects NdFeB demand to grow ${(ADAMAS_MAGNET_CAGR.value * 100).toFixed(1)}% a year from 2024 to 2040${fn.ref(ADAMAS_MAGNET_CAGR.sources)}, with robotics the largest single source of demand by 2040.
 
 ### What robots add
+
+Tonnes published as element are converted to oxide, our estimate, so the rows compare.
 
 ${robots}`;
 }
@@ -129,7 +139,7 @@ function uses(fn: Footnotes): string {
 
 ${METAL_FLOW_NOTES.map(mdText).join(" ")}
 
-${mdTable(["Metal", "Use", "Value, our estimate", "Tonnes, our estimate", "Share", "Basis of the share"], metals)}
+${mdTable(["Metal", "Use", "Value, our estimate", "Tonnes of element, our estimate", "Share", "Basis of the share"], metals)}
 
 ${UNSPLIT_METALS.map((u) => `${mdText(u.text)}${fn.ref(u.sources)}`).join("\n")}
 
@@ -161,7 +171,7 @@ ${uses(fn)}
 Our estimate, tonnes times average price. The four magnet rare earths add up to ${formatValue(magnetMetalValue2024(), "USD")}. ${mdText(VALUE_BASIS)}
 
 ${mdTable(
-    ["Metal", "Value", "Tonnes sold", "Arithmetic"],
+    ["Metal", "Value", "Tonnes sold, element", "Arithmetic"],
     METAL_VALUE_2024.map((s) => {
         const t = METAL_TONNES_2024[s.id];
         return [
@@ -178,7 +188,7 @@ ${mdTable(
 Our estimate. The shares cover all neodymium demand from 2020 to 2050, projections included, so they are not a 2024 split.
 
 ${mdTable(
-    ["Use", "Value", "Tonnes, our estimate", "Arithmetic"],
+    ["Use", "Value", "Tonnes of element, our estimate", "Arithmetic"],
     ND_USE_VALUE.map((s) => [
         s.label,
         fn.value(s.value),

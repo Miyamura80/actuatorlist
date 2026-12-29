@@ -16,6 +16,7 @@ import {
     ROBOT_NDPR,
     type RobotDemand,
     type TreemapSlice,
+    asOxide,
     atPrice,
     price2024,
     roundUsd,
@@ -80,6 +81,7 @@ export const FLOW_TOTAL: Record<Metric, number> = {
 
 export const METAL_FLOW_NOTES: readonly string[] = [
     "Our estimate: metal sold worldwide in 2024, at that year's average price, times the share each use takes.",
+    "Tonnes are weight of element. Rare earth prices are for oxide, so those tonnes are converted before pricing.",
     "Shares are older or narrower than the values. Rare earths: EU end uses, 2016 to 2020. Cobalt: world, 2025.",
     "Samarium is hatched and not priced: no open source gives its tonnes. The width of its band means nothing.",
 ];
@@ -133,17 +135,20 @@ export const MAGNET_USD_NOTES: readonly string[] = [
 
 export interface RobotValue extends RobotDemand {
     usd: Sourced<number>;
+    // The same tonnes on one basis, the one the price is quoted for. Show
+    // these side by side, never `value`, which mixes element and oxide.
+    oxide: Sourced<number>;
 }
 
-// Rows on an oxide basis are priced as they stand; the rest are element.
 export const ROBOT_VALUES: readonly RobotValue[] = ROBOT_NDPR.map((r) => ({
     ...r,
     usd: atPrice(
         r.value,
         price2024("ndpr-oxide"),
         "2024 prices",
-        !r.basis.includes("oxide"),
+        r.weight === "element",
     ),
+    oxide: r.weight === "element" ? asOxide(r.value) : r.value,
 }));
 
 // Average shares over 2020 to 2050, applied to one 2024 year of Nd and Pr.
