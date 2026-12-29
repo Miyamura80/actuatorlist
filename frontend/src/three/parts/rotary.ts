@@ -34,6 +34,38 @@ export function cylinderPart(p: CylinderProps): Piece[] {
     return [{ geometry, edges: 30 }];
 }
 
+// The bolted face of a drive: a turned disc with a raised rim, six pockets
+// holding cap screws, and dowel holes between them.
+export function outputFlange(p: CylinderProps): Piece[] {
+    const { radius: r, length } = p;
+    const bore = p.bore ?? r * 0.2;
+    const plate = length * 0.45;
+    const lip = length * 0.12;
+    const at = (bore + r * 0.88) / 2 + r * 0.06;
+    const pocket = Math.min(r * 0.15, (r * 0.86 - bore) * 0.3);
+    const face = new Shape();
+    face.absarc(0, 0, r, 0, TAU, false);
+    face.holes.push(circlePath(bore));
+    for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TAU;
+        const hole = (radius: number, turn: number) => polygonPath(Array.from({ length: 28 }, (_, k) => polar(at, a + turn).add(polar(radius, (k / 28) * TAU))));
+        face.holes.push(hole(pocket, 0), hole(pocket * 0.32, TAU / 12));
+    }
+    const front = extrude(face, plate, 64, r * 0.012);
+    front.translate(0, 0, length / 2 - lip - plate / 2);
+    const back = ringGeometry(r, bore, length - lip - plate);
+    back.translate(0, 0, -length / 2 + (length - lip - plate) / 2);
+    const rim = ringGeometry(r, r * 0.88, lip);
+    rim.translate(0, 0, length / 2 - lip / 2);
+    const hub = ringGeometry(bore * 1.5, bore, lip);
+    hub.translate(0, 0, length / 2 - lip / 2);
+    const d = pocket * 1.05;
+    return [
+        { geometry: mergeAll([front, back, rim, hub]) },
+        { geometry: socketScrew(d, plate), matrices: aroundZ(6, at, length / 2 - lip - plate * 0.96), tone: "alt" },
+    ];
+}
+
 export function ringPart(p: RingProps): Piece[] {
     return [{ geometry: ringGeometry(p.outer, p.inner, p.length), edges: 30 }];
 }
@@ -78,9 +110,12 @@ function housingProfile(p: HousingProps): [number, number][] {
 export function housingPart(p: HousingProps): Piece[] {
     const pieces: Piece[] = [{ geometry: revolve(housingProfile(p), 96), edges: 30 }];
     if (p.ribs) {
-        const depth = p.wall * 0.9;
-        const rib = box(depth, p.wall * 0.5, p.length * 0.62);
-        pieces.push({ geometry: rib, matrices: aroundZ(p.ribs, p.outer + depth / 2), edges: 30 });
+        // Seen close, a cast case has a few slim ribs running most of its length.
+        const fine = isDetailed();
+        const depth = p.wall * (fine ? 0.4 : 0.9);
+        const rib = box(depth * (fine ? 2 : 1), p.wall * (fine ? 1.5 : 0.5), p.length * (fine ? 0.86 : 0.62));
+        const count = fine ? Math.max(6, Math.round(p.ribs / 3)) : p.ribs;
+        pieces.push({ geometry: rib, matrices: aroundZ(count, p.outer + (fine ? 0 : depth / 2)), edges: 30 });
     }
     const bolts = p.bolts ?? 0;
     if (bolts > 0) {

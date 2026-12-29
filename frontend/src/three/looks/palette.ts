@@ -26,6 +26,8 @@ export interface Finish {
 }
 
 export const FINISHES = {
+    // A motor's case: pale, bead-blasted, clear-anodised aluminium.
+    casing: { color: "#a9b0b2", metal: 0.8, rough: 0.42, shell: true, grain: "satin" },
     housing: { color: "#6b7071", metal: 0.9, rough: 0.36, shell: true, grain: "cast" },
     alu: { color: "#a8b0b2", metal: 1, rough: 0.34, shell: true, grain: "turned" },
     steel: { color: "#c3ccce", metal: 1, rough: 0.22, grain: "turned" },
@@ -44,7 +46,7 @@ export const FINISHES = {
     board: { color: "#373a3b", metal: 0.1, rough: 0.45, grain: "satin" },
     chip: { color: "#868c8e", metal: 0.3, rough: 0.28, grain: "satin" },
     plastic: { color: "#d8e2e5", metal: 0, rough: 0.5, grain: "satin" },
-    bolt: { color: "#505455", metal: 0.9, rough: 0.35, grain: "turned" },
+    bolt: { color: "#2b2e2f", metal: 0.8, rough: 0.34, grain: "turned" },
     abrasive: { color: "#5c6061", metal: 0, rough: 0.95, grain: "rough" },
     rubber: { color: "#2a2c2d", metal: 0, rough: 0.8, shell: true, grain: "satin" },
     fibre: { color: "#ccd6d9", metal: 0, rough: 0.55, grain: "satin" },
@@ -152,7 +154,7 @@ function byKind(shape: PartShape): Slots {
         case "pcb":
             return (tone, i) => (tone === "alt" ? "chip" : i > 0 ? "plastic" : "board");
         case "housing":
-            return (tone) => (tone === "alt" ? "bolt" : "housing");
+            return (tone) => (tone === "alt" ? "bolt" : "casing");
         case "bolt":
             return all("bolt");
         case "block":
@@ -174,6 +176,7 @@ function byKind(shape: PartShape): Slots {
 export function finishFor(shape: PartShape, label: string, tone: Piece["tone"], index: number): FinishId {
     const named = shape.component === "housing" || shape.component === "pcb" ? undefined : BY_LABEL.find(([re]) => re.test(label));
     const vessel = shape.component === "housing" ? BY_LABEL.find(([re, id]) => id === "refractory" && re.test(label)) : undefined;
+    if (shape.component === "cylinder" && tone === "alt") return "bolt";
     return (named ?? vessel)?.[1] ?? byKind(shape)(tone, index);
 }
 

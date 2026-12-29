@@ -4,6 +4,7 @@ import { partExtent } from "../../../../src/supply-chain/scenes/motion";
 import type { PartShape } from "../../../../src/supply-chain/scenes/spec";
 import { buildPart, type Piece } from "../parts";
 import { withBevel } from "../parts/geometry";
+import { outputFlange } from "../parts/rotary";
 
 // Twice-signed volume; negative means the faces wind inwards (some revolved
 // profiles are authored that way), which would turn a cutaway inside out.
@@ -48,15 +49,16 @@ const cache = new Map<string, Piece[]>();
 // The pieces of a part, refined for the looks. Geometry is shared between
 // scenes and kept for the page's life: the gallery flips between looks often
 // and a gear train costs more to rebuild than to hold.
-export function refinedPart(shape: PartShape, detailed: boolean): Piece[] {
-    const key = `${detailed}${shape.component}${JSON.stringify(shape.props)}`;
+export function refinedPart(shape: PartShape, detailed: boolean, label = ""): Piece[] {
+    const flange = detailed && shape.component === "cylinder" && /output flange|planet carrier/i.test(label) ? shape.props : null;
+    const key = `${detailed}${flange ? "flange" : ""}${shape.component}${JSON.stringify(shape.props)}`;
     const hit = cache.get(key);
     if (hit) return hit;
     const props = shape.props as { module?: number };
     const r = partExtent(shape).r;
     const chamfer = detailed ? Math.min(r * 0.016, (props.module ?? 99) * 0.14, 1.2) : 0;
     const done = new Map<BufferGeometry, BufferGeometry>();
-    const pieces = withBevel(chamfer, () => buildPart(shape)).map((p) => {
+    const pieces = withBevel(chamfer, () => (flange ? outputFlange(flange) : buildPart(shape))).map((p) => {
         // Wire is already smooth, and has too many faces to re-crease.
         if (p.tone === "lines" || shape.component === "coil") return p;
         const geometry = done.get(p.geometry) ?? refine(p.geometry);

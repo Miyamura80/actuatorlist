@@ -48,10 +48,10 @@ const Y = new Vector3(0, 1, 0);
 const Z = new Vector3(0, 0, 1);
 
 export function StyledPart({ shape, label, accent, ghost, state, look, applyRef }: Props) {
-    const key = JSON.stringify([shape.component, shape.props]);
+    const key = JSON.stringify([shape.component, shape.props, label]);
     // Keyed on the serialised shape: callers may pass a fresh object each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    const pieces = useMemo(() => refinedPart(shape, true), [key]);
+    const pieces = useMemo(() => refinedPart(shape, true, label), [key]);
     const group = useRef<Group>(null);
     const turn = useRef<Group>(null);
     const run = useContext(RunContext);
@@ -66,7 +66,8 @@ export function StyledPart({ shape, label, accent, ghost, state, look, applyRef 
             const id = finishFor(shape, label, p.tone, i);
             const hit = made.get(id);
             if (hit) return hit;
-            const f = accent ? accented(finish(id)) : finish(id);
+            // Screws stay black in a cyan part.
+            const f = accent && (id !== "bolt" || shape.component === "bolt") ? accented(finish(id)) : finish(id);
             const skin = createSkin(look.id, {
                 finish: f,
                 // Balls and rollers are left whole, as on a real cutaway.

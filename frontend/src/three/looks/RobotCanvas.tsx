@@ -1,57 +1,36 @@
 // three.js objects and frame refs are mutated every frame by design (R3F).
 /* eslint-disable react-hooks/immutability */
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
-import { BufferGeometry, Float32BufferAttribute, type Group, Plane, Vector3 } from "three";
+import { use, useLayoutEffect, useMemo, useRef } from "react";
+import { BufferGeometry, Float32BufferAttribute, type Group, type Matrix4, Plane, Vector3 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { RobotKind } from "../../lib/robot-art";
-import { arm, humanoid, quadruped } from "../../lib/robot-art/models";
 import { V, basis } from "../../lib/robot-art/math";
-import type { Material as RobotMaterial, Mesh as RobotMesh, Primitive, Scene as RobotModel } from "../../lib/robot-art/scene";
+import { type Mesh as RobotMesh, type Primitive, Scene as RobotModel } from "../../lib/robot-art/scene";
 import { Stage } from "../scene/Stage";
-import { CORE_CYAN, CYAN, type Finish } from "./palette";
+import { CYAN, type Finish } from "./palette";
 import { Rig } from "./Rig";
+import { BANDS, DRIVES, OPENED, POSES } from "./robot-poses";
+import { type RobotFile, type RobotMaterial, linkFrames, loadRobot, placePieces } from "./robot-file";
 import { type Skin, createSkin } from "./skins";
 import { LOOKS, type Look, type LookId, RunContext } from "./types";
 
-// The three robots in the four looks. The models are the site's own real-scale
-// kinematic ones, in metres; here they become solid geometry in millimetres.
+// The three robots in the four looks: a Unitree G1, a Unitree Go2 and an I2RT
+// YAM arm, from the makers' own CAD (see robot-file.ts), with a drive at each
+// joint for the looks that show the inside.
 
-const POSES: Record<RobotKind, Record<LookId, () => RobotModel>> = {
-    robot_arm: {
-        studio: () => arm({ q1: 0.35, q2: 1.15, q3: -1.5, q4: 0.35 }),
-        section: () => arm({ q1: 0.1, q2: 1.35, q3: -1.75, q4: 0.4 }),
-        closeup: () => arm({ q1: 0.1, q2: 1.0, q3: -1.55, q4: 0.45, grip: 0.03 }),
-        xray: () => arm({ q1: 0.5, q2: 1.5, q3: -1.35, q4: -0.15 }),
-    },
-    humanoid: {
-        studio: () => humanoid({ hipL: 0.1, hipR: -0.08, kneeL: -0.14, kneeR: -0.08, shL: -0.1, shR: 0.12, elL: 0.35, elR: 0.3 }),
-        section: () => humanoid({ hipL: 0.04, hipR: 0.0, kneeL: -0.06, kneeR: -0.04, shL: 0.1, shR: 0.1, elL: 1.2, elR: 1.2 }),
-        closeup: () => humanoid({ hipL: 0.2, hipR: -0.1, kneeL: -0.3, kneeR: -0.15, shL: 0.35, shR: -0.15, elL: 1.1, elR: 0.6 }),
-        xray: () => humanoid(),
-    },
-    quadruped: {
-        studio: () => quadruped(),
-        section: () => quadruped({ h: 0.32 }),
-        closeup: () => quadruped({ feet: [[0.09, 0.05], [-0.05, 0], [-0.07, 0], [0.07, 0.05]] }),
-        xray: () => quadruped({ h: 0.27, feet: [[0.06, 0], [-0.02, 0], [-0.05, 0], [0.04, 0]] }),
-    },
+const SKIN: Record<RobotMaterial, Finish> = {
+    shell: { color: "#9aa1a3", metal: 0.45, rough: 0.46, shell: true, grain: "satin" },
+    dark: { color: "#3b3f40", metal: 0.45, rough: 0.4, shell: true, grain: "satin" },
+    metal: { color: "#c3ccce", metal: 1, rough: 0.24, grain: "satin" },
+    rubber: { color: "#17191a", metal: 0, rough: 0.8, grain: "satin" },
+    // Matt enough that no pair of highlights can read as eyes.
+    glass: { color: "#0b0c0c", metal: 0.1, rough: 0.42, grain: "satin" },
+    // The joints are what this site is about, so they take the cyan.
+    joint: { color: CYAN, metal: 0.6, rough: 0.32, grain: "satin" },
 };
 
-// "cap" is the thin end cover on each joint drum, which the models draw as
-// shell.
-type RobotFinish = RobotMaterial | "cap";
-
-// The actuators are what this site is about, so they take the cyan.
-const SKIN: Record<RobotFinish, Finish> = {
-    cap: { color: CYAN, metal: 0.65, rough: 0.3, shell: true, grain: "turned" },
-    shell: { color: "#969da0", metal: 0.05, rough: 0.34, shell: true, grain: "satin" },
-    dark: { color: "#3f4243", metal: 0.35, rough: 0.42, shell: true },
-    metal: { color: "#c3ccce", metal: 1, rough: 0.24, grain: "turned" },
-    rubber: { color: "#202222", metal: 0, rough: 0.9 },
-    glass: { color: "#131414", metal: 0.6, rough: 0.08, grain: "none" },
-    accent: { color: CORE_CYAN, metal: 0, rough: 0.4, emits: 1, grain: "none" },
-    accent2: { color: CORE_CYAN, metal: 0, rough: 0.4, emits: 0.5, grain: "none" },
+const DRIVE: Record<string, Finish> = {
     act: { color: CYAN, metal: 0.65, rough: 0.34 },
     actD: { color: "#323435", metal: 0.7, rough: 0.45 },
     actB: { color: "#ccd6d9", metal: 1, rough: 0.18, grain: "turned" },
@@ -59,9 +38,9 @@ const SKIN: Record<RobotFinish, Finish> = {
 };
 
 const DIRS: Record<RobotKind, [number, number, number]> = {
-    robot_arm: [0.5, 0.3, 0.82],
-    humanoid: [0.78, 0.2, 0.6],
-    quadruped: [0.72, 0.42, 0.78],
+    robot_arm: [0.3, 0.26, 0.9],
+    humanoid: [0.86, 0.14, 0.52],
+    quadruped: [0.5, 0.3, 0.86],
 };
 
 // Position, normal, and each point's place on the axis the piece was turned
@@ -162,48 +141,11 @@ function turned(out: Builder, p: Extract<Primitive, { kind: "tube" }>, detail: b
     }
 }
 
-const pow = (w: number, e: number) => Math.sign(w) * Math.abs(w) ** e;
-
-// A moulded shell, on a grid fine enough that its rounded corners stay round.
-function moulded(out: Builder, p: Extract<Primitive, { kind: "sq" }>): void {
-    const rows = 40;
-    const cols = 80;
-    // Even steps along the surface instead of in the parameter, which would
-    // crowd the points into the corners.
-    const even = (t: number, e: number) => {
-        const q = Math.floor(t);
-        const f = t - q;
-        const a = f ** (1 / e);
-        const b = (1 - f) ** (1 / e);
-        return q * (Math.PI / 2) + Math.atan2(a, b);
-    };
-    const point = (i: number, j: number): V3 => {
-        const v = even((i / rows) * 2, p.e1) - Math.PI / 2;
-        const u = even((j / cols) * 4, p.e2);
-        const y = pow(Math.sin(v), p.e1);
-        const k = (y + 1) / 2;
-        const cv = Math.max(0, Math.cos(v)) ** p.e1;
-        const x = p.s[0] * cv * pow(Math.cos(u), p.e2) * (1 + (p.taper[0] - 1) * k);
-        const z = -p.s[2] * cv * pow(Math.sin(u), p.e2) * (1 + (p.taper[1] - 1) * k);
-        return [0, 1, 2].map((q) => (p.c[q] as number) + (p.axes[0][q] as number) * x + (p.axes[1][q] as number) * p.s[1] * y + (p.axes[2][q] as number) * z) as V3;
-    };
-    const smooth = (i: number, j: number): V3 => {
-        const a = V.sub(point(i, (j + 1) % cols), point(i, (j - 1 + cols) % cols));
-        const b = V.sub(point(Math.min(rows, i + 1), j), point(Math.max(0, i - 1), j));
-        const n = V.cross(a, b);
-        const l = V.len(n);
-        if (l > 1e-12) return V.mul(n, 1 / l) as V3;
-        return V.mul(p.axes[1], i < rows / 2 ? -1 : 1) as V3;
-    };
-    out.grid(rows, cols, UP, p.c as V3, point, smooth);
-}
-
-// The canvas drawings use coarse primitives; a photograph needs rounded rims,
-// seams and screws, so each one is rebuilt finely from what it was made of.
+// The drives come from the site's line-drawn robots, whose coarse primitives
+// are rebuilt here with rounded rims.
 function solid(m: RobotMesh, detail: boolean): BufferGeometry {
     const out = new Builder();
     if (m.prim?.kind === "tube") turned(out, m.prim, detail);
-    else if (m.prim) moulded(out, m.prim);
     else {
         for (const f of m.f) {
             const face = f.map((i) => m.v[i] as V3);
@@ -225,13 +167,6 @@ function solid(m: RobotMesh, detail: boolean): BufferGeometry {
     return out.done();
 }
 
-function finishOf(m: RobotMesh): RobotFinish {
-    if (m.mat !== "shell" || m.v.length !== 64) return m.mat;
-    const a = m.v[0] as [number, number, number];
-    const b = m.v[32] as [number, number, number];
-    return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.015 ? "cap" : "shell";
-}
-
 interface Body {
     // Where a sectioned shell is cut, in the robot's own frame.
     cut?: { plane: Plane; at: number };
@@ -239,56 +174,57 @@ interface Body {
     skin: Skin;
 }
 
-// True when a drive sits inside the shell, so opening it shows something.
-function holdsDrive(m: RobotMesh, model: RobotModel): boolean {
-    const p = m.prim;
-    if (!p) return false;
-    return model.motors.some(({ c }) => {
-        if (p.kind === "sq") {
-            const d = V.sub(c, p.c);
-            return p.axes.every((a, i) => Math.abs(V.dot(d, a)) < (p.s[i] as number) * 0.95);
-        }
-        const axis = V.sub(p.b, p.a);
-        const t = V.dot(V.sub(c, p.a), axis) / V.dot(axis, axis);
-        return t > 0 && t < 1 && V.len(V.sub(c, V.lerp(p.a, p.b, t))) < p.r0 * 0.6;
-    });
+function drives(kind: RobotKind, frames: Map<string, Matrix4>): RobotMesh[] {
+    const model = new RobotModel();
+    for (const [link, c, a, r, length] of DRIVES[kind]) {
+        const m = frames.get(link);
+        if (!m) continue;
+        const at = new Vector3(...c).applyMatrix4(m).divideScalar(MM);
+        const axis = new Vector3(...a).transformDirection(m);
+        model.motor(at.toArray(), axis.toArray(), r, length, { jn: link, nm: 0 });
+    }
+    // Cooling fins are too coarse for a photograph.
+    return model.meshes.filter((m) => m.prim || m.mat !== "actD");
 }
 
-// One draw per material, except in the section look, where every shell opens
-// along its own middle and so needs its own cutting plane.
-function bodies(model: RobotModel, look: Look): Body[] {
-    const cut = look.id === "section";
-    const groups = new Map<string, { mat: RobotFinish; opens: boolean; at: Vector3; parts: BufferGeometry[] }>();
-    model.meshes.forEach((m, i) => {
-        const mat = finishOf(m);
-        // A status light on a head reads as a face; the visor stays plain.
-        if (mat === "accent" && V.len(V.sub(m.c, model.tip)) < 0.15) return;
-        // An end cover on the viewer's side goes with the half that is cut away.
-        const drum = model.meshes[i - 1];
-        if (cut && mat === "cap" && drum && (m.c[2] as number) > (drum.c[2] as number) + 0.02 && holdsDrive(drum, model)) return;
-        const opens = cut && SKIN[mat].shell === true && mat !== "cap" && holdsDrive(m, model);
-        const key = opens ? `${mat}${i}` : mat;
-        const group = groups.get(key) ?? { mat, opens, at: new Vector3(...m.c).multiplyScalar(1000), parts: [] };
-        group.parts.push(solid(m, mat === "cap" || mat === "shell"));
+// One draw per material, except in the section look, where every opened link
+// is cut along its own middle and so needs its own cutting plane.
+function bodies(kind: RobotKind, file: RobotFile, look: Look): Body[] {
+    const frames = linkFrames(file, POSES[kind][look.id]);
+    const groups = new Map<string, { finish: Finish; own: boolean; at?: number; parts: BufferGeometry[] }>();
+    const add = (key: string, finish: Finish, own: boolean, geometry: BufferGeometry, at?: number) => {
+        const group = groups.get(key) ?? { finish, own, at, parts: [] };
+        group.parts.push(geometry);
         groups.set(key, group);
-    });
-    return [...groups.values()].map(({ mat, opens, at, parts }) => {
+    };
+    const inside = look.id === "section" || look.id === "xray";
+    for (const { link, mat, geometry } of placePieces(file, frames)) {
+        const opens = look.id === "section" && SKIN[mat].shell && OPENED[kind].test(link);
+        const at = opens ? new Vector3().setFromMatrixPosition(frames.get(link) as Matrix4).z : undefined;
+        add(opens ? `${mat}:${link}` : mat, SKIN[mat], false, geometry, at);
+    }
+    if (kind === "robot_arm")
+        for (const [link, c, a, r, length] of BANDS) {
+            const m = frames.get(link) as Matrix4;
+            const axis = new Vector3(...a).transformDirection(m);
+            const mid = new Vector3(...c).applyMatrix4(m).divideScalar(MM);
+            const end = (k: number) => mid.clone().addScaledVector(axis, (k * length) / 2).toArray() as V3;
+            const out = new Builder();
+            turned(out, { kind: "tube", a: end(-1), b: end(1), r0: r, r1: r }, false);
+            add("band", SKIN.joint, true, out.done());
+        }
+    if (inside) for (const m of drives(kind, frames)) add(m.mat, DRIVE[m.mat] as Finish, true, solid(m, false));
+    return [...groups.values()].map(({ finish, own, at, parts }) => {
         const geometry = mergeGeometries(parts) ?? new BufferGeometry();
         for (const p of parts) p.dispose();
-        const actuator = mat.startsWith("act");
-        const skin = createSkin(look.id, { finish: SKIN[mat], size: 60, own: true, solid: actuator });
+        const skin = createSkin(look.id, { finish, size: 60, own, solid: own });
         skin.apply({});
-        const plane = opens ? new Plane(new Vector3(0, 0, -1), 0) : undefined;
-        if (plane) {
-            // Remove the half that faces the viewer; the far half shows its
-            // inside, with the drive standing in it.
-            skin.open?.(plane);
-        }
-        return {
-            geometry,
-            skin,
-            cut: plane && { plane, at: at.z + 2 },
-        };
+        if (at === undefined) return { geometry, skin };
+        // Remove the half that faces the viewer; the far half shows its
+        // inside, with the drive standing in it.
+        const plane = new Plane(new Vector3(0, 0, -1), 0);
+        skin.open?.(plane);
+        return { geometry, skin, cut: { plane, at } };
     });
 }
 
@@ -325,13 +261,21 @@ export interface RobotCanvasProps {
 export default function RobotCanvas({ kind, look: id, still, visible, portrait, onReady }: RobotCanvasProps) {
     const look = LOOKS[id];
     const run = useRef(0);
-    const model = useMemo(() => POSES[kind][id](), [kind, id]);
-    const list = useMemo(() => bodies(model, look), [model, look]);
-    const frames = useMemo(
-        () => [model.meshes.flatMap((m) => m.v.filter((p, i) => i % 7 === 0 && !(portrait && (p[1] as number) < 0.55)).map((p) => new Vector3(...p).multiplyScalar(1000)))],
-        [model, portrait],
-    );
-    const ground = useMemo(() => Math.min(...model.meshes.flatMap((m) => m.v.map((p) => p[1]))) * MM, [model]);
+    const file = use(loadRobot(kind));
+    const list = useMemo(() => bodies(kind, file, look), [kind, file, look]);
+    const { frames, ground } = useMemo(() => {
+        const points: Vector3[] = [];
+        let ground = Infinity;
+        for (const { geometry } of list) {
+            const p = geometry.getAttribute("position");
+            for (let i = 0; i < p.count; i++) {
+                const y = p.getY(i);
+                ground = Math.min(ground, y);
+                if (i % 11 === 0) points.push(new Vector3().fromBufferAttribute(p, i));
+            }
+        }
+        return { frames: [portrait ? points.filter((p) => p.y > ground + 560) : points], ground };
+    }, [list, portrait]);
     useLayoutEffect(
         () => () => {
             for (const b of list) {
