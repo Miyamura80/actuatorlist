@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { formatValue } from "../../../../src/supply-chain/format";
 import { NodeBadge, type NodeBadgeProps } from "./NodeBadge";
 import { ProcessStepChip } from "./ProcessStepChip";
@@ -16,7 +16,11 @@ export interface FlowNode {
     steps?: string[];
     // "value": a source of value added rather than a part (labour and
     // overhead, gross profit); drawn in its own tone with its links tinted.
-    tone?: "value";
+    // "unpriced": hatched with its links, for a flow whose size is not known.
+    tone?: "value" | "unpriced";
+    // Tints the node and its links (a link takes its source's colour, else
+    // its target's).
+    color?: string;
 }
 
 export interface ValueSankeyProps {
@@ -25,6 +29,13 @@ export interface ValueSankeyProps {
     label: string;
     unit?: string;
     format?: (v: number) => string;
+    // A node's own value text, when a plain total would mislead (say, shares
+    // of different wholes meeting in one node).
+    nodeValue?: (id: string, v: number) => string;
+    // Caption of the screen-reader table, when it needs more than the label.
+    caption?: string;
+    // Resting readout in place of the sinks' total; null shows the label alone.
+    headline?: string | null;
     // Makes each band readable on its own: hover, tap or focus one and the
     // readout shows this text. Without it only nodes respond.
     linkText?: (source: string, target: string, value: number) => string;
@@ -51,6 +62,9 @@ const SINK_LABEL = 44;
 // Thinnest band a pointer or finger can still hit.
 const LINK_HIT = 16;
 
+// The colour as a custom property, so the lit and dimmed states stay in CSS.
+const tint = (color: string | undefined) => (color ? ({ "--fk-tint": color } as CSSProperties) : undefined);
+
 function usdFormat(unit: string) {
     return (v: number) => (unit === "USD" && Math.abs(v) < 1e5 ? `$${Math.round(v).toLocaleString("en-US")}` : formatValue(v, unit));
 }
@@ -58,9 +72,10 @@ function usdFormat(unit: string) {
 // Value-added Sankey: band width is the value that flows, left to right
 // (top to bottom on narrow screens). Hover or focus a node to light its
 // upstream and downstream paths; click to select it (`onSelectNode`).
-export function ValueSankey({ nodes, links, label, unit = "USD", format, linkText, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, keepOrder, orientation = "auto", height = 400 }: ValueSankeyProps) {
+export function ValueSankey({ nodes, links, label, caption = label, unit = "USD", format, linkText, nodeValue, headline, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, keepOrder, orientation = "auto", height = 400 }: ValueSankeyProps) {
     const { ref, width } = useWidth<HTMLElement>(720);
     const fmt = format ?? usdFormat(unit);
+    const text = (n: LaidNode) => nodeValue?.(n.id, n.value) ?? fmt(n.value);
     const vertical = orientation === "vertical" || (orientation === "auto" && width < VERTICAL_BELOW);
     const [hover, setHoverState] = useState<string | null>(null);
     // The latest hover and callback, so unmounting mid-hover (a keyed
@@ -121,18 +136,18 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, linkTex
                 <b>{linkText(activeLink.source, activeLink.target, activeLink.value)}</b>
             </> : active && activeNode ? <>
                 <span className="fk-readout-name">{activeNode.label}</span>
-                <b>{fmt(active.value)}</b>
+                <b>{text(active)}</b>
                 {active.inflow > 0 && valueAdded(active) > 0 ? <span className="fk-readout-sub">+{fmt(valueAdded(active))} added</span> : null}
             </> : <>
                 <span className="fk-readout-name">{label}</span>
-                <b>{fmt(total)}</b>
+                {headline === null ? null : <b>{headline ?? fmt(total)}</b>}
             </>}
         </div>
         <div className="fk-sankey-stage" style={{ height: h }}>
             <svg width={width} height={h} viewBox={`0 0 ${width} ${h}`} aria-hidden="true">
-                {layout.links.map((l) => <path key={l.key} className={`fk-link${!path || path.links.has(l.key) ? " is-lit" : ""}${byId.get(l.source)?.tone === "value" ? " is-value" : ""}`}
+                {layout.links.map((l) => <path key={l.key} style={tint(byId.get(l.source)?.color ?? byId.get(l.target)?.color)} className={`fk-link${!path || path.links.has(l.key) ? " is-lit" : ""}${byId.get(l.source)?.tone ? ` is-${byId.get(l.source)?.tone}` : ""}`}
                     d={l.d} strokeWidth={Math.max(1, l.width)} />)}
-                {layout.nodes.map((n) => <rect key={n.id} className={`fk-node${lit(n.id) ? " is-lit" : ""}${n.id === selected ? " is-selected" : ""}${byId.get(n.id)?.tone === "value" ? " is-value" : ""}`}
+                {layout.nodes.map((n) => <rect key={n.id} style={tint(byId.get(n.id)?.color)} className={`fk-node${lit(n.id) ? " is-lit" : ""}${n.id === selected ? " is-selected" : ""}${byId.get(n.id)?.tone ? ` is-${byId.get(n.id)?.tone}` : ""}`}
                     x={n.x0} y={n.y0} width={Math.max(1, n.x1 - n.x0)} height={Math.max(1, n.y1 - n.y0)} />)}
                 {linkText ? [...layout.links].sort((a, b) => b.width - a.width).map((l) => <path key={l.key} className="fk-link-hit" d={l.d} strokeWidth={Math.max(LINK_HIT, l.width)}
                     onPointerEnter={() => setHoverLink(l.key)} onPointerLeave={() => setHoverLink(null)} onClick={() => pickLink(l.key)} />) : null}
@@ -148,7 +163,7 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, linkTex
                 return <div key={n.id}>
                     <button type="button" className={`fk-node-hit${n.id === selected ? " is-selected" : ""}`}
                         style={{ left: n.x0 - 6, top: n.y0 - 6, width: n.x1 - n.x0 + 12, height: Math.max(12, n.y1 - n.y0 + 12) }}
-                        aria-label={`${node.label}: ${fmt(n.value)}${n.inflow > 0 && valueAdded(n) > 0 ? `, ${fmt(valueAdded(n))} added` : ""}`}
+                        aria-label={`${node.label}: ${text(n)}${n.inflow > 0 && valueAdded(n) > 0 ? `, ${fmt(valueAdded(n))} added` : ""}`}
                         aria-pressed={n.id === selected}
                         onPointerEnter={() => setHover(n.id)} onPointerLeave={() => setHover(null)}
                         onFocus={() => setHover(n.id)} onBlur={() => setHover(null)}
@@ -156,7 +171,7 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, linkTex
                     {room ? <div className={`fk-label is-${side}${lit(n.id) ? "" : " is-dim"}`} style={pos}>
                         <span className="fk-label-line">
                             <span className="fk-label-name">{node.label}</span>
-                            <span className="fk-label-value">{fmt(n.value)}</span>
+                            <span className="fk-label-value">{text(n)}</span>
                         </span>
                         {node.badges?.length || node.steps?.length || renderNode ? <span className="fk-label-badges">
                             {node.badges?.map((b, i) => <NodeBadge key={i} {...b} />)}
@@ -172,13 +187,13 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, linkTex
         </div>
         <div className="fk-sr">
             <table>
-                <caption>{label}</caption>
+                <caption>{caption}</caption>
                 <thead><tr><th scope="col">Node</th><th scope="col">Value</th><th scope="col">Value added</th><th scope="col">Flows into</th></tr></thead>
                 <tbody>
                     {layout.nodes.map((n) => <tr key={n.id}>
                         <th scope="row">{byId.get(n.id)?.label ?? n.id}</th>
-                        <td>{fmt(n.value)}</td>
-                        <td>{fmt(valueAdded(n))}</td>
+                        <td>{text(n)}</td>
+                        <td>{byId.get(n.id)?.tone === "unpriced" ? text(n) : fmt(valueAdded(n))}</td>
                         <td>{links.filter((l) => l.source === n.id).map((l) => byId.get(l.target)?.label ?? l.target).join(", ")}</td>
                     </tr>)}
                 </tbody>

@@ -1,32 +1,32 @@
 /* <ProjectionChart>: counted years solid, projections dashed on a faint
    panel, one hue per source. Text keeps the text tokens. */
 
-.mk-chart { margin: 0; min-width: 0; }
-.mk-head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
-.mk-head h3 { margin: 0; font: 500 14px/1.4 var(--sans); }
-.mk-stage { position: relative; }
-.mk-stage svg { display: block; overflow: visible; }
-.mk-future { fill: var(--panel-2); }
-.mk-grid { stroke: var(--line); }
-.mk-axis { fill: var(--muted); font: 11px var(--mono); }
-.mk-hatch { stroke: var(--text); stroke-opacity: 0.26; }
-.mk-zone { fill: none; stroke: var(--muted); stroke-dasharray: 5 4; }
-.mk-zone-tag { position: absolute; top: 0; line-height: 0; }
-.mk-line.is-link { opacity: 0.6; stroke-linecap: round; }
-.mk-cross { stroke: var(--line-strong); }
-.mk-series { transition: opacity 0.15s; }
-.mk-series.is-dim { opacity: 0.15; }
-.mk-band { fill: currentColor; fill-opacity: 0.16; }
-.mk-whisker { fill: currentColor; fill-opacity: 0.22; }
-.mk-line { fill: none; stroke: currentColor; stroke-width: 2; }
-.mk-dot { fill: currentColor; stroke: var(--black); stroke-width: 1.5; }
-.mk-dot.is-projected { fill: var(--black); stroke: currentColor; stroke-width: 2; }
-.mk-end { fill: var(--text); font: 600 12px var(--mono); paint-order: stroke; stroke: var(--black); stroke-width: 3px; stroke-linejoin: round; }
+.pch-chart { margin: 0; min-width: 0; }
+.pch-head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
+.pch-head h3 { margin: 0; font: 500 14px/1.4 var(--sans); }
+.pch-stage { position: relative; }
+.pch-stage svg { display: block; overflow: visible; }
+.pch-future { fill: var(--panel-2); }
+.pch-grid { stroke: var(--line); }
+.pch-axis { fill: var(--muted); font: 11px var(--mono); }
+.pch-hatch { stroke: var(--text); stroke-opacity: 0.26; }
+.pch-zone { fill: none; stroke: var(--muted); stroke-dasharray: 5 4; }
+.pch-zone-tag { position: absolute; top: 0; line-height: 0; }
+.pch-line.is-link { opacity: 0.6; stroke-linecap: round; }
+.pch-cross { stroke: var(--line-strong); }
+.pch-series { transition: opacity 0.15s; }
+.pch-series.is-dim { opacity: 0.15; }
+.pch-band { fill: currentColor; fill-opacity: 0.16; }
+.pch-whisker { fill: currentColor; fill-opacity: 0.22; }
+.pch-line { fill: none; stroke: currentColor; stroke-width: 2; }
+.pch-dot { fill: currentColor; stroke: var(--black); stroke-width: 1.5; }
+.pch-dot.is-projected { fill: var(--black); stroke: currentColor; stroke-width: 2; }
+.pch-end { fill: var(--text); font: 600 12px var(--mono); paint-order: stroke; stroke: var(--black); stroke-width: 3px; stroke-linejoin: round; }
 
-.mk-hit { position: absolute; padding: 0; border: 0; background: none; cursor: crosshair; }
-.mk-hit:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
+.pch-hit { position: absolute; padding: 0; border: 0; background: none; cursor: crosshair; }
+.pch-hit:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
 
-.mk-tip {
+.pch-tip {
     position: absolute;
     z-index: 3;
     display: grid;
@@ -39,28 +39,28 @@
     font-size: 12px;
     pointer-events: none;
 }
-.mk-tip > b { font: 600 12px var(--mono); }
-.mk-tip-row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 0 6px; align-items: baseline; }
-.mk-tip-row i { width: 8px; height: 8px; }
-.mk-tip-name { color: var(--muted); }
-.mk-tip-row strong { font: 600 12px var(--mono); }
-.mk-tip-row small { grid-column: 2 / -1; color: var(--muted); font-size: 11px; }
+.pch-tip > b { font: 600 12px var(--mono); }
+.pch-tip-row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 0 6px; align-items: baseline; }
+.pch-tip-row i { width: 8px; height: 8px; }
+.pch-tip-name { color: var(--muted); }
+.pch-tip-row strong { font: 600 12px var(--mono); }
+.pch-tip-row small { grid-column: 2 / -1; color: var(--muted); font-size: 11px; }
 
-.mk-legend { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
-.mk-legend li { display: flex; align-items: center; gap: 6px; }
-.mk-legend button { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px 0 0; border: 0; background: none; color: var(--text); font: 500 13px var(--sans); text-align: left; cursor: pointer; }
-.mk-legend button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.mk-legend button[aria-pressed="true"] .mk-name { text-decoration: underline; text-underline-offset: 4px; }
-.mk-key { flex: none; }
+.pch-legend { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.pch-legend li { display: flex; align-items: center; gap: 6px; }
+.pch-legend button { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px 0 0; border: 0; background: none; color: var(--text); font: 500 13px var(--sans); text-align: left; cursor: pointer; }
+.pch-legend button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.pch-legend button[aria-pressed="true"] .pch-name { text-decoration: underline; text-underline-offset: 4px; }
+.pch-key { flex: none; }
 /* The one tag that sets our own figures apart from published ones. */
 .mk-own { padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 2px; color: var(--text); font: 11px/1.5 var(--sans); white-space: nowrap; }
 
-.mk-table-wrap { position: relative; overflow-x: auto; }
-.mk-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-.mk-table caption { padding-bottom: 6px; color: var(--muted); text-align: left; }
-.mk-table th, .mk-table td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-.mk-table td { font-family: var(--mono); white-space: nowrap; }
-.mk-table thead th { color: var(--muted); font-weight: 500; }
-.mk-table .mk-note { min-width: 220px; font-family: var(--sans); white-space: normal; color: var(--muted); }
+.pch-table-wrap { position: relative; overflow-x: auto; }
+.pch-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.pch-table caption { padding-bottom: 6px; color: var(--muted); text-align: left; }
+.pch-table th, .pch-table td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.pch-table td { font-family: var(--mono); white-space: nowrap; }
+.pch-table thead th { color: var(--muted); font-weight: 500; }
+.pch-table .pch-note { min-width: 220px; font-family: var(--sans); white-space: normal; color: var(--muted); }
 
-@media (prefers-reduced-motion: reduce) { .mk-series { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pch-series { transition: none; } }

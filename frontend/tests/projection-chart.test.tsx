@@ -50,23 +50,23 @@ test("series in different units are refused", () => {
 
 test("a year reads out by focus and arrow keys, and every figure is in the table", () => {
     const { container } = render(<ProjectionChart title="Market" series={[A, B]} format={(v) => `$${v}B`} renderSources={(s) => <sup>{s.sources[0]}</sup>} />);
-    const hits = [...container.querySelectorAll<HTMLButtonElement>(".mk-hit")];
+    const hits = [...container.querySelectorAll<HTMLButtonElement>(".pch-hit")];
     expect(hits.map((h) => h.tabIndex)).toEqual([0, -1, -1, -1]);
     fireEvent.focus(hits[0] as HTMLButtonElement);
-    expect(container.querySelector(".mk-tip")?.textContent).toContain("2022");
+    expect(container.querySelector(".pch-tip")?.textContent).toContain("2022");
     fireEvent.keyDown(hits[0] as HTMLButtonElement, { key: "End" });
     expect(document.activeElement).toBe(hits[3] as HTMLButtonElement);
-    const tip = container.querySelector(".mk-tip")?.textContent;
+    const tip = container.querySelector(".pch-tip")?.textContent;
     expect(tip).toContain("Bank A$38B");
     expect(tip).toContain("Projected, $30B to $45B");
-    expect(container.querySelectorAll(".mk-table tbody tr")).toHaveLength(5);
-    expect(container.querySelector(".mk-legend li")?.textContent).toBe("Bank Aa");
+    expect(container.querySelectorAll(".pch-table tbody tr")).toHaveLength(5);
+    expect(container.querySelector(".pch-legend li")?.textContent).toBe("Bank Aa");
 });
 
 test("a legend entry singles out its series", () => {
     const { container } = render(<ProjectionChart title="Market" series={[A, B]} />);
-    fireEvent.click(container.querySelector(".mk-legend button") as HTMLButtonElement);
-    expect([...container.querySelectorAll(".mk-series")].map((g) => g.classList.contains("is-dim"))).toEqual([false, true]);
+    fireEvent.click(container.querySelector(".pch-legend button") as HTMLButtonElement);
+    expect([...container.querySelectorAll(".pch-series")].map((g) => g.classList.contains("is-dim"))).toEqual([false, true]);
 });
 
 test("scope, date and note sit behind one info icon by the title", () => {
@@ -90,20 +90,20 @@ test("the popup skips what the note or the label already says", () => {
 test("our own series is tagged, and only published figures show every digit", () => {
     const own: MarketSeries = { ...B, id: "own", own: true };
     const { container } = render(<ProjectionChart title="Market" series={[A, own]} format={() => "short"} formatExact={() => "exact"} />);
-    expect([...container.querySelectorAll(".mk-legend li")].map((l) => l.textContent?.includes("our estimate"))).toEqual([false, true]);
-    expect([...container.querySelectorAll(".mk-table tbody tr td:nth-child(3)")].map((c) => c.textContent)).toEqual(["exact", "exact", "exact", "exact", "short"]);
+    expect([...container.querySelectorAll(".pch-legend li")].map((l) => l.textContent?.includes("our estimate"))).toEqual([false, true]);
+    expect([...container.querySelectorAll(".pch-table tbody tr td:nth-child(3)")].map((c) => c.textContent)).toEqual(["exact", "exact", "exact", "exact", "short"]);
 });
 
 test("only forecasts sit in the tagged zone, and a link to one is dotted before it", () => {
     const { container, rerender } = render(<ProjectionChart title="Market" series={[A, B]} />);
-    expect(container.querySelector(".mk-zone-tag")?.textContent).toBe("Projected");
-    expect(container.querySelector(".mk-zone")).toBeTruthy();
+    expect(container.querySelector(".pch-zone-tag")?.textContent).toBe("Projected");
+    expect(container.querySelector(".pch-zone")).toBeTruthy();
     // One dotted link from 2023 plus one for 2030 to 2035, each cut off at the zone.
-    for (const l of container.querySelectorAll(".mk-line.is-link")) expect(l.getAttribute("clip-path")).toContain("-past");
-    expect([...container.querySelectorAll(".mk-legend .mk-dot")].map((d) => d.classList.contains("is-projected"))).toEqual([false, true]);
+    for (const l of container.querySelectorAll(".pch-line.is-link")) expect(l.getAttribute("clip-path")).toContain("-past");
+    expect([...container.querySelectorAll(".pch-legend .pch-dot")].map((d) => d.classList.contains("is-projected"))).toEqual([false, true]);
     rerender(<ProjectionChart title="Market" series={[{ ...A, points: A.points.slice(0, 2) }]} />);
-    expect(container.querySelector(".mk-zone")).toBeNull();
-    expect(container.querySelector(".mk-zone-tag")).toBeNull();
+    expect(container.querySelector(".pch-zone")).toBeNull();
+    expect(container.querySelector(".pch-zone-tag")).toBeNull();
 });
 
 test("a treemap is solid unless it is projected", () => {
@@ -115,4 +115,13 @@ test("a treemap is solid unless it is projected", () => {
     expect(later.querySelector(".su-tile > rect")?.getAttribute("fill")).toBe("url(#su-later-t-x)");
     expect(later.querySelector(".su-tile > rect")?.getAttribute("stroke")).toBe("#8fb4ff");
     expect(later.querySelector("title")?.textContent).toBe("X, $1, projected");
+});
+
+// The site ships these stylesheets together: a shared class name once left the
+// chart's tooltip at opacity 0 and its table clipped away.
+test("the chart shares no class name with the map kit", async () => {
+    const names = async (path: string) => new Set((await Bun.file(new URL(path, import.meta.url)).text()).match(/\.[a-z]+-[a-z-]+/g));
+    const [chart, maps] = [await names("../src/components/market/projection.css"), await names("../src/components/maps/maps.css")];
+    expect(chart.has(".pch-tip")).toBe(true);
+    expect([...chart].filter((c) => maps.has(c))).toEqual([]);
 });

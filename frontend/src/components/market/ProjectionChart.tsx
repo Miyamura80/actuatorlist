@@ -77,8 +77,8 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
     };
 
     return (
-        <figure className="mk-chart" aria-label={title}>
-            <div className="mk-head">
+        <figure className="pch-chart" aria-label={title}>
+            <div className="pch-head">
                 <h3>{title}</h3>
                 <InfoTip label={`About ${title}`}>
                     {note && <span>{note}</span>}
@@ -95,7 +95,7 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                     <span>Only the dots are figures; the lines just join them.</span>
                 </InfoTip>
             </div>
-            <div className="mk-stage" ref={ref} style={{ height }} onPointerLeave={(e) => e.pointerType === "mouse" && setYear(null)}>
+            <div className="pch-stage" ref={ref} style={{ height }} onPointerLeave={(e) => e.pointerType === "mouse" && setYear(null)}>
                 <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
                     <clipPath id={clip}>
                         <rect x={0} y={top - 8} width={width} height={bottom - top + 16} />
@@ -107,60 +107,60 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                         <rect x={divider ?? 0} y={0} width={width} height={height} />
                     </clipPath>
                     <pattern id={`${clip}-hatch`} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                        <line className="mk-hatch" x1="0" y1="0" x2="0" y2="9" />
+                        <line className="pch-hatch" x1="0" y1="0" x2="0" y2="9" />
                     </pattern>
                     {hasFuture && (
                         <>
-                            <rect className="mk-future" x={from} y={top} width={Math.max(0, width - from)} height={bottom - top} />
+                            <rect className="pch-future" x={from} y={top} width={Math.max(0, width - from)} height={bottom - top} />
                             <rect fill={`url(#${clip}-hatch)`} x={from} y={top} width={Math.max(0, width - from)} height={bottom - top} />
                         </>
                     )}
                     {y.ticks.map((t) => (
                         <g key={t}>
-                            <line className="mk-grid" x1={48} x2={width} y1={y.at(t)} y2={y.at(t)} />
-                            <text className="mk-axis" x={42} y={y.at(t) + 3} textAnchor="end">
+                            <line className="pch-grid" x1={48} x2={width} y1={y.at(t)} y2={y.at(t)} />
+                            <text className="pch-axis" x={42} y={y.at(t) + 3} textAnchor="end">
                                 {format(t)}
                             </text>
                         </g>
                     ))}
                     {layout.yearTicks.map((t) => (
-                        <text key={t} className="mk-axis" x={x(t)} y={height - 8} textAnchor="middle">
+                        <text key={t} className="pch-axis" x={x(t)} y={height - 8} textAnchor="middle">
                             {t}
                         </text>
                     ))}
-                    {hasFuture && <rect className="mk-zone" x={from} y={top} width={Math.max(0, width - from - 1)} height={bottom - top} />}
-                    {year !== null && <line className="mk-cross" x1={x(year)} x2={x(year)} y1={top} y2={bottom} />}
+                    {hasFuture && <rect className="pch-zone" x={from} y={top} width={Math.max(0, width - from - 1)} height={bottom - top} />}
+                    {year !== null && <line className="pch-cross" x1={x(year)} x2={x(year)} y1={top} y2={bottom} />}
                     {layout.series.map(({ s, pts, segments, bands, whiskers, end }) => (
-                        <g key={s.id} className={`mk-series${picked && picked !== s.id ? " is-dim" : ""}`} style={{ color: color(s) }}>
+                        <g key={s.id} className={`pch-series${picked && picked !== s.id ? " is-dim" : ""}`} style={{ color: color(s) }}>
                             <g clipPath={`url(#${clip})`}>
                                 {bands.map((d) => (
-                                    <path key={d} className="mk-band" d={d} />
+                                    <path key={d} className="pch-band" d={d} />
                                 ))}
                             </g>
                             {whiskers.map((w) => (
-                                <rect key={w.x} className="mk-whisker" x={w.x - 5} y={Math.min(w.y0, w.y1)} width={10} height={Math.abs(w.y1 - w.y0)} />
+                                <rect key={w.x} className="pch-whisker" x={w.x - 5} y={Math.min(w.y0, w.y1)} width={10} height={Math.abs(w.y1 - w.y0)} />
                             ))}
                             {segments.map((g) =>
                                 g.dashed ? (
                                     <g key={g.d}>
-                                        {divider !== null && <path className="mk-line is-link" d={g.d} strokeDasharray="1 6" clipPath={`url(#${clip}-past)`} />}
-                                        <path className="mk-line" d={g.d} strokeDasharray="6 4" clipPath={`url(#${clip}-later)`} />
+                                        {divider !== null && <path className="pch-line is-link" d={g.d} strokeDasharray="1 6" clipPath={`url(#${clip}-past)`} />}
+                                        <path className="pch-line" d={g.d} strokeDasharray="6 4" clipPath={`url(#${clip}-later)`} />
                                     </g>
                                 ) : (
-                                    <path key={g.d} className="mk-line" d={g.d} />
+                                    <path key={g.d} className="pch-line" d={g.d} />
                                 ),
                             )}
                             {pts.map(({ p, x: px, y: py }) => (
-                                <circle key={p.year} className={`mk-dot${p.kind === "projection" ? " is-projected" : ""}`} cx={px} cy={py} r={p.year === year ? 5.5 : 4} />
+                                <circle key={p.year} className={`pch-dot${p.kind === "projection" ? " is-projected" : ""}`} cx={px} cy={py} r={p.year === year ? 5.5 : 4} />
                             ))}
-                            <text className="mk-end" x={end.x + 10} y={end.y + 4}>
+                            <text className="pch-end" x={end.x + 10} y={end.y + 4}>
                                 {format(end.value)}
                             </text>
                         </g>
                     ))}
                 </svg>
                 {hasFuture && (
-                    <span className="mk-zone-tag" style={{ left: from }}>
+                    <span className="pch-zone-tag" style={{ left: from }}>
                         <ProjectedTag />
                     </span>
                 )}
@@ -168,7 +168,7 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                     <button
                         key={v}
                         type="button"
-                        className="mk-hit"
+                        className="pch-hit"
                         ref={(el) => {
                             if (el) hits.current.set(v, el);
                             else hits.current.delete(v);
@@ -185,7 +185,7 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                     />
                 ))}
                 {year !== null && rows.length > 0 && (
-                    <div className="mk-tip" style={x(year) > width / 2 ? { right: width - x(year) + 12, top } : { left: x(year) + 12, top }}>
+                    <div className="pch-tip" style={x(year) > width / 2 ? { right: width - x(year) + 12, top } : { left: x(year) + 12, top }}>
                         <b>{year}</b>
                         {rows.map(({ s, p }) => (
                             <TipRow key={s.id} s={s} p={p} color={color(s)} format={format} />
@@ -193,15 +193,15 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                     </div>
                 )}
             </div>
-            <ul className="mk-legend">
+            <ul className="pch-legend">
                 {series.map((s) => (
                     <li key={s.id}>
                         <button type="button" aria-pressed={picked === s.id} onClick={() => setPicked(picked === s.id ? null : s.id)}>
-                            <svg className="mk-key" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true" style={{ color: color(s) }}>
-                                {s.points.length > 1 && <path className="mk-line" d="M0,5H22" strokeDasharray={s.points.slice(1).every((p) => p.kind === "projection") ? "5 4" : undefined} />}
-                                <circle className={`mk-dot${s.points.every((p) => p.kind === "projection") ? " is-projected" : ""}`} cx="11" cy="5" r="4" />
+                            <svg className="pch-key" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true" style={{ color: color(s) }}>
+                                {s.points.length > 1 && <path className="pch-line" d="M0,5H22" strokeDasharray={s.points.slice(1).every((p) => p.kind === "projection") ? "5 4" : undefined} />}
+                                <circle className={`pch-dot${s.points.every((p) => p.kind === "projection") ? " is-projected" : ""}`} cx="11" cy="5" r="4" />
                             </svg>
-                            <span className="mk-name">{s.label}</span>
+                            <span className="pch-name">{s.label}</span>
                         </button>
                         {s.own && <span className="mk-own">our estimate</span>}
                         {renderSources?.(s)}
@@ -209,8 +209,8 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                 ))}
             </ul>
             <Fold title="Every figure" count={series.reduce((n, s) => n + s.points.length, 0)}>
-                <div className="mk-table-wrap">
-                    <table className="mk-table">
+                <div className="pch-table-wrap">
+                    <table className="pch-table">
                         <caption>{title}</caption>
                         <thead>
                             <tr>
@@ -231,7 +231,7 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                                         <td>{(s.own ? format : formatExact)(p.value)}</td>
                                         <td>{range(p, s.own ? format : formatExact)}</td>
                                         <td>{KIND_LABEL[p.kind]}</td>
-                                        <td className="mk-note">{p.note ?? ""}</td>
+                                        <td className="pch-note">{p.note ?? ""}</td>
                                     </tr>
                                 )),
                             )}
@@ -252,9 +252,9 @@ const range = (p: MarketPoint, format: (v: number) => string) => (p.low !== unde
 function TipRow({ s, p, color, format }: { s: MarketSeries; p: MarketPoint; color: string; format: (v: number) => string }) {
     const span = range(p, format);
     return (
-        <span className="mk-tip-row">
+        <span className="pch-tip-row">
             <i style={{ background: color }} />
-            <span className="mk-tip-name">{s.label}</span>
+            <span className="pch-tip-name">{s.label}</span>
             <strong>{format(p.value)}</strong>
             <small>
                 {KIND_LABEL[p.kind]}

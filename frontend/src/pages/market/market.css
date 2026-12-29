@@ -27,7 +27,7 @@
 .ma-switch button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
 .ma-refs { margin-left: 3px; font: 10px var(--mono); }
-.mk-legend button + .ma-refs { margin-left: -8px; }
+.pch-legend button + .ma-refs { margin-left: -8px; }
 .ma-refs a { padding: 0 2px; color: var(--muted); }
 .ma-refs a:hover { color: var(--text); }
 
@@ -86,7 +86,7 @@
 .ma-drivers > .fold-summary .fold-title { white-space: nowrap; }
 .ma-drivers > .fold-summary .fold-headline { text-align: right; }
 .ma-drivers > .fold-body { padding: 12px 0 28px; }
-.ma-drivers > .fold-body > .mk-chart + .mk-chart { margin-top: 24px; }
+.ma-drivers > .fold-body > .pch-chart + .pch-chart { margin-top: 24px; }
 .ma-sub { margin: 28px 0 12px; font-size: 15px; }
 .ma-drives h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 15px; }
 .ma-drives.pj-zone { padding: 12px 12px 0; }
