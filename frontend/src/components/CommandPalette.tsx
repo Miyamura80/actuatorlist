@@ -5,6 +5,7 @@ import {
     useRef,
     useState,
 } from "react";
+import { makerOf } from "../../../src/brands";
 import { ACTUATORS } from "../lib/data";
 import { ROBOTS } from "../lib/robots";
 import { CATEGORY_MAP } from "../types";
@@ -42,7 +43,7 @@ function buildIndex(): Item[] {
         kind: "actuator",
         name: a.name,
         sub: `${a.brand} · ${CATEGORY_MAP[a.category]?.label ?? a.category}`,
-        brand: a.brand,
+        brand: makerOf(a.brand),
         to: `/actuators?view=list&sel=${encodeURIComponent(a.id)}`,
         hay: `${a.name} ${a.brand} ${a.category} ${CATEGORY_MAP[a.category]?.label ?? ""} ${a.notes ?? ""}`.toLowerCase(),
     }));

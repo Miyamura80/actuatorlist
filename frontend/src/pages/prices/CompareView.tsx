@@ -3,6 +3,7 @@ import { getActuator } from "../../../../src/catalog";
 import { type GroupBy, groupStats, priceYears } from "../../../../src/prices";
 import { formatValue } from "../../../../src/trends";
 import { makeScale, tickLabel } from "../trends/scale";
+import { CompanyLogo } from "../../components/CompanyLogo";
 import { useWidth } from "./chart";
 
 const ROW = 26;
@@ -47,6 +48,7 @@ export function CompareView() {
                 {groups.map((g) => (
                     <div key={g.group} className="pr-box-row">
                         <span className="pr-box-label">
+                            {by === "brand" && <CompanyLogo name={g.group} />}
                             {g.group} <span className="pr-n">{g.n}</span>
                         </span>
                         <svg className="pr-box-svg" height={ROW} width="100%" role="img" aria-label={`${g.group}: median $${formatValue(g.median)} per N·m over ${g.n} actuators`}>

@@ -5,6 +5,7 @@ import { CATEGORY_MAP } from "../types";
 import { bool, dash, list, num, price, voltage } from "../lib/format";
 import { robotsUsingActuator } from "../lib/robots";
 import { CopyLinkButton } from "./CopyLinkButton";
+import { makerOf } from "../../../src/brands";
 import { CompanyLogo } from "./CompanyLogo";
 import { CountryFlag } from "./CountryFlag";
 import { Fold } from "./ui/Fold";
@@ -135,7 +136,7 @@ export function DetailPanel({ actuator, onClose }: Props) {
                         </span>
                         <h2>{a.name}</h2>
                         <p className="drawer-brand with-logo">
-                            <CompanyLogo name={a.brand} size={20} />
+                            <CompanyLogo name={makerOf(a.brand)} size={20} />
                             {a.brand}
                         </p>
                     </div>

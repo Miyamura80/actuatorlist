@@ -21,7 +21,7 @@ import { SourcedValue } from "../../../components/supply-chain/SourcedValue";
 import { SourcesSection } from "../../../components/supply-chain/SourcesSection";
 import { useSupplyChainSelection } from "../../../lib/supply-chain-selection";
 import { ExplodeScene } from "../../../three";
-import { BomHeroImage, SameDesign, UsedInLine } from "./BomUses";
+import { BomHeroImage, CaseLogo, SameDesign, UsedInLine } from "./BomUses";
 import { MarginBar } from "./MarginBar";
 import { SANKEY_DEPTH, caseModel, graphModel, makerOf, sankeyModel, shownAs } from "./model";
 import { PartPanel, gramsText, money, usdText } from "./PartPanel";
@@ -67,7 +67,7 @@ export function BomCasePage({ c, menuOpen }: { c: BomCase; menuOpen: boolean }) 
                     <BomHeroImage hero={heroOf(c, uses)} size="head" />
                     <div>
                     <p className="tool-kicker"><a href={BOM_PATH}>Bill of materials</a> · as of {BOM_AS_OF}</p>
-                    <h1>{c.name}</h1>
+                    <h1><CaseLogo name={c.name} size={28} />{c.name}</h1>
                     <p className="tool-lede">{c.subject}. {c.why}</p>
                     <dl className="bm-stats">
                         <div><dt>Price</dt><dd><SourcedValue value={c.price} format={usdText} /></dd></div>

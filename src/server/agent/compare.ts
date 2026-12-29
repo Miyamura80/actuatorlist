@@ -8,6 +8,7 @@ import {
 import { publicFooter, publicHeader } from "../../public-navigation";
 import { compareEngineeringSources } from "./compare-engineering";
 import { comparisonHub } from "./comparison-hub";
+import { companyLogoHtml } from "./html/company-logo";
 import { esc } from "./html/head";
 
 export function comparisonRows(search: string) {
@@ -31,7 +32,7 @@ export function compareSectionsMd(rows: Actuator[]): string {
     return `${rows.map((a) => `## ${a.name}\n\n${a.image_url ? `![${comparisonPhotoAlt(a)}](${a.image_url})\n\n` : "Photo unavailable.\n\n"}[Catalog and sources](/actuators/${a.id})`).join("\n\n")}\n\n## Specifications\n\n| Specification | ${rows.map((a) => clean(a.name)).join(" | ")} |\n| --- | ${rows.map(() => "---").join(" | ")} |\n${COMPARE_SPECS.map((spec) => `| ${spec.label} | ${rows.map((a) => clean(spec.display(a))).join(" | ")} |`).join("\n")}\n\nSensor bits do not establish loaded accuracy. CAD geometry is not a calibrated simulation model. Verify thermal conditions, duty and exact revision before engineering use.\n\n${comparisonCaveats(rows).join("\n\n")}${compareEngineeringSources(rows, "md")}`;
 }
 function productCards(rows: Actuator[]): string {
-    return `<div class="compare-products">${rows.map((a) => `<article><a href="/actuators/${esc(a.id)}">${a.image_url ? `<img src="${esc(a.image_url)}" alt="${esc(comparisonPhotoAlt(a))}" width="320" height="320">` : '<div class="compare-no-photo">Photo unavailable</div>'}<h2>${esc(a.name)}</h2></a><a href="/actuators/${esc(a.id)}">Catalog and sources</a></article>`).join("")}</div>`;
+    return `<div class="compare-products">${rows.map((a) => `<article><a href="/actuators/${esc(a.id)}">${a.image_url ? `<img src="${esc(a.image_url)}" alt="${esc(comparisonPhotoAlt(a))}" width="320" height="320">` : '<div class="compare-no-photo">Photo unavailable</div>'}<h2>${esc(a.name)}</h2></a><p class="compare-brand with-logo">${companyLogoHtml(a.brand, 20)}${esc(a.brand)}</p><a href="/actuators/${esc(a.id)}">Catalog and sources</a></article>`).join("")}</div>`;
 }
 function caveatsBlock(rows: Actuator[]): string {
     return `<div class="compare-caveats">${comparisonCaveats(rows)

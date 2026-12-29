@@ -253,7 +253,7 @@ test("editorial product photos use correct local assets, descriptive alt text an
         const photos: { src: string | null; alt: string | null }[] = [];
         const links: string[] = [];
         new HTMLRewriter()
-            .on("main img", {
+            .on("main img:not(.company-logo)", {
                 element: (el) => {
                     photos.push({
                         src: el.getAttribute("src"),

@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
+import { ActuatorLogo } from "../../components/logos/ActuatorLogo";
 import { Fold } from "../../components/ui/Fold";
 import { IndependenceBadge, MAX_OVERLAY, OriginBadge, type Series, ThermalChart, TnChart } from "../../components/benchmarks/charts";
 import {
@@ -79,7 +80,7 @@ function DeltaBars() {
         const width = Math.abs(pos(r) - zero);
         const claim = `${d.bound === "max" ? "max " : ""}${num(d.datasheet)} ${m.unit}`;
         return <li key={`${runKey(d.run)}-${d.metric}`} data-actuator={d.actuator.id} data-metric={d.metric} data-verdict={d.verdict ?? "none"}>
-            <span className="bm-delta-name"><a href={`/actuators/${d.actuator.id}`}>{d.actuator.name}</a><small>{m.label}</small></span>
+            <span className="bm-delta-name"><ActuatorLogo id={d.actuator.id} /><a href={`/actuators/${d.actuator.id}`}>{d.actuator.name}</a><small>{m.label}</small></span>
             <div className="bm-track" title={`${num(d.measured)} ${m.unit} measured vs ${claim} datasheet (${d.claimSource})`}>
                 <span className={`bm-bar is-${isEven(d.ratio) ? "even" : tone}`} style={{ left: `${left}%`, width: `${width}%` }} />
             </div>
@@ -108,7 +109,7 @@ function Leaderboard() {
     const top = rows[0]?.densityNmPerKg ?? 1;
     return <ol className="bm-leader">
         {rows.map((row) => <li key={row.actuator.id}>
-            <a href={`/actuators/${row.actuator.id}`}>{row.actuator.name}</a>
+            <span className="with-logo"><ActuatorLogo id={row.actuator.id} /><a href={`/actuators/${row.actuator.id}`}>{row.actuator.name}</a></span>
             <div className="bm-fill" style={{ width: `${(row.densityNmPerKg / top) * 100}%` }} title={`${num(row.continuousNm)} N·m continuous, ${row.weightG} g`} />
             <span className="bm-mono">{num(row.densityNmPerKg)} N·m/kg</span>
             <span>{row.run.independence === "independent" ? null : <IndependenceBadge run={row.run} />}</span>
@@ -130,7 +131,7 @@ function RunCard({ run, open }: { run: BenchmarkRun; open: boolean }) {
             <summary>
                 <OriginBadge run={run} />
                 <IndependenceBadge run={run} />
-                <b>{nameOf(run.actuatorId)}</b>
+                <b className="with-logo"><ActuatorLogo id={run.actuatorId} />{nameOf(run.actuatorId)}</b>
                 <span className="bm-mono">{run.runId} · {run.date} · {run.dataMethod}{rankCaveat(run) ? ` · ${rankCaveat(run)}` : ""}</span>
                 <span className="bm-mono">{groupsCovered(run).map((g) => GROUP_LABEL[g]).join(", ")}</span>
             </summary>
@@ -219,7 +220,7 @@ export function Benchmarks({ menuOpen = false }: { menuOpen?: boolean }) {
 
             <Section n="03" id="curves" title="Torque-speed" lede={`Overlay up to ${MAX_OVERLAY} T-N curves.`}>
                 <div className="bm-picks" role="group" aria-label="Actuators on the overlay">
-                    {CURVE_IDS.map((id) => <button key={id} type="button" aria-pressed={picks.includes(id)} disabled={!picks.includes(id) && picks.length >= MAX_OVERLAY} onClick={() => toggle(id)}>{nameOf(id)}</button>)}
+                    {CURVE_IDS.map((id) => <button key={id} type="button" aria-pressed={picks.includes(id)} disabled={!picks.includes(id) && picks.length >= MAX_OVERLAY} onClick={() => toggle(id)}><ActuatorLogo id={id} />{nameOf(id)}</button>)}
                 </div>
                 <TnChart series={tnSeries} title="Measured torque against speed" />
             </Section>

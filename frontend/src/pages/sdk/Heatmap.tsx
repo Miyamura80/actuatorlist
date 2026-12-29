@@ -5,6 +5,8 @@ import {
     SDK_DIMENSIONS,
     type SdkDimension,
 } from "../../../../src/sdk";
+import { makerOf } from "../../../../src/brands";
+import { CompanyLogo } from "../../components/CompanyLogo";
 import { EVIDENCE_PANEL_ID } from "./Evidence";
 import { scoreText } from "./state";
 
@@ -29,7 +31,7 @@ export function SdkHeatmap({ rows, open, onOpen }: {
             </thead>
             <tbody>
                 {rows.map((s) => <tr key={s.brand.id}>
-                    <th scope="row">{s.brand.name}</th>
+                    <th scope="row"><span className="with-logo"><CompanyLogo name={makerOf(s.brand.name)} />{s.brand.name}</span></th>
                     {SDK_DIMENSIONS.map((d) => {
                         const v = s.score.dimensions[d];
                         const active = open.brand === s.brand.id && open.dim === d;

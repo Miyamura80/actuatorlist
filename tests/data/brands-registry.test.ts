@@ -2,7 +2,13 @@ import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import actuators from "../../frontend/src/data/actuators.json";
 import robots from "../../frontend/src/data/robots.json";
-import { BRANDS, brandInitials, logoUrl, resolveBrand } from "../../src/brands";
+import {
+    BRANDS,
+    brandInitials,
+    logoUrl,
+    makerOf,
+    resolveBrand,
+} from "../../src/brands";
 import selfHosted from "../../src/brands/self-hosted.json";
 import { HUMANOIDS } from "../../src/humanoids";
 import { COMPANIES, FUNDS } from "../../src/investors";
@@ -72,6 +78,15 @@ describe("brand registry", () => {
             expect(r.source.length).toBeGreaterThan(0);
             expect(resolveBrand(r.id)?.logo).toBe(r.logo);
         }
+    });
+
+    test("an actuator's maker is the OEM its brand names, else the brand", () => {
+        expect(makerOf("Waveshare (Feetech OEM)")).toBe("Feetech");
+        expect(makerOf("Waveshare")).toBe("Waveshare");
+        expect(makerOf("CubeMars (T-Motor)")).toBe("CubeMars");
+        expect(makerOf("Nobody Motors")).toBe("Nobody Motors");
+        const unknown = actuators.filter((a) => !resolveBrand(makerOf(a.brand)));
+        expect(unknown.map((a) => a.id)).toEqual([]);
     });
 
     test("monogram initials", () => {

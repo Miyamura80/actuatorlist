@@ -5,7 +5,7 @@ import { STAGE_LABEL } from "../../../../src/supply-chain/stages";
 import { Flag } from "../Flag";
 import { MapDrawer } from "../maps/MapDrawer";
 import { SourcedValue } from "../supply-chain/SourcedValue";
-import { monogram } from "./graph-layout";
+import { CompanyLogo } from "../CompanyLogo";
 import "./flows.css";
 
 // The panel a company click opens on any supply-chain page (/manufacturing
@@ -18,7 +18,7 @@ export function CompanyDrawer({ companyId, onClose }: { companyId: string | null
     const sites = sitesOf(c.id).length;
     return <MapDrawer open title={c.name} kicker={<><Flag code={c.hqCountry} decorative /> {countryName(c.hqCountry)}</>} onClose={onClose}>
         <div className="fk-company">
-            <span className="fk-mono fk-company-mono" aria-hidden="true">{monogram(c.name)}</span>
+            <CompanyLogo name={c.name} size={34} />
             {c.localName ? <p className="fk-company-local">{c.localName}</p> : null}
             <p className="fk-company-seg">{SEGMENT_LABEL[c.segment]}</p>
             <ul className="fk-company-stages" aria-label="Stages">

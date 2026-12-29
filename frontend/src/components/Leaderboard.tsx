@@ -4,6 +4,7 @@ import { COLUMNS } from "../lib/columns";
 import { colorForBrand } from "../lib/brands";
 import { list } from "../lib/format";
 import { MetricBar } from "./MetricBar";
+import { makerOf } from "../../../src/brands";
 import { CompanyLogo } from "./CompanyLogo";
 import { CountryFlag } from "./CountryFlag";
 
@@ -109,7 +110,7 @@ export function Leaderboard({
                                                 )}
                                             </a>
                                             <span className="brand with-logo">
-                                                <CompanyLogo name={a.brand} size={16} />
+                                                <CompanyLogo name={makerOf(a.brand)} size={16} />
                                                 {a.brand}
                                             </span>
                                         </span>

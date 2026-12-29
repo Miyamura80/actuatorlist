@@ -4,6 +4,8 @@ import { COMPARISON_PHOTO_NOTE, comparisonPhotoAlt } from "../../../src/catalog/
 import { CATEGORIES } from "../types";
 import type { Actuator } from "../types";
 import { ActuatorThumb } from "./ActuatorThumb";
+import { makerOf } from "../../../src/brands";
+import { CompanyLogo } from "./CompanyLogo";
 import { Fold } from "./ui/Fold";
 
 // Disclaimers shared by the directory and a picked comparison. Both views
@@ -28,7 +30,7 @@ function PairThumbs({ ids, records }: { ids: readonly string[]; records: readonl
         <span className="comparison-thumbs" aria-hidden="true">
             {ids.map(id => {
                 const a = records.find(r => r.id === id);
-                return a ? <span className="comparison-thumb" key={id}><ActuatorThumb actuator={a} /></span> : null;
+                return a ? <span className="comparison-thumb" key={id}><ActuatorThumb actuator={a} /><CompanyLogo name={makerOf(a.brand)} size={18} /></span> : null;
             })}
         </span>
     );
@@ -49,7 +51,7 @@ export function ComparisonHub({ records = ACTUATORS }: { records?: typeof ACTUAT
                 if (!a) return null;
                 return <a href={`/actuators/${id}`} key={id}>
                     {a.image_url ? <img src={a.image_url} alt={comparisonPhotoAlt(a)} width={320} height={320} loading="lazy" /> : <ActuatorThumb actuator={a} />}
-                    <span>{a.name}</span>
+                    <span className="with-logo"><CompanyLogo name={makerOf(a.brand)} standalone />{a.name}</span>
                 </a>;
             })}</div>
         </article>)}

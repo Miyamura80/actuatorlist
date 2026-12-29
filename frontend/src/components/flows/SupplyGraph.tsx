@@ -3,7 +3,8 @@ import { countryName } from "../../../../src/country-flag";
 import type { Confidence } from "../../../../src/supply-chain/sourced";
 import { STAGE_LABEL, type Stage } from "../../../../src/supply-chain/stages";
 import { Flag } from "../Flag";
-import { layers, monogram, neighbours } from "./graph-layout";
+import { CompanyLogo } from "../CompanyLogo";
+import { layers, neighbours } from "./graph-layout";
 import { NodeBadge, type NodeBadgeProps } from "./NodeBadge";
 import { useWidth } from "./use-width";
 import "./flows.css";
@@ -69,7 +70,7 @@ function useWires(root: HTMLElement | null, edges: readonly GraphEdge[], vertica
 }
 
 // A layered company graph: suppliers on the left, buyers on the right (top to
-// bottom on phones). Each card is a monogram, name, country and stage with
+// bottom on phones). Each card is a logo, name, country and stage with
 // optional badges; hover or focus a card to light its links and read what
 // flows along them.
 export function SupplyGraph({ nodes, edges, label, selectedId, onSelectNode }: SupplyGraphProps) {
@@ -104,7 +105,7 @@ export function SupplyGraph({ nodes, edges, label, selectedId, onSelectNode }: S
                             onFocus={() => setHover(id)} onBlur={() => setHover(null)}
                             onClick={() => onSelectNode?.(id)}
                             aria-label={[n.name, n.country ? countryName(n.country) : "", n.stage ? STAGE_LABEL[n.stage] : ""].filter(Boolean).join(", ")}>
-                            <span className="fk-mono" aria-hidden="true">{monogram(n.name)}</span>
+                            <CompanyLogo name={n.name} size={28} />
                             <span className="fk-card-name">{n.name}</span>
                             <span className="fk-card-meta" aria-hidden="true">
                                 {n.country ? <><Flag code={n.country} decorative />{n.country}</> : null}

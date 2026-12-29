@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { makerOf, resolveBrand } from "../../../../../src/brands";
+import { CompanyLogo } from "../../../components/CompanyLogo";
 import type { BomHero, BomUse } from "../../../../../src/supply-chain/bom/used-in";
 
 // A case's hero image and its "Used in" line. Every image sits on the same
@@ -7,6 +9,13 @@ import type { BomHero, BomUse } from "../../../../../src/supply-chain/bom/used-i
 // render is inverted to a teal line drawing on the same tile, so a row of
 // cards reads as one set. Robots without an in-repo photo are plain names,
 // never placeholders.
+
+// "Tesla Optimus linear actuator", "Unitree GO-M8010-6 joint motor": the logo
+// of the maker a case is named after. A generic case names none.
+export function CaseLogo({ name, size }: { name: string; size: number }) {
+    const maker = resolveBrand(name.split(" ")[0] ?? "");
+    return maker ? <CompanyLogo name={maker.id} size={size} /> : null;
+}
 
 export function BomHeroImage({ hero, size = "card" }: { hero: BomHero; size?: "card" | "head" }) {
     const [failed, setFailed] = useState(false);
@@ -29,6 +38,7 @@ const fullName = (u: BomUse) =>
 function Name({ use, link, full = true }: { use: BomUse; link: boolean; full?: boolean }) {
     const inner = <>
         {use.image ? <img className="bm-avatar" src={use.image} alt="" decoding="async" /> : null}
+        {use.kind === "actuator" ? <CompanyLogo name={makerOf(use.brand)} /> : null}
         <span>{full ? fullName(use) : use.name}</span>
     </>;
     return link && use.href

@@ -1,5 +1,7 @@
 import { type BrandSummary, DIMENSION_SHORT, SDK_DIMENSIONS } from "../../../../src/sdk";
 import { MISSING_SCORE } from "../../../../src/sdk/score";
+import { makerOf } from "../../../../src/brands";
+import { CompanyLogo } from "../../components/CompanyLogo";
 
 const R = 110;
 const C = 150;
@@ -43,6 +45,7 @@ export function SdkRadar({ brands, colorOf, remove, clear }: {
             <ul>
                 {brands.map((b) => <li key={b.brand.id}>
                     <span className="sdk-swatch" style={{ background: colorOf(b.brand.id) }} />
+                    <CompanyLogo name={makerOf(b.brand.name)} />
                     <span>{b.brand.name}</span>
                     <button type="button" aria-label={`Remove ${b.brand.name}`} onClick={() => remove(b.brand.id)}>×</button>
                 </li>)}
