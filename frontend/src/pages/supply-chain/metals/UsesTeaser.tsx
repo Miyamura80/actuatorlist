@@ -2,6 +2,7 @@ import { Suspense, lazy } from "react";
 import { METAL_MARKET_PATH, METAL_USES, UNSPLIT_METALS } from "../../../../../src/supply-chain/metals/demand";
 import type { MetalId } from "../../../../../src/supply-chain/metals/elements";
 import { FootnoteRef } from "../../../components/supply-chain/SourcedValue";
+import { InfoTip } from "../../../components/ui/InfoTip";
 
 // 6. What it goes into: the end-use Sankey from /metals/market, with the
 // element picked in section 01 lit. The chart loads in its own chunk.
@@ -17,13 +18,15 @@ export function UsesTeaser({ element, onElement }: { element: MetalId; onElement
             <Suspense fallback={<div style={{ height: HEIGHT + 32 }} aria-busy="true" />}>
                 <MetalUseSankey selected={gap ? null : element} onSelect={onElement} height={HEIGHT} />
             </Suspense>
-            <p className="mt-note">
-                {gap ? `${gap.text} ` : ""}Same size per metal. Rare earths: EU, 2016 to 2020. Cobalt: world, 2025.
-                <FootnoteRef sources={SOURCES} asOf="2025" confidence="estimated" />
-            </p>
-            <p className="mt-uses-more">
+            {gap ? <p className="mt-note">{gap.text}</p> : null}
+            <div className="mt-uses-more">
                 <a href={METAL_MARKET_PATH}>Market size and forecasts →</a>
-            </p>
+                <InfoTip label="About the uses of each metal">
+                    Each metal is drawn at the same size. Rare earths: EU end uses, 2016 to 2020. Cobalt: world, 2025. Cobalt shares and the parts that are not split are our arithmetic.
+                </InfoTip>
+                <FootnoteRef sources={SOURCES} asOf="2025" confidence="estimated" />
+                <small>partly our estimate</small>
+            </div>
         </div>
     );
 }

@@ -28,6 +28,7 @@ import { FootnotesProvider, useFootnotes } from "../../../components/supply-chai
 import { FootnoteRef, SourcedValue } from "../../../components/supply-chain/SourcedValue";
 import { SourcesSection } from "../../../components/supply-chain/SourcesSection";
 import { Fold } from "../../../components/ui/Fold";
+import { InfoTip } from "../../../components/ui/InfoTip";
 import { MagnetUseSankey } from "./MagnetUseSankey";
 import { MarketTreemap } from "./MarketTreemap";
 import MetalUseSankey from "./MetalUseSankey";
@@ -148,13 +149,22 @@ function Robots() {
     const max = Math.max(...ROBOT_NDPR.map((r) => r.value.value));
     return (
         <section className="mm-robots">
-            <h3>What robots add, NdPr per year</h3>
+            <div className="mm-head">
+                <h3>What robots add, NdPr per year</h3>
+                <InfoTip label="About what robots add">
+                    {ROBOT_NDPR.map((r) => (
+                        <span key={r.id}>
+                            {r.label}: {r.basis}.
+                        </span>
+                    ))}
+                </InfoTip>
+            </div>
             <ul>
                 {ROBOT_NDPR.map((r) => (
                     <li key={r.id} className={r.robots ? "is-robots" : undefined}>
                         <span className="mm-robot-name">
                             {r.label}
-                            <small>{r.basis}</small>
+                            {r.value.confidence === "modeled" ? <small>our estimate</small> : null}
                         </span>
                         <i aria-hidden="true">
                             <em style={{ width: `${(r.value.value / max) * 100}%` }} />
@@ -164,7 +174,7 @@ function Robots() {
                 ))}
             </ul>
             <p className="mt-note">
-                Adamas expects robotics to be the largest single source of NdFeB demand by 2040, with total demand up{" "}
+                Adamas: robotics is the largest NdFeB driver by 2040, total demand up{" "}
                 <SourcedValue value={ADAMAS_MAGNET_CAGR} format={(v) => `${(v.value * 100).toFixed(1)}%`} /> a year.
             </p>
         </section>
@@ -193,6 +203,7 @@ function UseFigures() {
     );
 }
 
+const USE_SOURCES = [...new Set([...METAL_USES.flatMap((m) => m.shares.flatMap((s) => s.share.sources)), ...UNSPLIT_METALS.flatMap((u) => u.sources)])];
 const DOE_REF = MAGNET_APPLICATIONS[0]?.tonnes[2020];
 
 export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
@@ -214,7 +225,7 @@ export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
                             <a href={METALS_PATH}>Magnet metals</a> · as of {METAL_MARKET_AS_OF}
                         </p>
                         <h1>{TITLE}</h1>
-                        <p className="tool-lede">What the metals and the magnets are worth, where demand is heading and what it all goes into.</p>
+                        <p className="tool-lede">What they are worth, where demand is heading and what they go into.</p>
                         <a className="mt-cta cta-primary" href={`${METAL_MARKET_PATH}.md`}>
                             Get the data
                         </a>
@@ -233,28 +244,32 @@ export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
                     </Section>
 
                     <Section n="03" id="uses" title="What it goes into">
-                        <h3 className="mm-h3">The metals</h3>
+                        <div className="mm-head">
+                            <h3>The metals</h3>
+                            <InfoTip label="About the uses of each metal">
+                                <span>Each metal is drawn at the same size. Rare earths: EU end uses, 2016 to 2020. Cobalt: world, 2025.</span>
+                                <span>Cobalt shares and the parts that are not split are our arithmetic on the published figures.</span>
+                                {UNSPLIT_METALS.map((u) => (
+                                    <span key={u.metal}>{u.text}</span>
+                                ))}
+                            </InfoTip>
+                            <FootnoteRef sources={USE_SOURCES} asOf="2025" confidence="estimated" />
+                            <small>partly our estimate</small>
+                        </div>
                         <div className="mt-flows">
                             <MetalUseSankey />
                         </div>
-                        <p className="mt-note">
-                            Each metal is drawn at the same size. Rare earths: EU end uses, 2016 to 2020. Cobalt: world, 2025.{" "}
-                            {UNSPLIT_METALS.map((u) => (
-                                <span key={u.metal}>
-                                    {u.text}
-                                    <FootnoteRef sources={u.sources} asOf="2020" confidence="reported" />
-                                </span>
-                            ))}
-                        </p>
                         <UseFigures />
-                        <h3 className="mm-h3">The magnets</h3>
+                        <div className="mm-head is-next">
+                            <h3>The magnets</h3>
+                            <InfoTip label="About the uses of NdFeB magnets">
+                                US Department of Energy, published February 2022. The projections are its high-growth case. Robots have no line of their own in it.
+                            </InfoTip>
+                            {DOE_REF ? <FootnoteRef sources={DOE_REF.sources} asOf="2022-02" confidence="estimated" /> : null}
+                        </div>
                         <div className="mt-flows">
                             <MagnetUseSankey />
                         </div>
-                        <p className="mt-note">
-                            US Department of Energy, published February 2022
-                            {DOE_REF ? <FootnoteRef sources={DOE_REF.sources} asOf="2022-02" confidence="estimated" /> : null}. Robots have no line of their own here.
-                        </p>
                     </Section>
 
                     <Section n="04" id="share" title="Who takes the most">

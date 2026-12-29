@@ -105,6 +105,8 @@
 .mt-outside ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; }
 .mt-outside .flag { flex: none; }
 .mt-outside-more, .mt-uses-more { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 12px 0 0; font: 500 12px var(--mono); }
+.mt-uses-more { align-items: center; gap: 4px 8px; }
+.mt-uses-more small { color: var(--muted); }
 .mt-outside-more a, .mt-uses-more a { color: var(--muted); }
 .mt-outside-more a:hover, .mt-uses-more a:hover { color: var(--text); }
 

@@ -5,6 +5,7 @@ import { useWidth } from "../../../components/flows/use-width";
 import { SourcedValue } from "../../../components/supply-chain/SourcedValue";
 import { FundingTreemap } from "../../../components/treemap/FundingTreemap";
 import { Fold } from "../../../components/ui/Fold";
+import { InfoTip } from "../../../components/ui/InfoTip";
 import { USE_COLOR } from "./market-colors";
 import { Segments } from "./Segments";
 
@@ -17,12 +18,14 @@ const MAPS = {
         label: "By metal, $",
         caption: "What a year of each metal is worth, 2024, our estimate",
         rest: `Four magnet rare earths ${formatValue(magnetMetalValue2024(), "USD")}, cobalt ${formatValue(COBALT_VALUE, "USD")}`,
+        about: "Tonnes sold in 2024 times the average 2024 price. The arithmetic below cites both inputs.",
         slices: METAL_VALUE_2024,
     },
     neodymium: {
         label: "Neodymium by use",
         caption: "Neodymium demand by use, 2020 to 2050 summed",
-        rest: `Robots take ${formatValue(robotShare, "fraction")}`,
+        rest: `Robots take ${formatValue(robotShare, "fraction")}, our estimate`,
+        about: "Each use as a share of neodymium demand added up over 2020 to 2050. The robot total adds industrial and service robots.",
         slices: ND_BY_USE,
     },
 } as const;
@@ -50,6 +53,7 @@ export function MarketTreemap() {
     const map = MAPS[id];
     return (
         <div ref={ref}>
+            <div className="mm-head">
             <Segments
                 label="Treemap"
                 options={(Object.keys(MAPS) as MapId[]).map((k) => ({ id: k, label: MAPS[k].label }))}
@@ -59,6 +63,8 @@ export function MarketTreemap() {
                     setFocus(null);
                 }}
             />
+            <InfoTip label="About this treemap">{map.about}</InfoTip>
+            </div>
             <FundingTreemap
                 id={`metal-${id}`}
                 caption={map.caption}

@@ -46,7 +46,7 @@ test("the magnet Sankey switches year and the treemap switches subject", () => {
     press(c, "2050 projected");
     expect(label("EV motors")).toContain("266 kt · 35%");
     press(c, "Neodymium by use");
-    expect(c.querySelector(".mm-readout")?.textContent).toBe("Robots take 9%");
+    expect(c.querySelector(".mm-readout")?.textContent).toBe("Robots take 9%, our estimate");
     const robot = [...c.querySelectorAll(".su-tile")].find((t) => t.textContent?.startsWith("Industrial robots"));
     fireEvent.focus(robot as Element);
     expect(c.querySelector(".mm-readout")?.textContent).toContain("Industrial robots 8%");
