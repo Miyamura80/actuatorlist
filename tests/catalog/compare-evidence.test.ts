@@ -18,6 +18,13 @@ test("comparison topic cells stay concise and source qualified rather than repla
     }
 });
 
+test("comparison peak torque flags theoretical stall values", () => {
+    const a = ACTUATORS.find((row) => row.id === "minebeamitsumi-bldc130-frameless");
+    if (!a) throw new Error("Missing MinebeaMitsumi record");
+    const spec = COMPARE_SPECS.find((s) => s.label === "Peak torque (catalog)");
+    expect(spec?.display(a)).toContain("theoretical stall torque");
+});
+
 test("MYACT density uses peak torque rather than the conflicting rated torque", () => {
     const a = ACTUATORS.find((row) => row.id === "myactuator-rmd-x8-pro-v2");
     if (!a) throw new Error("Missing MYACT record");

@@ -93,7 +93,10 @@ export const COMPARE_SPECS: {
     label: string;
     display: (a: CompareActuator) => string;
 }[] = [
-    { label: "Peak torque (catalog)", display: (a) => value(a.peak_torque_nm, " N·m") },
+    {
+        label: "Peak torque (catalog)",
+        display: (a) => qualified(a, "peak_torque_nm", value(a.peak_torque_nm, " N·m")),
+    },
     {
         label: "Rated torque (catalog)",
         display: (a) =>
