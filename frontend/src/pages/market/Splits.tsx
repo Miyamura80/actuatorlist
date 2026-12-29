@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useWidth } from "../../components/flows/use-width";
 import { FundingTreemap, groupItems } from "../../components/treemap/FundingTreemap";
 import { Fold } from "../../components/ui/Fold";
-import { MARKET_SPLITS, formatCount } from "../../../../src/market";
+import { InfoTip } from "../../components/ui/InfoTip";
+import { MARKET_SPLITS, exactCount, formatCount } from "../../../../src/market";
 import { Refs } from "./sources";
 import { Switch } from "./Switch";
 import "../startups.css";
@@ -16,6 +17,8 @@ export function Splits() {
     const { ref, width } = useWidth<HTMLDivElement>(1000);
     const split = MARKET_SPLITS.find((s) => s.id === id) ?? MARKET_SPLITS[0];
     if (!split) return null;
+    const allOurs = split.tiles.every((t) => t.derived);
+    const ours = split.tiles.filter((t) => t.derived);
     const total = split.tiles.reduce((s, t) => s + t.value, 0);
     const pct = (v: number) => `${((v / total) * 100).toFixed(v / total < 0.01 ? 1 : 0)}%`;
     const groups = groupItems(split.tiles, (t) => t.group, (t) => t.value);
@@ -24,7 +27,11 @@ export function Splits() {
     const size = width < 600 ? { W: 460, H: 560 } : { W: 1000, H: 440 };
     return (
         <section className="ma-section" aria-labelledby="ma-splits">
-            <h2 id="ma-splits">Where the demand sits</h2>
+            <div className="ma-head">
+                <h2 id="ma-splits">Where the demand sits</h2>
+                <InfoTip label="About this split">{split.note}</InfoTip>
+                {allOurs && <span className="mk-own">our estimate</span>}
+            </div>
             <Switch
                 label="Split"
                 options={MARKET_SPLITS.map((s) => ({ id: s.id, label: s.tab }))}
@@ -59,6 +66,7 @@ export function Splits() {
                         title: `${t.group === t.label ? "" : `${t.group}: `}${t.label}, ${formatCount(t.value)} ${split.unit} (${pct(t.value)})`,
                         logo: false,
                     }))}
+                    turnLabels
                     {...size}
                     grouped={groups.length < split.tiles.length}
                     focus={focus}
@@ -66,8 +74,12 @@ export function Splits() {
                 />
             </div>
             <p className="ma-note">
-                {split.note}
-                <Refs ids={split.sources} />
+                {!allOurs && (
+                    <>
+                        <span className="mk-own">our estimate</span> {ours.map((t) => t.label).join(", ")}.{" "}
+                    </>
+                )}
+                Sources <Refs ids={split.sources} />
             </p>
             <Fold title="Every tile" count={split.tiles.length}>
                 <div className="ma-table-wrap">
@@ -84,8 +96,10 @@ export function Splits() {
                             {[...split.tiles].sort((a, b) => b.value - a.value).map((t) => (
                                 <tr key={t.id}>
                                     <td className="ma-basis">{t.group}</td>
-                                    <th scope="row">{t.label}</th>
-                                    <td>{Math.round(t.value).toLocaleString("en-US")}</td>
+                                    <th scope="row">
+                                        {t.label} {t.derived && !allOurs && <span className="mk-own">our estimate</span>}
+                                    </th>
+                                    <td>{exactCount(t.value)}</td>
                                     <td>{pct(t.value)}</td>
                                 </tr>
                             ))}

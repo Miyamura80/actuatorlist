@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { ProjectionChart } from "../../components/market/ProjectionChart";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
-import { DRIVER_CHARTS, HUMANOID_ACTUATOR_CHART, MARKET_AS_OF, MARKET_PATH, MARKET_SCOPES, type MarketChart, formatCount, formatUsd } from "../../../../src/market";
+import { InfoTip } from "../../components/ui/InfoTip";
+import { DRIVER_CHARTS, HUMANOID_ACTUATOR_CHART, MARKET_AS_OF, MARKET_PATH, MARKET_SCOPES, type MarketChart, exactCount, exactUsd, formatCount, formatUsd } from "../../../../src/market";
 import { JointFlows } from "./JointFlows";
 import { Splits } from "./Splits";
 import { Refs, SourceList } from "./sources";
@@ -40,7 +41,17 @@ export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
                 </header>
 
                 <section className="ma-section" aria-labelledby="ma-size">
-                    <h2 id="ma-size">How big it is</h2>
+                    <div className="ma-head">
+                        <h2 id="ma-size">How big it is</h2>
+                        <InfoTip label="About these sizes">
+                            <span>Different publishers, years and definitions. The bars do not add up or nest exactly.</span>
+                            {MARKET_SCOPES.map((s) => (
+                                <span key={s.id}>
+                                    <b>{s.label}</b> {s.counts}.
+                                </span>
+                            ))}
+                        </InfoTip>
+                    </div>
                     <Scopes />
                 </section>
 
@@ -74,18 +85,17 @@ export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
 }
 
 function Projection({ chart }: { chart: MarketChart }) {
+    const usd = chart.unit === "USD";
     return (
-        <>
-            <h3 className="ma-title">{chart.title}</h3>
-            <ProjectionChart
-                title={chart.title}
-                series={chart.series}
-                log={chart.log}
-                format={chart.unit === "USD" ? formatUsd : formatCount}
-                renderSources={(s) => <Refs ids={s.sources} />}
-            />
-            <p className="ma-note">{chart.note}</p>
-        </>
+        <ProjectionChart
+            title={chart.title}
+            note={chart.note}
+            series={chart.series}
+            log={chart.log}
+            format={usd ? formatUsd : formatCount}
+            formatExact={usd ? exactUsd : exactCount}
+            renderSources={(s) => <Refs ids={s.sources} />}
+        />
     );
 }
 
@@ -94,13 +104,11 @@ function Projection({ chart }: { chart: MarketChart }) {
 function Scopes() {
     const max = Math.max(...MARKET_SCOPES.map((s) => s.value));
     return (
-        <>
             <ul className="ma-scopes">
                 {MARKET_SCOPES.map((s) => (
                     <li key={s.id} className={s.robots ? "is-robots" : undefined}>
                         <span className="ma-scope-name">
                             {s.label}
-                            <small>{s.counts}</small>
                         </span>
                         <span className="ma-scope-bar">
                             <i style={{ width: `${(s.value / max) * 100}%` }} />
@@ -112,7 +120,5 @@ function Scopes() {
                     </li>
                 ))}
             </ul>
-            <p className="ma-note">Different publishers, years and definitions. The bars do not add up or nest exactly.</p>
-        </>
     );
 }

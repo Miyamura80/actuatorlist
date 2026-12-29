@@ -12,3 +12,10 @@ export const formatUsd = (v: number): string => `$${short(v)}`;
 
 // "603k", "1.2M".
 export const formatCount = short;
+
+// Every published digit, for tables: "$16.97B", "603,307".
+export function exactUsd(v: number): string {
+    const [div, suffix] = v >= 1e9 ? [1e9, "B"] : [1e6, "M"];
+    return `$${Number((v / div).toFixed(4))}${suffix}`;
+}
+export const exactCount = (v: number): string => Math.round(v).toLocaleString("en-US");

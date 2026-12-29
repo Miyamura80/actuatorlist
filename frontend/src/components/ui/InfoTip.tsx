@@ -4,6 +4,8 @@ import "./info-tip.css";
 // Space kept between the popup and the screen edge.
 const EDGE = 12;
 const MAX_WIDTH = 320;
+// With less room than this below the icon, open towards the larger side.
+const ROOMY = 420;
 
 // A muted "i" that holds the explanation of the heading or chart beside it.
 // Opens on hover, keyboard focus, click and tap; closes on Escape, an outside
@@ -21,6 +23,7 @@ export function InfoTip({ label, children }: {
     // "hover" closes when the pointer or focus leaves; "pinned" was pressed.
     const [open, setOpen] = useState<"hover" | "pinned" | null>(null);
     const [place, setPlace] = useState<CSSProperties>({});
+    const [maxHeight, setMaxHeight] = useState<number>();
 
     // Measured as it opens, so the popup stays on screen at any width.
     const show = (how: "hover" | "pinned") => {
@@ -31,7 +34,8 @@ export function InfoTip({ label, children }: {
             const centred = box.left + box.width / 2 - width / 2;
             const left = Math.max(EDGE, Math.min(centred, screen - width - EDGE));
             const below = window.innerHeight - box.bottom;
-            const up = below < 220 && box.top > below;
+            const up = below < ROOMY && box.top > below;
+            setMaxHeight((up ? box.top : below) - 2 * EDGE);
             setPlace({ width, left: left - box.left, ...(up ? { bottom: "100%" } : { top: "100%" }) });
         }
         setOpen((o) => (o === "pinned" ? o : how));
@@ -86,7 +90,7 @@ export function InfoTip({ label, children }: {
                 </svg>
             </button>
             <span className="info-tip-pop" style={place} hidden={open === null}>
-                <span className="info-tip-text" role="tooltip" id={id}>
+                <span className="info-tip-text" role="tooltip" id={id} style={{ maxHeight }}>
                     {children}
                 </span>
             </span>

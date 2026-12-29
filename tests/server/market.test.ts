@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { MarketSchema } from "@/api/market";
 import { MARKET_CHARTS, SOURCES } from "@/market";
+import { mdText } from "@/server/agent/md";
 import { get, getMarkdown } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
 
@@ -17,6 +18,15 @@ describe("/market", () => {
         const md = await (await getMarkdown("/market")).text();
         for (const c of MARKET_CHARTS) expect(md).toContain(`### ${c.title}`);
         for (const s of Object.values(SOURCES)) expect(md).toContain(s.url);
+        expect(md.match(/^# .+$/gm)).toEqual([
+            "# Robot actuator market size and forecasts",
+        ]);
+        expect(md).toContain("$16.97B");
+        expect(md).toContain("603,307");
+        for (const c of MARKET_CHARTS) {
+            expect(md).toContain(mdText(c.note));
+            for (const s of c.series) expect(md).toContain(mdText(s.scope));
+        }
         expect(md).toContain("our estimate");
         expect(md).not.toContain(String.fromCharCode(0x2014));
         const api = await (await get("/api/v1/market.md")).text();

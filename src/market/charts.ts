@@ -17,8 +17,6 @@ export interface MarketChart {
 
 export interface ActuatorMarketSeries extends MarketSeries {
     sources: readonly MarketSourceId[];
-    // Computed by us from cited inputs, so it carries no citation record.
-    own?: true;
 }
 
 const at = (

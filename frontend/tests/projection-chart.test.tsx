@@ -59,11 +59,25 @@ test("a year reads out by focus and arrow keys, and every figure is in the table
     expect(tip).toContain("Bank A$38B");
     expect(tip).toContain("Projected, $30B to $45B");
     expect(container.querySelectorAll(".mk-table tbody tr")).toHaveLength(5);
-    expect(container.querySelector(".mk-scope")?.textContent).toBe("Robots only. Published 2024-01.a");
+    expect(container.querySelector(".mk-legend li")?.textContent).toBe("Bank Aa");
 });
 
 test("a legend entry singles out its series", () => {
     const { container } = render(<ProjectionChart title="Market" series={[A, B]} />);
     fireEvent.click(container.querySelector(".mk-legend button") as HTMLButtonElement);
     expect([...container.querySelectorAll(".mk-series")].map((g) => g.classList.contains("is-dim"))).toEqual([false, true]);
+});
+
+test("scope, date and note sit behind one info icon by the title", () => {
+    const view = render(<ProjectionChart title="Market" note="Log scale." series={[A, B]} />);
+    expect(view.container.querySelectorAll(".info-tip")).toHaveLength(1);
+    const text = view.container.querySelector(".info-tip-text")?.textContent;
+    for (const part of ["Log scale.", "Bank A Robots only. Published 2024-01.", "Bank B All."]) expect(text).toContain(part);
+});
+
+test("our own series is tagged, and only published figures show every digit", () => {
+    const own: MarketSeries = { ...B, id: "own", own: true };
+    const { container } = render(<ProjectionChart title="Market" series={[A, own]} format={() => "short"} formatExact={() => "exact"} />);
+    expect([...container.querySelectorAll(".mk-legend li")].map((l) => l.textContent?.includes("our estimate"))).toEqual([false, true]);
+    expect([...container.querySelectorAll(".mk-table tbody tr td:nth-child(3)")].map((c) => c.textContent)).toEqual(["exact", "exact", "exact", "exact", "short"]);
 });

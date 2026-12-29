@@ -2,6 +2,8 @@
    panel, one hue per source. Text keeps the text tokens. */
 
 .mk-chart { margin: 0; min-width: 0; }
+.mk-head { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
+.mk-head h3 { margin: 0; font: 500 14px/1.4 var(--sans); }
 .mk-stage { position: relative; }
 .mk-stage svg { display: block; overflow: visible; }
 .mk-future { fill: var(--panel); }
@@ -42,13 +44,14 @@
 .mk-tip-row strong { font: 600 12px var(--mono); }
 .mk-tip-row small { grid-column: 2 / -1; color: var(--muted); font-size: 11px; }
 
-.mk-legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 10px 20px; }
+.mk-legend { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.mk-legend li { display: flex; align-items: center; gap: 6px; }
 .mk-legend button { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px 0 0; border: 0; background: none; color: var(--text); font: 500 13px var(--sans); text-align: left; cursor: pointer; }
 .mk-legend button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .mk-legend button[aria-pressed="true"] .mk-name { text-decoration: underline; text-underline-offset: 4px; }
 .mk-key { flex: none; }
-.mk-scope { display: block; color: var(--muted); font: 12px/1.45 var(--sans); }
-.mk-help { margin: 12px 0; color: var(--muted); font-size: 12px; }
+/* The one tag that sets our own figures apart from published ones. */
+.mk-own { padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 2px; color: var(--text); font: 11px/1.5 var(--sans); white-space: nowrap; }
 
 .mk-table-wrap { overflow-x: auto; }
 .mk-table { width: 100%; border-collapse: collapse; font-size: 12px; }

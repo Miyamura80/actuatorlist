@@ -8,8 +8,11 @@ import {
     INSTALLS,
     MARKET_CHARTS,
     MARKET_SPLITS,
+    exactCount,
+    exactUsd,
     formatCount,
     formatUsd,
+    jointFlows,
     jointTotal,
     jointsPerRobot,
 } from "@/market";
@@ -68,6 +71,29 @@ describe("/market joint estimate", () => {
     });
 });
 
+describe("/market joint flows", () => {
+    test("drives are whole joints that add up to each robot", () => {
+        for (const v of FLOW_VIEWS) {
+            const flows = jointFlows(v);
+            for (const f of flows) expect(Number.isInteger(f.joints)).toBe(true);
+            for (const i of v.inputs)
+                expect(
+                    flows
+                        .filter((f) => f.robot === i.robot)
+                        .reduce((s, f) => s + f.joints, 0),
+                ).toBe(Math.round(i.units * jointsPerRobot(i)));
+        }
+    });
+
+    test("each row cites what its units rest on", () => {
+        const cites = (view: number, robot: string) =>
+            FLOW_VIEWS[view]?.inputs.find((i) => i.robot === robot)?.sources;
+        expect(cites(1, "cobot")).toContain("ifr-industrial-2026");
+        expect(cites(2, "cobot")).toContain("ifr-industrial-2026");
+        expect(cites(0, "humanoid")).toContain("ifr-service-2026");
+    });
+});
+
 describe("/market splits", () => {
     test("the region and industry tiles add up to the world total", () => {
         for (const id of ["regions", "industries"]) {
@@ -85,4 +111,8 @@ test("figures shorten to a readable size", () => {
     expect(formatCount(603_307)).toBe("603k");
     expect(formatCount(1_200_000)).toBe("1.2M");
     expect(formatCount(0)).toBe("0");
+    expect(exactUsd(16.97e9)).toBe("$16.97B");
+    expect(exactUsd(68.9184e9)).toBe("$68.9184B");
+    expect(exactUsd(396.4e6)).toBe("$396.4M");
+    expect(exactCount(603_307)).toBe("603,307");
 });

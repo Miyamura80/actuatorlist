@@ -2,6 +2,7 @@ import { type KeyboardEvent, type ReactNode, useId, useMemo, useRef, useState } 
 import type { MarketPoint, MarketPointKind, MarketSeries } from "../../../../src/market/types";
 import { useWidth } from "../flows/use-width";
 import { Fold } from "../ui/Fold";
+import { InfoTip } from "../ui/InfoTip";
 import { layoutProjection } from "./projection-layout";
 import "./projection.css";
 
@@ -14,14 +15,18 @@ const KIND_LABEL: Record<MarketPointKind, string> = { actual: "Actual", estimate
 const plain = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 export interface ProjectionChartProps {
-    // Names the chart for assistive tech and the data table.
+    // Shown above the chart, and names it for assistive tech and the table.
     title: string;
+    // How to read these figures; goes behind the info icon by the title.
+    note?: string;
     series: readonly MarketSeries[];
     // Log value axis, when forecasts differ by orders of magnitude.
     log?: boolean;
     height?: number;
-    // Value with its unit, e.g. "$38B". Used on labels, tooltip and table.
+    // Value with its unit, e.g. "$38B". Used on labels and tooltip.
     format?: (v: number) => string;
+    // Every published digit, for the table; our own estimates keep `format`.
+    formatExact?: (v: number) => string;
     // The page's citation for a series, e.g. a <FootnoteRef>.
     renderSources?: (s: MarketSeries) => ReactNode;
     colors?: Readonly<Record<string, string>>;
@@ -31,7 +36,7 @@ export interface ProjectionChartProps {
 // projections dashed and hollow, published ranges shaded, with a divider after
 // the last counted year. Point, tap or use the arrow keys to read a year;
 // press a legend entry to single out one source.
-export function ProjectionChart({ title, series, log = false, height = 340, format = plain, renderSources, colors }: ProjectionChartProps) {
+export function ProjectionChart({ title, note, series, log = false, height = 340, format = plain, formatExact = format, renderSources, colors }: ProjectionChartProps) {
     const { ref, width } = useWidth<HTMLDivElement>(720);
     const [year, setYear] = useState<number | null>(null);
     const [picked, setPicked] = useState<string | null>(null);
@@ -68,6 +73,19 @@ export function ProjectionChart({ title, series, log = false, height = 340, form
 
     return (
         <figure className="mk-chart" aria-label={title}>
+            <div className="mk-head">
+                <h3>{title}</h3>
+                <InfoTip label={`About ${title}`}>
+                    {note && <span>{note}</span>}
+                    {series.map((s) => (
+                        <span key={s.id}>
+                            <b>{s.label}</b> {s.scope}
+                            {s.published ? ` Published ${s.published}.` : ""}
+                        </span>
+                    ))}
+                    <span>Dots are the figures. Lines only join them; no year in between is claimed.</span>
+                </InfoTip>
+            </div>
             <div className="mk-stage" ref={ref} style={{ height }} onPointerLeave={(e) => e.pointerType === "mouse" && setYear(null)}>
                 <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
                     <clipPath id={clip}>
@@ -157,15 +175,11 @@ export function ProjectionChart({ title, series, log = false, height = 340, form
                             </svg>
                             <span className="mk-name">{s.label}</span>
                         </button>
-                        <span className="mk-scope">
-                            {s.scope}
-                            {s.published ? ` Published ${s.published}.` : ""}
-                            {renderSources?.(s)}
-                        </span>
+                        {s.own && <span className="mk-own">our estimate</span>}
+                        {renderSources?.(s)}
                     </li>
                 ))}
             </ul>
-            <p className="mk-help">Dots are the figures. Lines only join them; no year in between is claimed.</p>
             <Fold title="Every figure" count={series.reduce((n, s) => n + s.points.length, 0)}>
                 <div className="mk-table-wrap">
                     <table className="mk-table">
@@ -186,8 +200,8 @@ export function ProjectionChart({ title, series, log = false, height = 340, form
                                     <tr key={`${s.id}-${p.year}`}>
                                         <th scope="row">{s.label}</th>
                                         <td>{p.year}</td>
-                                        <td>{format(p.value)}</td>
-                                        <td>{range(p, format)}</td>
+                                        <td>{(s.own ? format : formatExact)(p.value)}</td>
+                                        <td>{range(p, s.own ? format : formatExact)}</td>
                                         <td>{KIND_LABEL[p.kind]}</td>
                                         <td className="mk-note">{p.note ?? ""}</td>
                                     </tr>
