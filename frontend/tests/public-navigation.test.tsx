@@ -7,7 +7,7 @@ import homeCapture from "./fixtures/home.json";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { PublicHeader } from "../src/components/PublicHeader";
 import App from "../src/App";
-import { Home } from "../src/pages/Home";
+import { RobotsPage } from "../src/pages/robots/RobotsPage";
 import { ActuatorsPage } from "../src/pages/actuators/ActuatorsPage";
 import { Agents } from "../src/pages/Agents";
 import { ExplodedView } from "../src/pages/ExplodedView";
@@ -60,7 +60,7 @@ test("resizing to desktop resets the native mobile menu", () => {
 });
 
 test("public SPA headers share native mobile disclosure and active route links", () => {
-    for (const [page, path] of [[<App />, "/"], [<Home />, "/robots"], [<ActuatorsPage />, "/actuators"], [<Agents />, "/agents"], [<ExplodedView id="cubemars-ak80-9" />, "/actuators"]] as const) {
+    for (const [page, path] of [[<App />, "/"], [<RobotsPage />, "/robots"], [<ActuatorsPage />, "/actuators"], [<Agents />, "/agents"], [<ExplodedView id="cubemars-ak80-9" />, "/actuators"]] as const) {
         const view = render(page);
         const header = view.container.querySelector("header.site-header")!;
         expect(header).not.toBeNull();
@@ -89,7 +89,7 @@ test("public SPA headers share native mobile disclosure and active route links",
 });
 
 test("each public SPA surface has exactly one shared grouped footer", () => {
-    for (const page of [<App />, <Home />, <ActuatorsPage />, <Agents />]) {
+    for (const page of [<App />, <RobotsPage />, <ActuatorsPage />, <Agents />]) {
         const view = render(page);
         expect(view.container.querySelectorAll("footer.site-footer")).toHaveLength(1);
         for (const [href, label] of FOOTER_LINKS) {
@@ -121,7 +121,7 @@ test("footer shows at most 12 links; the rest, agent links included, sit in an A
 });
 
 test("footer GitHub link leads with one decorative GitHub mark", () => {
-    const view = render(<Home />);
+    const view = render(<RobotsPage />);
     const link = view.container.querySelector(`footer a[href="${REPO_URL}"]`);
     const marks = link?.querySelectorAll("svg.gh-mark") ?? [];
     expect(marks).toHaveLength(1);

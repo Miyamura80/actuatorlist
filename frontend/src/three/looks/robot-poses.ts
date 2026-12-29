@@ -20,6 +20,13 @@ export const POSES: Record<RobotKind, Pose> = {
     quadruped: stand(0.8, -1.55),
 };
 
+// Where the camera stands.
+export const DIRS: Record<RobotKind, [number, number, number]> = {
+    robot_arm: [0.3, 0.26, 0.9],
+    humanoid: [0.86, 0.14, 0.52],
+    quadruped: [0.5, 0.3, 0.86],
+};
+
 // Joint drives: the link they sit in, their centre and axis there, radius and
 // length, all in metres.
 export type Drive = [link: string, centre: V3, axis: V3, r: number, length: number];

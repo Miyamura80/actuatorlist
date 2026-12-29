@@ -10,7 +10,7 @@ import { CYAN, type Finish } from "./palette";
 import { Rig } from "./Rig";
 import { robotDrives } from "./robot-drives";
 import { type RobotFile, type RobotMaterial, linkFrames, loadRobot, placePieces } from "./robot-file";
-import { OPENED, POSES } from "./robot-poses";
+import { DIRS, OPENED, POSES } from "./robot-poses";
 import { type Skin, litSkin } from "./skins";
 import { CUTAWAY } from "./types";
 
@@ -30,12 +30,6 @@ const SKIN: Record<RobotMaterial, Finish> = {
 };
 // Hollow bodies, which the cutaway may open.
 const HOLLOW = new Set<RobotMaterial>(["shell", "dark"]);
-
-const DIRS: Record<RobotKind, [number, number, number]> = {
-    robot_arm: [0.3, 0.26, 0.9],
-    humanoid: [0.86, 0.14, 0.52],
-    quadruped: [0.5, 0.3, 0.86],
-};
 
 // Reach of a typical link, which sets the scale of the surface marks.
 const LINK_SIZE = 60;

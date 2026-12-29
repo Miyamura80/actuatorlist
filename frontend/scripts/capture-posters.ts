@@ -29,6 +29,9 @@ interface Target {
     scroll?: string;
     // Shown small and unlabelled outside the kit.
     bare?: boolean;
+    // Fade the studio floor out before the picture ends, so it can stand on
+    // the page without a frame.
+    fade?: boolean;
     // Pixel ratio: step cards draw the stage small, so they capture at 2x.
     scale: number;
 }
@@ -46,6 +49,13 @@ const LAB: Target[] = [
     tab: `#x3-tab-${tab}`,
     bare: tab === HERO_ACTUATOR.id || tab === PRODUCT_CONCEPT.id,
     scale: 1,
+}));
+const FIGURES: Target[] = Object.entries(ROBOTS).map(([kind, id]) => ({
+    id: id.replace("robot-", "robot-figure-"),
+    url: `${base}/lab/supply-chain`,
+    tab: `#x3-tab-figure-${kind}`,
+    fade: true,
+    scale: 2,
 }));
 const STEPS: Target[] = PROCESS_CHAINS.flatMap((c) => [
     ...c.steps
@@ -67,7 +77,7 @@ const BOM: Target[] = BOM_CASES.map((c) => ({
     scroll: ".bm-explode .x3-stage",
     scale: 2,
 }));
-const TARGETS = [...LAB, ...STEPS, ...ALTS, ...BOM].filter((t) => only.length === 0 || only.includes(t.id));
+const TARGETS = [...LAB, ...FIGURES, ...STEPS, ...ALTS, ...BOM].filter((t) => only.length === 0 || only.includes(t.id));
 
 const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH,
@@ -110,16 +120,35 @@ for (const t of TARGETS) {
     // Not CDP's own webp capture: it resets the pixel ratio, which starts the
     // exposures over and catches a rough first frame at half the size.
     const png = (await stage.screenshot()).toString("base64");
-    const data = await encoder.evaluate(async (src) => {
+    const data = await encoder.evaluate(async ({ src, fade }) => {
         const image = new Image();
         image.src = `data:image/png;base64,${src}`;
         await image.decode();
         const canvas = document.createElement("canvas");
         canvas.width = image.width;
         canvas.height = image.height;
-        canvas.getContext("2d")?.drawImage(image, 0, 0);
+        const g = canvas.getContext("2d") as CanvasRenderingContext2D;
+        g.drawImage(image, 0, 0);
+        if (fade) {
+            const { width: w, height: h } = canvas;
+            const picture = g.getImageData(0, 0, w, h);
+            const p = picture.data;
+            const side = h > w ? 0.3 : 0.13;
+            const clamp = (v: number) => Math.min(1, Math.max(0, v));
+            for (let i = 0; i < p.length; i += 4) {
+                const x = ((i / 4) % w) / w;
+                const y = Math.floor(i / 4 / w) / h;
+                const m = Math.min(clamp(x / side), clamp((1 - x) / side), clamp((1 - y) / 0.14));
+                // Only the dark floor fades; a foot or a hand near the edge stays.
+                const bright = Math.max(p[i] as number, p[i + 1] as number, p[i + 2] as number) / 255;
+                // Reflections run on past the edge, so the last strip fades whatever is there.
+                const keep = Math.max(m * m * (3 - 2 * m), clamp((bright - 0.13) * 9)) * clamp((1 - y) / 0.06);
+                for (let c = 0; c < 3; c++) p[i + c] = (p[i + c] as number) * keep;
+            }
+            g.putImageData(picture, 0, 0);
+        }
         return canvas.toDataURL("image/webp", 0.88).split(",")[1] as string;
-    }, png);
+    }, { src: png, fade: t.fade });
     await Bun.write(`${out}/${t.id}.webp`, Buffer.from(data, "base64"));
     console.log(`Captured ${t.id}`);
 }
