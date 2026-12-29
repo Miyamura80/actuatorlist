@@ -1,0 +1,39 @@
+/* /sc?variants: the option grid, plus the marks the variation charts use. */
+.hub-variants { padding-bottom: 32px; }
+.hub-var-row { margin-bottom: 24px; }
+.hub-var-row h3 {
+    margin: 0 0 10px;
+    font: 600 12px/1 var(--mono);
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+}
+.hub-var-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+.hub-var-grid figure { margin: 0; }
+@media (max-width: 860px) {
+    .hub-var-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.hub-chart-value { font: 500 10px var(--mono); fill: var(--text); }
+.hub-big { font: 500 40px var(--mono); fill: var(--text); letter-spacing: -0.02em; }
+.hub-bar-track { fill: #0d1716; }
+.hub-range { stroke: var(--text); stroke-width: 1.5; }
+.hub-link { fill: none; stroke: var(--cyan-dim); stroke-opacity: 0.35; stroke-width: 0.8; }
+.hub-tile { fill: #000; stroke: var(--cyan-dim); stroke-width: 1; }
+.hub-tile-on { fill: var(--cyan); stroke: var(--cyan); }
+.hub-tile-sym { font: 600 24px var(--sans); fill: var(--text); }
+.hub-tile-sym-on { fill: #000; }
+.hub-tile-name { font: 7px var(--mono); fill: var(--muted); }
+.hub-tile-name-on { fill: #000; }
+.hub-montage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    width: 100%;
+    height: 100%;
+    background: var(--line);
+}
+.hub-montage img { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
