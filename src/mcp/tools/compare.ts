@@ -10,7 +10,7 @@ import {
     limitSchema,
 } from "../schemas";
 import { ToolInputError, defineTool } from "../tool";
-import { actuatorSummary, requireActuator } from "../views";
+import { actuatorCaveats, actuatorSummary, requireActuator } from "../views";
 
 const bestSchema = z.array(
     z.object({
@@ -120,6 +120,9 @@ const recommendActuators = defineTool({
                 missing_data: z
                     .array(z.string())
                     .describe("Scored metrics this unit does not document."),
+                caveats: z
+                    .array(z.string())
+                    .describe("Known limits of this unit's values. Pass them on."),
             }),
         ),
     }),
@@ -140,6 +143,7 @@ const recommendActuators = defineTool({
                 actuator: actuatorSummary(s.actuator),
                 reasons: s.reasons,
                 missing_data: s.missing_data,
+                caveats: actuatorCaveats(s.actuator),
             })),
         };
     },
