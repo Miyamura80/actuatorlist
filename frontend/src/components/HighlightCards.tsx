@@ -102,6 +102,22 @@ export function HighlightCards({ actuators, onSelect }: Props) {
 
     return (
         <>
+            <div className="hi-title">
+                <h2 className="block-title">
+                    <BrandGlyph className="block-tag" />
+                    Highlights
+                </h2>
+                <Fold title={<><SlidersIcon />Advanced</>} className="fold-compact">
+                    <label className="hi-country">
+                        <input
+                            type="checkbox"
+                            checked={showCountry}
+                            onChange={(e) => setShowCountry(e.target.checked)}
+                        />
+                        Show country
+                    </label>
+                </Fold>
+            </div>
             <div className="highlights">
                 {cards.map((c) => (
                     <section className="hi-card" key={c.key}>
@@ -118,16 +134,6 @@ export function HighlightCards({ actuators, onSelect }: Props) {
                     </section>
                 ))}
             </div>
-            <Fold title={<><SlidersIcon />Advanced</>} className="fold-compact">
-                <label className="hi-country">
-                    <input
-                        type="checkbox"
-                        checked={showCountry}
-                        onChange={(e) => setShowCountry(e.target.checked)}
-                    />
-                    Show country
-                </label>
-            </Fold>
         </>
     );
 }

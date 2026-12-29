@@ -62,6 +62,8 @@ test("Show country, in a closed Advanced fold, adds flags beside the logos", () 
     const { container, getByLabelText, getAllByRole } = draw();
     const fold = container.querySelector("details") as HTMLDetailsElement;
     expect(fold.open).toBe(false);
+    // On the title row, not under the charts.
+    expect(fold.parentElement?.querySelector("h2")?.textContent).toBe("Highlights");
     expect(fold.querySelector("summary")?.textContent).toContain("Advanced");
     const toggle = getByLabelText("Show country") as HTMLInputElement;
     expect(toggle.checked).toBe(false);

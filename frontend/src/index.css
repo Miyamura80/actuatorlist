@@ -210,6 +210,21 @@ a:hover {
     gap: 14px;
     margin-top: 12px;
 }
+/* The section title with the small Advanced control on its line. Top-aligned,
+   so opening the control never moves the title. */
+.hi-title {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+.hi-title .block-title {
+    flex: none;
+    margin: 0;
+}
+.hi-title .fold-compact > .fold-summary,
+.hi-title .hi-country {
+    min-height: 33px; /* the title's line, so the text centres on it */
+}
 .hi-card {
     border: 1px solid var(--line);
     background: var(--panel);
@@ -238,7 +253,6 @@ a:hover {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    min-height: 24px;
     font-size: 12px;
     color: var(--muted);
     cursor: pointer;
@@ -256,6 +270,14 @@ a:hover {
 .hi-country input:focus-visible {
     outline: 2px solid var(--cyan);
     outline-offset: 2px;
+}
+/* Finger-sized targets: a taller row, same small text. */
+@media (pointer: coarse) {
+    .hi-title .block-title,
+    .hi-title .fold-compact > .fold-summary,
+    .hi-title .hi-country {
+        min-height: 44px;
+    }
 }
 .robot-costs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2745,14 +2767,18 @@ foreignObject > .company-logo {
 .fold-body {
     padding: 0 0 16px 22px;
 }
-/* A small secondary control: content width, muted, no rule above it. */
+/* A small secondary control: muted, no rule above it, and its content opens
+   beside the summary, or under it when the row is too narrow. */
 .fold-compact {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 14px;
     border-top: 0;
 }
 .fold-compact > .fold-summary {
-    width: fit-content;
     gap: 6px;
-    padding: 8px 0 6px;
+    padding: 0;
     color: var(--muted);
 }
 .fold-compact .fold-title {
@@ -2768,19 +2794,7 @@ foreignObject > .company-logo {
     height: 9px;
 }
 .fold-compact > .fold-body {
-    padding: 0 0 4px 19px;
-}
-/* Finger-sized targets: more height, same small text. */
-@media (pointer: coarse) {
-    .fold-compact > .fold-summary {
-        min-height: 44px;
-        box-sizing: border-box;
-        padding: 0 12px 0 0;
-    }
-    .hi-country {
-        min-height: 44px;
-        padding-right: 12px;
-    }
+    padding: 0;
 }
 .topn-more {
     all: unset;
