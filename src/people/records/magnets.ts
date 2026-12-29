@@ -29,6 +29,7 @@ export const MAGNETS: DirectoryRecord[] = [
         sources: src("mp-northlake-2026", "businesswire-mp-magnets-2025"),
         links: web(
             "https://mpmaterials.com/news/mp-materials-selects-northlake-texas-as-the-site-of-10x-a-new-us-rare-earth-magnet-manufacturing-campus/",
+            { linkedin: "james-litinsky-b685132" },
         ),
     },
     {
@@ -51,6 +52,7 @@ export const MAGNETS: DirectoryRecord[] = [
         sources: src("miningweekly-lacaze-2026", "miningweekly-lynas-japan-2023"),
         links: web(
             "https://www.miningweekly.com/article/lynas-rare-earths-ceo-to-retire-after-over-a-decade-in-role-2026-01-13",
+            { linkedin: "amanda-lacaze-59544a" },
         ),
     },
     {
@@ -73,6 +75,7 @@ export const MAGNETS: DirectoryRecord[] = [
         sources: src("northernminer-neo-ceo", "marketscreener-neo-narva-2025"),
         links: web(
             "https://northernminer.com/news/neo-performance-materials-begins-estonia-rare-earth-magnet-plant-build-under-new-ceo-reins/1003856575",
+            { linkedin: "rahim-suleman-neo" },
         ),
     },
     {
@@ -92,7 +95,7 @@ export const MAGNETS: DirectoryRecord[] = [
             },
         ],
         sources: src("noveon-about", "metal-powder-noveon-nidec"),
-        links: web("https://noveon.co/about-0"),
+        links: web("https://noveon.co/about-0", { linkedin: "scott-dunn-bb30b7a2" }),
     },
     {
         id: "jonathan-rowntree",
@@ -114,6 +117,7 @@ export const MAGNETS: DirectoryRecord[] = [
         sources: src("caa-rowntree", "businesswire-niron-sartell-2025"),
         links: web(
             "https://capitalanalyticsassociates.com/jonathan-rowntree-ceo-niron-magnetics/",
+            { linkedin: "jonathan-rowntree-72b5019" },
         ),
     },
     {
@@ -212,6 +216,7 @@ export const MAGNETS: DirectoryRecord[] = [
         sources: src("fastmarkets-evac-sc", "vac-sumter-opening-2026"),
         links: web(
             "https://fastmarkets.com/insights/e-vac-to-build-rare-earth-magnet-plant-in-south-carolina",
+            { linkedin: "erikeschen" },
         ),
     },
     {

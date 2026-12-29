@@ -4,6 +4,7 @@ import {
     DOMAIN_LABEL,
     type DirectoryPerson,
     EXCLUSIONS,
+    LINK_LABEL,
     PEOPLE_AS_OF,
     PEOPLE_DOMAINS,
     PEOPLE_PATH,
@@ -34,6 +35,14 @@ function works(p: DirectoryPerson): string {
         .join("; ");
 }
 
+// Their own LinkedIn and X accounts, where confirmed.
+function profiles(p: DirectoryPerson): string {
+    return p.links
+        .filter((l) => l.kind !== "web")
+        .map((l) => mdLink(LINK_LABEL[l.kind], l.url))
+        .join(", ");
+}
+
 function domainSection(
     fn: ReturnType<typeof footnotes>,
     domain: DirectoryPerson["domain"],
@@ -48,6 +57,7 @@ function domainSection(
             `${mdText(p.role)} (${mdLink(org.name, org.url)})`,
             mdText(p.whyTheyMatter),
             works(p),
+            profiles(p),
             links || "",
         ];
     });
@@ -57,6 +67,7 @@ function domainSection(
             "Role and affiliation",
             "Why they matter",
             "Key works",
+            "Profiles",
             "On this site",
         ],
         rows,

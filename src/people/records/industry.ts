@@ -46,6 +46,7 @@ export const INDUSTRY: DirectoryRecord[] = [
         sources: src("robot-report-cardenas", "dallas-innovates-apptronik-2026"),
         links: web(
             "https://www.therobotreport.com/apptronik-ceo-jeff-cardenas-details-the-apollo-humanoid/",
+            { linkedin: "jeffrey-cardenas", x: "jeffcardn" },
         ),
     },
     {
@@ -68,6 +69,7 @@ export const INDUSTRY: DirectoryRecord[] = [
         sources: src("maginative-clone-alpha", "humanoid-guide-protoclone"),
         links: web(
             "https://www.maginative.com/article/meet-clone-alpha-a-humanoid-robot-built-with-synthetic-organs-and-artificial-muscles/",
+            { linkedin: "dhanush-rad", x: "dhanushisrad" },
         ),
     },
     {
@@ -87,7 +89,7 @@ export const INDUSTRY: DirectoryRecord[] = [
             },
         ],
         sources: src("humanoid-guide-protoclone", "maginative-clone-alpha"),
-        links: web("https://humanoid.guide/?p=12355"),
+        links: web("https://humanoid.guide/?p=12355", { linkedin: "lukasz-kozlik" }),
     },
     {
         id: "bernt-bornich",
@@ -107,7 +109,10 @@ export const INDUSTRY: DirectoryRecord[] = [
             },
         ],
         sources: src("wiki-1x", "businesswire-1x-neo-2025"),
-        links: web("https://en.wikipedia.org/wiki/1X_Technologies"),
+        links: web("https://en.wikipedia.org/wiki/1X_Technologies", {
+            linkedin: "bernt-b%C3%B8rnich-032ba38",
+            x: "BerntBornich",
+        }),
     },
     {
         id: "zuo-yuyu",
@@ -179,7 +184,9 @@ export const INDUSTRY: DirectoryRecord[] = [
             },
         ],
         sources: src("wiki-marc-raibert"),
-        links: web("https://en.wikipedia.org/wiki/Marc_Raibert"),
+        links: web("https://en.wikipedia.org/wiki/Marc_Raibert", {
+            linkedin: "marc-raibert-a520b9119",
+        }),
     },
     {
         id: "josh-pieper",
@@ -203,7 +210,9 @@ export const INDUSTRY: DirectoryRecord[] = [
             },
         ],
         sources: src("hackaday-mjbots-quad", "hackaday-moteus"),
-        links: web("https://hackaday.io/project/167845-mjbots-quad"),
+        links: web("https://hackaday.io/project/167845-mjbots-quad", {
+            linkedin: "josh-pieper-1766598",
+        }),
     },
     {
         id: "zhou-jian",
@@ -270,6 +279,9 @@ export const INDUSTRY: DirectoryRecord[] = [
             },
         ],
         sources: src("wiki-figure-ai", "watkins-figure-ai"),
-        links: web("https://en.wikipedia.org/wiki/Figure_AI"),
+        links: web("https://en.wikipedia.org/wiki/Figure_AI", {
+            linkedin: "brettadcock",
+            x: "adcock_brett",
+        }),
     },
 ];
