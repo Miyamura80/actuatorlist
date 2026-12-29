@@ -60,19 +60,26 @@ function walk(steps: Point[]): Point[] {
     });
 }
 
-// Quarter-dot steps down and away from the line, nearest first.
-const STEPS = Array.from({ length: 144 }, (_, i) => ({ i: i % 12, j: Math.floor(i / 12) })).sort(
+// Quarter-dot steps around a spot, nearest first.
+const STEPS = Array.from({ length: 441 }, (_, i) => ({ i: (i % 21) - 10, j: Math.floor(i / 21) - 10 })).sort(
     (a, b) => Math.hypot(a.i, a.j) - Math.hypot(b.i, b.j),
 );
 
-// Each part at its spot, or as near as it fits with half of every dot in view.
-// Parts only move to the side the line covers, so none looks unbeaten.
-function spread(parts: Actuator[], place: (a: Actuator) => Point, size: number, side: 1 | -1): Dot[] {
-    const out: Dot[] = [];
-    for (const a of parts) {
-        const at = place(a);
-        const spots = STEPS.map(({ i, j }) => ({ x: at.x - (side * i * size) / 4, y: at.y + (j * size) / 4 }));
-        const free = spots.find((p) => out.every((o) => Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y)) >= size / 2));
+// Each part at its spot, or as near as it fits with the middle of every dot in
+// view. A part the line covers stays covered, so none looks unbeaten.
+function spread(line: Actuator[], rest: Actuator[], place: (a: Actuator) => Point, size: number, side: 1 | -1): Dot[] {
+    const out: Dot[] = line.map((a) => ({ a, at: place(a), ...place(a) }));
+    const covered = (p: Point) => line.map(place).some((l) => l.y <= p.y && side * (l.x - p.x) >= 0);
+    // The browser rounds to whole pixels, hence the spare one and a half.
+    const apart = size / 2 + 1.5;
+    // The ones nearest the line have the least room, so they choose first.
+    const toLine = (p: Point) => Math.min(...line.map(place).map((l) => Math.hypot(l.x - p.x, l.y - p.y)));
+    for (const { a, at } of rest.map((a) => ({ a, at: place(a) })).sort((p, q) => toLine(p.at) - toLine(q.at))) {
+        const beaten = covered(at);
+        const spots = STEPS.map(({ i, j }) => ({ x: at.x + (i * size) / 4, y: at.y + (j * size) / 4 }));
+        const free = spots.find(
+            (p) => (!beaten || covered(p)) && out.every((o) => Math.max(Math.abs(o.x - p.x), Math.abs(o.y - p.y)) >= apart),
+        );
         out.push({ a, at, ...(free ?? at) });
     }
     return out;
@@ -151,8 +158,8 @@ export function layoutChart(scope: Actuator[], shown: Actuator[], line: Actuator
     const lift = photo * 0.72;
     // Spread over the whole catalog, so filtering never moves a dot. The
     // catalog's own line goes first and keeps its exact spots.
-    const first = new Set(bestLine(scope, axis));
-    const spots = spread([...first, ...all.filter((a) => !first.has(a))], place, small ? 9 : 13, side);
+    const first = bestLine(scope, axis);
+    const spots = spread(first, all.filter((a) => !first.includes(a)), place, small ? 9 : 13, side);
     const onLine = new Set(line);
     const left = new Set(shown);
     // Unranked parts can sit above the line, where the photos go.

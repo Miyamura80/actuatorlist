@@ -50,6 +50,7 @@ export function LineChart({ axis, shown, line, listed, faded, hot, onHot, onOpen
         setTip(a);
         onHot(a?.id ?? null);
     };
+    const ring = chart?.dots.find((d) => d.a.id === hot);
     const mark = (a: Actuator) => ({
         actuator: a,
         onOpen,
@@ -80,6 +81,7 @@ export function LineChart({ axis, shown, line, listed, faded, hot, onHot, onOpen
                             {!chart.small && <span className="ac-hero-name">{a.name}</span>}
                         </PartLink>
                     ))}
+                    {ring && <i className="ac-ring" style={{ ...hue(ring.a), left: ring.x - chart.dot / 2, top: ring.y - chart.dot / 2, width: chart.dot, height: chart.dot }} />}
                     {tip && <TrueSpot chart={chart} a={tip} />}
                     {tip && <Tip chart={chart} axis={axis} a={tip} />}
                 </>

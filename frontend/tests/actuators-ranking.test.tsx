@@ -24,18 +24,19 @@ test("the line ranks only rankable parts, and the rest stay on the chart", () =>
     expect(weight.dots.some(({ a }) => gearboxOnlyIds.has(a.id))).toBe(true);
 });
 
-test("no dot covers another, and none moves toward the unbeaten side", () => {
+test("no dot covers another, and no beaten part looks unbeaten", () => {
     for (const axis of AXES)
         for (const width of [340, 1200]) {
             const chart = layoutChart(ACTUATORS, ACTUATORS, bestLine(ACTUATORS, axis), axis, width);
+            const line = bestLine(ACTUATORS, axis).map(chart.place);
             for (const [i, d] of chart.dots.entries()) {
                 for (const o of chart.dots.slice(i + 1))
-                    expect(Math.max(Math.abs(d.x - o.x), Math.abs(d.y - o.y))).toBeGreaterThanOrEqual(chart.dot / 2 - 1e-6);
+                    expect(Math.max(Math.abs(d.x - o.x), Math.abs(d.y - o.y))).toBeGreaterThan(chart.dot / 2 + 1);
                 const at = chart.place(d.a);
                 expect(d.at).toEqual(at);
-                expect(Math.hypot(d.x - at.x, d.y - at.y)).toBeLessThan(chart.dot * 1.5);
-                expect(d.y).toBeGreaterThanOrEqual(at.y);
-                expect(axis.column.higherIsBetter ? at.x - d.x : d.x - at.x).toBeGreaterThanOrEqual(0);
+                expect(Math.hypot(d.x - at.x, d.y - at.y)).toBeLessThan(chart.dot);
+                const covered = (p: { x: number; y: number }) => line.some((l) => l.y <= p.y && (axis.column.higherIsBetter ? l.x >= p.x : l.x <= p.x));
+                if (covered(at)) expect(covered(d)).toBe(true);
             }
         }
 });
