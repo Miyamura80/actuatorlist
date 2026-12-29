@@ -28,10 +28,9 @@ interface Spec {
     column?: string;
 }
 
+// Catalog fields for caveated specs that have no column of their own.
 const evidenceFields: Record<string, string> = {
-    Power: "power_w",
-    Weight: "weight_g", Encoder: "encoder", "Torque density": "torque_density_nm_per_kg",
-    Backdrivable: "backdrivable", Backlash: "backlash_arcmin",
+    Encoder: "encoder", Backdrivable: "backdrivable", Backlash: "backlash_arcmin",
 };
 
 // The four numbers read first; everything else waits in folds.
@@ -90,7 +89,7 @@ function SpecList({ a, specs, raw, className }: { a: Actuator; specs: Spec[]; ra
     return (
         <dl className={className}>
             {specs.map((s) => {
-                const caveat = fieldCaveat(a, evidenceFields[s.label] ?? s.label);
+                const caveat = fieldCaveat(a, s.column ?? evidenceFields[s.label] ?? s.label);
                 return (
                     <div className="spec" key={s.label}>
                         <dt>{s.label}</dt>
