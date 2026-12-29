@@ -15,6 +15,7 @@ import "./market.css";
 const TITLE = "Robot actuator market";
 
 const RELATED = [
+    ["/metals/market", "The market for magnet metals"],
     ["/bom", "What one actuator costs to build"],
     ["/humanoids", "Humanoids, joint by joint"],
     ["/prices", "Actuator price history"],
