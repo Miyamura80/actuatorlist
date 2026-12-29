@@ -99,7 +99,7 @@ test("presets re-rank the leaderboard and write ?preset=", () => {
     act(() => { fireEvent.click(within(view.getByRole("group", { name: "Reader preset" })).getByRole("button", { name: "ROS 2 shop" })); });
     expect(window.location.search).toBe("?preset=ros2");
     act(() => { fireEvent.click(view.getByRole("button", { name: /^Show all/ })); });
-    const names = [...view.container.querySelectorAll(".sdk-board .sdk-name")].map((n) => n.textContent);
+    const names = [...view.container.querySelectorAll(".sdk-board .sdk-name-text")].map((n) => n.textContent);
     expect(names).toEqual(sdkLeaderboard("ros2").map((s) => s.brand.name));
 });
 

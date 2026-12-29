@@ -5,6 +5,7 @@ import { Fold } from "../components/ui/Fold";
 import { PublicFooter } from "../components/PublicFooter";
 import { ActuatorThumb } from "../components/ActuatorThumb";
 import { EngineeringEvidencePanel } from "../components/EngineeringEvidencePanel";
+import { makerOf } from "../../../src/brands";
 import { CompanyLogo } from "../components/CompanyLogo";
 import { compareEvent, selectedIds, useCompareSelection } from "../lib/compare-selection";
 import { ACTUATORS } from "../lib/data";
@@ -45,7 +46,7 @@ export function Compare({ menuOpen = false }: { menuOpen?: boolean }) {
             <div className="compare-products">
                 {rows.map(a => <article key={a.id}>
                     <a href={`/actuators/${a.id}`}><div className="compare-photo"><ActuatorThumb actuator={a} /></div><h2>{a.name}</h2></a>
-                    <p className="compare-brand with-logo"><CompanyLogo name={a.brand} size={20} />{a.brand}</p>
+                    <p className="compare-brand with-logo"><CompanyLogo name={makerOf(a.brand)} size={20} />{a.brand}</p>
                     {!a.image_url && <p>Photo unavailable: schematic only</p>}
                     <a href={`/actuators/${a.id}`}>Catalog and sources</a>
                     <button ref={rows.length === 1 ? remainingRemove : undefined} type="button" aria-label={`Remove ${a.name}`} onClick={() => remove(a.id)}>Remove</button>

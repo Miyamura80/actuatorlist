@@ -44,6 +44,7 @@
 .pr-box-grid { display: grid; grid-template-columns: minmax(96px, max-content) minmax(0, 1fr); column-gap: 10px; row-gap: 2px; }
 .pr-box-row { display: contents; }
 .pr-box-label { font-size: 12px; line-height: 26px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+.pr-box-label .company-logo { margin-right: 6px; }
 .pr-n { font: 10px var(--mono); color: var(--tr-faint); }
 .pr-box-svg { display: block; width: 100%; }
 .pr-box { fill: color-mix(in oklab, var(--cyan-dim) 18%, transparent); stroke: var(--cyan-dim); stroke-width: 1; }
@@ -59,6 +60,8 @@
 .pr-pick { display: flex; flex-direction: column; gap: 4px; max-width: 420px; }
 .pr-pick-label { font: 600 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .pr-pick select {
+    flex: 1;
+    min-width: 0;
     min-height: 34px;
     padding: 0 8px;
     border: 1px solid var(--line-strong);

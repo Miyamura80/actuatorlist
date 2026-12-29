@@ -571,6 +571,14 @@ export function resolveBrand(nameOrId: string): BrandEntry | undefined {
     );
 }
 
+// Who built a part, from its catalog brand: a rebadged product names its OEM
+// ("Waveshare (Feetech OEM)" -> "Feetech"). Use it for an actuator's logo;
+// resolveBrand keeps naming the company that sells it.
+export function makerOf(brand: string): string {
+    const maker = /\((.+) OEM\)/.exec(brand)?.[1] ?? brand;
+    return resolveBrand(maker)?.name ?? maker;
+}
+
 // Up to two initials for the monogram fallback ("Harmonic Drive" -> "HD").
 export function brandInitials(name: string): string {
     const words = name

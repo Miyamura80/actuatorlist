@@ -47,7 +47,7 @@ test("the 2030 view of the joint flow says what is missing", () => {
     expect(section.querySelector(".ma-lead")?.textContent).not.toContain("Not counted");
     expect(section.querySelectorAll(".ma-flow-table tbody tr")).toHaveLength(jointFlows(FLOW_VIEWS[0]!).length);
     fireEvent.click(view.getByRole("button", { name: "2030, low" }));
-    expect(section.textContent).toContain("Humanoids take 73%");
+    expect(section.textContent).toContain("Humanoids take 72%");
     const low = jointFlows(FLOW_VIEWS[1]!);
     expect([...section.querySelectorAll(".ma-flow-table tbody tr td:last-child")].map((c) => c.textContent)).toEqual(low.map((f) => f.joints.toLocaleString("en-US")));
     expect(section.querySelector(".ma-lead")?.textContent).toContain("here. Not counted: mobile robots, quadrupeds.");

@@ -131,6 +131,8 @@
 .bm-card-link { display: grid; gap: 4px; color: var(--text); text-decoration: none; }
 .bm-card-link:hover .bm-card-name { text-decoration: underline; text-decoration-color: var(--cyan); }
 .bm-card-kicker { font: 600 10px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--cyan); }
+.bm-head h1 .company-logo { margin-right: 10px; }
+.bm-card-name .company-logo { margin-right: 8px; }
 .bm-card-name { font-size: 18px; font-weight: 600; line-height: 1.25; }
 .bm-card-take { margin: 10px 0 12px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .bm-card-idiot { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 8px; }
@@ -162,7 +164,9 @@ a.bm-hero:hover .bm-hero-cap { color: var(--cyan); }
 .bm-used-dot { color: var(--muted); }
 .bm-used-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--text); text-decoration: none; }
 .bm-used-item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-a.bm-used-item:hover span { text-decoration: underline; text-decoration-color: var(--cyan); }
+a.bm-used-item:hover span:not(.company-logo) { text-decoration: underline; text-decoration-color: var(--cyan); }
+/* Photo, logo and name do not fit a phone line: keep the name. */
+@media (max-width: 700px) { .bm-used-item .company-logo { display: none; } }
 .bm-used-sd { color: var(--muted); }
 .bm-avatar { flex: none; width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 1px solid var(--line-strong); object-fit: contain; padding: 2px; background: radial-gradient(120% 100% at 50% 0%, #f5f7f9 0%, #d3dae1 100%); }
 .bm-used-more { flex: none; color: var(--muted); font: 500 12px var(--mono); }

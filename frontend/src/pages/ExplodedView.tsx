@@ -6,6 +6,7 @@ import { lazy, useEffect, useRef, useState, type ReactNode, type RefObject } fro
 import { ACTUATORS } from "../lib/data";
 import { num, price } from "../lib/format";
 import { Link } from "../lib/router";
+import { makerOf } from "../../../src/brands";
 import { CompanyLogo } from "../components/CompanyLogo";
 import { CountryFlag } from "../components/CountryFlag";
 import { SdkBadge } from "./sdk/SdkBadge";
@@ -76,7 +77,7 @@ export function ExplodedView({ id, menuOpen = false }: Props) {
                 <div className="xp-stage" ref={stageRef}>
                     <div className="xp-heading">
                         <p className="xp-eyebrow with-logo">
-                            <CompanyLogo name={actuator.brand} size={20} />
+                            <CompanyLogo name={makerOf(actuator.brand)} size={20} />
                             <CountryFlag country={actuator.country} />
                             {actuator.brand}
                         </p>

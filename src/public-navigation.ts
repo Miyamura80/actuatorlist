@@ -24,6 +24,7 @@ export const HEADER_ICON_PATHS: Readonly<Record<string, string | undefined>> = {
     explore: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm3.5 5.5-2 5-5 2 2-5 5-2Z",
     "/sc": "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z",
     "/metals": "M8.5 4h7l2 7h-11l2-7ZM4 13h6l1.5 7h-9L4 13Zm10 0h6l1.5 7h-9l1.5-7Z",
+    "/metals/market": "M4 20h16M6 20v-6h3v6m2 0V9h3v11m2 0V4h3v16",
     "/metals/startups":
         "M12 3c3 2 4.5 5 4.5 8.5L15 16H9l-1.5-4.5C7.5 8 9 5 12 3Zm0 5v3m-4.5.5-3 3.5v3L9 16m7.5-4.5 3 3.5v3L15 16m-3 2.5V21",
     "/metals/investors":

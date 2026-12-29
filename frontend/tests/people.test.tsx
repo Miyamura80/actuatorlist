@@ -5,7 +5,7 @@ import { mountApp } from "../src/startup";
 import { People } from "../src/pages/people/People";
 import { DIRECTORY, ORGS, initials } from "../../src/people";
 import { orgLogoUrl } from "../../src/people/views";
-import { shortName } from "../src/pages/people/labels";
+import { placeLabels, shortName } from "../src/pages/people/labels";
 
 afterEach(cleanup);
 
@@ -191,4 +191,12 @@ test("short names keep labels compact", () => {
     expect(shortName("Sangbae Kim")).toBe("Sangbae Kim");
     expect(shortName("Christoph Keplinger")).toBe("C. Keplinger");
     expect(shortName("Oh Jun-ho (Jun Ho Oh)")).toBe("Oh Jun-ho");
+});
+
+test("a crowded label covers an unrelated node before a linked one", () => {
+    // Every side of "me" is taken; only the node on the right is unrelated.
+    const linked = new Set(["below", "above", "left"]);
+    const node = (id: string, x: number, y: number) => ({ id, x, y, r: 12, text: "Label" });
+    const nodes = [{ ...node("me", 200, 200), linked }, node("below", 200, 226), node("above", 200, 174), node("left", 170, 200), node("right", 230, 200)];
+    expect(placeLabels(nodes, [], 400, 400).spots.get("me")?.anchor).toBe("start");
 });
