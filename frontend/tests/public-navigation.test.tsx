@@ -2,6 +2,7 @@ import "./happydom";
 import { afterEach, expect, test } from "bun:test";
 import { mountApp } from "../src/startup";
 import { act } from "@testing-library/react";
+import { SHORT_DOMAIN } from "../../src/short-domain";
 import homeCapture from "./fixtures/home.json";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { PublicHeader } from "../src/components/PublicHeader";
@@ -71,6 +72,10 @@ test("public SPA headers share native mobile disclosure and active route links",
         // /agents left the header; the pages still linked there mark themselves current.
         if (path !== "/agents") expect(header.querySelector(`a[href="${path}"][aria-current="page"]`)).not.toBeNull();
         expect(header.querySelector(".site-stage")?.textContent).toBe("beta");
+        const brand = header.querySelector(".site-brand")!;
+        expect(brand.getAttribute("aria-label")).toBe("actuatorlist home");
+        expect(brand.textContent).toBe("actuatorlist.combeta");
+        expect(brand.querySelector("b")!.textContent + brand.querySelector(".site-brand-tail")!.getAttribute("data-short")!).toBe(SHORT_DOMAIN);
         for (const item of header.querySelectorAll("nav > a, nav > .site-sub > summary")) {
             expect(Boolean(item.querySelector('svg.site-nav-icon[aria-hidden="true"] path'))).toBe(true);
         }

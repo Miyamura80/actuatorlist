@@ -1,18 +1,21 @@
+import { SHORT_DOMAIN } from "@/short-domain";
 import { SITE_URL } from "../site";
 import type { Route } from "../types";
 
-// The site moved from getactuators.com to actuatorlist.com. Requests that
-// arrive on an old or non-canonical host are sent to the canonical origin with
-// the same path and query. This module sorts first so it runs before any other
-// route. GET and HEAD get a 301; other methods get a 308 so MCP and API POSTs
-// keep their method and body.
+// The site moved from getactuators.com to actuatorlist.com, and actu.fyi is a
+// short alias for it. Requests that arrive on an old, alias or non-canonical
+// host are sent to the canonical origin with the same path and query. This
+// module sorts first so it runs before any other route. GET and HEAD get a 301;
+// other methods get a 308 so MCP and API POSTs keep their method and body.
 
 const CANONICAL = new URL(SITE_URL);
 
-const LEGACY_HOSTS = new Set([
+const REDIRECT_HOSTS = new Set([
     "getactuators.com",
     "www.getactuators.com",
     "www.actuatorlist.com",
+    SHORT_DOMAIN,
+    `www.${SHORT_DOMAIN}`,
 ]);
 
 // Host as the client sent it: the first X-Forwarded-Host value when a proxy
@@ -25,7 +28,7 @@ function requestHost(req: Request): string {
 
 function legacyRedirect(req: Request): Response | null {
     const host = requestHost(req);
-    if (!LEGACY_HOSTS.has(host) || host === CANONICAL.hostname) return null;
+    if (!REDIRECT_HOSTS.has(host) || host === CANONICAL.hostname) return null;
     const { pathname, search } = new URL(req.url);
     const location = `${CANONICAL.origin}${pathname}${search}`;
     const status = req.method === "GET" || req.method === "HEAD" ? 301 : 308;
