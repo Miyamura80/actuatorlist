@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import "./info-tip.css";
 
 // Space kept between the popup and the screen edge.
@@ -6,6 +6,8 @@ const EDGE = 12;
 const MAX_WIDTH = 320;
 // With less room than this below the icon, open towards the larger side.
 const ROOMY = 420;
+// One arrow key press, about two lines of text.
+const LINE = 40;
 
 // A muted "i" that holds the explanation of the heading or chart beside it.
 // Opens on hover, keyboard focus, click and tap; closes on Escape, an outside
@@ -18,6 +20,7 @@ export function InfoTip({ label, children }: {
 }) {
     const id = useId();
     const root = useRef<HTMLSpanElement>(null);
+    const text = useRef<HTMLSpanElement>(null);
     // A pointer press also focuses the button; only keyboard focus opens it.
     const pressing = useRef(false);
     // Keyboard focus holds the text open while a mouse passes over it.
@@ -43,6 +46,18 @@ export function InfoTip({ label, children }: {
         setOpen((o) => (o === "pinned" ? o : how));
     };
 
+    // Focus stays on the icon, so its arrow keys scroll text taller than the
+    // popup; otherwise they scroll the page as usual.
+    const onScrollKey = (e: ReactKeyboardEvent) => {
+        const el = text.current;
+        if (!open || !el || el.scrollHeight <= el.clientHeight) return;
+        const page = el.clientHeight * 0.8;
+        const by = { ArrowDown: LINE, ArrowUp: -LINE, PageDown: page, PageUp: -page, Home: -el.scrollHeight, End: el.scrollHeight }[e.key];
+        if (by === undefined) return;
+        e.preventDefault();
+        el.scrollTop += by;
+    };
+
     useEffect(() => {
         if (!open) return;
         const close = () => setOpen(null);
@@ -62,6 +77,13 @@ export function InfoTip({ label, children }: {
         <span
             className="info-tip"
             ref={root}
+            onBlur={(e) => {
+                // Pressing the text to select it keeps it open.
+                if (root.current?.contains(e.relatedTarget)) return;
+                pressing.current = false;
+                focused.current = false;
+                setOpen(null);
+            }}
             onPointerEnter={(e) => e.pointerType === "mouse" && show("hover")}
             onPointerLeave={(e) => e.pointerType === "mouse" && !focused.current && setOpen((o) => (o === "hover" ? null : o))}
         >
@@ -78,11 +100,7 @@ export function InfoTip({ label, children }: {
                     focused.current = true;
                     show("hover");
                 }}
-                onBlur={() => {
-                    pressing.current = false;
-                    focused.current = false;
-                    setOpen(null);
-                }}
+                onKeyDown={onScrollKey}
                 onClick={() => {
                     pressing.current = false;
                     if (open === "pinned") setOpen(null);
@@ -95,7 +113,7 @@ export function InfoTip({ label, children }: {
                 </svg>
             </button>
             <span className="info-tip-pop" style={place} hidden={open === null}>
-                <span className="info-tip-text" role="tooltip" id={id} style={{ maxHeight }}>
+                <span className="info-tip-text" role="tooltip" id={id} ref={text} tabIndex={-1} style={{ maxHeight }}>
                     {children}
                 </span>
             </span>

@@ -33,6 +33,7 @@ const HUMANOID_UNITS: readonly ActuatorMarketSeries[] = [
         sources: ["agibot-omdia-2025"],
         unit: "units",
         scope: "Humanoids shipped, all sizes.",
+        brief: "All sizes.",
         published: "2026-01",
         points: [at(2025, 13_000, "actual", "About 13,000.")],
     },
@@ -42,6 +43,7 @@ const HUMANOID_UNITS: readonly ActuatorMarketSeries[] = [
         sources: ["sag-humanoid-2026"],
         unit: "units",
         scope: "Humanoids shipped, bipedal and wheeled.",
+        brief: "Bipedal and wheeled.",
         published: "2026-08",
         points: [
             at(2026, 60_000, "projection", 'Shipments "approach" this.'),
@@ -54,6 +56,7 @@ const HUMANOID_UNITS: readonly ActuatorMarketSeries[] = [
         sources: ["embodiedwire-forecasts"],
         unit: "units",
         scope: "Humanoids shipped, as reported by Embodied Wire.",
+        brief: "As reported by Embodied Wire.",
         points: [at(2030, 750_000, "projection", "Over 750,000.")],
     },
     {
@@ -62,6 +65,7 @@ const HUMANOID_UNITS: readonly ActuatorMarketSeries[] = [
         sources: ["goldman-humanoid-2026"],
         unit: "units",
         scope: "Humanoids shipped, from news coverage of a client report.",
+        brief: "From news coverage of a client report.",
         published: "2026-09",
         points: [
             at(2026, 75_000, "projection"),
@@ -75,6 +79,7 @@ const HUMANOID_UNITS: readonly ActuatorMarketSeries[] = [
         sources: ["bofa-physical-ai"],
         unit: "units",
         scope: "Humanoids shipped.",
+        brief: "",
         published: "2026-03",
         points: [at(2030, 1_200_000, "projection")],
     },
@@ -107,7 +112,7 @@ export const HUMANOID_ACTUATOR_CHART: MarketChart = {
     tab: "Humanoid actuators",
     unit: "USD",
     log: true,
-    note: "Log scale. The Valuates and QYResearch lines look like two editions of one study (Valuates files its report under a QYRE code, and both name the same makers and 80% growth), so count them as one opinion.",
+    note: "Actuators for humanoid robots only, log scale. Count Valuates and QYResearch as one opinion: they look like two editions of one study.",
     series: [
         {
             id: "valuates",
@@ -115,6 +120,7 @@ export const HUMANOID_ACTUATOR_CHART: MarketChart = {
             sources: ["valuates-humanoid"],
             unit: "USD",
             scope: "Actuators for humanoid robots only.",
+            brief: "",
             published: "2026-01",
             points: [at(2024, 150e6, "estimate"), at(2031, 9.864e9, "projection")],
         },
@@ -124,8 +130,17 @@ export const HUMANOID_ACTUATOR_CHART: MarketChart = {
             sources: ["qyresearch-humanoid"],
             unit: "USD",
             scope: "Actuators for humanoid robots only.",
+            brief: "",
             published: "2026-10",
-            points: [at(2025, 290e6, "estimate"), at(2032, 16.97e9, "projection")],
+            points: [
+                at(
+                    2025,
+                    290e6,
+                    "estimate",
+                    "Likely the same study as Valuates, which files its report under a QYRE code: same makers, same 80% growth.",
+                ),
+                at(2032, 16.97e9, "projection"),
+            ],
         },
         {
             id: "dimension",
@@ -133,6 +148,7 @@ export const HUMANOID_ACTUATOR_CHART: MarketChart = {
             sources: ["dimension-humanoid"],
             unit: "USD",
             scope: "Actuators for humanoid robots only, hydraulic and pneumatic included.",
+            brief: "Hydraulic and pneumatic included.",
             published: "2026-09",
             points: [at(2026, 396.4e6, "estimate"), at(2035, 68.9184e9, "projection")],
         },
@@ -143,6 +159,7 @@ export const HUMANOID_ACTUATOR_CHART: MarketChart = {
             sources: ["bofa-physical-ai", "sag-humanoid-2026", "goldman-humanoid-2026"],
             unit: "USD",
             scope: "Our estimate: humanoids shipped times actuator cost per robot, hands left out.",
+            brief: "Humanoids shipped times actuator cost per robot, hands left out.",
             points: [
                 {
                     year: 2030,
@@ -164,7 +181,7 @@ export const DRIVER_CHARTS: readonly MarketChart[] = [
         tab: "Humanoids",
         unit: "units",
         log: true,
-        note: "Whole robots, not actuators. Log scale. Goldman's 2035 figure replaced its February 2024 forecast.",
+        note: "Whole humanoids shipped, not actuators, log scale. Goldman's 2035 figure replaced its February 2024 forecast.",
         series: HUMANOID_UNITS,
     },
     {

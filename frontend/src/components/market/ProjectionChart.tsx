@@ -77,13 +77,17 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                 <h3>{title}</h3>
                 <InfoTip label={`About ${title}`}>
                     {note && <span>{note}</span>}
-                    {series.map((s) => (
-                        <span key={s.id}>
-                            <b>{s.label}</b> {s.scope}
-                            {s.published ? ` Published ${s.published}.` : ""}
-                        </span>
-                    ))}
-                    <span>Dots are the figures. Lines only join them; no year in between is claimed.</span>
+                    {series.map((s) => {
+                        const text = about(s);
+                        return (
+                            text && (
+                                <span key={s.id}>
+                                    <b>{s.label}</b> {text}
+                                </span>
+                            )
+                        );
+                    })}
+                    <span>Only the dots are figures; the lines just join them.</span>
                 </InfoTip>
             </div>
             <div className="mk-stage" ref={ref} style={{ height }} onPointerLeave={(e) => e.pointerType === "mouse" && setYear(null)}>
@@ -214,6 +218,10 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
         </figure>
     );
 }
+
+// A series' line in the info popup. The date is left out when its label
+// already gives the year.
+const about = (s: MarketSeries) => [s.brief ?? s.scope, s.published && !/\d{4}/.test(s.label) ? `Published ${s.published}.` : ""].filter(Boolean).join(" ");
 
 const range = (p: MarketPoint, format: (v: number) => string) => (p.low !== undefined && p.high !== undefined ? `${format(p.low)} to ${format(p.high)}` : "");
 

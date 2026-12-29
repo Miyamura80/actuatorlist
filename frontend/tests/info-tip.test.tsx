@@ -54,6 +54,34 @@ test("a mouse passing over a focused icon does not close it", () => {
     expect(pop.hidden).toBe(false);
 });
 
+test("arrow keys on the icon scroll text taller than the popup, and only then", () => {
+    const { button, pop } = setup();
+    const text = pop.querySelector(".info-tip-text") as HTMLElement;
+    const size = (full: number) => {
+        Object.defineProperty(text, "clientHeight", { configurable: true, value: 100 });
+        Object.defineProperty(text, "scrollHeight", { configurable: true, value: full });
+    };
+    fireEvent.focus(button);
+    size(100);
+    // fireEvent returns false when the key was handled here, not by the page.
+    expect(fireEvent.keyDown(button, { key: "ArrowDown" })).toBe(true);
+    size(300);
+    expect(fireEvent.keyDown(button, { key: "ArrowDown" })).toBe(false);
+    expect(text.scrollTop).toBeGreaterThan(0);
+    expect(fireEvent.keyDown(button, { key: "Tab" })).toBe(true);
+    expect(pop.hidden).toBe(false);
+});
+
+test("pressing the text keeps it open, leaving the control closes it", () => {
+    const { button, pop } = setup();
+    const text = pop.querySelector(".info-tip-text") as HTMLElement;
+    tap(button);
+    fireEvent.blur(button, { relatedTarget: text });
+    expect(pop.hidden).toBe(false);
+    fireEvent.blur(text, { relatedTarget: null });
+    expect(pop.hidden).toBe(true);
+});
+
 test("one tap opens it, and a second or an outside tap closes it", () => {
     const { button, pop } = setup();
     tap(button);

@@ -75,6 +75,17 @@ test("scope, date and note sit behind one info icon by the title", () => {
     for (const part of ["Log scale.", "Bank A Robots only. Published 2024-01.", "Bank B All."]) expect(text).toContain(part);
 });
 
+test("the popup skips what the note or the label already says", () => {
+    const short: MarketSeries[] = [
+        { ...A, brief: "" },
+        { ...B, label: "Bank B (2024)", published: "2024-03", brief: "" },
+        { ...B, id: "c", label: "Bank C", brief: "Arms too." },
+    ];
+    const { container } = render(<ProjectionChart title="Market" note="Robots only." series={short} />);
+    const lines = [...container.querySelectorAll(".info-tip-text > span")].map((l) => l.textContent);
+    expect(lines).toEqual(["Robots only.", "Bank A Published 2024-01.", "Bank C Arms too.", "Only the dots are figures; the lines just join them."]);
+});
+
 test("our own series is tagged, and only published figures show every digit", () => {
     const own: MarketSeries = { ...B, id: "own", own: true };
     const { container } = render(<ProjectionChart title="Market" series={[A, own]} format={() => "short"} formatExact={() => "exact"} />);
