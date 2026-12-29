@@ -90,6 +90,10 @@
 .hub-tile-sym-on { fill: #000; }
 .hub-tile-name { font: 7px var(--mono); fill: var(--muted); }
 .hub-tile-name-on { fill: #000; }
+/* Part prices over the bill of materials render. */
+.hub-priced { position: relative; display: block; width: 100%; height: 100%; }
+.hub-priced .hub-chart { position: absolute; inset: 0; }
+.hub-price { font: 600 13px var(--mono); fill: var(--cyan); }
 
 @media (max-width: 560px) {
     .hub-grid { grid-template-columns: minmax(0, 1fr); }

@@ -5,11 +5,11 @@ import { countryFlag } from "../../../../../src/country-flag";
 import { HUB_COUNTRIES, HUB_STOPS, SC_LEDE, SC_PATH, SC_TITLE } from "../../../../../src/supply-chain/hub";
 import { CountryThumb, StopThumb } from "./Thumbs";
 import "../../tools.css";
+import "./hub.css";
 
 // ?variants shows the thumbnail options to choose from (preview only).
 const Variants = lazy(() => import("./variants/Variants"));
 const showVariants = () => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("variants");
-import "./hub.css";
 
 // /sc: the supply chain hub. One card per atlas page in chain order, each led
 // by a thumbnail, then one map card per country.

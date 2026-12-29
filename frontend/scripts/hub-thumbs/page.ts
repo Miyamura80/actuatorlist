@@ -13,26 +13,14 @@ import * as startups from "./startups";
 // Browser side of render.ts: builds a scene by name and returns it as WebP.
 
 const SHOTS: Record<string, (() => Shot) | (() => Shot)[]> = {
-    "startups-launch": startups.launch,
     "startups-fleet": startups.fleet,
-    "startups-station": startups.station,
-    "startups-asteroid": startups.asteroid,
-    "investors-coins": money.coins,
-    "investors-vault": money.vault,
-    "investors-notes": money.notes,
-    "investors-sign": money.sign,
+    "investors-chips": money.chips,
+    "investors-hand": money.hand,
+    "investors-pot": money.pot,
+    "investors-table": money.board,
     "making-line": factory.line,
-    "making-milling": factory.milling,
-    "making-press": factory.press,
-    "making-plant": factory.plant,
-    "bom-exploded": bom.exploded,
     "bom-pedestals": bom.pedestals,
-    "bom-layout": bom.layout,
-    "bom-column": bom.column,
-    "alts-lineup": alts.lineup,
     "alts-quad": alts.quad,
-    "alts-around": alts.around,
-    "alts-shaft": alts.stacked,
 };
 
 const W = 1280;

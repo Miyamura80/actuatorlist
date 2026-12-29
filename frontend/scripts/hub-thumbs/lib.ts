@@ -23,8 +23,6 @@ export const M = {
     cyan: std("#6fdcd8", 0.55, 0.28),
     cyanDim: std("#2f7a78", 0.7, 0.35),
     glow: std("#000000", 0, 1, { emissive: "#7de6e2", emissiveIntensity: 1.5 }),
-    glowSoft: std("#000000", 0, 1, { emissive: "#3f9f9c", emissiveIntensity: 1 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: "#9fe9e6", metalness: 0, roughness: 0.08, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false }),
 };
 
 export interface Shot {
@@ -118,22 +116,6 @@ export function dollar(size: number, depth: number, mat: Mat) {
     return g;
 }
 
-// Flat lettering on a surface.
-export function decal(value: string, w: number, h: number, color: string) {
-    const c = document.createElement("canvas");
-    c.width = 512;
-    c.height = Math.round((512 * h) / w);
-    const ctx = c.getContext("2d")!;
-    ctx.fillStyle = color;
-    ctx.font = `600 ${c.height * 0.72}px sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(value, c.width / 2, c.height * 0.54);
-    const map = new THREE.CanvasTexture(c);
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = 8;
-    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true }));
-}
 
 // A real part from the site's 3D kit, in millimetres around its Z axis.
 export function part(shape: PartShape, mat: Mat, alt: Mat = M.dark) {

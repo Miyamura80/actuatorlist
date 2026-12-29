@@ -1,9 +1,7 @@
 import * as THREE from "three";
-import { M, type Shot, box, cyl, decal, floor, group, mesh, part, rod, shot, torus } from "./lib";
+import { M, type Shot, box, cyl, group, mesh, part, rod, shot, torus } from "./lib";
 
 // Alternatives: one object for each of the four families.
-
-const Z: [number, number, number] = [Math.PI / 2, 0, 0];
 
 // Synchronous-reluctance motor: slotted rotor, no magnets.
 function motor() {
@@ -57,16 +55,6 @@ function cycloid() {
     return g;
 }
 
-// All four on one plinth.
-export function lineup(): Shot {
-    const s = shot([1.4, 3.6, 16.5], [0, 1.95, 0], 29);
-    floor(s, 0, 24);
-    s.scene.add(box(13.4, 0.35, 3.6, M.black, [0, 0.17, 0]), box(13.42, 0.04, 0.04, M.glow, [0, 0.3, 1.81], undefined, 0.01));
-    s.scene.add(group([-4.7, 2.02, 0], [0, 0.55, 0], 1, motor()), group([-1.5, 2.35, 0], [0, 0, 0], 0.72, muscle()), group([1.35, 2.35, 0], [0, 0.3, 0], 0.72, hydraulic()), group([4.6, 2.28, 0], [0, -0.45, 0], 1, cycloid()));
-    s.bloom = 0.2;
-    return s;
-}
-
 // Four portraits, framed close: rendered one by one and tiled by the script.
 function portrait(o: THREE.Object3D, dist: number, y = 0): Shot {
     const s = shot([3.2 * (dist / 9), 2.3 * (dist / 9), dist], [0, y, 0], 28);
@@ -80,34 +68,3 @@ export const quad = [
     () => portrait(group([0, 0, 0], [0, 0.05, 0], 1, cycloid()), 8.6),
 ];
 
-// The rare-earth magnet they replace, shut out in the middle.
-export function around(): Shot {
-    const s = shot([0, 4.4, 16.5], [0, 1.85, 0], 29);
-    floor(s, 0, 24);
-    const block = group([0, 1.25, 0], [0, 0.5, 0], 1, box(1.8, 1.8, 1.8, M.satin, undefined, undefined, 0.12));
-    const front = decal("Nd", 1.6, 1.2, "#0a0e0e");
-    front.position.set(0, 0, 0.91);
-    const side = front.clone();
-    side.position.set(-0.91, 0, 0);
-    side.rotation.y = -Math.PI / 2;
-    block.add(front, side);
-    s.scene.add(block);
-    s.scene.add(torus(1.75, 0.09, M.cyan, [0, 1.95, 1.7]), rod([-1.23, 3.18, 1.7], [1.23, 0.72, 1.7], 0.08, M.cyan));
-    for (const [r, t] of [[3.3, 0.02], [5.4, 0.02]] as const) s.scene.add(torus(r, t, M.cyanDim, [0, 0.03, 0], Z));
-    s.scene.add(group([-4.9, 1.75, 0.6], [0, 0.6, 0], 0.95, motor()), group([-2.6, 2.35, -3.2], [0, 0, 0], 0.72, muscle()), group([2.9, 2.35, -3.2], [0, 0.3, 0], 0.72, hydraulic()), group([4.9, 2, 0.6], [0, -0.5, 0], 0.9, cycloid()));
-    s.bloom = 0.3;
-    return s;
-}
-
-// All four strung on one shaft.
-export function stacked(): Shot {
-    const s = shot([-6.5, 4.4, 15], [0.35, -0.1, 0], 31);
-    floor(s, -2.3, 24);
-    const lay = (o: THREE.Object3D, x: number, r: [number, number, number], k = 1) => s.scene.add(group([x, 0, 0], r, k, o));
-    lay(motor(), -4.6, [0, Math.PI / 2, 0]);
-    lay(cycloid(), -2, [0, Math.PI / 2, 0]);
-    lay(muscle(), 1, [0, 0, Math.PI / 2], 0.82);
-    lay(hydraulic(), 5, [0, 0, -Math.PI / 2], 0.82);
-    s.scene.add(rod([-7.4, 0, 0], [7.6, 0, 0], 0.06, M.steel));
-    return s;
-}

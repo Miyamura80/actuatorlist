@@ -3,22 +3,9 @@ import { BOM_PATH, BOM_SLUGS } from "./bom/path";
 import { LIVE_COUNTRY_PAGES, countrySites, coverage } from "./country-pages";
 import { admin1File } from "./map";
 import { METALS, METALS_PATH } from "./metals";
-import {
-    INVESTOR_TYPES,
-    INVESTOR_TYPE_LABEL,
-    type InvestorType,
-    METAL_INVESTORS,
-    METAL_INVESTORS_PATH,
-} from "./metals/investors";
+import { METAL_INVESTORS, METAL_INVESTORS_PATH } from "./metals/investors";
 import { METAL_STARTUPS, METAL_STARTUPS_PATH } from "./metals/startups";
-import {
-    POLICY_LANES,
-    POLICY_LANE_LABEL,
-    POLICY_MEASURES,
-    POLICY_PATH,
-    laneOf,
-    startDate,
-} from "./policy";
+import { POLICY_MEASURES, POLICY_PATH, startDate } from "./policy";
 import { MANUFACTURING_PATH } from "./processes/path";
 
 // /sc: the supply chain hub. One stop per atlas page in chain order, each
@@ -29,11 +16,11 @@ export const SC_TITLE = "Actuator supply chain";
 export const SC_LEDE =
     "From rare earth mine to finished robot: who makes what, where, and under which rules.";
 
-// A rendered 3D poster from frontend/public/posters, or a chart drawn from
-// the page's own data.
+// A render from frontend/public/sc-thumbs (made by frontend/scripts/hub-thumbs),
+// a render with live part prices over it, or a chart of the page's own data.
 export type HubThumb =
-    | { poster: string; alt: string }
-    | { chart: "elements" | "investors" | "policy" };
+    | { render: string; alt: string; priced?: true }
+    | { chart: "elements" | "policy" };
 
 export interface HubStop {
     href: string;
@@ -61,8 +48,8 @@ export const HUB_STOPS: readonly HubStop[] = [
         count: METAL_STARTUPS.length,
         unit: "startups",
         thumb: {
-            poster: "solvent-extraction-loop",
-            alt: "Solvent extraction cells separating rare earths",
+            render: "startups-fleet",
+            alt: "One rocket per startup, flying higher the more it has raised",
         },
     },
     {
@@ -71,15 +58,18 @@ export const HUB_STOPS: readonly HubStop[] = [
         stage: "Capital",
         count: METAL_INVESTORS.length,
         unit: "investors",
-        thumb: { chart: "investors" },
+        thumb: {
+            render: "investors-hand",
+            alt: "Poker hand of magnet metals beside stacks of chips",
+        },
     },
     {
         href: MANUFACTURING_PATH,
         label: "Manufacturing",
         stage: "Make",
         thumb: {
-            poster: "magnet-press-loop",
-            alt: "Magnet powder press aligning a field",
+            render: "making-line",
+            alt: "Robot arms building motors on a conveyor",
         },
     },
     {
@@ -89,8 +79,9 @@ export const HUB_STOPS: readonly HubStop[] = [
         count: BOM_SLUGS.length,
         unit: "teardowns",
         thumb: {
-            poster: "bom-optimus-linear",
-            alt: "Exploded roller-screw linear actuator",
+            render: "bom-pedestals",
+            alt: "Optimus actuator parts standing on coins stacked to their cost",
+            priced: true,
         },
     },
     {
@@ -98,8 +89,8 @@ export const HUB_STOPS: readonly HubStop[] = [
         label: "Alternatives",
         stage: "Replace",
         thumb: {
-            poster: "axial-flux-explode",
-            alt: "Exploded ferrite axial-flux motor",
+            render: "alts-quad",
+            alt: "Reluctance motor, air muscle, hydraulic cylinder and cycloidal drive",
         },
     },
     {
@@ -150,26 +141,19 @@ export const HUB_ELEMENTS: readonly {
     light: m.class === "light",
 }));
 
-// Investors thumbnail: how many backers of each kind.
-export const INVESTOR_MIX: readonly {
-    type: InvestorType;
-    label: string;
-    count: number;
-}[] = INVESTOR_TYPES.map((type) => ({
-    type,
-    label: INVESTOR_TYPE_LABEL[type],
-    count: METAL_INVESTORS.filter((i) => i.type === type).length,
-}));
-
-// Policy thumbnail: one dot per measure, by start year, on its lane.
-export const POLICY_DOTS: readonly { lane: number; year: number }[] =
-    POLICY_MEASURES.flatMap((m) => {
-        const year = Number(startDate(m).slice(0, 4));
-        return year ? [{ lane: POLICY_LANES.indexOf(laneOf(m)), year }] : [];
-    });
-// Short lane names for the thumbnail ("CN", "Other"), full names for screen readers.
-export const POLICY_LANE_NAMES: readonly { short: string; full: string }[] =
-    POLICY_LANES.map((l) => ({
-        short: l.length > 2 ? l[0] + l.slice(1).toLowerCase() : l,
-        full: POLICY_LANE_LABEL[l],
-    }));
+// Policy thumbnail: every jurisdiction with its measures' start years, most
+// measures first. Multilateral deals (INTL) have no flag and sort last.
+export const HUB_POLICY: readonly { code: string; years: number[] }[] = [
+    ...new Set(POLICY_MEASURES.map((m) => m.jurisdiction)),
+]
+    .map((code) => ({
+        code: code as string,
+        years: POLICY_MEASURES.filter((m) => m.jurisdiction === code)
+            .map((m) => Number(startDate(m).slice(0, 4)))
+            .filter(Boolean),
+    }))
+    .sort(
+        (a, b) =>
+            Number(a.code === "INTL") - Number(b.code === "INTL") ||
+            b.years.length - a.years.length,
+    );
