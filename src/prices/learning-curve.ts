@@ -9,11 +9,14 @@ import type { PricePoint } from "./types";
 // compared only with itself, so a class whose newer models are cheaper per
 // N·m does not read as a price fall. Actuators with a single dated price add
 // nothing to the slope; they are drawn but not fitted. A class needs two
-// fitted actuators for a line. R² is the share of the within-actuator
-// variance the line explains.
+// actuators whose own prices span MIN_FIT_YEARS for a line, so a few weeks of
+// snapshots never read as a yearly trend. R² is the share of the
+// within-actuator variance the line explains.
+
+export const MIN_FIT_YEARS = 1;
 
 export const FIT_METHOD =
-    "Least squares on log10($/N·m) vs year, one intercept per actuator (within fit); R² is within-actuator. Actuators with one price are drawn, not fitted; a class needs two fitted actuators.";
+    "Least squares on log10($/N·m) vs year, one intercept per actuator (within fit); R² is within-actuator. Actuators with one price are drawn, not fitted; a class needs two actuators with a year or more of prices each.";
 
 // The site's category order (src/catalog).
 export const CLASS_ORDER: readonly CategorySlug[] = CATEGORIES.map((c) => c.slug);
@@ -50,8 +53,7 @@ export interface ClassTrend {
     category: CategorySlug;
     label: string;
     points: ClassPoint[];
-    // Null when fewer than 3 points, or fewer than 2 actuators, with 2+
-    // dated prices.
+    // Null when fewer than 2 actuators have prices MIN_FIT_YEARS or more apart.
     fit: ClassFit | null;
 }
 
@@ -70,6 +72,12 @@ export function classPoints(category: CategorySlug): ClassPoint[] {
     }));
 }
 
+// Years from an actuator's first price to its last.
+function span(points: ClassPoint[]): number {
+    const years = points.map((p) => p.year);
+    return Math.max(...years) - Math.min(...years);
+}
+
 // The within fit described above; exported for tests.
 export function withinFit(points: ClassPoint[]): ClassFit | null {
     const groups = new Map<string, ClassPoint[]>();
@@ -78,17 +86,16 @@ export function withinFit(points: ClassPoint[]): ClassFit | null {
         g.push(p);
         groups.set(p.point.actuatorId, g);
     }
-    const used = [...groups.values()].filter(
-        (g) => new Set(g.map((p) => p.year)).size > 1,
-    );
+    const used = [...groups.values()].filter((g) => span(g) > 0);
+    // One actuator is one product's history, not a class trend. The tolerance
+    // keeps prices exactly a year apart in.
+    if (used.filter((g) => span(g) >= MIN_FIT_YEARS - 1e-9).length < 2) return null;
     const rows = used.flatMap((g) => {
         const mx = mean(g.map((p) => p.year));
         const my = mean(g.map((p) => Math.log10(p.usdPerNm)));
         return g.map((p) => ({ x: p.year - mx, y: Math.log10(p.usdPerNm) - my, p }));
     });
     const sxx = rows.reduce((s, r) => s + r.x * r.x, 0);
-    // One actuator is one product's history, not a class trend.
-    if (used.length < 2 || rows.length < 3 || sxx === 0) return null;
     const slope = rows.reduce((s, r) => s + r.x * r.y, 0) / sxx;
     const sst = rows.reduce((s, r) => s + r.y * r.y, 0);
     const sse = rows.reduce((s, r) => s + (r.y - slope * r.x) ** 2, 0);

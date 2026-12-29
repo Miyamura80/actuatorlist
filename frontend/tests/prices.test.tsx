@@ -55,6 +55,13 @@ test("opens on the class trend with a legend chip and slope per fitted class", (
     }
     expect(view.container.querySelector(".tr-data")?.textContent).toContain("R²");
     expect(view.container.querySelectorAll(".pr-fit-line").length).toBe(fitted.length);
+    // A class without a fit gets no chip, only its "n/a" row in the table.
+    const legendText = view.container.querySelector(".tr-legend")?.textContent ?? "";
+    const rows = [...view.container.querySelectorAll(".tr-data table:first-of-type tbody tr")];
+    for (const t of all.filter((x) => !x.fit)) {
+        expect(legendText).not.toContain(t.label);
+        expect(rows.find((r) => r.querySelector("th")?.textContent === t.label)?.textContent).toContain("n/a");
+    }
     // Legend buttons highlight one class.
     fireEvent.click(legend[0] as HTMLElement);
     expect(legend[0]?.getAttribute("aria-pressed")).toBe("true");
