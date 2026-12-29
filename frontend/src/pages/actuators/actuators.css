@@ -1,13 +1,6 @@
 /* /actuators: the best line, its filter bar and the spec table. */
 
 /* ---- Shared bits ------------------------------------------------------- */
-.ac-tile { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: #15191a; }
-/* One pale ground behind every product photo, whatever white it was shot on. */
-.ac-tile:has(.actuator-photo) { background: #c9cfd1; }
-.ac-tile .actuator-photo { object-fit: contain; mix-blend-mode: multiply; }
-.ac-tile svg { display: block; width: 100%; height: 100%; }
-.ac-swatch { display: inline-block; flex: none; width: 9px; height: 9px; background: hsl(var(--hue) 55% 60%); }
-.ac-nil { color: #5f6a6b; }
 .ac-letters { display: inline-flex; gap: 4px; }
 .ac-letters b { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid #4a5557; font: 600 11px var(--mono); }
 
@@ -116,68 +109,6 @@
 .ac-tip span { color: var(--cyan); font-family: var(--mono); }
 .ac-tip small { color: var(--muted); font-size: 13px; }
 
-/* ---- Spec table -------------------------------------------------------- */
-.ac-table {
-    max-height: min(78vh, 820px);
-    margin-top: 16px;
-    border: 1px solid var(--line);
-    overflow: auto;
-    overscroll-behavior-x: contain;
-    scroll-margin-top: 70px;
-    scrollbar-color: #444 transparent;
-    scrollbar-width: thin;
-}
-.ac-table table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
-.ac-table :is(th, td) { position: relative; padding: 5px 9px; border-bottom: 1px solid #191919; background: var(--black); font-weight: 400; text-align: right; white-space: nowrap; vertical-align: middle; }
-.ac-table td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.ac-table .ac-left { text-align: left; }
-.ac-table .ac-lit { background: #0b1213; }
-.ac-table thead th { position: sticky; top: 0; z-index: 3; max-width: 92px; height: 44px; padding-bottom: 7px; border-bottom-color: var(--line-strong); color: var(--muted); font-size: 12.5px; line-height: 1.2; white-space: normal; vertical-align: bottom; }
-.ac-table thead :is([aria-sort], .ac-lit) { color: var(--text); }
-.ac-table thead button { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
-.ac-table thead button:hover { color: var(--text); }
-.ac-table thead small { display: block; margin-top: 3px; color: var(--muted); font: 11.5px var(--mono); }
-.ac-table thead small:empty { display: none; }
-.ac-table thead :is(i, em) { font-style: normal; }
-.ac-table thead i { margin-right: 4px; color: var(--cyan); }
-.ac-table .ac-part { position: sticky; left: 0; z-index: 2; max-width: none; border-right: 1px solid var(--line-strong); text-align: left; }
-.ac-table thead .ac-part { z-index: 4; }
-.ac-table tr[data-best] .ac-part { box-shadow: inset 3px 0 var(--cyan); }
-.ac-table tbody tr:is(:hover, [data-hot]) > * { background: #141b1c; }
-.ac-part a { display: flex; align-items: center; gap: 11px; width: 222px; color: var(--muted); }
-.ac-part a:hover { text-decoration: none; }
-.ac-part .ac-tile { flex: none; width: 44px; }
-.ac-part a > span:last-child { min-width: 0; }
-.ac-part b { display: block; overflow: hidden; color: var(--text); font-size: 13.5px; font-weight: 650; text-overflow: ellipsis; }
-.ac-part small { display: flex; align-items: center; gap: 6px; font-size: 12px; }
-.ac-part small span { overflow: hidden; text-overflow: ellipsis; }
-.ac-maker { display: flex; align-items: center; gap: 8px; font-family: var(--sans); }
-.ac-clip { display: block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
-.ac-fill { display: block; height: 3px; margin: 5px 0 0 auto; background: hsl(210 55% 60%); }
-.ac-robots { display: flex; gap: 4px; }
-.ac-robots a { display: block; width: 30px; height: 30px; }
-.ac-robots img { display: block; width: 100%; height: 100%; background: #c9cfd1; object-fit: cover; object-position: top; }
-.ac-pick { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; color: var(--text); font: 500 17px/1 var(--mono); cursor: pointer; }
-.ac-pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
-.ac-pick span { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line-strong); border-radius: 2px; }
-.ac-pick:hover span { border-color: var(--cyan); }
-.ac-pick input:checked + span { border-color: var(--cyan); background: var(--cyan); color: var(--black); }
-.ac-pick input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.ac-pick:has(:disabled) { opacity: 0.35; cursor: not-allowed; }
-.ac-table .ac-empty { padding: 24px; color: var(--muted); font-family: var(--sans); text-align: left; }
-
-/* Icons first: the figure covers them on hover, on a tap, or when the row's
-   part has keyboard focus. Screen readers always get the figure. */
-.ac-table:not([data-raw]) .ac-tiered :is(small em, small:not(:has(i)), .ac-fill) { display: none; }
-.ac-table:not([data-raw]) .ac-figure { position: absolute; inset: 0 auto 0 0; z-index: 1; display: flex; align-items: center; min-width: 100%; padding: 0 9px; background: #1b2526; color: #fff; font-weight: 600; opacity: 0; pointer-events: none; }
-.ac-table:not([data-raw]) :is(td[data-open], tr:has(.ac-part a:focus-visible)) .ac-figure { opacity: 1; }
-@media (hover: hover) {
-    .ac-table:not([data-raw]) td:hover .ac-figure { opacity: 1; }
-}
-.ac-table[data-raw] .ac-tiered { text-align: right; }
-.ac-table[data-raw] :is(.tier, .ac-figure em) { display: none; }
-.ac-figure em { margin-left: 0.6ch; font-style: normal; }
-
 @media (max-width: 700px) {
     .ac-plot { height: 522px; }
     .ac-row, .ac-view, .ac-view .ac-row + .ac-row { grid-template-columns: minmax(0, 1fr); }
@@ -185,7 +116,4 @@
     .ac-tiers { grid-template-columns: 1fr 1fr; }
     .ac-panel-body { padding: 6px 14px; }
     .ac-hero .ac-tile { border-width: 1.5px; }
-    .ac-part a { gap: 8px; width: 138px; }
-    .ac-part .ac-tile { width: 34px; }
-    .ac-part b { font-size: 12.5px; }
 }

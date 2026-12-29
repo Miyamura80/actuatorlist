@@ -2,7 +2,7 @@
 // catalog motors opening in the side panel.
 import "./happydom";
 import { afterEach, describe, expect, test } from "bun:test";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { RobotShowcase } from "../src/components/RobotShowcase";
 
 afterEach(() => {
@@ -52,7 +52,7 @@ describe("robot card", () => {
         expect(fireEvent.click(link)).toBe(false);
         expect(getByRole("dialog")).toBeTruthy();
         // Asking the panel for figures uncovers the cards too.
-        fireEvent.click(getByRole("button", { name: "Numbers" }));
+        fireEvent.click(within(getByRole("dialog")).getByRole("button", { name: "Numbers" }));
         expect(c.querySelector(".robot-price")?.textContent).toBe("$2,999");
         expect(c.querySelector(".tier")).toBeNull();
         fireEvent.keyDown(document, { key: "Escape" });

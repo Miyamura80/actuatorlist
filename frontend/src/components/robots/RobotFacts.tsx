@@ -2,7 +2,7 @@ import type { Robot, RobotAvailability } from "../../types";
 
 // Shipping, pre-order and discontinued get a colour in index.css; quote only
 // stays neutral, since it says nothing good or bad about getting one.
-const AVAILABILITY: Record<RobotAvailability, string> = {
+export const AVAILABILITY: Record<RobotAvailability, string> = {
     shipping: "Shipping",
     preorder: "Pre-order",
     quote_only: "Quote only",
@@ -15,6 +15,24 @@ const OPEN_PARTS: { key: keyof NonNullable<Robot["openness"]>; label: string; ti
     { key: "sdk", label: "SDK", title: "Control SDK source published" },
     { key: "bom", label: "BOM", title: "Bill of materials published" },
 ];
+
+// Which build files the maker publishes, the missing ones struck through.
+export function OpenParts({ openness }: { openness: NonNullable<Robot["openness"]> }) {
+    return (
+        <span className="robot-open" role="group" aria-label="Published build files">
+            {OPEN_PARTS.map((p) => (
+                <span
+                    key={p.key}
+                    className="robot-open-part"
+                    data-on={openness[p.key]}
+                    title={`${p.title}: ${openness[p.key] ? "yes" : "no"}`}
+                >
+                    {p.label}
+                </span>
+            ))}
+        </span>
+    );
+}
 
 // Buying and openness facts for one robot card: whether it can be bought,
 // whose actuators it runs on, and which build files the maker publishes.
@@ -34,20 +52,7 @@ export function RobotFacts({ robot }: { robot: Robot }) {
                     {actuator_sourcing === "in_house" ? "In-house actuators" : "Off-the-shelf actuators"}
                 </span>
             )}
-            {openness && (
-                <span className="robot-open" aria-label="Published build files">
-                    {OPEN_PARTS.map((p) => (
-                        <span
-                            key={p.key}
-                            className="robot-open-part"
-                            data-on={openness[p.key]}
-                            title={`${p.title}: ${openness[p.key] ? "yes" : "no"}`}
-                        >
-                            {p.label}
-                        </span>
-                    ))}
-                </span>
-            )}
+            {openness && <OpenParts openness={openness} />}
         </div>
     );
 }

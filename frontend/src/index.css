@@ -1521,6 +1521,8 @@ a:hover {
 .robot-kind-filter {
     margin: 18px 0 12px;
 }
+.robot-view { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 28px 0 0; }
+.robot-view .drawer-mode { margin: 0; }
 .robot-chart-empty {
     margin: 0;
     padding: 18px 0;

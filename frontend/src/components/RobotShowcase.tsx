@@ -1,52 +1,14 @@
-import { type ReactNode, useEffect, useState } from "react";
-import type { Robot, RobotKind } from "../types";
-import { ROBOTS, ROBOT_CREDIT, liftRatio, motorCount, payloadNote, runtimeHours } from "../lib/robots";
-import { hours, num, price } from "../lib/format";
-import type { TierIcon } from "../lib/columns";
+import { useEffect, useState } from "react";
+import type { RobotKind } from "../types";
+import { ROBOTS, ROBOT_CREDIT } from "../lib/robots";
 import { ACTUATORS } from "../lib/data";
 import { navigate, useLocationKey } from "../lib/router";
 import { BrandGlyph } from "./BrandGlyph";
-import { CopyLinkButton } from "./CopyLinkButton";
-import { RobotArt } from "./RobotArt";
 import { CompanyLogo } from "./CompanyLogo";
-import { CountryFlag } from "./CountryFlag";
 import { DetailPanel } from "./DetailPanel";
+import { RobotCard } from "./robots/RobotCard";
 import { RobotCharts } from "./robots/RobotCharts";
-import { RobotFacts } from "./robots/RobotFacts";
-import { RobotLoadout } from "./robots/RobotLoadout";
-import { TierSwap } from "./ui/Tier";
-
-// Price shown as a single value or a range when the product has variants.
-function priceLabel(r: Robot): string {
-    if (r.price_usd == null) return r.kind === "humanoid" || r.availability === "quote_only" ? "Quote" : "–";
-    if (r.price_max_usd && r.price_max_usd !== r.price_usd) {
-        return `${price(r.price_usd)}–${price(r.price_max_usd)}`;
-    }
-    return price(r.price_usd);
-}
-
-// A figure as an icon level, uncovered on hover, tap or keyboard focus. The
-// cuts are where the second, third and fourth icons light up.
-const PRICE_CUTS = [3000, 6000, 20000];
-const WEIGHT_CUTS = [10, 30, 60];
-function Level({ icon, value, cuts, raw, children }: { icon: TierIcon; value: number | null; cuts: number[]; raw: boolean; children: ReactNode }) {
-    if (raw || value == null) return children;
-    return <TierSwap icon={icon} level={1 + cuts.filter((c) => value >= c).length}>{children}</TierSwap>;
-}
-
-// Mains-powered machines read "Mains"; a battery robot with no published
-// figure reads as a dash, with any note shown under the stats.
-function runtimeLabel(r: Robot): string {
-    if (r.power === "mains") return "Mains";
-    const h = runtimeHours(r);
-    return h == null ? "–" : hours(h);
-}
-
-const KIND_LABEL: Record<RobotKind, string> = {
-    humanoid: "humanoid robot",
-    robot_arm: "robot arm",
-    quadruped: "quadruped robot",
-};
+import { RobotTable } from "./robots/RobotTable";
 
 // Section order and headings for the grouped grid.
 const GROUPS: { kind: RobotKind; title: string }[] = [
@@ -54,165 +16,6 @@ const GROUPS: { kind: RobotKind; title: string }[] = [
     { kind: "robot_arm", title: "Robot arms" },
     { kind: "quadruped", title: "Quadrupeds" },
 ];
-
-// Size stat by body plan: height for humanoids, top speed for quadrupeds,
-// reach for arms.
-function SizeStat({ robot }: { robot: Robot }) {
-    // With no height but a known reach, show the reach under its own label.
-    if (robot.kind === "humanoid" && (robot.height_m != null || robot.reach_mm == null))
-        return (
-            <div>
-                <dt>Height</dt>
-                <dd>
-                    {robot.height_m == null ? "–" : `${num(robot.height_m, 2)} m`}
-                    {robot.reach_mm != null && <small className="robot-stat-note">{num(robot.reach_mm)} mm arm</small>}
-                </dd>
-            </div>
-        );
-    if (robot.kind === "quadruped")
-        return (
-            <div>
-                <dt>Top speed</dt>
-                <dd>{robot.top_speed_mps == null ? "–" : `${num(robot.top_speed_mps, 1)} m/s`}</dd>
-            </div>
-        );
-    return (
-        <div>
-            <dt>Reach</dt>
-            <dd>{robot.reach_mm == null ? "–" : `${num(robot.reach_mm)} mm`}</dd>
-        </div>
-    );
-}
-
-// Thumbnail: prefer the real product photo, but fall back to the 3D
-// render if the (hotlinked) image is missing or fails to load, so a rotated
-// or 404'd CDN URL never shows a broken-image icon.
-function RobotThumb({ robot }: { robot: Robot }) {
-    const [failed, setFailed] = useState(false);
-    const showPhoto = Boolean(robot.image_url) && !failed;
-    return (
-        <div
-            className="robot-thumb"
-            data-photo={showPhoto ? "true" : "false"}
-            data-fit={robot.image_fit ?? "contain"}
-        >
-            {showPhoto ? (
-                <img
-                    className="robot-photo"
-                    src={robot.image_url ?? undefined}
-                    alt={`${robot.name} ${KIND_LABEL[robot.kind]} by ${robot.brand}`}
-                    loading="lazy"
-                    decoding="async"
-                    onError={() => setFailed(true)}
-                />
-            ) : robot.image_fallback === "blank" ? (
-                <span className="robot-no-photo">No photo yet</span>
-            ) : (
-                <RobotArt kind={robot.kind} />
-            )}
-            {robot.dof != null && <span className="robot-dof">{robot.dof}-DOF</span>}
-        </div>
-    );
-}
-
-interface CardProps {
-    robot: Robot;
-    active: boolean;
-    // Figures instead of icon levels, shared with the side panel.
-    raw: boolean;
-    // Opens a catalog motor in the side panel.
-    onOpen: (actuatorId: string) => void;
-}
-
-function RobotCard({ robot, active, raw, onOpen }: CardProps) {
-    const total = motorCount(robot);
-    const lift = liftRatio(robot);
-    const basis = payloadNote(robot);
-    return (
-        <article id={`robot-${robot.id}`} className="robot-card" data-active={active}>
-            <RobotThumb robot={robot} />
-
-            <div className="robot-body">
-                <div className="robot-head">
-                    <h3 className="robot-name">{robot.name}</h3>
-                    <div className="robot-head-right">
-                        <span className="robot-price">
-                            <Level icon="usd" value={robot.price_usd} cuts={PRICE_CUTS} raw={raw}>{priceLabel(robot)}</Level>
-                        </span>
-                        <CopyLinkButton
-                            path={`/robots#${robot.id}`}
-                            label={`Copy link to ${robot.name}`}
-                        />
-                    </div>
-                </div>
-                <p className="robot-brand with-logo">
-                    <CompanyLogo name={robot.brand} size={20} />
-                    <CountryFlag country={robot.country} />
-                    {robot.brand}
-                </p>
-                <p className="robot-summary">{robot.summary}</p>
-
-                <dl className="robot-stats">
-                    <div>
-                        <dt>Payload</dt>
-                        <dd>
-                            {robot.payload_kg == null ? "–" : `${num(robot.payload_kg, 1)} kg`}
-                            {basis && <small className="robot-stat-note">{basis}</small>}
-                        </dd>
-                    </div>
-                    <SizeStat robot={robot} />
-                    <div>
-                        <dt>Weight</dt>
-                        <dd>
-                            <Level icon="mass" value={robot.weight_kg} cuts={WEIGHT_CUTS} raw={raw}>
-                                {robot.weight_kg == null ? "–" : `${num(robot.weight_kg, 2)} kg`}
-                            </Level>
-                        </dd>
-                    </div>
-                    <div>
-                        <dt>Actuators</dt>
-                        <dd>{total > 0 ? total : "–"}</dd>
-                    </div>
-                    <div>
-                        <dt>Runtime</dt>
-                        <dd>{runtimeLabel(robot)}</dd>
-                    </div>
-                    <div>
-                        <dt>Payload ÷ wt</dt>
-                        <dd>
-                            {lift == null ? "–" : lift.toFixed(2)}
-                            {lift != null && basis && <small className="robot-stat-note">{basis}</small>}
-                        </dd>
-                    </div>
-                </dl>
-
-                {robot.runtime_note && <p className="robot-runtime-note">Runtime: {robot.runtime_note}</p>}
-
-                <RobotFacts robot={robot} />
-
-                <RobotLoadout robot={robot} onOpen={onOpen} />
-
-                {robot.notes && (
-                    <details className="robot-notes">
-                        <summary>Data notes</summary>
-                        <p>{robot.notes}</p>
-                    </details>
-                )}
-
-                {robot.product_url && (
-                    <a
-                        className="robot-link"
-                        href={robot.product_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        Product page →
-                    </a>
-                )}
-            </div>
-        </article>
-    );
-}
 
 // Strip the leading "#robot-" from the current hash, if it points at a card.
 function hashRobotId(): string | null {
@@ -235,11 +38,11 @@ function kindParam(): RobotKind | null {
     return GROUPS.some((g) => g.kind === k) ? (k as RobotKind) : null;
 }
 
-// /robots with the kind filter set (or cleared), keeping the rest of the query.
-function kindHref(kind: RobotKind | null): string {
+// /robots with one query value set (or cleared), keeping the rest of the query.
+function queryHref(key: "kind" | "view", value: string | null): string {
     const q = new URLSearchParams(window.location.search);
-    if (kind) q.set("kind", kind);
-    else q.delete("kind");
+    if (value) q.set(key, value);
+    else q.delete(key);
     const qs = q.toString();
     return `${window.location.pathname}${qs ? `?${qs}` : ""}`;
 }
@@ -258,10 +61,28 @@ function KindFilter({ kind }: { kind: RobotKind | null }) {
                     className="chip"
                     aria-pressed={o.kind === kind}
                     data-on={o.kind === kind}
-                    onClick={() => navigate(kindHref(o.kind), { keepScroll: true })}
+                    onClick={() => navigate(queryHref("kind", o.kind), { keepScroll: true })}
                 >
                     {o.title} <span className="chip-count">{o.n}</span>
                 </button>
+            ))}
+        </div>
+    );
+}
+
+interface SwitchProps {
+    label: string;
+    // The two choices; the second is the one that is on when `on` is true.
+    options: [string, string];
+    on: boolean;
+    onChange: (on: boolean) => void;
+}
+
+function Switch({ label, options, on, onChange }: SwitchProps) {
+    return (
+        <div className="drawer-mode" role="group" aria-label={label}>
+            {options.map((o, i) => (
+                <button type="button" key={o} aria-pressed={on === (i === 1)} onClick={() => onChange(i === 1)}>{o}</button>
             ))}
         </div>
     );
@@ -279,6 +100,7 @@ export function RobotShowcase() {
     const [active, setActive] = useState<string | null>(null);
     const [opened, setOpened] = useState<string | null>(null);
     const [raw, setRaw] = useState(false);
+    const table = new URLSearchParams(window.location.search).get("view") === "table";
 
     // On any location change (hard load, back/forward, or a palette jump that
     // pushes /robots#<id>), scroll the targeted card into view and flash it.
@@ -311,22 +133,36 @@ export function RobotShowcase() {
 
             <RobotCharts robots={shown} />
 
-            {GROUPS.map((g) => {
-                const robots = shown.filter((r) => r.kind === g.kind);
-                if (robots.length === 0) return null;
-                return (
-                    <div key={g.kind} className="robot-group">
-                        <h3 className="robot-group-title">
-                            {g.title} <span>{robots.length}</span>
-                        </h3>
-                        <div className="robot-grid">
-                            {robots.map((r) => (
-                                <RobotCard key={r.id} robot={r} active={active === r.id} raw={raw} onOpen={setOpened} />
-                            ))}
+            <div className="robot-view">
+                <Switch
+                    label="Show robots as"
+                    options={["Cards", "Table"]}
+                    on={table}
+                    onChange={(v) => navigate(queryHref("view", v ? "table" : null), { keepScroll: true })}
+                />
+                <Switch label="Show specs as" options={["Icons", "Numbers"]} on={raw} onChange={setRaw} />
+            </div>
+
+            {table ? (
+                <RobotTable robots={shown} active={active} raw={raw} onOpen={setOpened} />
+            ) : (
+                GROUPS.map((g) => {
+                    const robots = shown.filter((r) => r.kind === g.kind);
+                    if (robots.length === 0) return null;
+                    return (
+                        <div key={g.kind} className="robot-group">
+                            <h3 className="robot-group-title">
+                                {g.title} <span>{robots.length}</span>
+                            </h3>
+                            <div className="robot-grid">
+                                {robots.map((r) => (
+                                    <RobotCard key={r.id} robot={r} active={active === r.id} raw={raw} onOpen={setOpened} />
+                                ))}
+                            </div>
                         </div>
-                    </div>
-                );
-            })}
+                    );
+                })
+            )}
 
             <DetailPanel
                 actuator={ACTUATORS.find((a) => a.id === opened) ?? null}

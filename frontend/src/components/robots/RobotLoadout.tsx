@@ -22,60 +22,73 @@ function headline(robot: Robot): string {
 // A plain click opens the side panel; a modified one follows the link.
 const plain = (e: MouseEvent) => e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 
-// Which motor drives each joint, folded behind its count.
-export function RobotLoadout({ robot, onOpen }: { robot: Robot; onOpen: (actuatorId: string) => void }) {
+interface Props {
+    robot: Robot;
+    onOpen: (actuatorId: string) => void;
+}
+
+// Which motor drives each joint.
+export function MotorList({ robot, onOpen }: Props) {
     if (robot.joints.length === 0) return <p className="motor-unknown">Per-joint motor list not published yet.</p>;
     const joints = robot.joints.map((j) => ({ ...j, motor: j.motor ? ROBOT_MOTORS[j.motor] : undefined }));
     return (
-        <Fold className="robot-loadout" title={headline(robot)}>
-            <ul className="motor-list">
-                {joints.map((j) => {
-                    const id = j.motor?.actuator_id;
-                    return (
-                        <li key={j.role} className="motor-row">
-                            <span className="motor-id">
-                                {j.motor && makerOf(j.motor.brand) !== makerOf(robot.brand) && (
-                                    <CompanyLogo name={makerOf(j.motor.brand)} standalone />
-                                )}
-                                {!j.motor ? (
-                                    <span className="motor-name" data-unnamed="true">
-                                        {j.count}× motor not named
-                                    </span>
-                                ) : id ? (
-                                    <a
-                                        className="motor-name"
-                                        data-catalog="true"
-                                        href={`/actuators/${encodeURIComponent(id)}`}
-                                        onClick={(e) => {
-                                            if (!plain(e)) return;
-                                            e.preventDefault();
-                                            onOpen(id);
-                                        }}
-                                    >
-                                        {j.count}× {j.motor.name}
-                                    </a>
-                                ) : (
-                                    <a
-                                        className="motor-name"
-                                        href={j.motor.product_url ?? "#"}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
-                                        {j.count}× {j.motor.name}
-                                    </a>
-                                )}
-                            </span>
-                            <span className="motor-role">{j.role}</span>
-                            {j.motor && (
-                                <span className="motor-torque">
-                                    {torque(j.motor.rated_torque_nm)}/{torque(j.motor.peak_torque_nm)} N·m
-                                    {j.motor.gear_ratio ? ` · ${j.motor.gear_ratio}` : ""}
-                                </span>
+        <ul className="motor-list">
+            {joints.map((j) => {
+                const id = j.motor?.actuator_id;
+                return (
+                    <li key={j.role} className="motor-row">
+                        <span className="motor-id">
+                            {j.motor && makerOf(j.motor.brand) !== makerOf(robot.brand) && (
+                                <CompanyLogo name={makerOf(j.motor.brand)} standalone />
                             )}
-                        </li>
-                    );
-                })}
-            </ul>
+                            {!j.motor ? (
+                                <span className="motor-name" data-unnamed="true">
+                                    {j.count}× motor not named
+                                </span>
+                            ) : id ? (
+                                <a
+                                    className="motor-name"
+                                    data-catalog="true"
+                                    href={`/actuators/${encodeURIComponent(id)}`}
+                                    onClick={(e) => {
+                                        if (!plain(e)) return;
+                                        e.preventDefault();
+                                        onOpen(id);
+                                    }}
+                                >
+                                    {j.count}× {j.motor.name}
+                                </a>
+                            ) : (
+                                <a
+                                    className="motor-name"
+                                    href={j.motor.product_url ?? "#"}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    {j.count}× {j.motor.name}
+                                </a>
+                            )}
+                        </span>
+                        <span className="motor-role">{j.role}</span>
+                        {j.motor && (
+                            <span className="motor-torque">
+                                {torque(j.motor.rated_torque_nm)}/{torque(j.motor.peak_torque_nm)} N·m
+                                {j.motor.gear_ratio ? ` · ${j.motor.gear_ratio}` : ""}
+                            </span>
+                        )}
+                    </li>
+                );
+            })}
+        </ul>
+    );
+}
+
+// The same list, folded behind its count.
+export function RobotLoadout(props: Props) {
+    if (props.robot.joints.length === 0) return <MotorList {...props} />;
+    return (
+        <Fold className="robot-loadout" title={headline(props.robot)}>
+            <MotorList {...props} />
         </Fold>
     );
 }
