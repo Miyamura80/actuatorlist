@@ -30,6 +30,7 @@ describe("/market", () => {
         expect(md).toContain(BOTTOM_UP_FORMULA);
         expect(md).toContain("borrow the strain-wave price");
         expect(md).toContain("not priced");
+        expect(md).toContain("Hands are left out");
         expect(md).toContain("our estimate");
         expect(md).not.toContain(String.fromCharCode(0x2014));
         const api = await (await get("/api/v1/market.md")).text();

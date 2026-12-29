@@ -80,6 +80,13 @@
 .is-humanoid .ma-chain-bar i { background: var(--cyan); }
 .ma-result { margin: 12px 0 28px; max-width: 70ch; font-size: 17px; line-height: 1.55; }
 .ma-result b { font-family: var(--mono); color: var(--cyan); }
+/* The driver sum: a page section folded to one row. */
+.ma-drivers { border-top: 0; }
+.ma-drivers > .fold-summary .fold-title { white-space: nowrap; }
+.ma-drivers > .fold-summary .fold-headline { text-align: right; }
+.ma-drivers > .fold-body { padding: 12px 0 28px; }
+.ma-drivers > .fold-body > .mk-chart + .mk-chart { margin-top: 24px; }
+.ma-sub { margin: 28px 0 12px; font-size: 15px; }
 .ma-drives h3 { margin: 0 0 12px; font-size: 15px; }
 /* Both numbers of a node on one line, so neighbours never collide. */
 .ma-drives .fk-label { display: flex; align-items: baseline; gap: 6px; max-width: none; }
@@ -96,11 +103,11 @@
 .ma-compare p small { font: 11px var(--mono); white-space: nowrap; }
 .ma-compare .su-map { padding: 0; border: 0; }
 .ma-compare .su-map figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.ma-key { display: grid; gap: 4px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 13px; }
+.ma-key { display: grid; gap: 4px; margin: 20px 0; padding: 0; list-style: none; font-size: 13px; }
 .ma-key li { display: grid; grid-template-columns: 12px 130px minmax(0, 1fr); gap: 8px; align-items: baseline; }
 .ma-key li.is-dim { opacity: 0.4; }
 .ma-key i { width: 12px; height: 12px; align-self: center; }
-.ma-key i.is-hatched { border: 1px dashed var(--line-strong); background: repeating-linear-gradient(135deg, var(--line-strong) 0 2px, transparent 2px 5px); }
+.ma-key i.is-left-out { border: 1px dashed var(--muted); }
 .ma-key span { font: 12px/1.5 var(--mono); color: var(--muted); }
 .ma-split { margin-bottom: 28px; }
 

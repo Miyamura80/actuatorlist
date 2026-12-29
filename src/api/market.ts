@@ -87,7 +87,7 @@ const marketOut = z.object({
                 low: z.number(),
                 high: z.number(),
                 robots: z.number().int(),
-                robots_with_hand_actuators: z.number().int(),
+                hands: z.string(),
             }),
             usd_per_humanoid: z.number(),
             factory_robots_2025: z.object({
@@ -235,7 +235,7 @@ export function marketView(): z.infer<typeof marketOut> {
                 low: HUMANOID_DESIGNS.low,
                 high: HUMANOID_DESIGNS.high,
                 robots: HUMANOID_DESIGNS.robots,
-                robots_with_hand_actuators: HUMANOID_DESIGNS.withHands,
+                hands: HUMANOID_DESIGNS.handsNote,
             },
             usd_per_humanoid: CROSS_CHECK.perRobot,
             factory_robots_2025: {

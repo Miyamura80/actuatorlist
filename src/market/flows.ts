@@ -1,5 +1,5 @@
 import { ROBOTS } from "../catalog";
-import { type ActuatorType, HUMANOIDS, humanoidTotals } from "../humanoids";
+import { type ActuatorType, HUMANOIDS } from "../humanoids";
 import { INSTALLS, unitsIn } from "./charts";
 import { FACTS } from "./facts";
 import { median } from "./median";
@@ -61,30 +61,46 @@ const JOINT_OF: Record<ActuatorType, JointType> = {
     other: "undisclosed",
 };
 
-const TOTALS = HUMANOIDS.map(humanoidTotals);
+// Actuators per drive in each humanoid on /humanoids, hands left out: few makers
+// publish theirs, and the dollar figure per robot leaves them out too.
+const BODIES = HUMANOIDS.map((h) => {
+    const mix: Partial<Record<JointType, number>> = {};
+    let body = 0;
+    let hands = 0;
+    for (const j of h.joints) {
+        if (j.canonical.endsWith("-hand")) {
+            hands += j.count;
+            continue;
+        }
+        body += j.count;
+        const drive = JOINT_OF[j.actuatorType];
+        mix[drive] = (mix[drive] ?? 0) + j.count;
+    }
+    return { mix, body, hands };
+});
+const COUNTS = BODIES.map((b) => b.body);
 
-// Actuators in the median humanoid on /humanoids.
-export const HUMANOID_JOINTS = median(TOTALS.map((t) => t.actuators));
+// Actuators in the median humanoid, hands left out.
+export const HUMANOID_JOINTS = median(COUNTS);
 
-// The spread of today's designs, and how many of them have hand actuators in
-// the count: most makers do not publish those.
+// The spread of today's designs, and what hands add where a maker says.
+const handCounts = BODIES.flatMap((b) => (b.hands ? [b.hands] : []));
 export const HUMANOID_DESIGNS = {
     robots: HUMANOIDS.length,
-    low: Math.min(...TOTALS.map((t) => t.actuators)),
-    high: Math.max(...TOTALS.map((t) => t.actuators)),
-    withHands: HUMANOIDS.filter((h) =>
-        h.joints.some((j) => j.canonical.endsWith("hand")),
-    ).length,
+    low: Math.min(...COUNTS),
+    high: Math.max(...COUNTS),
+    withHands: handCounts.length,
+    handsNote: `Hands are left out: only ${handCounts.length} of the ${HUMANOIDS.length} designs list theirs, at ${Math.min(...handCounts)} to ${Math.max(...handCounts)} actuators a robot.`,
 } as const;
 
-// Joint mix of the average humanoid model: every model counts once, because
+// Joint mix of the average humanoid body: every model counts once, because
 // shipments per model are not published.
 export const HUMANOID_MIX: Readonly<Partial<Record<JointType, number>>> = (() => {
     const mix: Partial<Record<JointType, number>> = {};
-    for (const t of TOTALS)
-        for (const [type, n] of Object.entries(t.actuatorCountByType)) {
-            const j = JOINT_OF[type as ActuatorType];
-            mix[j] = (mix[j] ?? 0) + n / t.actuators / TOTALS.length;
+    for (const b of BODIES)
+        for (const [type, n] of Object.entries(b.mix)) {
+            const j = type as JointType;
+            mix[j] = (mix[j] ?? 0) + n / b.body / BODIES.length;
         }
     return mix;
 })();
@@ -163,7 +179,7 @@ function humanoid(
             ]),
         ),
         unitsNote,
-        jointsNote: `Median of the ${HUMANOIDS.length} robots on /humanoids, with each model's joint mix weighted equally. Hands count only where that map has their joints.`,
+        jointsNote: `Median of the ${HUMANOIDS.length} robots on /humanoids, with each model's joint mix weighted equally. ${HUMANOID_DESIGNS.handsNote}`,
         sources: [...sources, "own-humanoids"],
         price: humanoidPrice(HUMANOID_JOINTS),
     };
@@ -303,5 +319,5 @@ export const unpricedRobots = (view: FlowView): RobotType[] =>
 export const FLOW_GAPS: readonly string[] = [
     "Quadrupeds and mobile robots in 2030: we found no unit forecast on a page we could open.",
     "Surgical robots, exoskeletons and drones: no actuator count per unit with a source.",
-    "Grippers, hands that the joint map leaves out, and consumer robots such as vacuums.",
+    "Humanoid hands, grippers and consumer robots such as vacuums.",
 ];

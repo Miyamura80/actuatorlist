@@ -60,8 +60,8 @@ export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
                     <Projection chart={HUMANOID_ACTUATOR_CHART} />
                 </section>
 
-                <Drivers metric={metric} setMetric={setMetric} />
-                <Compare metric={metric} />
+                <Compare metric={metric} setMetric={setMetric} />
+                <Drivers metric={metric} />
                 <Splits />
 
                 <nav className="ma-related" aria-label="Related pages">

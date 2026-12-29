@@ -3,11 +3,10 @@ import { ValueSankey } from "../../components/flows/ValueSankey";
 import { Fold } from "../../components/ui/Fold";
 import { InfoTip } from "../../components/ui/InfoTip";
 import { CROSS_CHECK, DEFAULT_HUMANOIDS, DRIVER_CHARTS, FACTORY, FACTORY_JOINTS_EACH, FACTORY_PRICE, HUMANOID_DESIGNS, HUMANOID_JOINTS, HUMANOID_POINTS, HUMANOID_STOPS, JOINT_SHORT, OVERTAKE, PRICE_CHECK, RV_NOTE, bottomUp, exactCount, formatCount, formatTimes, jointFlows, jointTotal, jointUsd, robotLabel, roughUsd, scenario, unpricedRobots } from "../../../../src/market";
-import { METRICS, type Metric, both, jointsText, usdOr } from "./metric";
+import { type Metric, both, jointsText, usdOr } from "./metric";
 import { Projection } from "./Projection";
 import { InputsTable } from "./Workings";
 import { Refs } from "./sources";
-import { Switch } from "./Switch";
 
 const LAST = HUMANOID_STOPS.length - 1;
 // Buttons for the 2025 count and the forecasts from 2030; the 2026 ones are in the fold.
@@ -21,29 +20,36 @@ function trackPosition(v: number): number {
     return (next - 1 + part) / LAST;
 }
 
-export function Drivers({ metric, setMetric }: { metric: Metric; setMetric: (m: Metric) => void }) {
+// The whole sum is one closed fold; its row gives the result.
+export function Drivers({ metric }: { metric: Metric }) {
     const [humanoids, setHumanoids] = useState(DEFAULT_HUMANOIDS);
     const sum = bottomUp(humanoids);
     const mark = OVERTAKE[metric];
     return (
-        <section className="ma-section" aria-labelledby="ma-drivers">
+        <Fold
+            className="ma-drivers"
+            title={
+                <span id="ma-drivers" role="heading" aria-level={2}>
+                    What drives it
+                </span>
+            }
+            headline={`${formatCount(humanoids)} humanoids need ~${metric === "usd" ? `${roughUsd(sum.usd)} of` : formatCount(sum.actuators)} actuators`}
+        >
             <div className="ma-head">
-                <h2 id="ma-drivers">What drives it</h2>
+                <span className="mk-own">our estimate</span>
                 <InfoTip label="About this sum">
                     <span>Robots shipped in one year, not robots in use.</span>
                     <span>
-                        <b>Actuators each</b> is the median of the {HUMANOID_DESIGNS.robots} designs on our humanoids page. Hands count on {HUMANOID_DESIGNS.withHands} of them; the rest do not publish theirs.
+                        <b>Actuators each</b> is the median of the {HUMANOID_DESIGNS.robots} designs on our humanoids page. {HUMANOID_DESIGNS.handsNote}
                     </span>
                     <span>
-                        <b>Humanoid price</b> is Bank of America's 2030 parts cost, ${exactCount(CROSS_CHECK.perRobot)} of actuators per robot, hands left out.
+                        <b>Humanoid price</b> is Bank of America's 2030 parts cost, ${exactCount(CROSS_CHECK.perRobot)} of actuators per robot, also without hands. Spread over {HUMANOID_JOINTS} actuators.
                     </span>
                     <span>
                         <b>Factory joint price.</b> {FACTORY_PRICE.note}
                     </span>
                     <span>Prices stay flat however many robots ship.</span>
                 </InfoTip>
-                <span className="mk-own">our estimate</span>
-                <Switch label="Show estimates in" options={METRICS} value={metric} onChange={setMetric} />
             </div>
 
             <div className="ma-slider">
@@ -88,12 +94,11 @@ export function Drivers({ metric, setMetric }: { metric: Metric; setMetric: (m: 
                 <InputsTable view={scenario(humanoids)} />
                 <p className="ma-note">{PRICE_CHECK}</p>
             </Fold>
-            <Fold title="Published forecasts" count={DRIVER_CHARTS.length}>
-                {DRIVER_CHARTS.map((c) => (
-                    <Projection key={c.id} chart={c} />
-                ))}
-            </Fold>
-        </section>
+            <h3 className="ma-sub">Published forecasts</h3>
+            {DRIVER_CHARTS.map((c) => (
+                <Projection key={c.id} chart={c} />
+            ))}
+        </Fold>
     );
 }
 
