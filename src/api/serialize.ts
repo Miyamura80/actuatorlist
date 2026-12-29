@@ -53,10 +53,12 @@ function robotBase(r: Robot) {
         image_fit: _imageFit,
         image_fallback: _imageFallback,
         image_crop: _imageCrop,
+        arms: _arms,
         ...rest
     } = r;
     return {
         ...rest,
+        payload_basis: r.payload_basis ?? null,
         height_m: r.height_m ?? null,
         top_speed_mps: r.top_speed_mps ?? null,
         notes: r.notes ?? null,

@@ -107,6 +107,10 @@ export const robotSummarySchema = robotRefSchema.extend({
     country: str,
     dof: z.number().nullable(),
     payload_kg: num,
+    payload_basis: z
+        .enum(["per_arm", "whole_body"])
+        .nullable()
+        .describe("Whether payload_kg is for one arm or for the whole robot."),
     reach_mm: num,
     weight_kg: num,
     top_speed_mps: num.describe("Top speed in m/s (quadrupeds)."),

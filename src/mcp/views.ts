@@ -53,6 +53,7 @@ export function robotSummary(r: Robot) {
         country: r.country,
         dof: r.dof,
         payload_kg: r.payload_kg,
+        payload_basis: r.payload_basis ?? null,
         reach_mm: r.reach_mm,
         weight_kg: r.weight_kg,
         top_speed_mps: r.top_speed_mps ?? null,
