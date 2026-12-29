@@ -11,6 +11,7 @@ import {
     type Sourced,
     sourceOf,
 } from "../../../../src/humanoids";
+import { MotorLogo } from "../../components/logos/ActuatorLogo";
 import { MetricBar } from "../../components/MetricBar";
 import { Fold } from "../../components/ui/Fold";
 
@@ -44,7 +45,7 @@ function Sources({ ids }: { ids: string[] }) {
     );
 }
 
-function Entry({ j }: { j: HumanoidJoint }) {
+function Entry({ j, robotBrand }: { j: HumanoidJoint; robotBrand: string }) {
     const m = j.magnetMassG;
     const ms = j.motorSizing;
     return (
@@ -63,7 +64,7 @@ function Entry({ j }: { j: HumanoidJoint }) {
                     <>
                         <dt>Motor</dt>
                         <dd>
-                            {j.actuatorId ? <a href={`/actuators/${j.actuatorId}`}>{j.motor}</a> : j.motor}
+                            <span className="with-logo"><MotorLogo motor={j.motor} robotBrand={robotBrand} />{j.actuatorId ? <a href={`/actuators/${j.actuatorId}`}>{j.motor}</a> : j.motor}</span>
                         </dd>
                     </>
                 )}
@@ -216,7 +217,7 @@ export function JointPanel({
             </p>
             <h3>{jointLabel(joint)}</h3>
             {entries.length ? (
-                entries.map((j, i) => <Entry key={`${j.actuatorType}-${i}`} j={j} />)
+                entries.map((j, i) => <Entry key={`${j.actuatorType}-${i}`} j={j} robotBrand={robot.brand} />)
             ) : (
                 <p className="hm-inferred">No actuator documented at this joint.</p>
             )}

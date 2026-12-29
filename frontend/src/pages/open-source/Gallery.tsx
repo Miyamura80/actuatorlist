@@ -12,6 +12,8 @@ import {
     repoUrl,
     totalActuators,
 } from "../../../../src/open-source";
+import { resolveBrand } from "../../../../src/brands";
+import { CompanyLogo } from "../../components/CompanyLogo";
 import { Flag } from "../../components/Flag";
 import { ScoreRing, StatusDot } from "./Score";
 
@@ -88,6 +90,7 @@ function Card({ robot, active }: { robot: OpenRobot; active: boolean }) {
                     {robot.joints.map((j) => (
                         <li key={j.role}>
                             <b>{j.count}x</b> {j.role}:{" "}
+                            {resolveBrand(j.brand) && <CompanyLogo name={j.brand} standalone />}
                             {j.actuatorId ? <a href={`/actuators/${j.actuatorId}`}>{j.name}</a> : <span>{j.name}</span>}
                         </li>
                     ))}

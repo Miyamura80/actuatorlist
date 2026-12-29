@@ -36,6 +36,9 @@ test("React hub pair cards show a title and two thumbnails, never an unqualified
         expect(card.querySelectorAll(".comparison-thumb")).toHaveLength(2);
         expect(card.querySelector(".comparison-pair-title")?.textContent).toContain(" vs ");
     }
+    // The logos are decorative there, so the link's text names both makers.
+    const mixed = cards.find(c => c.textContent?.includes("qdd100") && c.textContent.includes("AK60-6"));
+    expect(mixed?.querySelector(".sr-only")?.textContent).toMatch(/^, made by (CubeMars and mjbots|mjbots and CubeMars)$/);
     // Category sections start as closed folds with a count.
     const folds = [...document.querySelectorAll(".comparison-hub > section > details.fold")];
     expect(folds.length).toBeGreaterThan(0);

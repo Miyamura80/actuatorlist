@@ -32,6 +32,13 @@ export const PAGE_CSS = `
 .ga-editorial .ga-dashboard .ga-photo-card img{width:280px;height:280px;max-width:100%;object-fit:contain}
 .ga-editorial .ga-dashboard .ga-photo-copy{padding:1rem}
 .ga-editorial .ga-dashboard h2{border:0;margin:0 0 .75rem;padding:0;font-size:1.25rem;line-height:1.3}
+.company-logo{display:inline-flex;flex:none;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid #9ba4a659;border-radius:3px;background:#121212;object-fit:contain;vertical-align:middle;overflow:hidden}
+.company-logo-light{background:#e9eced;padding:2px}
+.company-logo-mono{color:#9ba4a6;background:#121212;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;line-height:1}
+.ga-page .with-logo{display:flex;align-items:center;gap:6px;min-width:0}
+.ga-page .compare-brand{margin:-6px 0 12px;color:#9ba4a6}
+.ga-editorial .ga-dashboard .ga-photo-card img.company-logo{display:inline-flex;width:20px;height:20px;background:#121212;border-radius:3px}
+.ga-editorial .ga-dashboard .ga-photo-card img.company-logo-light{background:#e9eced}
 .ga-editorial .ga-deck{font-size:1rem;margin-top:.5rem}
 .ga-editorial .ga-spec-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.75rem 0}
 .ga-editorial .ga-spec-chip{min-width:0;border:1px solid #303030;border-radius:4px;padding:.5rem .6rem}

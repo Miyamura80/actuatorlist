@@ -164,16 +164,7 @@
     cursor: pointer;
 }
 .fk-card-main:focus-visible { outline: 1px solid var(--cyan); outline-offset: 4px; }
-.fk-mono {
-    grid-row: span 2;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border: 1px solid var(--line-strong);
-    font: 600 11px/1 var(--mono);
-    color: var(--cyan);
-}
+.fk-card-main > .company-logo { grid-row: span 2; }
 .fk-card-name { font: 600 13px/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fk-card-meta { display: flex; align-items: center; gap: 4px; font: 500 10px/1.2 var(--mono); color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
 .fk-card-meta > span:not(.flag) { margin-left: 4px; }
@@ -203,7 +194,6 @@
 
 /* Company drawer */
 .fk-company { display: grid; gap: 8px; }
-.fk-company-mono { width: 34px; height: 34px; font-size: 13px; }
 .fk-company p { margin: 0; }
 .fk-company-local, .fk-company-seg { color: var(--muted); }
 .fk-company-stages, .fk-company-products { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }

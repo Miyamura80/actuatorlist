@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { BrandSummary } from "../../../../src/sdk";
+import { CompanyLogo } from "../../components/CompanyLogo";
 import { TopN } from "../../components/ui/TopN";
 import { scoreText } from "./state";
 
@@ -32,7 +33,8 @@ export function SdkLeaderboard({ rows, compare, toggleCompare, open, toggleOpen,
                         <svg className="sdk-chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
                             <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
                         </svg>
-                        {s.brand.name}
+                        <CompanyLogo name={s.brand.name} />
+                        <span className="sdk-name-text">{s.brand.name}</span>
                     </button>
                     <span className="sdk-bar" aria-hidden="true"><span style={{ width: `${s.score.overall}%` }} /></span>
                     <b className="sdk-score">{scoreText(s.score.overall)}</b>

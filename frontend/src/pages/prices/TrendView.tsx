@@ -2,6 +2,7 @@ import { useState } from "react";
 import { getActuator } from "../../../../src/catalog";
 import { FIT_METHOD, type ClassTrend, classTrends } from "../../../../src/prices";
 import { formatValue } from "../../../../src/trends";
+import { ActuatorLogo } from "../../components/logos/ActuatorLogo";
 import { colorAt } from "../trends/scale";
 import { Axes, frame, pct, useWidth } from "./chart";
 
@@ -152,7 +153,12 @@ export function TrendView() {
                             {every.flatMap((t) =>
                                 t.points.map((p) => (
                                     <tr key={`${p.point.actuatorId}${p.point.date}${p.point.method}`}>
-                                        <th scope="row">{getActuator(p.point.actuatorId)?.name ?? p.point.actuatorId}</th>
+                                        <th scope="row">
+                                            <span className="with-logo">
+                                                <ActuatorLogo id={p.point.actuatorId} />
+                                                {getActuator(p.point.actuatorId)?.name ?? p.point.actuatorId}
+                                            </span>
+                                        </th>
                                         <td>{t.label}</td>
                                         <td>{p.point.date}</td>
                                         <td>{formatValue(p.usdPerNm)}</td>

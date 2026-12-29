@@ -6,6 +6,7 @@ import { navigate, useLocationKey } from "../lib/router";
 import { BrandGlyph } from "./BrandGlyph";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { RobotArt } from "./RobotArt";
+import { makerOf } from "../../../src/brands";
 import { CompanyLogo } from "./CompanyLogo";
 import { CountryFlag } from "./CountryFlag";
 import { RobotCharts } from "./robots/RobotCharts";
@@ -172,29 +173,34 @@ function RobotCard({ robot, active }: { robot: Robot; active: boolean }) {
                         <ul className="motor-list">
                             {joints.map((j) => (
                                 <li key={j.role} className="motor-row">
-                                    {!j.motor ? (
-                                        <span className="motor-name" data-unnamed="true">
-                                            {j.count}× motor not named
-                                        </span>
-                                    ) : j.motor.actuator_id ? (
-                                        <a
-                                            className="motor-name"
-                                            data-catalog="true"
-                                            href={`/actuators/${encodeURIComponent(j.motor.actuator_id)}`}
-                                            title="Open in the actuator catalog"
-                                        >
-                                            {j.count}× {j.motor.name}
-                                        </a>
-                                    ) : (
-                                        <a
-                                            className="motor-name"
-                                            href={j.motor.product_url ?? "#"}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            {j.count}× {j.motor.name}
-                                        </a>
-                                    )}
+                                    <span className="motor-id">
+                                        {j.motor && makerOf(j.motor.brand) !== makerOf(robot.brand) && (
+                                            <CompanyLogo name={makerOf(j.motor.brand)} standalone />
+                                        )}
+                                        {!j.motor ? (
+                                            <span className="motor-name" data-unnamed="true">
+                                                {j.count}× motor not named
+                                            </span>
+                                        ) : j.motor.actuator_id ? (
+                                            <a
+                                                className="motor-name"
+                                                data-catalog="true"
+                                                href={`/actuators/${encodeURIComponent(j.motor.actuator_id)}`}
+                                                title="Open in the actuator catalog"
+                                            >
+                                                {j.count}× {j.motor.name}
+                                            </a>
+                                        ) : (
+                                            <a
+                                                className="motor-name"
+                                                href={j.motor.product_url ?? "#"}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                {j.count}× {j.motor.name}
+                                            </a>
+                                        )}
+                                    </span>
                                     <span className="motor-role">{j.role}</span>
                                     {j.motor && (
                                         <span className="motor-torque">

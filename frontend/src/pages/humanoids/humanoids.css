@@ -255,6 +255,7 @@
 .ree-rows { display: grid; gap: 4px; margin-top: 10px; }
 .ree-row { display: grid; grid-template-columns: 156px minmax(0, 1fr) 40px; align-items: center; gap: 8px; font-size: 11.5px; }
 .ree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.ree-name .company-logo { margin-right: 6px; }
 .ree-name em { font-style: normal; font: 500 10.5px var(--mono); color: var(--hm-faint); }
 .ree-val { font: 500 11.5px var(--mono); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .ree-bar { position: relative; height: 10px; background: var(--panel-2); }
