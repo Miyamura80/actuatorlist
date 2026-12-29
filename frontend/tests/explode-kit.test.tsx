@@ -62,7 +62,7 @@ test("without WebGL the scene shows its poster and parts still select", () => {
     const view = render(<ExplodeScene {...QDD_JOINT} onSelectPart={(id) => picked.push(id)} />);
     const fig = view.container.querySelector("figure.x3") as HTMLElement;
     expect(fig.dataset.mode).toBe("poster");
-    expect(view.container.querySelector("img.x3-poster")?.getAttribute("src")).toBe("/posters/qdd-joint.png");
+    expect(view.container.querySelector("img.x3-poster")?.getAttribute("src")).toBe("/posters/qdd-joint.webp");
     // No slider and no wake button: nothing to drive without a renderer.
     expect(view.container.querySelector('input[type="range"]')).toBeNull();
     expect(view.container.querySelector(".x3-wake")).toBeNull();
@@ -78,7 +78,7 @@ test("without WebGL the scene shows its poster and parts still select", () => {
 
 test("a missing poster falls back to a drawn placeholder", () => {
     setWebGLSupport(false);
-    const view = render(<ExplodeScene {...QDD_JOINT} poster="/posters/none.png" />);
+    const view = render(<ExplodeScene {...QDD_JOINT} poster="/posters/none.webp" />);
     fireEvent.error(view.container.querySelector("img.x3-poster") as HTMLImageElement);
     expect(view.container.querySelector("svg.x3-poster-missing")?.getAttribute("aria-label")).toContain(QDD_JOINT.title);
 });

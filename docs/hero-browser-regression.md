@@ -35,17 +35,17 @@ therefore use the site's system-font fallbacks consistently.
 
 ## Assertions and evidence
 
-- Available hero content above 580 CSS pixels: animation to the right of the
-  heading, overlapping its vertical region; substantial diagram width and
+- Available hero content above 580 CSS pixels: picture to the right of the
+  heading, overlapping its vertical region; substantial picture width and
   compact hero height. Narrow content stacks without horizontal overflow.
 - Viewports 1280, 1180, 1100, 1024, 960, 900, 860, 768, 640, 560, 390 and 320,
   at DPR 1 and 2, including live resizing through the sidebar breakpoint.
 - Container-only resizing without a window event, including crossing the hero
-  stacking boundary; backing dimensions match CSS size and DPR.
-- Separate mobile visual-viewport checks, all five canvas labels inside the
-  backing store, and the descriptive accessible canvas label.
-- Normal animation changes pixels, reduced motion stops painting, offscreen
-  animation pauses, and visible animation resumes. Browser page errors fail.
+  stacking boundary.
+- Separate mobile visual-viewport checks, the picture loads, and it carries a
+  descriptive accessible label.
+- No 3D scene starts by itself; "Show in 3D" replaces the picture with the live
+  one. Browser page errors fail.
 
 The command exits nonzero on regression and writes `bounds.json`, `summary.json`,
 and matched full-page and hero PNGs at selected widths. Reduced web-content
@@ -55,5 +55,4 @@ claim to reproduce Chrome's tab UI.
 For before/after comparisons, build an explicit baseline commit in an isolated
 worktree, serve it on a second port with analytics unset, then run the same script
 against both ports with distinct output directories. The original flex-wrapped
-hero fails the side-by-side assertions; viewport resize alone did not cover the
-container-only canvas backing-size failure.
+hero fails the side-by-side assertions.

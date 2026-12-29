@@ -1,5 +1,5 @@
 // Captures the no-WebGL / dormant-scene posters for the 3D kit into
-// frontend/public/posters/<scene id>.png. Run after intentional scene changes:
+// frontend/public/posters/<scene id>.webp. Run after intentional scene changes:
 //
 //   cd frontend && bun run build && cd ..
 //   PORT=4317 bun run scripts/serve_frontend.ts &
@@ -14,6 +14,7 @@ import { PRODUCT_ID } from "../../src/supply-chain/processes/layout";
 import { stepUrl } from "../../src/supply-chain/processes/views";
 import { ALTS_PATH, ALT_TECHS } from "../../src/supply-chain/alts";
 import { BOM_CASES, bomCasePath, caseScene } from "../../src/supply-chain/bom";
+import { HERO_ACTUATOR, PRODUCT_CONCEPT } from "../../src/supply-chain/scenes/site-art";
 import { DEMO_SCENES, MAGNET_PRESS_LOOP } from "../../src/supply-chain/scenes/demos";
 
 const [base = "http://localhost:4317", ...only] = process.argv.slice(2);
@@ -26,16 +27,24 @@ interface Target {
     tab?: string;
     // A section to scroll into view first (the scene loads when visible).
     scroll?: string;
+    // Shown small and unlabelled outside the kit.
+    bare?: boolean;
     // Pixel ratio: step cards draw the stage small, so they capture at 2x.
     scale: number;
 }
 
 // The lab page shows the kit demos; /manufacturing?chain=<id>#step= opens a
 // step card with its loop (or the product explode) as the page's only scene.
-const LAB: Target[] = [...DEMO_SCENES.map((s) => s.id), MAGNET_PRESS_LOOP.id].map((id) => ({
-    id,
+// Each tab opens in the look the site uses. Robots have their own file names.
+const ROBOTS = { robot_arm: "robot-arm", humanoid: "robot-humanoid", quadruped: "robot-quadruped" };
+const LAB: Target[] = [
+    ...[...DEMO_SCENES, HERO_ACTUATOR, PRODUCT_CONCEPT, MAGNET_PRESS_LOOP].map((s) => [s.id, s.id]),
+    ...Object.entries(ROBOTS),
+].map(([tab, id]) => ({
+    id: id as string,
     url: `${base}/lab/supply-chain`,
-    tab: `#x3-tab-${id}`,
+    tab: `#x3-tab-${tab}`,
+    bare: tab === HERO_ACTUATOR.id || tab === PRODUCT_CONCEPT.id,
     scale: 1,
 }));
 const STEPS: Target[] = PROCESS_CHAINS.flatMap((c) => [
@@ -85,10 +94,22 @@ for (const t of TARGETS) {
     // Under reduced motion a loop holds its poster frame until played; the
     // canvas still mounts once the scene holds the WebGL slot.
     await page.waitForSelector('figure.x3[data-ready="true"]', { timeout: 30_000 });
-    // Two settled frames after the context comes up.
-    await page.waitForTimeout(1500);
+    // The picture is averaged from many exposures; wait for the last one.
+    const stage = page.locator('figure.x3[data-ready="true"] .x3-stage').first();
     await page.mouse.move(0, 0);
-    await page.locator('figure.x3[data-ready="true"] .x3-stage').first().screenshot({ path: `${out}/${t.id}.png` });
+    await stage.locator('canvas[data-settled="true"]').waitFor({ timeout: 180_000 });
+    await stage.scrollIntoViewIfNeeded();
+    await stage.evaluate((el, bare) => {
+        for (const tag of el.querySelectorAll<HTMLElement>(".x3-tag")) tag.style.visibility = bare ? "hidden" : "";
+    }, t.bare ?? false);
+    const clip = await stage.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return { x: r.x + window.scrollX, y: r.y + window.scrollY, width: r.width, height: r.height, scale: 1 };
+    });
+    const cdp = await page.context().newCDPSession(page);
+    const { data } = await cdp.send("Page.captureScreenshot", { format: "webp", quality: 88, clip });
+    await cdp.detach();
+    await Bun.write(`${out}/${t.id}.webp`, Buffer.from(data, "base64"));
     console.log(`Captured ${t.id}`);
 }
 await browser.close();

@@ -22,11 +22,11 @@ const TABS = [
 // four looks or as the original line drawing.
 export default function ExplodeKitDemo() {
     const [tab, setTab] = useState(TABS[0]?.id ?? "");
-    const [look, setLook] = useState<LookId | null>(null);
+    const [look, setLook] = useState<LookId | null | undefined>(undefined);
     const scene = SCENES.find((s) => s.id === tab);
     const robot = ROBOTS.find((r) => r.id === tab);
-    // Robots have no original in this kit; they are canvas drawings elsewhere.
-    const shown = robot ? (look ?? "studio") : look;
+    // Until one is picked, each scene shows the look the site gives it.
+    const shown = look === undefined ? (robot ? "section" : "studio") : robot ? (look ?? "section") : look;
     return (
         <div className="sc-lab-3d">
             <div className="sc-lab-tabs" role="tablist" aria-label="Demo scenes">
@@ -47,7 +47,7 @@ export default function ExplodeKitDemo() {
             </div>
             <div className="sc-lab-tabs sc-lab-looks" role="group" aria-label="Look">
                 {!robot && (
-                    <button type="button" aria-pressed={look === null} onClick={() => setLook(null)}>
+                    <button type="button" aria-pressed={shown === null} onClick={() => setLook(null)}>
                         Original
                     </button>
                 )}
@@ -62,14 +62,12 @@ export default function ExplodeKitDemo() {
                     <RobotScene key={`${robot.id}-${shown}`} kind={robot.id} title={robot.label} look={shown} />
                 ) : scene ? (
                     <ExplodeScene
-                        key={`${scene.id}-${look}`}
+                        key={`${scene.id}-${shown}`}
                         {...scene}
-                        look={look ?? undefined}
-                        drive={look ? "slider" : "both"}
-                        defaultExplode={look ? undefined : 0.72}
+                        look={shown}
                     />
                 ) : (
-                    <ProcessLoop key={`${MAGNET_PRESS_LOOP.id}-${look}`} loop={MAGNET_PRESS_LOOP} look={look ?? undefined} />
+                    <ProcessLoop key={`${MAGNET_PRESS_LOOP.id}-${shown}`} loop={MAGNET_PRESS_LOOP} look={shown} />
                 )}
             </div>
         </div>

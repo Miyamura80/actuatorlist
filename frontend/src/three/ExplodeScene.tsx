@@ -9,7 +9,7 @@ import "./three.css";
 const ExplodeCanvas = lazy(() => import("./scene/ExplodeCanvas"));
 
 export interface ExplodeSceneProps {
-    // Stable scene id: names the poster (/posters/<id>.png).
+    // Stable scene id: names the poster (/posters/<id>.webp).
     id: string;
     title: string;
     parts: PartSpec[];
@@ -32,8 +32,8 @@ export interface ExplodeSceneProps {
     labels?: "auto" | "all" | "selected";
     poster?: string;
     className?: string;
-    // Render in one of the four looks instead of the original drawing.
-    look?: LookId;
+    // How the scene is photographed; null keeps the plain line drawing.
+    look?: LookId | null;
 }
 
 function useWide(ref: React.RefObject<HTMLElement | null>): boolean {
@@ -56,7 +56,7 @@ function useWide(ref: React.RefObject<HTMLElement | null>): boolean {
 // the browser has WebGL. Under reduced motion it sits at the exploded end
 // state and never animates.
 export function ExplodeScene(props: ExplodeSceneProps) {
-    const { id, title, parts } = props;
+    const { id, title, parts, look = "studio" } = props;
     const root = useRef<HTMLElement>(null);
     const key = `${id}:${useId()}`;
     const reduced = useReducedMotion();
@@ -68,7 +68,7 @@ export function ExplodeScene(props: ExplodeSceneProps) {
 
     // Reduced motion opens at the exploded end state; the slider still moves
     // it, instantly.
-    const [ownExplode, setOwnExplode] = useState(reduced && !props.look ? 1 : (props.defaultExplode ?? (props.look ? LOOKS[props.look].explode : 1)));
+    const [ownExplode, setOwnExplode] = useState(reduced && (!look || look === "studio") ? 1 : (props.defaultExplode ?? (look ? LOOKS[look].explode : 1)));
     const explode = props.explode ?? ownExplode;
     const { onExplodeChange } = props;
     const setExplode = useCallback(
@@ -123,7 +123,7 @@ export function ExplodeScene(props: ExplodeSceneProps) {
                             onSelect={select}
                             onHover={hover}
                             onReady={() => setReady(true)}
-                            look={props.look}
+                            look={look ?? undefined}
                         />
                     </Suspense>
                 ) : (

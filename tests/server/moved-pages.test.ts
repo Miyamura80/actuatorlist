@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { get } from "./agent-helpers";
 
-test("/all moved into the /actuators list view, keeping its query", async () => {
+test("moved pages and posters redirect, keeping their query", async () => {
     const cases: [string, string][] = [
         ["/all", "/actuators?view=list"],
         [
@@ -9,6 +9,7 @@ test("/all moved into the /actuators list view, keeping its query", async () => 
             "/actuators?use=quadruped_leg&sel=cubemars-ak80-9&view=list",
         ],
         ["/all.md", "/actuators.md"],
+        ["/posters/qdd-joint.png", "/posters/qdd-joint.webp"],
     ];
     for (const [from, to] of cases) {
         const res = await get(from);

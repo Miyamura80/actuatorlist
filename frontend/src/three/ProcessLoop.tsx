@@ -11,13 +11,14 @@ export interface ProcessLoopProps {
     loop: ProcessLoopSpec;
     poster?: string;
     className?: string;
-    look?: LookId;
+    // How the scene is photographed; null keeps the plain line drawing.
+    look?: LookId | null;
 }
 
 // A looping manufacturing vignette (a press closing in a field, a mill
 // spinning). Plays while on screen with a pause control; under reduced
 // motion it holds the poster frame until the viewer presses play.
-export function ProcessLoop({ loop, poster: posterSrc, className, look }: ProcessLoopProps) {
+export function ProcessLoop({ loop, poster: posterSrc, className, look = "studio" }: ProcessLoopProps) {
     const root = useRef<HTMLElement>(null);
     const key = `${loop.id}:${useId()}`;
     const reduced = useReducedMotion();
@@ -50,7 +51,7 @@ export function ProcessLoop({ loop, poster: posterSrc, className, look }: Proces
                             visible={visible}
                             onStep={setStep}
                             onReady={() => setReady(true)}
-                            look={look}
+                            look={look ?? undefined}
                         />
                     </Suspense>
                 ) : (

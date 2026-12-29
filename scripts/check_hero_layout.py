@@ -18,48 +18,27 @@ MEASURE = """() => {
         return {left:r.left, right:r.right, top:r.top, bottom:r.bottom,
                 width:r.width, height:r.height};
     };
-    const cv = document.querySelector('.hero-art canvas');
+    const img = document.querySelector('.hero-art img');
     return {
         hero:box('.hero'), main:box('.hero-main'), heading:box('.hero h1'),
-        art:box('.hero-art'), canvas:box('.hero-art canvas'),
-        highlights:box('.block'), backing:[cv.width, cv.height],
-        label:cv.getAttribute('aria-label'), labels:window.heroLabels,
+        art:box('.hero-art'), picture:box('.hero-art img'),
+        highlights:box('.block'), natural:[img.naturalWidth, img.naturalHeight],
+        label:img.getAttribute('alt'),
         viewport:{inner:innerWidth, client:document.documentElement.clientWidth,
                   scroll:document.documentElement.scrollWidth,
                   visual:visualViewport.width},
         font:parseFloat(getComputedStyle(document.querySelector('.hero h1')).fontSize)
     };
 }"""
-# Observe actual drawing, leaving Canvas methods and arguments unchanged.
-DRAW_PROBE = """(() => {
-    window.heroLabels = {};
-    window.heroPaints = 0;
-    const original = CanvasRenderingContext2D.prototype.fillText;
-    CanvasRenderingContext2D.prototype.fillText = function(text, x, y, ...args) {
-        if (this.canvas.closest('.hero-art')) {
-            const t = this.getTransform(), m = this.measureText(text);
-            window.heroLabels[text] = {
-                left:t.a * (x - m.actualBoundingBoxLeft) + t.e,
-                right:t.a * (x + m.actualBoundingBoxRight) + t.e,
-                top:t.d * (y - m.actualBoundingBoxAscent) + t.f,
-                bottom:t.d * (y + m.actualBoundingBoxDescent) + t.f,
-                width:this.canvas.width, height:this.canvas.height
-            };
-            if (text === 'HOUSING') window.heroPaints++;
-        }
-        return original.call(this, text, x, y, ...args);
-    };
-})()"""
-
 
 def validate(bounds, width, dpr):
     errors = []
     art, heading = bounds["art"], bounds["heading"]
     if bounds["hero"]["width"] > 580:
         if art["left"] < heading["right"] - 1 or art["top"] >= heading["bottom"]:
-            errors.append("animation must be RIGHT of headline in same hero row")
+            errors.append("picture must be RIGHT of headline in same hero row")
         if art["width"] < 270:
-            errors.append("diagram too small")
+            errors.append("picture too small")
         if bounds["hero"]["height"] > 450:
             errors.append("side-by-side hero leaves excessive vertical space")
     elif art["top"] < bounds["main"]["bottom"] - 1:
@@ -72,18 +51,10 @@ def validate(bounds, width, dpr):
     if (art["right"] > bounds["hero"]["right"] + 1
             or heading["right"] > bounds["hero"]["right"] + 1):
         errors.append("hero bounds overflow")
-    if (abs(bounds["backing"][0] - round(bounds["canvas"]["width"] * dpr)) > 2
-            or abs(bounds["backing"][1] - round(bounds["canvas"]["height"] * dpr)) > 2):
-        errors.append("canvas backing store must match its CSS size and DPR")
+    if min(bounds["natural"]) == 0:
+        errors.append("hero picture did not load")
     if not bounds["label"] or "planetary" not in bounds["label"]:
-        errors.append("accessible canvas label missing")
-    labels = bounds["labels"]
-    if set(labels) != {"HOUSING", "STATOR", "ROTOR", "PLANETARY", "OUTPUT FLANGE"}:
-        errors.append("all five component labels must be painted")
-    for name, label in labels.items():
-        if (label["left"] < 0 or label["right"] > label["width"]
-                or label["top"] < 0 or label["bottom"] > label["height"]):
-            errors.append(f"clipped canvas label: {name}")
+        errors.append("accessible picture label missing")
     return errors
 
 
@@ -105,11 +76,10 @@ def main():
                 viewport={"width": 390 if mobile else 1280, "height": 1000},
             )
             context.route("https://**/*", lambda route: route.abort())
-            context.add_init_script(DRAW_PROBE)
             page = context.new_page()
             page.on("pageerror", lambda error: browser_errors.append(str(error)))
             page.goto(args.url)
-            page.wait_for_selector(".hero-art canvas")
+            page.wait_for_selector(".hero-art img")
             page.evaluate("document.fonts.ready")
             page.wait_for_timeout(200)
             return context, page
@@ -136,10 +106,6 @@ def main():
                     "(el, width) => el.style.width = width + 'px'", content_width)
                 page.wait_for_timeout(200)
                 record(page, 1280, dpr, f"container-only resize {content_width}px")
-            paints = page.evaluate("window.heroPaints")
-            page.wait_for_timeout(300)
-            if page.evaluate("window.heroPaints") != paints:
-                browser_errors.append("reduced motion keeps repainting after layout settles")
             context.close()
 
         context, page = open_page(2, mobile=True)
@@ -149,32 +115,14 @@ def main():
             record(page, width, 2, "mobile visual viewport")
         context.close()
 
+        # The picture turns live only when asked, so the page stays light.
         context, page = open_page(1, motion="no-preference")
-        first = page.locator("canvas[role=img]").evaluate("cv => cv.toDataURL()")
-        page.wait_for_timeout(200)
-        second = page.locator("canvas[role=img]").evaluate("cv => cv.toDataURL()")
-        if first == second:
-            browser_errors.append("normal motion does not animate")
-        record(page, 1280, 1, "normal animation")
-        page.emulate_media(reduced_motion="reduce")
-        page.wait_for_timeout(200)
-        first = page.locator("canvas[role=img]").evaluate("cv => cv.toDataURL()")
-        paints = page.evaluate("window.heroPaints")
-        page.wait_for_timeout(300)
-        second = page.locator("canvas[role=img]").evaluate("cv => cv.toDataURL()")
-        if first != second or page.evaluate("window.heroPaints") != paints:
-            browser_errors.append("reduced-motion change does not stop animation")
-        page.emulate_media(reduced_motion="no-preference")
-        page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
-        page.wait_for_timeout(300)
-        paints = page.evaluate("window.heroPaints")
-        page.wait_for_timeout(300)
-        if page.evaluate("window.heroPaints") != paints:
-            browser_errors.append("offscreen animation does not pause")
-        page.evaluate("scrollTo(0, 0)")
-        page.wait_for_timeout(300)
-        if page.evaluate("window.heroPaints") <= paints:
-            browser_errors.append("visible animation does not resume")
+        if page.locator(".hero-art canvas").count():
+            browser_errors.append("the 3D scene started without being asked")
+        page.get_by_role("button", name="Show in 3D").click()
+        page.wait_for_selector(".hero-art canvas", timeout=30_000)
+        if page.locator(".hero-art img").count():
+            browser_errors.append("the picture stays up behind the live scene")
         context.close()
         browser.close()
     (args.out / "bounds.json").write_text(json.dumps(rows, indent=2))

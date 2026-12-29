@@ -95,7 +95,6 @@ type Stage = keyof typeof EXPLODE;
 
 export class Scene {
     meshes: Mesh[] = [];
-    labels: Label[] = [];
     // Named points that are not drawn: hooks for overlays (e.g. a hand).
     anchors: Label[] = [];
     motors: Motor[] = [];
@@ -116,10 +115,6 @@ export class Scene {
     next(): this {
         this.part++;
         return this;
-    }
-
-    label(p: Vec3, text: string): void {
-        this.labels.push({ p, text });
     }
 
     anchor(p: Vec3, text: string): void {

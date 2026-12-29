@@ -2,7 +2,7 @@ import { PublicHeader } from "../components/PublicHeader";
 import { EngineeringEvidencePanel } from "../components/EngineeringEvidencePanel";
 import { MeasuredPanel } from "../components/benchmarks/MeasuredPanel";
 import { evidenceFor, fieldCaveat, isReducerFamily } from "../../../src/catalog/evidence";
-import { useEffect, useRef, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useRef, useState, type ReactNode } from "react";
 import { ACTUATORS } from "../lib/data";
 import { num, price } from "../lib/format";
 import { Link } from "../lib/router";
@@ -10,7 +10,11 @@ import { CompanyLogo } from "../components/CompanyLogo";
 import { CountryFlag } from "../components/CountryFlag";
 import { SdkBadge } from "./sdk/SdkBadge";
 import { PriceSparkline } from "../components/prices/PriceSparkline";
+import { Poster, posterUrl } from "../three/kit-ui";
+import { hasWebGL, useInView, useReducedMotion } from "../three/support";
 import { RelatedPanel } from "../components/related/RelatedPanel";
+
+const SiteScene = lazy(() => import("../three/SiteScenes"));
 
 interface Props {
     id: string;
@@ -25,7 +29,7 @@ interface PartDef {
     blurb: string;
 }
 
-// Abstract panels deliberately do not depict unverified internal geometry.
+// The abstract stack deliberately does not depict unverified internal geometry.
 const PARTS: PartDef[] = [
     { kind: "outline", label: "Product envelope", blurb: "Illustrative silhouette; dimensions and mounting geometry are not to scale." },
     { kind: "interface", label: "Mechanical interface", blurb: "Confirm the selected model drawing, reduction and load support before design use." },
@@ -36,6 +40,7 @@ export function ExplodedView({ id, menuOpen = false }: Props) {
     const actuator = ACTUATORS.find((a) => a.id === id);
     const stageRef = useRef<HTMLDivElement>(null);
     const scrollRef = useRef<HTMLDivElement>(null);
+    const [explode, setExplode] = useState(0);
 
     useEffect(() => {
         const scroll = scrollRef.current;
@@ -48,6 +53,8 @@ export function ExplodedView({ id, menuOpen = false }: Props) {
             const total = rect.height - window.innerHeight;
             const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
             stage.style.setProperty("--p", p.toFixed(4));
+            // Fully apart by the time the specs fade in.
+            setExplode(Math.min(1, Math.round((p / 0.72) * 100) / 100));
         };
         const onScroll = () => {
             if (!raf) raf = requestAnimationFrame(update);
@@ -88,7 +95,6 @@ export function ExplodedView({ id, menuOpen = false }: Props) {
                 ? "Frameless motor / drive offering; enclosure, load support and integration depend on configuration."
                 : "Motor, sensing and drive integration require model-specific confirmation.",
     } : part);
-    const mid = (parts.length - 1) / 2;
 
     return (
         <div className="exploded-page">
@@ -105,24 +111,14 @@ export function ExplodedView({ id, menuOpen = false }: Props) {
                         <h1>{actuator.name}</h1>
                         <p className="xp-evidence">{evidenceFor(actuator).label}</p>
                         <SdkBadge actuatorId={actuator.id} />
-                        <p className="xp-hint">{"Conceptual silhouette: not CAD or model-specific internals."} {reducerFamily ? "Generic reducer illustration. No motor included." : "Scroll to separate the illustrative panels."}</p>
+                        <p className="xp-hint">{"Conceptual silhouette: not CAD or model-specific internals."} {reducerFamily ? "Generic reducer illustration. No motor included." : "Scroll to separate the illustrative parts."}</p>
                         <a className="xp-specs-jump" href="#catalog-content">
                             Jump to specifications
                         </a>
                     </div>
 
                     <div className="xp-viewport">
-                        <div className="xp-scene">
-                            {parts.map((part, i) => (
-                                <div
-                                    key={part.kind}
-                                    className="xp-part"
-                                    style={{ ["--i" as string]: String(i - mid) }}
-                                >
-                                    <PartFace kind={part.kind} />
-                                </div>
-                            ))}
-                        </div>
+                        <ConceptScene explode={explode} />
                     </div>
 
                     <ol className="xp-callouts">
@@ -177,13 +173,21 @@ function Spec({ label, value, caveat, children }: { label: string; value: string
     );
 }
 
-// Neutral silhouettes preserve the animated stacked visual without fake CAD.
-function PartFace({ kind }: { kind: Kind }) {
+// A generic stack, so the scroll has something to separate without fake CAD.
+function ConceptScene({ explode }: { explode: number }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const { visible, seen } = useInView(ref);
+    const reduced = useReducedMotion();
+    const poster = <Poster src={posterUrl("product-concept")} alt="Generic actuator stack, exploded" eager />;
     return (
-        <svg viewBox="0 0 240 240" className="xp-face" aria-hidden="true">
-            <circle cx="120" cy="120" r="108" fill="var(--panel)" stroke="var(--cyan)" strokeWidth="2.4" />
-            <circle cx="120" cy="120" r={kind === "outline" ? 86 : 64} fill="none" stroke="var(--cyan-dim)" strokeWidth="1.6" />
-            <circle cx="120" cy="120" r="28" fill="var(--black)" stroke="var(--line-strong)" strokeWidth="1.5" />
-        </svg>
+        <div ref={ref} className="xp-scene">
+            {seen && hasWebGL() ? (
+                <Suspense fallback={null}>
+                    <SiteScene id="product-concept" explode={explode} visible={visible} instant={reduced} />
+                </Suspense>
+            ) : (
+                poster
+            )}
+        </div>
     );
 }

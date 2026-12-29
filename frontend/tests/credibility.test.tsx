@@ -49,7 +49,7 @@ test("every catalog visualization is conceptual, not inferred model internals", 
         const view = render(<ExplodedView id={a.id} />);
         expect(view.container.querySelector('.xp-hint')?.textContent).toContain('Conceptual silhouette: not CAD or model-specific internals.');
         expect(view.container.querySelector('.xp-callouts')?.textContent).not.toMatch(/Cross-roller|Strain-wave gear|Wave generator|Rotor|Stator|Encoder/);
-        expect(view.container.querySelectorAll('.xp-face')).toHaveLength(3);
+        expect(view.container.querySelector('.xp-scene')).not.toBeNull();
         cleanup();
     }
 });
