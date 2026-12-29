@@ -16,9 +16,9 @@ import { Flag } from "../../../components/Flag";
 import { FootnoteRef } from "../../../components/supply-chain/SourcedValue";
 import { WaffleGrid } from "../../../components/supply-chain/WaffleGrid";
 
-// 2. Where it comes from: one stage as a 100-cell waffle, or the whole chain
-// stacked so the drift toward one country shows. A stage no source splits by
-// country is drawn as a gap with what is known.
+// 2. Where it comes from: every stage as a 100-cell waffle, side by side so the
+// drift toward one country shows. A stage no source splits by country is drawn
+// as a gap with what is known.
 
 const labelOf = (metal: MetalId, stage: MetalStage) => STAGE_LABEL_FOR[metal][stage] ?? STAGE_LABEL[stage];
 
@@ -39,13 +39,13 @@ function Stage({ metal, stage }: { metal: MetalId; stage: MetalStage }) {
     </div>;
 }
 
-// Who works this stage outside China, each linking to its country page's
-// company drawer when that page is live.
+// Who works this stage outside China, folded under it. Each links to its
+// country page's company drawer when that page is live.
 function OutsideChina({ metal, stage }: { metal: MetalId; stage: MetalStage }) {
     const cs = buildersOutsideChina(metal, stage);
     if (cs.length === 0) return null;
-    return <div className="mt-outside">
-        <h3>Outside China <span>{cs.length}</span></h3>
+    return <details className="mt-outside">
+        <summary>Outside China <b>{cs.length}</b></summary>
         <ul>
             {cs.map((c) => {
                 const href = companyPageHref(c);
@@ -56,38 +56,27 @@ function OutsideChina({ metal, stage }: { metal: MetalId; stage: MetalStage }) {
                 </li>;
             })}
         </ul>
-        <p className="mt-outside-more">
-            <a href={METAL_STARTUPS_PATH}>Startups by money raised →</a>{" "}
-            <a href={METAL_INVESTORS_PATH}>Who funds them →</a>
-        </p>
-    </div>;
+    </details>;
 }
 
 // The element comes from the tiles in section 01; this section only names it.
-export function WhereFrom({ element, stage, chain, onStage, onChain }: {
-    element: MetalId;
-    stage: MetalStage;
-    chain: boolean;
-    onStage: (s: MetalStage) => void;
-    onChain: (on: boolean) => void;
-}) {
-    const stages = chain ? [...METAL_STAGES] : [stage];
+export function WhereFrom({ element }: { element: MetalId }) {
+    const hasCompanies = METAL_STAGES.some((s) => buildersOutsideChina(element, s).length > 0);
     return <div className="mt-where">
         <div className="mt-controls">
             <a className="mt-picked" href="#what-goes-in" title="Change the element in section 01">
                 {METALS.find((m) => m.id === element)?.symbol ?? element}
             </a>
-            <span className="mt-seg" role="group" aria-label="Stage">
-                {METAL_STAGES.map((s) => <button key={s} type="button" aria-pressed={!chain && s === stage}
-                    className={!chain && s === stage ? "is-on" : undefined}
-                    onClick={() => { onChain(false); onStage(s); }}>{labelOf(element, s)}</button>)}
-            </span>
-            <button type="button" className={`mt-chain${chain ? " is-on" : ""}`} aria-pressed={chain}
-                onClick={() => onChain(!chain)}>Whole chain</button>
         </div>
-        <div className={`mt-stages${chain ? " is-chain" : ""}`}>
-            {stages.map((s) => <Stage key={`${element}-${s}`} metal={element} stage={s} />)}
+        <div className="mt-stages">
+            {METAL_STAGES.map((s) => <div key={s} className="mt-link">
+                <Stage key={element} metal={element} stage={s} />
+                <OutsideChina metal={element} stage={s} />
+            </div>)}
         </div>
-        {chain ? null : <OutsideChina metal={element} stage={stage} />}
+        {hasCompanies ? <p className="mt-outside-more">
+            <a href={METAL_STARTUPS_PATH}>Startups by money raised →</a>{" "}
+            <a href={METAL_INVESTORS_PATH}>Who funds them →</a>
+        </p> : null}
     </div>;
 }
