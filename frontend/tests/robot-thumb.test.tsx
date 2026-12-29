@@ -48,4 +48,10 @@ describe("RobotThumb fallback", () => {
         expect(labels).toContain("Reach");
         expect(labels).not.toContain("Height");
     });
+
+    test("the Mech card says its payload is per arm", () => {
+        const { container } = render(<RobotShowcase />);
+        const payload = container.querySelector("#robot-dexterity-mech .robot-stats dd");
+        expect(payload?.textContent).toBe("30.0 kgper arm");
+    });
 });

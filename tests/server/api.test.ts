@@ -134,6 +134,27 @@ describe("single resources", () => {
         expect(body.joints.every((j) => j.motor === null)).toBe(true);
     });
 
+    test("robots say whether the payload is per arm or whole body", async () => {
+        const get = async (id: string) =>
+            RobotDetailSchema.parse(await (await call(`/api/v1/robots/${id}`)).json());
+        const mech = await get("dexterity-mech");
+        expect([mech.payload_kg, mech.payload_basis]).toEqual([30, "per_arm"]);
+        expect((await get("1x-neo")).payload_basis).toBe("whole_body");
+        expect((await get("cobot-proxie")).payload_basis).toBeNull();
+    });
+
+    test("robots list markdown labels the payload only where one arm is unclear", async () => {
+        const text = await (await call("/api/v1/robots.md?limit=100")).text();
+        const row = (name: string) =>
+            text.split("\n").find((l) => l.startsWith(`| [${name}](`)) ?? "";
+        expect(row("Mech")).toContain("| 30 kg (per arm) |");
+        expect(row("R-noid")).toContain("| 4 kg (per arm) |");
+        expect(row("NEO")).toContain("| 25 kg (whole body) |");
+        expect(row("YAM")).toContain("| 2 kg |");
+        const detail = await (await call("/api/v1/robots/dexterity-mech.md")).text();
+        expect(detail).toContain("Payload: 30 kg (per arm)");
+    });
+
     test("robots list paginates", async () => {
         const body = RobotListSchema.parse(await (await call("/api/v1/robots")).json());
         expect(body.pagination.total).toBe(ROBOTS.length);
