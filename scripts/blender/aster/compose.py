@@ -162,11 +162,14 @@ def draw_drone(c, t, p):
 
 
 def draw_wrap(c, t, p):
+    # The cut halves drop past the captions, so hide them until the halves are gone.
+    s = cue("wrap", 3) + 0.5
+    clear = 1 - ease(t, s, s + 0.3) + ease(t, s + 1.5, s + 1.9)
     for name, line, title, note, color in (
         ("round_coil_foot", 1, "Round copper wire", "wound turn by turn", COPPER),
         ("aster_coil_foot", 2, "Aster coil", "flat plates, coated cyan here", CYAN),
     ):  # fmt: skip
-        a = ease(t, cue("wrap", line), cue("wrap", line) + 0.4)
+        a = ease(t, cue("wrap", line), cue("wrap", line) + 0.4) * clear
         x, y = p[name][0] * W, 985
         text(c, title, x, y, "sans", 36, color, a, 0.5)
         text(c, note, x, y + 40, "text", 25, GREY, a, 0.5)
