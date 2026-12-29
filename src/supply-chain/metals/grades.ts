@@ -1,4 +1,3 @@
-import { NDFEB_PER_HUMANOID } from "../perspective";
 import type { Sourced } from "../sourced";
 
 // What a sintered NdFeB magnet is made of, by temperature grade. The grade
@@ -161,61 +160,6 @@ export function gradeComposition(id: GradeId): GradeComposition {
             iron,
             [...TOTAL_RE_FRACTION.sources, ...BORON_FRACTION.sources],
             "Remainder after rare earths and boron: iron with small Co, Cu and Al additions.",
-        ),
-    };
-}
-
-export interface ElementMass {
-    nd: Sourced<number>;
-    pr: Sourced<number>;
-    dy: Sourced<number>;
-}
-
-// Grams of Nd, Pr and Dy in one humanoid's magnets for a grade: the
-// published 2 to 4.5 kg of NdFeB per humanoid times the grade's fractions.
-export function humanoidElementMass(id: GradeId): ElementMass {
-    const c = gradeComposition(id);
-    const [kgLo, kgHi] = NDFEB_PER_HUMANOID.range ?? [
-        NDFEB_PER_HUMANOID.value,
-        NDFEB_PER_HUMANOID.value,
-    ];
-    const [ndLo, ndHi] = ND_IN_NDPR.range ?? [ND_IN_NDPR.value, ND_IN_NDPR.value];
-    const [dyLo, dyHi] = c.dy.range ?? [c.dy.value, c.dy.value];
-    const g = (kg: number) => Math.round(kg * 1000);
-    const grams = (
-        value: number,
-        range: [number, number],
-        sources: string[],
-        note: string,
-    ): Sourced<number> => ({
-        value: g(value),
-        unit: "g",
-        range: [g(range[0]), g(range[1])],
-        sources: [...new Set([...NDFEB_PER_HUMANOID.sources, ...sources])],
-        asOf: NDFEB_PER_HUMANOID.asOf,
-        confidence: "modeled",
-        note,
-    });
-    const ndpr = c.ndpr.value;
-    const base = "2 to 4.5 kg of NdFeB per humanoid";
-    return {
-        nd: grams(
-            NDFEB_PER_HUMANOID.value * ndpr * ND_IN_NDPR.value,
-            [kgLo * ndpr * ndLo, kgHi * ndpr * ndHi],
-            [...c.ndpr.sources, ...ND_IN_NDPR.sources],
-            `${base} x NdPr share x 75 to 80% Nd.`,
-        ),
-        pr: grams(
-            NDFEB_PER_HUMANOID.value * ndpr * (1 - ND_IN_NDPR.value),
-            [kgLo * ndpr * (1 - ndHi), kgHi * ndpr * (1 - ndLo)],
-            [...c.ndpr.sources, ...ND_IN_NDPR.sources],
-            `${base} x NdPr share x 20 to 25% Pr.`,
-        ),
-        dy: grams(
-            NDFEB_PER_HUMANOID.value * c.dy.value,
-            [kgLo * dyLo, kgHi * dyHi],
-            c.dy.sources,
-            `${base} x this grade's Dy share.`,
         ),
     };
 }

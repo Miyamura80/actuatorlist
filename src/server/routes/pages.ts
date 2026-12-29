@@ -12,15 +12,21 @@ import { agentsBody, authBody, pricingBody } from "../agent/manifests";
 import { mdDocument, mdStandalone } from "../agent/md";
 import { htmlResponse, markdownResponse, wantsMarkdown } from "../agent/negotiate";
 import { findPage, findPageForMarkdown, pageMarkdown } from "../agent/pages";
+import {
+    AGENTS_MD,
+    AUTH_MD,
+    PRICING_MD,
+    type SiteEntry,
+} from "../agent/site-index/documents";
 import { measurementHtml } from "../measurement";
-import { CODE_LICENSE, DATA_LICENSE } from "../site";
 import type { Handler, Route } from "../types";
 
 // HTML pages and their markdown twins. Each page answers:
 //   Accept: text/markdown or an AI reader's User-Agent -> markdown
 //   /?mode=agent                                         -> agent view (markdown)
 //   anything else                                         -> HTML
-// and every page also serves `<path>.md` directly.
+// and every page also serves its twin directly: `<path>.md`, except the two in
+// MARKDOWN_PATHS (agent/pages.ts).
 
 const comparisons = comparisonDirectory(ACTUATORS);
 function comparisonRedirect(url: URL): Response | null {
@@ -107,7 +113,7 @@ const twin: Handler = (req) => {
         : null;
 };
 
-function doc(path: string, title: string, description: string, body: () => string) {
+function doc({ path, title, description }: SiteEntry, body: () => string) {
     return {
         method: "GET",
         path,
@@ -126,6 +132,7 @@ const PAGE_PATHS = [
     "/actuators/:id",
     "/robots",
     "/robot",
+    PATHS.siteIndex,
     PATHS.agentsPage,
     "/startups",
     "/investors",
@@ -161,24 +168,9 @@ const PAGE_PATHS = [
 // Standalone agent documents open with their H1 (no frontmatter). /agents.md
 // is registered before the generic `/:file` twin so it gets the same shape.
 export const routes: Route[] = [
-    doc(
-        PATHS.agentsMd,
-        "actuatorlist for AI agents",
-        "Connect an AI agent to actuatorlist: MCP server, REST API, markdown twins and llms.txt. No key needed.",
-        agentsBody,
-    ),
-    doc(
-        PATHS.authMd,
-        "actuatorlist auth.md",
-        "No credentials needed: anonymous, read-only access to the REST API and MCP server.",
-        authBody,
-    ),
-    doc(
-        PATHS.pricingMd,
-        "actuatorlist pricing",
-        `actuatorlist is free: one plan, no keys, 120 requests per minute per IP, ${CODE_LICENSE.spdx} code and ${DATA_LICENSE.name} data.`,
-        pricingBody,
-    ),
+    doc(AGENTS_MD, agentsBody),
+    doc(AUTH_MD, authBody),
+    doc(PRICING_MD, pricingBody),
     ...PAGE_PATHS.map((path): Route => ({ method: "GET", path, handler: page })),
     { method: "GET", path: "/:file", handler: twin },
     { method: "GET", path: "/actuators/:file", handler: twin },

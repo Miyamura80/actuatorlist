@@ -47,6 +47,9 @@ What this does not cover
   wherever it is stored in this repository or served by actuatorlist.com.
   They remain the property of their respective owners and are used only to
   identify the products, companies and people they depict.
+- Photos of metals in frontend/public/metal-photos keep their own open
+  licence and credit, recorded per image in
+  src/supply-chain/metals/photos.json.
 - Product names, company names and trademarks belong to their owners.
 - Figures sourced from third parties (manufacturer datasheets, retailer
   listings, USGS, market reports, news and similar) keep their original

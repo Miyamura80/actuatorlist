@@ -2,8 +2,8 @@ import { useEffect, useRef } from "react";
 import type { HeaderMenu as Menu } from "../../../../src/public-navigation";
 import { HeaderIcon } from "./HeaderIcon";
 
-// The public header's "Explore" dropdown: one section per group (market
-// intel, supply chain) under a small icon heading. Links that are not live
+// A public header dropdown: one section per group. A menu with its own page
+// (Supply chain) renders its label as a link, with the arrow as the toggle. Links that are not live
 // yet (supply-chain preview only) render inert.
 export function HeaderMenu({ menu, path, onNavigate }: {
     menu: Menu;
@@ -20,7 +20,8 @@ export function HeaderMenu({ menu, path, onNavigate }: {
         return () => document.removeEventListener("click", close);
     }, []);
     const current = menu.groups.some((g) => g.links.some((l) => l.href === path));
-    return <details className="site-sub" data-menu={menu.id} ref={ref} onToggle={(event) => {
+    const name = <><HeaderIcon item={menu.id} />{menu.label}</>;
+    const details = <details className="site-sub" data-menu={menu.id} ref={ref} onToggle={(event) => {
         // One dropdown open at a time.
         if (!event.currentTarget.open) return;
         for (const other of document.querySelectorAll<HTMLDetailsElement>(".site-sub[open]")) {
@@ -33,15 +34,23 @@ export function HeaderMenu({ menu, path, onNavigate }: {
             event.currentTarget.querySelector("summary")?.focus();
         }
     }}>
-        <summary className={current ? "is-current" : undefined}><HeaderIcon item={menu.id} />{menu.label}</summary>
+        {menu.href
+            ? <summary aria-label={`${menu.label} pages`} />
+            : <summary className={current ? "is-current" : undefined}>{name}</summary>}
         <div className="site-sub-panel">
             {menu.groups.map((g) => <section key={g.label} data-group={g.icon}>
                 <h3>{g.icon && <HeaderIcon item={g.icon} />}{g.label}</h3>
                 <div className="site-sub-links">{g.links.map((l) => l.live
                     ? <a key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined}
-                        onClick={() => { if (ref.current) ref.current.open = false; onNavigate?.(); }}>{l.label}</a>
+                        onClick={() => { if (ref.current) ref.current.open = false; onNavigate?.(); }}>{l.flag ? <span aria-hidden="true">{l.flag}</span> : <HeaderIcon item={l.href} />}{l.label}</a>
                     : <span key={l.href} className="site-sub-soon" aria-disabled="true">{l.label}<small>soon</small></span>)}</div>
             </section>)}
         </div>
     </details>;
+    if (!menu.href) return details;
+    return <div className="site-split">
+        <a href={menu.href} className={current ? "is-current" : undefined} aria-current={path === menu.href ? "page" : undefined}
+            onClick={() => { if (ref.current) ref.current.open = false; onNavigate?.(); }}>{name}</a>
+        {details}
+    </div>;
 }

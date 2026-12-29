@@ -40,7 +40,7 @@ function Section({ n, id, title, children }: { n: string; id: string; title: str
 
 // /metals: the metals in an actuator's magnet, top to bottom: what goes in,
 // where it comes from, how much is left, how the price is set and who moves
-// it. Element and grade live in the URL.
+// it. The picked element lives in the URL.
 export function Metals({ menuOpen = false }: { menuOpen?: boolean }) {
     const [state, setState] = useState<MetalsState>(() => readState(window.location.search));
     const [commodity, setCommodity] = useState<ReserveCommodity>(state.element === "co" ? "co" : "ree");
@@ -72,8 +72,7 @@ export function Metals({ menuOpen = false }: { menuOpen?: boolean }) {
                 </header>
 
                 <Section n="01" id="what-goes-in" title="What goes in">
-                    <WhatGoesIn element={state.element} grade={state.grade}
-                        onElement={(element) => update({ element })} onGrade={(grade) => update({ grade })} />
+                    <WhatGoesIn element={state.element} onElement={(element) => update({ element })} />
                 </Section>
 
                 <Section n="02" id="where-from" title="Where it comes from">
