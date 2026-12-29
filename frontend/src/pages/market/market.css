@@ -60,6 +60,7 @@
 .ma-presets li { position: relative; display: flex; }
 .ma-presets button { flex: 1; min-height: 44px; padding: 8px 24px 8px 10px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--panel); color: var(--muted); font: 12px/1.35 var(--sans); text-align: left; cursor: pointer; }
 .ma-presets button b { display: block; font: 600 15px/1.3 var(--mono); color: var(--text); }
+.ma-presets button.pj-zone { border-style: dashed; background: var(--pj-hatch); }
 .ma-presets button[aria-pressed="true"] { border-color: var(--cyan); }
 .ma-presets button[aria-pressed="true"] b { color: var(--cyan); }
 .ma-presets button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
@@ -76,8 +77,8 @@
 .ma-op { font: 18px/24px var(--mono); color: var(--muted); text-align: center; }
 .is-humanoid .ma-term.is-lit b { color: var(--cyan); }
 .ma-chain-bar { grid-column: 1 / -1; height: 12px; background: var(--panel); }
-.ma-chain-bar i { display: block; height: 100%; min-width: 2px; background: var(--muted); }
-.is-humanoid .ma-chain-bar i { background: var(--cyan); }
+.ma-chain-bar i { display: block; height: 100%; min-width: 2px; color: var(--muted); }
+.is-humanoid .ma-chain-bar i { color: var(--cyan); }
 .ma-result { margin: 12px 0 28px; max-width: 70ch; font-size: 17px; line-height: 1.55; }
 .ma-result b { font-family: var(--mono); color: var(--cyan); }
 /* The driver sum: a page section folded to one row. */
@@ -87,7 +88,8 @@
 .ma-drivers > .fold-body { padding: 12px 0 28px; }
 .ma-drivers > .fold-body > .mk-chart + .mk-chart { margin-top: 24px; }
 .ma-sub { margin: 28px 0 12px; font-size: 15px; }
-.ma-drives h3 { margin: 0 0 12px; font-size: 15px; }
+.ma-drives h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 15px; }
+.ma-drives.pj-zone { padding: 12px 12px 0; }
 /* Both numbers of a node on one line, so neighbours never collide. */
 .ma-drives .fk-label { display: flex; align-items: baseline; gap: 6px; max-width: none; }
 .ma-drives .fk-label-badges { margin: 0; }
@@ -95,20 +97,27 @@
 .ma-second i { font-style: normal; }
 .ma-drives .fk-label-value { color: var(--text); }
 
-/* Five maps on one scale: a map's side is the square root of its total. */
-.ma-compare { display: flex; align-items: flex-end; gap: 20px; margin: 0; padding: 0; list-style: none; }
-.ma-compare li { flex: none; width: calc((100% - var(--gaps) * 20px) * var(--row)); }
+/* Five maps on one scale: a map's side is the square root of its total.
+   --gaps is all the room between and around them. */
+.ma-compare { --gaps: 104px; container-type: inline-size; display: flex; align-items: flex-end; gap: 24px; }
+.ma-group h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 20px; line-height: 1.3; }
+.ma-group.pj-zone { padding: 12px 15px 15px; }
+.ma-group:first-child { padding-bottom: 16px; }
+.ma-group ul { display: flex; align-items: flex-end; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ma-group li { flex: none; width: calc((100cqw - var(--gaps)) * var(--row)); }
 .ma-compare p { display: grid; margin: 0 0 6px; font-size: 12px; line-height: 1.35; color: var(--muted); }
 .ma-compare p b { font: 600 18px/1.3 var(--mono); color: var(--text); }
 .ma-compare p small { font: 11px var(--mono); white-space: nowrap; }
-.ma-compare .su-map { padding: 0; border: 0; }
+.ma-compare .su-map { padding: 0; border: 0; background: var(--black); }
 .ma-compare .su-map figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.ma-key { display: grid; gap: 4px; margin: 20px 0; padding: 0; list-style: none; font-size: 13px; }
-.ma-key li { display: grid; grid-template-columns: 12px 130px minmax(0, 1fr); gap: 8px; align-items: baseline; }
-.ma-key li.is-dim { opacity: 0.4; }
-.ma-key i { width: 12px; height: 12px; align-self: center; }
-.ma-key i.is-left-out { border: 1px dashed var(--muted); }
-.ma-key span { font: 12px/1.5 var(--mono); color: var(--muted); }
+.ma-key { margin: 20px 0; border-collapse: collapse; font-size: 13px; }
+.ma-key th, .ma-key td { padding: 3px 32px 3px 0; text-align: left; vertical-align: baseline; }
+.ma-key thead th { padding-bottom: 8px; font-size: 12px; }
+.ma-key thead th:first-child { color: var(--muted); font-weight: 500; }
+.ma-key td { font: 12px/1.5 var(--mono); color: var(--text); }
+.ma-key td:has(i) { white-space: nowrap; }
+.ma-key tr.is-dim { opacity: 0.4; }
+.ma-key i { display: inline-block; width: 18px; height: 12px; margin-right: 8px; vertical-align: -1px; color: var(--hue); }
 .ma-split { margin-bottom: 28px; }
 
 .ma-related { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 20px 0; font-size: 14px; }
@@ -128,9 +137,15 @@
     .ma-chain li { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px 10px; }
     .ma-step { display: flex; gap: 10px; }
     .ma-chain-name, .ma-chain-bar { flex: 0 0 100%; }
-    .ma-compare { flex-wrap: wrap; }
-    .ma-compare li { flex: 0 0 calc(50% - 10px); }
+    .ma-compare { --col: calc((100cqw - 36px) / 2); flex-direction: column; align-items: stretch; gap: 16px; }
+    .ma-group:first-child { padding: 0 11px; }
+    .ma-group.pj-zone { padding: 11px; }
+    .ma-group ul { flex-wrap: wrap; gap: 16px 12px; }
+    .ma-group li { width: var(--col); }
     .ma-map { width: calc(100% * var(--pair)); }
+    .ma-key th, .ma-key td { padding-right: 10px; }
+    .ma-key td { font-size: 11.5px; }
+    .ma-key i { width: 12px; margin-right: 5px; }
 }
 @media (max-width: 640px) {
     .ma-scopes li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }

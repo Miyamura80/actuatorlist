@@ -73,6 +73,7 @@ export interface HumanoidPoint {
     publisher: string;
     year: number;
     humanoids: number;
+    projected: boolean;
     sources: readonly MarketSourceId[];
 }
 
@@ -86,6 +87,7 @@ export const HUMANOID_POINTS: readonly HumanoidPoint[] = (
             publisher: s.label,
             year: p.year,
             humanoids: p.value,
+            projected: p.kind === "projection",
             sources: s.sources,
         })),
     )

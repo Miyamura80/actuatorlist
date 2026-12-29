@@ -124,6 +124,8 @@ export interface RobotInput {
 export interface FlowView {
     id: string;
     year: number;
+    // A forecast, not a year that has happened.
+    projected: boolean;
     // Who counted or forecast the humanoids.
     publisher: string;
     title: string;
@@ -216,6 +218,7 @@ const OTHERS_2025: readonly RobotInput[] = [
 const TODAY: FlowView = {
     id: "2025",
     year: 2025,
+    projected: false,
     publisher: "Omdia",
     title: "Robot joints shipped in 2025",
     inputs: [
@@ -231,6 +234,7 @@ const TODAY: FlowView = {
 const forecast = (id: string, publisher: string, source: MarketSourceId): FlowView => ({
     id: `2030-${id}`,
     year: 2030,
+    projected: true,
     publisher,
     title: `Robot joints shipped around 2030, ${publisher} forecast`,
     inputs: [
@@ -252,6 +256,7 @@ export const FLOW_VIEWS: readonly FlowView[] = [
 export const scenario = (humanoids: number): FlowView => ({
     id: "scenario",
     year: 2025,
+    projected: false,
     publisher: "",
     title: "Robot joints in one year",
     inputs: [...OTHERS_2025, humanoid(humanoids, [], "The number you set.")],

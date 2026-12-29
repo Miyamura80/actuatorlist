@@ -32,6 +32,8 @@ describe("/market", () => {
         expect(md).toContain("not priced");
         expect(md).toContain("Hands are left out");
         expect(md).toContain("our estimate");
+        expect(md.match(/our estimate, projected\)/g)).toHaveLength(4);
+        expect(md.match(/our estimate, already happened\)/g)).toHaveLength(1);
         expect(md).not.toContain(String.fromCharCode(0x2014));
         const api = await (await get("/api/v1/market.md")).text();
         expect(api).toStartWith("# Robot actuator market");
@@ -59,6 +61,13 @@ describe("/market", () => {
             ...rest.inputs,
         ].flatMap((r) => r.source_ids);
         for (const id of cited) expect(ids.has(id)).toBe(true);
+        for (const s of rest.sizes) expect(s.projected).toBe(false);
+        for (const v of rest.joint_flows.views) expect(v.projected).toBe(v.year > 2025);
+        for (const p of rest.bottom_up.points) expect(p.projected).toBe(p.year > 2025);
+        for (const p of rest.forecasts.flatMap((f) =>
+            f.series.flatMap((s) => s.points),
+        ))
+            expect(p.projected).toBe(p.kind === "projection");
         const { points, actuators_per_humanoid } = rest.bottom_up;
         expect(points.length).toBeGreaterThan(0);
         for (const p of points)

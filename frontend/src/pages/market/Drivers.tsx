@@ -1,5 +1,6 @@
 import { type CSSProperties, useMemo, useState } from "react";
 import { ValueSankey } from "../../components/flows/ValueSankey";
+import { ProjectedTag } from "../../components/market/Projected";
 import { Fold } from "../../components/ui/Fold";
 import { InfoTip } from "../../components/ui/InfoTip";
 import { CROSS_CHECK, DEFAULT_HUMANOIDS, DRIVER_CHARTS, FACTORY, FACTORY_JOINTS_EACH, FACTORY_PRICE, HUMANOID_DESIGNS, HUMANOID_JOINTS, HUMANOID_POINTS, HUMANOID_STOPS, JOINT_SHORT, OVERTAKE, PRICE_CHECK, RV_NOTE, bottomUp, exactCount, formatCount, formatTimes, jointFlows, jointTotal, jointUsd, robotLabel, roughUsd, scenario, unpricedRobots } from "../../../../src/market";
@@ -25,6 +26,8 @@ export function Drivers({ metric }: { metric: Metric }) {
     const [humanoids, setHumanoids] = useState(DEFAULT_HUMANOIDS);
     const sum = bottomUp(humanoids);
     const mark = OVERTAKE[metric];
+    // A count that has shipped is not a what-if.
+    const shipped = HUMANOID_POINTS.some((p) => !p.projected && p.humanoids === humanoids);
     return (
         <Fold
             className="ma-drivers"
@@ -33,9 +36,10 @@ export function Drivers({ metric }: { metric: Metric }) {
                     What drives it
                 </span>
             }
-            headline={`${formatCount(humanoids)} humanoids need ~${metric === "usd" ? `${roughUsd(sum.usd)} of` : formatCount(sum.actuators)} actuators`}
+            headline={`If ${formatCount(humanoids)} humanoids ship: ~${metric === "usd" ? `${roughUsd(sum.usd)} of` : formatCount(sum.actuators)} actuators`}
         >
             <div className="ma-head">
+                <ProjectedTag>What if</ProjectedTag>
                 <span className="mk-own">our estimate</span>
                 <InfoTip label="About this sum">
                     <span>Robots shipped in one year, not robots in use.</span>
@@ -74,8 +78,9 @@ export function Drivers({ metric }: { metric: Metric }) {
                 <ul className="ma-presets" aria-label="Published counts">
                     {PRESETS.map((p) => (
                         <li key={p.id}>
-                            <button type="button" aria-pressed={p.humanoids === humanoids} onClick={() => setHumanoids(p.humanoids)}>
-                                <b>{formatCount(p.humanoids)}</b> {p.year}, {p.publisher}
+                            <button type="button" className={p.projected ? "pj-zone" : undefined} aria-pressed={p.humanoids === humanoids} onClick={() => setHumanoids(p.humanoids)}>
+                                <b>{formatCount(p.humanoids)}</b> {p.year}
+                                {p.projected ? " projected" : ""}, {p.publisher}
                             </button>
                             <Refs ids={p.sources} />
                         </li>
@@ -83,11 +88,11 @@ export function Drivers({ metric }: { metric: Metric }) {
                 </ul>
             </div>
 
-            <Chain sum={sum} metric={metric} />
+            <Chain sum={sum} metric={metric} shipped={shipped} />
             <p className="ma-result">
-                <b>{formatCount(humanoids)}</b> humanoids need about <b>{formatCount(sum.actuators)}</b> actuators, {formatTimes(sum.timesFactory)} times what factory robots took in 2025. They are worth about <b>{roughUsd(sum.usd)}</b>, {formatTimes(sum.timesFactoryUsd)} times the factory robots' {roughUsd(FACTORY.usd)}.
+                If <b>{formatCount(humanoids)}</b> humanoids ship in a year, they need about <b>{formatCount(sum.actuators)}</b> actuators, {formatTimes(sum.timesFactory)} times what factory robots took in 2025. They are worth about <b>{roughUsd(sum.usd)}</b>, {formatTimes(sum.timesFactoryUsd)} times the factory robots' {roughUsd(FACTORY.usd)}.
             </p>
-            <Drives humanoids={humanoids} metric={metric} />
+            <Drives humanoids={humanoids} metric={metric} shipped={shipped} />
 
             <Fold title="How we got there" headline={`${jointUsd(FACTORY_PRICE.usd ?? 0)} per factory joint, ${jointUsd(CROSS_CHECK.perRobot / HUMANOID_JOINTS)} per humanoid joint`}>
                 <Points />
@@ -103,9 +108,9 @@ export function Drivers({ metric }: { metric: Metric }) {
 }
 
 // The two sums, one row each, with the results as bars on one scale.
-function Chain({ sum, metric }: { sum: ReturnType<typeof bottomUp>; metric: Metric }) {
+function Chain({ sum, metric, shipped }: { sum: ReturnType<typeof bottomUp>; metric: Metric; shipped: boolean }) {
     const rows = [
-        { id: "humanoid", name: "Humanoids", robots: sum.humanoids, each: HUMANOID_JOINTS, spread: `${HUMANOID_DESIGNS.low} to ${HUMANOID_DESIGNS.high} by design`, joints: sum.actuators, price: CROSS_CHECK.perRobot / HUMANOID_JOINTS, usd: sum.usd },
+        { id: "humanoid", name: shipped ? "Humanoids, 2025" : "Humanoids, what if", robots: sum.humanoids, each: HUMANOID_JOINTS, spread: `${HUMANOID_DESIGNS.low} to ${HUMANOID_DESIGNS.high} by design`, joints: sum.actuators, price: CROSS_CHECK.perRobot / HUMANOID_JOINTS, usd: sum.usd },
         { id: "factory", name: "Factory robots, 2025", robots: FACTORY.robots, each: FACTORY_JOINTS_EACH, spread: "six-axis arms", joints: FACTORY.actuators, price: FACTORY_PRICE.usd ?? 0, usd: FACTORY.usd },
     ];
     const max = Math.max(...rows.map((r) => r[metric]));
@@ -142,7 +147,7 @@ function Chain({ sum, metric }: { sum: ReturnType<typeof bottomUp>; metric: Metr
                         </span>
                     </span>
                     <span className="ma-chain-bar">
-                        <i style={{ width: `${(r[metric] / max) * 100}%` }} />
+                        <i className={`pj-fill${r.id === "humanoid" && !shipped ? " is-projected" : ""}`} style={{ width: `${(r[metric] / max) * 100}%` }} />
                     </span>
                 </li>
             ))}
@@ -157,7 +162,7 @@ interface Cell {
 }
 
 // Robots to drive types in that year.
-function Drives({ humanoids, metric }: { humanoids: number; metric: Metric }) {
+function Drives({ humanoids, metric, shipped }: { humanoids: number; metric: Metric; shipped: boolean }) {
     const { nodes, links, view, cells } = useMemo(() => {
         const v = scenario(humanoids);
         const flows = jointFlows(v).filter((f) => metric === "joints" || f.usd !== null);
@@ -187,8 +192,8 @@ function Drives({ humanoids, metric }: { humanoids: number; metric: Metric }) {
     };
     const left = metric === "usd" ? unpricedRobots(view) : [];
     return (
-        <div className="ma-drives">
-            <h3>Which robots take which drives</h3>
+        <div className={`ma-drives${shipped ? "" : " pj-zone"}`}>
+            <h3>Which robots take which drives {!shipped && <ProjectedTag>What if</ProjectedTag>}</h3>
             <ValueSankey
                 nodes={nodes}
                 links={links}
@@ -250,6 +255,7 @@ function Points() {
                                 <th scope="row">{exactCount(p.humanoids)}</th>
                                 <td className="ma-basis">
                                     {p.publisher}, {p.year}
+                                    {p.projected && " projected"}
                                     <Refs ids={p.sources} />
                                 </td>
                                 <td>{exactCount(b.actuators)}</td>

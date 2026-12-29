@@ -49,7 +49,7 @@ export function ViewsTable() {
                         <th scope="col">Drive</th>
                         {FLOW_VIEWS.map((v) => (
                             <th key={v.id} scope="col">
-                                {v.year} {v.year > 2025 && v.publisher}
+                                {v.year} {v.projected && `projected, ${v.publisher}`}
                             </th>
                         ))}
                     </tr>
