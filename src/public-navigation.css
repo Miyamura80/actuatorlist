@@ -239,6 +239,7 @@
 @media (max-width: 860px) {
     /* One row that cannot wrap: brand, source link, search, menu button. */
     .site-header {
+        container: site-header / inline-size;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto 44px 44px;
         align-items: start;
@@ -326,8 +327,9 @@
         gap: 16px;
     }
 }
-/* Phones too narrow for the full row lose the beta badge first. */
-@media (max-width: 411px) {
+/* The steps below follow the header's own content width, because some pages
+   (gallery, robots, compare) add side padding around it. First the beta badge. */
+@container site-header (width < 388px) {
     .site-header .site-stage {
         display: none;
     }
@@ -351,8 +353,14 @@
         font-size: 14px;
     }
 }
+@container site-header (width < 337px) {
+    .site-header > .site-brand {
+        gap: 6px;
+        font-size: 14px;
+    }
+}
 /* Then the licence text, which stays as the link's accessible name. */
-@media (max-width: 340px) {
+@container site-header (width < 325px) {
     .site-header .open-source-link {
         gap: 0;
         justify-content: center;
@@ -365,6 +373,12 @@
     }
     .site-header .open-source-link .gh-star {
         margin-left: 4px;
+    }
+}
+/* Last the logo mark, so the site name always fits. */
+@container site-header (width < 296px) {
+    .site-header > .site-brand > svg {
+        display: none;
     }
 }
 /* Grouped footers own the page's bottom spacing; remove legacy reserves. */
