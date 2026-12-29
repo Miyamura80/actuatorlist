@@ -18,4 +18,4 @@ export function both(metric: Metric, usd: number, t: number): [string, string] {
 
 // Long names would run into their neighbours in the narrow yearly charts.
 export const shortUse = (label: string) => label.replace("Consumer electronics", "Electronics");
-export const yearLabel = (y: number) => (y === MAGNET_YEARS[0] ? String(y) : `${y} projected`);
+export const isProjected = (y: number) => y !== MAGNET_YEARS[0];

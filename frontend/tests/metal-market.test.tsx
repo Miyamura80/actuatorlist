@@ -77,7 +77,7 @@ test("every flow gives its own amount to the keyboard and the readout", () => {
 test("the magnet years stand side by side in dollars", () => {
     const { container: c } = render(<MetalMarket />);
     const years = [...c.querySelectorAll(".mm-years .fk-sankey")];
-    expect(years.map((y) => y.querySelector(".fk-readout")?.textContent)).toEqual(["2020$3.99B", "2030 projected$13B", "2050 projected$25.2B"]);
+    expect(years.map((y) => y.querySelector(".fk-readout")?.textContent)).toEqual(["2020$3.99B", "2030$13B", "2050$25.2B"]);
     expect(years.map((y) => labels(y, ".fk-node-hit").find((l) => l.startsWith("EV motors")))).toEqual(["EV motors: $240M", "EV motors: $3.82B", "EV motors: $8.9B"]);
 });
 
@@ -96,6 +96,23 @@ test("magnet treemaps share one scale: area per dollar is the same in every year
         });
     });
     for (const x of perUnit) expect(x / (perUnit[0] ?? 0)).toBeCloseTo(1, 6);
+});
+
+test("everything still ahead is tagged and hatched, and the past is solid", () => {
+    const { container: c } = render(<MetalMarket />);
+    const tagged = (selector: string) => [...c.querySelectorAll(selector)].map((x) => x.querySelector(".pj-tag") !== null);
+    expect(c.querySelectorAll(".pj-legend li")).toHaveLength(2);
+    // Past years stand alone; every later year shares one tagged block.
+    expect(tagged(".mm-later")).toEqual([true, true]);
+    expect([...c.querySelectorAll(".mm-maps h4")].map((h) => [h.textContent, h.closest(".pj-zone") !== null])).toEqual([["2020", false], ["2030", true], ["2050", true]]);
+    expect([...c.querySelectorAll(".mm-maps li")].map((x) => x.querySelectorAll(".su-tile.is-projected").length)).toEqual([0, 7, 7]);
+    expect([...c.querySelectorAll(".mm-years .fk-sankey")].map((s) => s.closest(".pj-zone") !== null)).toEqual([false, true, true]);
+    expect(tagged(".mm-robots li")).toEqual([false, true, true, false]);
+    expect(c.querySelectorAll(".mk-zone-tag")).toHaveLength(2);
+    press(c, "Cobalt");
+    expect(c.querySelectorAll(".mk-zone-tag")).toHaveLength(2);
+    press(c, "Tonnes");
+    expect(c.querySelectorAll(".mk-zone-tag")).toHaveLength(2);
 });
 
 test("robots and the neodymium treemap show dollars first", () => {

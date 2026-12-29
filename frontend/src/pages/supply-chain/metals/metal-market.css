@@ -31,29 +31,39 @@
 .mm-page .mk-end { paint-order: stroke; stroke: var(--panel); stroke-width: 5px; }
 .mm-robots { margin-top: 28px; padding: 16px 20px; border: 1px solid var(--line); }
 .mm-robots ul { display: grid; gap: 12px; margin: 0 0 14px; padding: 0; list-style: none; }
-.mm-robots li { display: grid; grid-template-columns: 200px minmax(60px, 1fr) 190px; align-items: center; gap: 14px; font-size: 14px; }
+.mm-robots li { display: grid; grid-template-columns: 270px minmax(60px, 1fr) 190px; align-items: center; gap: 14px; font-size: 14px; }
 .mm-robot-value { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--muted); }
 .mm-robot-value > b, .mm-figures li > b { font: 600 14px var(--mono); color: var(--text); }
 .mm-robots i { height: 12px; }
-.mm-robots em { display: block; min-width: 2px; height: 100%; background: var(--line-strong); }
-.mm-robots .is-robots em { background: var(--cyan); }
+.mm-robots em { display: block; min-width: 2px; height: 100%; color: var(--line-strong); }
+.mm-robots .is-robots em { color: var(--cyan); }
 
-/* 03 magnets: one treemap a year, equal area for equal money */
-.mm-maps { display: flex; align-items: flex-end; gap: 20px; margin: 0; padding: 0; list-style: none; }
-.mm-maps li { flex: none; width: calc((100% - 40px) * var(--side) / var(--all)); }
+/* 03 magnets: one treemap a year, equal area for equal money. --gaps is all
+   the room between and around the maps. */
+.mm-maps { --gaps: 74px; container-type: inline-size; display: flex; align-items: flex-end; gap: 24px; }
+.mm-maps ul { display: flex; align-items: flex-end; gap: 18px; margin: 0; padding: 0; list-style: none; }
+.mm-maps > ul { padding-bottom: 16px; }
+.mm-later { position: relative; min-width: 0; padding: 12px 15px 15px; }
+.mm-later > .pj-tag { position: absolute; top: 12px; left: 15px; }
+.mm-maps li { flex: none; width: calc((100cqw - var(--gaps)) * var(--side) / var(--all)); }
+.mm-maps h4 { margin: 0; font-size: 20px; line-height: 1.3; }
 .mm-maps p { margin: 0 0 6px; font-size: 12px; line-height: 1.35; color: var(--muted); }
 .mm-maps p b { display: block; font: 600 18px/1.3 var(--mono); color: var(--text); }
 .mm-maps p small { font: 11px var(--mono); }
-.mm-maps .su-map { padding: 0; border: 0; }
+.mm-maps .su-map { padding: 0; border: 0; background: var(--black); }
 .mm-maps .su-map figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.mm-key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 13px; }
-.mm-key li { display: grid; grid-template-columns: 12px 130px minmax(0, 1fr); gap: 8px; align-items: baseline; }
-.mm-key li.is-dim { opacity: 0.4; }
-.mm-key i { width: 12px; height: 12px; align-self: center; }
-.mm-key span { font: 12px/1.5 var(--mono); color: var(--muted); }
+.mm-key { margin: 20px 0 0; border-collapse: collapse; font-size: 13px; }
+.mm-key th, .mm-key td { padding: 3px 32px 3px 0; text-align: left; vertical-align: baseline; white-space: nowrap; }
+.mm-key thead th { padding-bottom: 8px; font-size: 12px; }
+.mm-key thead th:first-child { color: var(--muted); font-weight: 500; }
+.mm-key td { font: 12px/1.5 var(--mono); color: var(--text); }
+.mm-key tr.is-dim { opacity: 0.4; }
+.mm-key i { display: inline-block; width: 18px; height: 12px; margin-right: 8px; vertical-align: -1px; color: var(--hue); }
 
 /* 04 magnets: one Sankey a year, on one scale */
-.mm-years { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 28px; align-items: start; }
+.mm-years { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+.mm-years > .fk-sankey { padding-top: 41px; }
+.mm-years > .mm-later { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding-top: 40px; align-items: start; }
 .mm-years .fk-readout b { font-size: 14px; }
 .mm-scroll { overflow-x: auto; }
 .mm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -75,12 +85,22 @@
 .mm-gaps { display: grid; gap: 6px; margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
 
 @media (max-width: 960px) {
-    .mm-outlooks, .mm-years { grid-template-columns: minmax(0, 1fr); }
+    .mm-outlooks, .mm-years, .mm-years > .mm-later { grid-template-columns: minmax(0, 1fr); }
+    .mm-years > .fk-sankey { padding-top: 0; }
 }
 @media (max-width: 720px) {
-    .mm-maps { flex-wrap: wrap; }
-    .mm-maps li { width: calc((100% - 20px) * var(--side) / var(--pair)); }
-    .mm-key { grid-template-columns: minmax(0, 1fr); }
+    .mm-maps { flex-direction: column; align-items: stretch; gap: 16px; }
+    .mm-maps ul { flex-wrap: wrap; gap: 16px; }
+    .mm-maps > ul { padding: 0 12px; }
+    .mm-maps li { width: calc((100cqw - 24px) * var(--side) / var(--max)); }
+    .mm-later { padding: 11px; }
+    .mm-maps > .mm-later { padding-top: 44px; }
+    .mm-later > .pj-tag { left: 11px; }
+    .mm-key th, .mm-key td { padding-right: 8px; }
+    .mm-key td { font-size: 11.5px; }
+    .mm-key tbody th { white-space: normal; }
+    .mm-key thead .pj-tag { display: table; padding: 1px 4px; }
+    .mm-key i { width: 12px; margin-right: 5px; }
     .mm-sizes { grid-template-columns: minmax(0, 1fr); }
     .mm-sizes > section + section { border-left: 0; border-top: 1px solid var(--line); }
     .mm-robots { padding: 14px; }

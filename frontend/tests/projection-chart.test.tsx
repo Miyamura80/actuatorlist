@@ -2,6 +2,7 @@ import "./happydom";
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { MarketSeries } from "../../src/market/types";
+import { FundingTreemap } from "../src/components/treemap/FundingTreemap";
 import { ProjectionChart } from "../src/components/market/ProjectionChart";
 import { lastActualYear, layoutProjection } from "../src/components/market/projection-layout";
 
@@ -91,4 +92,27 @@ test("our own series is tagged, and only published figures show every digit", ()
     const { container } = render(<ProjectionChart title="Market" series={[A, own]} format={() => "short"} formatExact={() => "exact"} />);
     expect([...container.querySelectorAll(".mk-legend li")].map((l) => l.textContent?.includes("our estimate"))).toEqual([false, true]);
     expect([...container.querySelectorAll(".mk-table tbody tr td:nth-child(3)")].map((c) => c.textContent)).toEqual(["exact", "exact", "exact", "exact", "short"]);
+});
+
+test("only forecasts sit in the tagged zone, and a link to one is dotted before it", () => {
+    const { container, rerender } = render(<ProjectionChart title="Market" series={[A, B]} />);
+    expect(container.querySelector(".mk-zone-tag")?.textContent).toBe("Projected");
+    expect(container.querySelector(".mk-zone")).toBeTruthy();
+    // One dotted link from 2023 plus one for 2030 to 2035, each cut off at the zone.
+    for (const l of container.querySelectorAll(".mk-line.is-link")) expect(l.getAttribute("clip-path")).toContain("-past");
+    expect([...container.querySelectorAll(".mk-legend .mk-dot")].map((d) => d.classList.contains("is-projected"))).toEqual([false, true]);
+    rerender(<ProjectionChart title="Market" series={[{ ...A, points: A.points.slice(0, 2) }]} />);
+    expect(container.querySelector(".mk-zone")).toBeNull();
+    expect(container.querySelector(".mk-zone-tag")).toBeNull();
+});
+
+test("a treemap is solid unless it is projected", () => {
+    const item = { id: "x", name: "X", value: 1, valueText: "$1", color: "#8fb4ff", group: "x", title: "X, $1", logo: false };
+    const map = (projected?: boolean) => render(<FundingTreemap id="t" caption="Sales" items={[item]} W={200} H={200} grouped={false} projected={projected} focus={null} setFocus={() => {}} />).container;
+    const [solid, later] = [map(), map(true)];
+    expect(solid.querySelector(".su-tile > rect")?.getAttribute("fill")).toBe("#8fb4ff");
+    expect(solid.querySelector("title")?.textContent).toBe("X, $1");
+    expect(later.querySelector(".su-tile > rect")?.getAttribute("fill")).toBe("url(#su-later-t-x)");
+    expect(later.querySelector(".su-tile > rect")?.getAttribute("stroke")).toBe("#8fb4ff");
+    expect(later.querySelector("title")?.textContent).toBe("X, $1, projected");
 });

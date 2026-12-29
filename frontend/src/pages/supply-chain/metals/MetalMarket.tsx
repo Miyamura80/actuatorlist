@@ -24,6 +24,7 @@ import {
 import { MAGNET_PRICE, MAGNET_USD_NOTES, METAL_FLOWS, METAL_FLOW_NOTES, METAL_USD, type Metric, ROBOT_VALUES } from "../../../../../src/supply-chain/metals/demand-value";
 import { getMetal } from "../../../../../src/supply-chain/metals/elements";
 import { type Sourced, isSourced } from "../../../../../src/supply-chain/sourced";
+import { ProjectedTag } from "../../../components/market/Projected";
 import { ProjectionChart } from "../../../components/market/ProjectionChart";
 import { PublicFooter } from "../../../components/PublicFooter";
 import { PublicHeader } from "../../../components/PublicHeader";
@@ -193,9 +194,11 @@ function Robots({ metric }: { metric: Metric }) {
             <ul>
                 {ROBOT_VALUES.map((r) => (
                     <li key={r.id} className={r.robots ? "is-robots" : undefined}>
-                        <span className="mm-robot-name">{r.label}</span>
+                        <span className="mm-robot-name">
+                            {r.label} {r.projected && <ProjectedTag />}
+                        </span>
                         <i aria-hidden="true">
-                            <em style={{ width: `${(size(r) / max) * 100}%` }} />
+                            <em className={r.projected ? "pj-fill is-projected" : "pj-fill"} style={{ width: `${(size(r) / max) * 100}%` }} />
                         </i>
                         <span className="mm-robot-value">
                             <b>{both(metric, r.usd.value, r.value.value)[0]}</b>
@@ -276,6 +279,14 @@ export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
                         </p>
                         <h1>{TITLE}</h1>
                         <p className="tool-lede">What they are worth, where demand is heading and what they go into.</p>
+                        <ul className="pj-legend" aria-label="How to read the charts">
+                            <li>
+                                <i className="pj-fill" /> Already happened
+                            </li>
+                            <li>
+                                <i className="pj-fill is-projected" /> Projected
+                            </li>
+                        </ul>
                         <a className="mt-cta cta-primary" href={`${METAL_MARKET_PATH}.md`}>
                             Get the data
                         </a>

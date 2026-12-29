@@ -71,7 +71,7 @@ ${mdTable(["Source", "Year", "Kind", "Value", "Scope"], rows)}${v.note ? `\n\n${
     const robots = mdTable(
         ["Demand", "NdPr per year, at 2024 prices", "Tonnes", "Basis", "Arithmetic"],
         ROBOT_VALUES.map((r) => [
-            r.label,
+            r.projected ? `${r.label} (projected)` : r.label,
             fn.value(r.usd),
             fn.value(r.value),
             r.basis,

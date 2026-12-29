@@ -6,11 +6,13 @@
 .mk-head h3 { margin: 0; font: 500 14px/1.4 var(--sans); }
 .mk-stage { position: relative; }
 .mk-stage svg { display: block; overflow: visible; }
-.mk-future { fill: var(--panel); }
+.mk-future { fill: var(--panel-2); }
 .mk-grid { stroke: var(--line); }
 .mk-axis { fill: var(--muted); font: 11px var(--mono); }
-.mk-divider { stroke: var(--muted); stroke-dasharray: 2 3; }
-.mk-divider-label { fill: var(--muted); font: 11px var(--mono); }
+.mk-hatch { stroke: var(--text); stroke-opacity: 0.26; }
+.mk-zone { fill: none; stroke: var(--muted); stroke-dasharray: 5 4; }
+.mk-zone-tag { position: absolute; top: 0; line-height: 0; }
+.mk-line.is-link { opacity: 0.6; stroke-linecap: round; }
 .mk-cross { stroke: var(--line-strong); }
 .mk-series { transition: opacity 0.15s; }
 .mk-series.is-dim { opacity: 0.15; }

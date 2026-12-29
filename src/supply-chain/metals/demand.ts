@@ -386,6 +386,8 @@ export interface RobotDemand {
     // What the tonnes measure.
     basis: string;
     robots: boolean;
+    // Set when it has not happened yet.
+    projected?: boolean;
     value: Sourced<number>;
 }
 
@@ -409,6 +411,7 @@ export const ROBOT_NDPR: readonly RobotDemand[] = [
         label: "10 million humanoids a year",
         basis: "about 0.92 kg NdPr each",
         robots: true,
+        projected: true,
         value: fig(
             9 * KT,
             "t",
@@ -422,6 +425,7 @@ export const ROBOT_NDPR: readonly RobotDemand[] = [
         label: "Robots, 2050",
         basis: "industrial and service robots, oxide",
         robots: true,
+        projected: true,
         value: fig(
             21174 + 2826,
             "t",
