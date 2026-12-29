@@ -8,10 +8,10 @@ import { METALS, type MetalId } from "../../../../../src/supply-chain/metals/ele
 import {
     METAL_STAGES,
     type MetalStage,
-    STAGE_LABEL_FOR,
+    chartSplit,
+    metalStageLabel,
     stageEntry,
 } from "../../../../../src/supply-chain/metals/stage-shares";
-import { STAGE_LABEL } from "../../../../../src/supply-chain/stages";
 import { Flag } from "../../../components/Flag";
 import { FootnoteRef } from "../../../components/supply-chain/SourcedValue";
 import { WaffleGrid } from "../../../components/supply-chain/WaffleGrid";
@@ -20,22 +20,21 @@ import { WaffleGrid } from "../../../components/supply-chain/WaffleGrid";
 // drift toward one country shows. A stage no source splits by country is drawn
 // as a gap with what is known.
 
-const labelOf = (metal: MetalId, stage: MetalStage) => STAGE_LABEL_FOR[metal][stage] ?? STAGE_LABEL[stage];
-
 function Stage({ metal, stage }: { metal: MetalId; stage: MetalStage }) {
     const e = stageEntry(metal, stage);
-    const label = labelOf(metal, stage);
+    const label = metalStageLabel(metal, stage);
     if (e.kind === "gap")
         return <figure className="mt-gap" data-stage={stage}>
             <figcaption>{label}</figcaption>
             <p>{e.text}<FootnoteRef sources={e.sources} asOf="2026" confidence="reported" /></p>
         </figure>;
+    const drawn = chartSplit(e.shares);
     const c = concentration(e.shares.value);
     return <div className="mt-stage" data-stage={stage}>
         {c ? <p className="mt-top" aria-label={`Top country: ${countryName(c.top.country)} ${percent(c.top.share)}`}>
             <Flag code={c.top.country} /> <b>{percent(c.top.share)}</b>
         </p> : null}
-        <WaffleGrid rows={[{ id: stage, label, shares: e.shares.value, source: e.shares }]} />
+        <WaffleGrid rows={[{ id: stage, label, shares: drawn.value, source: drawn }]} />
     </div>;
 }
 

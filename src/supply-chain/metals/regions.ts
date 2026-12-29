@@ -9,6 +9,7 @@ import { METALS_PATH } from "./index";
 import { RESERVES, type ReserveCommodity, type ReserveRow } from "./reserves";
 import {
     COBALT_REFINING_2023,
+    COBALT_REFINING_UNKNOWN,
     METAL_STAGES,
     type MetalStage,
     stageEntry,
@@ -150,6 +151,8 @@ export type RegionShare =
     | { kind: "unnamed"; other: number; asOf: string; sources: SourceId[] }
     // The source lists every producing country and none is in the region.
     | { kind: "unlisted"; asOf: string; sources: SourceId[] }
+    // The source names the region's country but could not estimate its output.
+    | { kind: "unknown"; asOf: string; sources: SourceId[] }
     // No public country split for this stage.
     | { kind: "gap"; text: string; sources: string[] };
 
@@ -170,29 +173,11 @@ function fullMiningShare(r: MetalRegion, sources: readonly string[]): number | n
     return sum / table.world.production2025.value;
 }
 
-// Cobalt refining: the drawn split folds small refiners into "other", but the
-// USGS table behind it lists them all, so the region is summed over that.
-function cobaltRefiningShare(r: MetalRegion): RegionShare {
-    const s = COBALT_REFINING_2023;
-    const base = { asOf: s.asOf, sources: s.sources };
-    const mine = normalizeShares(s.value).countries.filter((c) =>
-        inRegion(r, c.country),
-    );
-    if (mine.length === 0) return { kind: "unlisted", ...base };
-    return {
-        kind: "named",
-        share: mine.reduce((t, c) => t + c.share, 0),
-        estimated: s.confidence === "estimated",
-        ...base,
-    };
-}
-
 export function regionShare(
     r: MetalRegion,
     metal: MetalId,
     stage: MetalStage,
 ): RegionShare {
-    if (metal === "co" && stage === "separation") return cobaltRefiningShare(r);
     const e = stageEntry(metal, stage);
     if (e.kind === "gap") return e;
     const base = { asOf: e.shares.asOf ?? "", sources: e.shares.sources };
@@ -206,7 +191,13 @@ export function regionShare(
         };
     const { countries, other } = normalizeShares(e.shares.value);
     const mine = countries.filter((c) => inRegion(r, c.country));
-    if (mine.length === 0) return { kind: "unnamed", other, ...base };
+    if (mine.length === 0) {
+        if (e.shares !== COBALT_REFINING_2023)
+            return { kind: "unnamed", other, ...base };
+        // USGS lists every cobalt refining country, so no row means none.
+        const unknown = COBALT_REFINING_UNKNOWN.some((c) => inRegion(r, c));
+        return { kind: unknown ? "unknown" : "unlisted", ...base };
+    }
     return {
         kind: "named",
         share: mine.reduce((s, c) => s + c.share, 0),
