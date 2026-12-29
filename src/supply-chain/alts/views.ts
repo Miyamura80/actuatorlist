@@ -97,7 +97,7 @@ export const altTechOut = z.object({
         .array(marketOut)
         .describe("Published market sizes that include this technology."),
     deployments: z.array(deploymentOut),
-    scene_id: z.string().describe("3D scene id; poster at /posters/{id}.png."),
+    scene_id: z.string().describe("3D scene id; poster at /posters/{id}.webp."),
     sources: z.array(sourceRefOut),
 });
 

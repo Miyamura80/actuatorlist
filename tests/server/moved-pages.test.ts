@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { get } from "./agent-helpers";
 
-test("/all moved into the /actuators list view, keeping its query", async () => {
+test("moved pages and posters redirect, keeping their query", async () => {
     const cases: [string, string][] = [
         ["/all", "/actuators?view=list"],
         [
@@ -9,6 +9,8 @@ test("/all moved into the /actuators list view, keeping its query", async () => 
             "/actuators?use=quadruped_leg&sel=cubemars-ak80-9&view=list",
         ],
         ["/all.md", "/actuators.md"],
+        ["/posters/qdd-joint.png", "/posters/qdd-joint.webp"],
+        ["/posters/qdd-joint.png?v=1", "/posters/qdd-joint.webp?v=1"],
     ];
     for (const [from, to] of cases) {
         const res = await get(from);
@@ -31,4 +33,8 @@ test("the merged page owns the full table and the site search action", async () 
     const html = await (await get("/")).text();
     expect(html).toContain("/actuators?view=list&q={search_term_string}");
     expect(html).not.toContain('href="/all"');
+});
+
+test("a malformed path is not found, not an error", async () => {
+    expect((await get("/posters/%E0.png")).status).toBe(404);
 });

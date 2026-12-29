@@ -20,6 +20,7 @@ export const FLEXSPLINE_TURNING_LOOP: ProcessLoopSpec = {
         {
             id: "chuck",
             label: "Chuck",
+            material: "dark",
             component: "cylinder",
             props: { radius: 18, length: 10 },
             assembled: { position: x(-26), rotation: SIDE },
@@ -128,6 +129,7 @@ export const FLEXSPLINE_PEENING_LOOP: ProcessLoopSpec = {
     particles: [
         {
             id: "shot",
+            grain: "ball",
             count: 120,
             size: [10, 22, 10],
             center: [0, 14, 0],
@@ -284,7 +286,7 @@ export const STRAIN_WAVE_TEST_LOOP: ProcessLoopSpec = {
             id: "encoder",
             label: "Output encoder",
             component: "grating-disc",
-            props: { radius: 16, thickness: 1.5, lines: 72 },
+            props: { radius: 16, thickness: 1.5 },
             assembled: { position: y(-31), rotation: UPRIGHT },
             track: glow(0.85, 0.97, 0.8),
         },
@@ -331,6 +333,7 @@ export const SCREW_HARDENING_LOOP: ProcessLoopSpec = {
     particles: [
         {
             id: "quench",
+            grain: "quench",
             count: 80,
             size: [100, 14, 10],
             center: [0, 12, 0],
@@ -629,6 +632,7 @@ export const LEAD_ACCURACY_TEST_LOOP: ProcessLoopSpec = {
         {
             id: "beam",
             label: "Laser beam",
+            material: "light",
             component: "cylinder",
             props: { radius: 0.4, length: 130 },
             assembled: { position: [0, 22, 0], rotation: SIDE },
