@@ -119,7 +119,7 @@ def main():
         context, page = open_page(1, motion="no-preference")
         if page.locator(".hero-art canvas").count():
             browser_errors.append("the 3D scene started without being asked")
-        page.get_by_role("button", name="Show in 3D").click()
+        page.locator(".hero-art").get_by_role("button", name="in 3D").click()
         page.wait_for_selector(".hero-art canvas", timeout=30_000)
         if page.locator(".hero-art img").count():
             browser_errors.append("the picture stays up behind the live scene")
