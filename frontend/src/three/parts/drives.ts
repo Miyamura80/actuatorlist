@@ -23,24 +23,24 @@ import {
 
 const frac = (x: number) => x - Math.floor(x);
 
-function externalGear(teeth: number, module: number, width: number, bore: number) {
+function externalGear(teeth: number, module: number, width: number, bore: number, chamfer: number) {
     const holes = bore > 0 ? [circlePath(bore)] : [];
-    return extrude(polygonShape(gearPoints(teeth, module), holes), width);
+    return extrude(polygonShape(gearPoints(teeth, module), holes), width, chamfer);
 }
 
-function internalGear(teeth: number, module: number, width: number, rim: number) {
+function internalGear(teeth: number, module: number, width: number, rim: number, chamfer: number) {
     const s = new Shape();
     s.absarc(0, 0, rim, 0, TAU, false);
     s.holes.push(polygonPath(gearPoints(teeth, module, true)));
-    return extrude(s, width);
+    return extrude(s, width, chamfer);
 }
 
-export function spurGearPart(p: SpurGearProps): Piece[] {
+export function spurGearPart(p: SpurGearProps, chamfer: number): Piece[] {
     const rp = (p.teeth * p.module) / 2;
     const geometry = p.internal
-        ? internalGear(p.teeth, p.module, p.width, p.rim ?? rp + 4 * p.module)
-        : externalGear(p.teeth, p.module, p.width, p.bore ?? 0);
-    return [{ geometry, edges: 30 }];
+        ? internalGear(p.teeth, p.module, p.width, p.rim ?? rp + 4 * p.module, chamfer)
+        : externalGear(p.teeth, p.module, p.width, p.bore ?? 0, chamfer);
+    return [{ geometry }];
 }
 
 export interface PlanetaryPose {
@@ -72,35 +72,35 @@ export function planetaryPose(p: PlanetaryStageProps, phase = 0): PlanetaryPose 
     return { sun: phase, carrier, planets, ring };
 }
 
-export function planetaryPart(p: PlanetaryStageProps): Piece[] {
+export function planetaryPart(p: PlanetaryStageProps, chamfer: number): Piece[] {
     const m = p.module;
     const zr = p.sunTeeth + 2 * p.planetTeeth;
     const orbit = ((p.sunTeeth + p.planetTeeth) * m) / 2;
     const pose = planetaryPose(p, p.phase ?? 0);
     const rim = p.rim ?? (zr * m) / 2 + 4.25 * m;
-    const sun = externalGear(p.sunTeeth, m, p.width, (p.sunTeeth * m) / 5);
+    const sun = externalGear(p.sunTeeth, m, p.width, (p.sunTeeth * m) / 5, chamfer);
     sun.rotateZ(pose.sun);
-    const planet = externalGear(p.planetTeeth, m, p.width * 0.94, (p.planetTeeth * m) / 6);
+    const planet = externalGear(p.planetTeeth, m, p.width * 0.94, (p.planetTeeth * m) / 6, chamfer);
     const planets = pose.planets.map(({ theta, spin }) =>
         new Matrix4()
             .makeTranslation(orbit * Math.cos(theta), orbit * Math.sin(theta), 0)
             .multiply(new Matrix4().makeRotationZ(spin)),
     );
-    const ring = internalGear(zr, m, p.width, rim);
+    const ring = internalGear(zr, m, p.width, rim, chamfer);
     ring.rotateZ(pose.ring);
-    const plate = ringGeometry(orbit + (p.planetTeeth * m) / 3, (p.sunTeeth * m) / 3, m * 1.6);
+    const plate = ringGeometry(orbit + (p.planetTeeth * m) / 3, (p.sunTeeth * m) / 3, m * 1.6, chamfer);
     plate.translate(0, 0, -p.width / 2 - m * 1.2);
     return [
-        { geometry: ring, edges: 30 },
-        { geometry: sun, edges: 30 },
-        { geometry: planet, matrices: planets, tone: "alt", edges: 30 },
-        { geometry: plate, edges: 30 },
+        { geometry: ring },
+        { geometry: sun },
+        { geometry: planet, matrices: planets, tone: "alt" },
+        { geometry: plate },
     ];
 }
 
 // Thin cup with an external toothed rim at its open (-Z) end, squeezed into
 // an ellipse by the wave generator.
-export function flexsplinePart(p: FlexsplineProps): Piece[] {
+export function flexsplinePart(p: FlexsplineProps, chamfer: number): Piece[] {
     const rp = (p.teeth * p.module) / 2;
     const wall = p.wall ?? Math.max(p.module * 2, rp * 0.03);
     const root = rp - 1.25 * p.module;
@@ -117,19 +117,19 @@ export function flexsplinePart(p: FlexsplineProps): Piece[] {
         [hub * 0.55, h - wall],
         [root - wall, h - wall * 2],
         [root - wall, -h + band],
-    ]);
-    const teeth = externalGear(p.teeth, p.module, band, root - wall);
+    ], chamfer);
+    const teeth = externalGear(p.teeth, p.module, band, root - wall, chamfer);
     teeth.translate(0, 0, -h + band / 2);
     const d = (p.deflection ?? 0) / rp;
     teeth.scale(1 + d, 1 - d, 1);
     cup.scale(1 + d * 0.5, 1 - d * 0.5, 1);
     return [
-        { geometry: cup, edges: 30 },
-        { geometry: teeth, edges: 30 },
+        { geometry: cup },
+        { geometry: teeth },
     ];
 }
 
-export function waveGeneratorPart(p: WaveGeneratorProps): Piece[] {
+export function waveGeneratorPart(p: WaveGeneratorProps, chamfer: number): Piece[] {
     const cam = new Shape();
     cam.absellipse(0, 0, p.major * 0.86, p.minor * 0.86, 0, TAU, false, 0);
     if (p.bore) cam.holes.push(circlePath(p.bore));
@@ -138,21 +138,21 @@ export function waveGeneratorPart(p: WaveGeneratorProps): Piece[] {
     const hole = new Shape();
     hole.absellipse(0, 0, p.major * 0.92, p.minor * 0.92, 0, TAU, false, 0);
     race.holes.push(hole);
-    const balls = rod(p.width * 0.18, p.width * 0.5, 10);
+    const balls = rod(p.width * 0.18, p.width * 0.5, chamfer, 10);
     const ballMatrices = Array.from({ length: 28 }, (_, i) => {
         const a = (i / 28) * TAU;
         const r = 0.89;
         return new Matrix4().makeTranslation(p.major * r * Math.cos(a), p.minor * r * Math.sin(a), 0);
     });
     return [
-        { geometry: extrude(cam, p.width, 96), edges: 30 },
-        { geometry: extrude(race, p.width * 0.8, 96), edges: 30 },
-        { geometry: balls, matrices: ballMatrices, tone: "alt", edges: false },
+        { geometry: extrude(cam, p.width, chamfer, 96) },
+        { geometry: extrude(race, p.width * 0.8, chamfer, 96) },
+        { geometry: balls, matrices: ballMatrices, tone: "alt" },
     ];
 }
 
-export function circularSplinePart(p: CircularSplineProps): Piece[] {
-    return [{ geometry: internalGear(p.teeth, p.module, p.width, p.outer), edges: 30 }];
+export function circularSplinePart(p: CircularSplineProps, chamfer: number): Piece[] {
+    return [{ geometry: internalGear(p.teeth, p.module, p.width, p.outer, chamfer) }];
 }
 
 // Cycloidal disc profile for `lobes` lobes engaging lobes + 1 housing pins.
@@ -174,17 +174,17 @@ export function cycloidPoints(p: CycloidDiscProps, samples = 0): Vector2[] {
 }
 
 // The fixed housing: lobes + 1 pins and the ring that holds them.
-function pinRing(p: CycloidDiscProps): Piece[] {
-    const pin = rod(p.pinRadius, p.thickness * 1.5, 16);
-    const ring = ringGeometry(p.radius + p.pinRadius * 2.4, p.radius + p.pinRadius * 0.4, p.thickness * 1.5);
+function pinRing(p: CycloidDiscProps, chamfer: number): Piece[] {
+    const pin = rod(p.pinRadius, p.thickness * 1.5, chamfer, 16);
+    const ring = ringGeometry(p.radius + p.pinRadius * 2.4, p.radius + p.pinRadius * 0.4, p.thickness * 1.5, chamfer);
     return [
-        { geometry: pin, matrices: aroundZ(p.lobes + 1, p.radius), tone: "alt", edges: 40 },
-        { geometry: ring, edges: 30 },
+        { geometry: pin, matrices: aroundZ(p.lobes + 1, p.radius), tone: "alt" },
+        { geometry: ring },
     ];
 }
 
-export function cycloidPart(p: CycloidDiscProps): Piece[] {
-    if (p.pinsOnly) return pinRing(p);
+export function cycloidPart(p: CycloidDiscProps, chamfer: number): Piece[] {
+    if (p.pinsOnly) return pinRing(p, chamfer);
     const holes = [circlePath(p.radius * 0.16)];
     const nHoles = p.holes ?? 0;
     for (let i = 0; i < nHoles; i++) {
@@ -194,6 +194,6 @@ export function cycloidPart(p: CycloidDiscProps): Piece[] {
         h.absarc(r * Math.cos(a), r * Math.sin(a), p.radius * 0.11 + p.eccentricity, 0, TAU, false);
         holes.push(h);
     }
-    const disc = extrude(polygonShape(cycloidPoints(p), holes), p.thickness, 24);
-    return [{ geometry: disc, edges: 35 }, ...(p.pins ? pinRing(p) : [])];
+    const disc = extrude(polygonShape(cycloidPoints(p), holes), p.thickness, chamfer, 24);
+    return [{ geometry: disc }, ...(p.pins ? pinRing(p, chamfer) : [])];
 }

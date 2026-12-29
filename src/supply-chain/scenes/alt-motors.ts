@@ -19,7 +19,7 @@ function stator(
             id: "stator",
             label: "Stator laminations",
             component: "lamination-stack",
-            props: { slots, outer, inner, length, sheets: 10 },
+            props: { slots, outer, inner, length },
             explodedOffset: z(at),
         },
         {
@@ -65,6 +65,7 @@ export const SRM_LOOP: ProcessLoopSpec = {
         ...Array.from({ length: SRM_PHASES }, (_, i) => ({
             id: `phase-${"abc"[i]}`,
             label: `Phase ${"ABC"[i]} coils`,
+            material: "copper" as const,
             component: "arc-segment" as const,
             props: { outer: 40, inner: 30, angle: 0.5, length: 22, count: 2 },
             assembled: { rotation: [0, 0, (i * TAU) / 6] as Vec3 },
@@ -168,6 +169,7 @@ export const AXIAL_FLUX_EXPLODE: ExplodeSceneSpec = {
         {
             id: "rotor-a",
             label: "Rotor disc A",
+            material: "alu",
             component: "cylinder",
             props: { radius: 40, length: 3, bore: 6 },
             assembled: { position: z(-9) },
@@ -176,6 +178,7 @@ export const AXIAL_FLUX_EXPLODE: ExplodeSceneSpec = {
         {
             id: "magnets-a",
             label: "Ferrite magnet segments",
+            material: "ferrite",
             component: "arc-segment",
             props: { outer: 38, inner: 20, angle: 0.42, length: 4, count: 12 },
             assembled: { position: z(-5.5) },
@@ -184,6 +187,7 @@ export const AXIAL_FLUX_EXPLODE: ExplodeSceneSpec = {
         {
             id: "stator",
             label: "Stator teeth and coils",
+            material: "copper",
             component: "arc-segment",
             props: { outer: 38, inner: 20, angle: 0.36, length: 8, count: 9 },
             accent: true,
@@ -192,6 +196,7 @@ export const AXIAL_FLUX_EXPLODE: ExplodeSceneSpec = {
         {
             id: "magnets-b",
             label: "Ferrite magnet segments",
+            material: "ferrite",
             component: "arc-segment",
             props: { outer: 38, inner: 20, angle: 0.42, length: 4, count: 12 },
             assembled: { position: z(5.5) },
@@ -200,6 +205,7 @@ export const AXIAL_FLUX_EXPLODE: ExplodeSceneSpec = {
         {
             id: "rotor-b",
             label: "Rotor disc B",
+            material: "alu",
             component: "cylinder",
             props: { radius: 40, length: 3, bore: 6 },
             assembled: { position: z(9) },
@@ -250,6 +256,7 @@ export const IRON_NITRIDE_LOOP: ProcessLoopSpec = {
         {
             id: "iron-nitride",
             label: "Iron nitride magnets (no rare earth)",
+            material: "magnetN",
             component: "magnet-ring",
             props: { poles: 10, outer: 26, inner: 20.5, length: 22 },
             accent: true,
@@ -290,6 +297,7 @@ export const WFSM_EXPLODE: ExplodeSceneSpec = {
         {
             id: "slip-rings",
             label: "Slip rings",
+            material: "brass",
             component: "ring",
             props: { outer: 9, inner: 5, length: 6 },
             assembled: { position: z(24) },

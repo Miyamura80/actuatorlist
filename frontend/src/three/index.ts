@@ -6,8 +6,7 @@
 //   <ProcessLoop loop={MAGNET_PRESS_LOOP} />
 //
 // Scene data (PartSpec, ProcessLoopSpec) lives in src/supply-chain/scenes so
-// registry records can carry it. For JSX-composed scenes, import the named
-// part components from ./parts/Part inside a lazily loaded module.
+// registry records can carry it.
 
 export { ExplodeScene, type ExplodeSceneProps } from "./ExplodeScene";
 export { ProcessLoop, type ProcessLoopProps } from "./ProcessLoop";

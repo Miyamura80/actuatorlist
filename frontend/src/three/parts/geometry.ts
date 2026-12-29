@@ -1,7 +1,5 @@
 import {
     BufferGeometry,
-    CylinderGeometry,
-    EdgesGeometry,
     ExtrudeGeometry,
     Float32BufferAttribute,
     LatheGeometry,
@@ -21,11 +19,9 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 export interface Piece {
     geometry: BufferGeometry;
     matrices?: Matrix4[];
-    // Face tone: the part's body, a lighter second material (windings, the
-    // other magnet pole, rolling elements), or a line-only detail layer.
-    tone?: "body" | "alt" | "lines";
-    // Crease angle (degrees) for edge lines; false draws no edges.
-    edges?: number | false;
+    // The part's body, or its second material (windings, the other magnet
+    // pole, rolling elements, screws).
+    tone?: "body" | "alt";
 }
 
 export const TAU = Math.PI * 2;
@@ -57,29 +53,106 @@ export function polygonPath(points: Vector2[]): Path {
     return new Path(points);
 }
 
-// Extrude a shape along +Z, centred on z = 0.
-export function extrude(shape: Shape | Shape[], depth: number, curveSegments = ARC): BufferGeometry {
-    const g = new ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments });
-    g.translate(0, 0, -depth / 2);
+// Extrude a shape along +Z, centred on z = 0. Every edge is chamfered: real
+// ones are, and the cut is what catches the light.
+export function extrude(shape: Shape, depth: number, chamfer: number, curveSegments = ARC): BufferGeometry {
+    const b = Math.min(chamfer, depth * 0.35);
+    const g = new ExtrudeGeometry(shape, {
+        depth: depth - 2 * b,
+        bevelEnabled: b > 0,
+        bevelSize: b,
+        bevelOffset: -b,
+        bevelThickness: b,
+        bevelSegments: 1,
+        curveSegments,
+    });
+    g.translate(0, 0, b - depth / 2);
     return g;
 }
 
-export function ringGeometry(outer: number, inner: number, length: number): BufferGeometry {
-    return extrude(ringShape(outer, inner), length);
+export function ringGeometry(outer: number, inner: number, length: number, chamfer: number): BufferGeometry {
+    return extrude(ringShape(outer, inner), length, chamfer);
 }
 
 // Solid cylinder about Z.
-export function rod(radius: number, length: number, segments = 48): BufferGeometry {
-    const g = new CylinderGeometry(radius, radius, length, segments, 1);
+export function rod(radius: number, length: number, chamfer: number, segments = 48): BufferGeometry {
+    const h = length / 2;
+    return revolve([[0, -h], [radius, -h], [radius, h], [0, h]], chamfer, segments);
+}
+
+// Cut every corner of a (r, z) profile.
+function chamferProfile(profile: [number, number][], chamfer: number): [number, number][] {
+    const first = profile[0] as [number, number];
+    const last = profile[profile.length - 1] as [number, number];
+    const closed = first[0] === last[0] && first[1] === last[1];
+    const ring = closed ? profile.slice(0, -1) : profile;
+    const out: [number, number][] = [];
+    ring.forEach((p, i) => {
+        if (!closed && (i === 0 || i === ring.length - 1)) {
+            out.push(p);
+            return;
+        }
+        for (const q of [ring[(i - 1 + ring.length) % ring.length], ring[(i + 1) % ring.length]] as [number, number][]) {
+            const len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+            const k = Math.min(chamfer, len * 0.3) / (len || 1);
+            out.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]);
+        }
+    });
+    if (closed) out.push(out[0] as [number, number]);
+    return out;
+}
+
+// Revolve a closed (r, z) profile about Z.
+export function revolve(profile: [number, number][], chamfer: number, segments = ARC): BufferGeometry {
+    const pts = chamferProfile(profile, chamfer).map(([r, z]) => new Vector2(Math.max(r, 0.001), z));
+    const g = new LatheGeometry(pts, segments);
     g.rotateX(Math.PI / 2);
     return g;
 }
 
-// Revolve a closed (r, z) profile about Z.
-export function revolve(profile: [number, number][], segments = ARC): BufferGeometry {
-    const pts = profile.map(([r, z]) => new Vector2(Math.max(r, 0.001), z));
-    const g = new LatheGeometry(pts, segments);
-    g.rotateX(Math.PI / 2);
+// Rectangular block.
+export function box(width: number, height: number, depth: number, chamfer: number): BufferGeometry {
+    const w = width / 2;
+    const h = height / 2;
+    const shape = new Shape([new Vector2(-w, -h), new Vector2(w, -h), new Vector2(w, h), new Vector2(-w, h)]);
+    return extrude(shape, depth, Math.min(chamfer, width * 0.2, height * 0.2), 1);
+}
+
+// A shaft with a real helical groove. `lead` is the advance per turn of each
+// of `starts` threads; `round` cuts a ball track instead of a V form.
+export function threadedRod(radius: number, length: number, lead: number, starts: number, round = false, segments = 40): BufferGeometry {
+    const pitch = lead / starts;
+    const depth = Math.min(pitch * (round ? 0.24 : 0.38), radius * 0.3);
+    const rows = Math.min(900, Math.max(8, Math.ceil((length / pitch) * 8)));
+    const pos: number[] = [];
+    const index: number[] = [];
+    for (let j = 0; j <= rows; j++) {
+        const z = -length / 2 + (j / rows) * length;
+        for (let i = 0; i <= segments; i++) {
+            const a = (i / segments) * TAU;
+            const u = (((z / pitch - (a / TAU) * starts) % 1) + 1) % 1;
+            const v = Math.abs(u - 0.5) * 2;
+            const cut = round ? Math.sqrt(Math.max(0, 1 - (v / 0.62) ** 2)) : Math.min(1, Math.max(0, 1.25 - v * 1.5));
+            const r = radius - depth * cut;
+            pos.push(r * Math.cos(a), r * Math.sin(a), z);
+        }
+    }
+    const w = segments + 1;
+    for (let j = 0; j < rows; j++)
+        for (let i = 0; i < segments; i++) {
+            const a = j * w + i;
+            index.push(a, a + 1, a + w + 1, a, a + w + 1, a + w);
+        }
+    const ends = pos.length / 3;
+    pos.push(0, 0, -length / 2, 0, 0, length / 2);
+    for (let i = 0; i < segments; i++) {
+        index.push(ends, i + 1, i, ends + 1, rows * w + i, rows * w + i + 1);
+    }
+    const g = new BufferGeometry();
+    g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+    g.setAttribute("uv", new Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+    g.setIndex(index);
+    g.computeVertexNormals();
     return g;
 }
 
@@ -108,53 +181,9 @@ export function gearPoints(teeth: number, module: number, internal = false): Vec
     return pts;
 }
 
-// Merge copies of a geometry placed by `matrices` into one.
-export function mergeCopies(geometry: BufferGeometry, matrices: Matrix4[]): BufferGeometry {
-    const copies = matrices.map((m) => geometry.clone().applyMatrix4(m));
-    const merged = mergeGeometries(copies, false);
-    for (const c of copies) c.dispose();
-    return merged ?? new BufferGeometry();
-}
-
 export function mergeAll(geometries: BufferGeometry[]): BufferGeometry {
     const flat = geometries.map((g) => (g.index ? g.toNonIndexed() : g));
     return mergeGeometries(flat, false) ?? new BufferGeometry();
-}
-
-// Crease lines of a piece, with every instance baked into one geometry so a
-// hundred magnet segments still cost one draw call.
-export function edgeLines(piece: Piece): BufferGeometry | null {
-    if (piece.edges === false || piece.tone === "lines") return null;
-    const edges = new EdgesGeometry(piece.geometry, piece.edges ?? 20);
-    if (!piece.matrices) return edges;
-    const merged = mergeCopies(edges, piece.matrices);
-    edges.dispose();
-    return merged;
-}
-
-// Line segments from a list of polylines.
-export function polylines(lines: Vector3[][], closed = false): BufferGeometry {
-    const pos: number[] = [];
-    for (const line of lines) {
-        const n = closed ? line.length : line.length - 1;
-        for (let i = 0; i < n; i++) {
-            const a = line[i] as Vector3;
-            const b = line[(i + 1) % line.length] as Vector3;
-            pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
-        }
-    }
-    const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(pos, 3));
-    return g;
-}
-
-export function circleLine(r: number, z: number, cx = 0, cy = 0, segments = ARC): Vector3[] {
-    const pts: Vector3[] = [];
-    for (let i = 0; i < segments; i++) {
-        const a = (i / segments) * TAU;
-        pts.push(new Vector3(cx + r * Math.cos(a), cy + r * Math.sin(a), z));
-    }
-    return pts;
 }
 
 export function helixLine(r: number, lead: number, z0: number, z1: number, phase = 0): Vector3[] {
@@ -176,13 +205,13 @@ export function helixLine(r: number, lead: number, z0: number, z1: number, phase
 // even poles (sceneProblems requires a positive even
 // magnet-ring count); an odd count is only
 // for a display row such as a rack of three arc segments.
-export function alternatingPoles(geometry: BufferGeometry, count: number, edges = 30): Piece[] {
+export function alternatingPoles(geometry: BufferGeometry, count: number): Piece[] {
     const pitch = TAU / count;
     const at = (k: number) => new Matrix4().makeRotationZ(k * pitch);
     const even = Array.from({ length: Math.ceil(count / 2) }, (_, i) => at(2 * i));
     const odd = Array.from({ length: Math.floor(count / 2) }, (_, i) => at(2 * i + 1));
-    const pieces: Piece[] = [{ geometry, matrices: even, edges }];
-    if (odd.length > 0) pieces.push({ geometry, matrices: odd, tone: "alt", edges });
+    const pieces: Piece[] = [{ geometry, matrices: even }];
+    if (odd.length > 0) pieces.push({ geometry, matrices: odd, tone: "alt" });
     return pieces;
 }
 

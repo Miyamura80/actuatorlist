@@ -100,7 +100,7 @@ function RobotThumb({ robot }: { robot: Robot }) {
             ) : robot.image_fallback === "blank" ? (
                 <span className="robot-no-photo">No photo yet</span>
             ) : (
-                <RobotArt kind={robot.kind} framing="plain" />
+                <RobotArt kind={robot.kind} />
             )}
             {robot.dof != null && <span className="robot-dof">{robot.dof}-DOF</span>}
         </div>

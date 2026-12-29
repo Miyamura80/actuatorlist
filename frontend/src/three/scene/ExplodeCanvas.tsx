@@ -1,20 +1,23 @@
 // three.js objects and frame refs are mutated every frame by design (R3F).
 /* eslint-disable react-hooks/immutability */
 import { Html } from "@react-three/drei";
-import { type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
+import { type ThreeElements, useFrame, useThree } from "@react-three/fiber";
 import { createContext, type RefObject, useContext, useEffect, useMemo, useRef } from "react";
-import { Euler, type Group, Vector3 } from "three";
+import type { Group } from "three";
 import {
     explodedPosition,
     nextSelection,
     partExtent,
     partProgress,
-    sceneBox,
 } from "../../../../src/supply-chain/scenes/motion";
 import type { ExplodeSceneSpec, PartSpec, Vec3 } from "../../../../src/supply-chain/scenes/spec";
-import { ProceduralPart } from "../parts/Part";
-import type { PartLook, PartState } from "./look";
-import { Frame, Stage, boxCorners } from "./Stage";
+import { explodePoints } from "../looks/bounds";
+import { Rig } from "../looks/Rig";
+import { StyledPart } from "../looks/StyledPart";
+import type { PartLook, PartState } from "../looks/skins";
+import { STUDIO } from "../looks/types";
+import { type Layout, ROOT_ROTATION, VIEW_DIR } from "./layouts";
+import { Stage } from "./Stage";
 
 export interface ExplodeCanvasProps {
     scene: ExplodeSceneSpec;
@@ -23,25 +26,14 @@ export interface ExplodeCanvasProps {
     // Jump to the target instead of easing towards it.
     instant: boolean;
     visible: boolean;
-    selectedId: string | null;
-    hoverId: string | null;
+    selectedId?: string | null;
+    hoverId?: string | null;
     labels: "all" | "selected";
-    onSelect: (id: string | null) => void;
-    onHover: (id: string | null) => void;
+    // Without these the parts take no pointer: a scene only to look at.
+    onSelect?: (id: string | null) => void;
+    onHover?: (id: string | null) => void;
     onReady?: () => void;
 }
-
-type Layout = "wide" | "tall";
-
-// Wide frames lay the assembly axis left to right; tall ones stand it up.
-const ROOT_ROTATION: Record<Layout, Euler> = {
-    wide: new Euler(0, Math.PI / 2, 0),
-    tall: new Euler(-Math.PI / 2, 0, 0),
-};
-const VIEW_DIR: Record<Layout, Vector3> = {
-    wide: new Vector3(0.42, 0.34, 0.84),
-    tall: new Vector3(0.62, 0.42, 0.66),
-};
 
 const ExplodeContext = createContext<RefObject<number>>({ current: 0 });
 
@@ -71,6 +63,27 @@ function stateOf(id: string, selectedId: string | null, hoverId: string | null):
     return "rest";
 }
 
+type PartPointer = Pick<ThreeElements["group"], "onClick" | "onPointerOver" | "onPointerOut">;
+
+function partPointer(id: string, select: (id: string) => void, hover?: (id: string | null) => void): PartPointer {
+    return {
+        onClick: (e) => {
+            if (e.delta > 4) return;
+            e.stopPropagation();
+            select(id);
+        },
+        onPointerOver: (e) => {
+            e.stopPropagation();
+            hover?.(id);
+            document.body.style.cursor = "pointer";
+        },
+        onPointerOut: () => {
+            hover?.(null);
+            document.body.style.cursor = "";
+        },
+    };
+}
+
 interface PartNodeProps {
     spec: PartSpec;
     index: number;
@@ -81,15 +94,15 @@ interface PartNodeProps {
     showLabel: "always" | "exploded" | "never";
     // Number only: narrow frames, where the name sits in the readout below.
     compact: boolean;
-    onSelect: (id: string) => void;
-    onHover: (id: string | null) => void;
+    // Pointer handlers for a part that can be picked.
+    pointer?: PartPointer;
 }
 
-function PartNode({ spec, index, count, stagger, layout, state, showLabel, compact, onSelect, onHover }: PartNodeProps) {
+function PartNode({ spec, index, count, stagger, layout, state, showLabel, compact, pointer }: PartNodeProps) {
     const group = useRef<Group>(null);
     const tag = useRef<HTMLDivElement>(null);
     const explode = useContext(ExplodeContext);
-    const look = useMemo<PartLook>(() => ({ state, accent: spec.accent }), [state, spec.accent]);
+    const look = useMemo<PartLook>(() => ({ state }), [state]);
     const { r } = partExtent(spec);
     // Alternate callouts above and below the axis, two leader lengths deep.
     const side = index % 2 === 0 ? 1 : -1;
@@ -107,29 +120,15 @@ function PartNode({ spec, index, count, stagger, layout, state, showLabel, compa
         }
     });
 
-    const click = (e: ThreeEvent<MouseEvent>) => {
-        if (e.delta > 4) return;
-        e.stopPropagation();
-        onSelect(spec.id);
-    };
     const inferred = spec.confidence !== undefined && spec.confidence !== "reported";
 
     return (
         <group
             ref={group}
             rotation={spec.assembled?.rotation ?? [0, 0, 0]}
-            onClick={click}
-            onPointerOver={(e) => {
-                e.stopPropagation();
-                onHover(spec.id);
-                document.body.style.cursor = "pointer";
-            }}
-            onPointerOut={() => {
-                onHover(null);
-                document.body.style.cursor = "";
-            }}
+            {...pointer}
         >
-            <ProceduralPart shape={spec} look={look} />
+            <StyledPart shape={spec} accent={spec.accent} state={look} />
             {showLabel !== "never" && (
                 <Html position={anchor} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
                     <div ref={tag} className="x3-tag" data-dir={dir} data-state={state} style={{ ["--lead" as string]: `${lead}px` }}>
@@ -146,47 +145,44 @@ function PartNode({ spec, index, count, stagger, layout, state, showLabel, compa
     );
 }
 
-function Scene(props: ExplodeCanvasProps) {
-    const { scene, selectedId, hoverId, labels } = props;
+function Scene({ scene, explode: target, instant, selectedId = null, hoverId = null, labels, onSelect, onHover }: ExplodeCanvasProps) {
     const size = useThree((s) => s.size);
     const layout: Layout = size.width >= size.height * 0.9 ? "wide" : "tall";
+    const turn = ROOT_ROTATION[layout];
     const stagger = scene.stagger ?? 0;
-    const corners = useMemo(() => {
-        const box = sceneBox(scene.parts, 1, stagger);
-        const rot = ROOT_ROTATION[layout];
-        return boxCorners(new Vector3(...box.min), new Vector3(...box.max)).map((c) => c.applyEuler(rot));
-    }, [scene, stagger, layout]);
-    const select = (id: string) => props.onSelect(nextSelection(selectedId, id));
+    const outline = useMemo(
+        () => Array.from({ length: 13 }, (_, i) => explodePoints(scene.parts, i / 12, stagger, turn)),
+        [scene.parts, turn, stagger],
+    );
+    const explode = useContext(ExplodeContext);
+    const labelFor = (state: PartState) => {
+        if (state === "selected" || state === "hover") return "always";
+        return labels === "all" ? "exploded" : "never";
+    };
     return (
         <>
-            <Frame corners={corners} dir={VIEW_DIR[layout]} />
-            <ExplodeDriver target={props.explode} instant={props.instant} />
-            <group rotation={ROOT_ROTATION[layout]}>
-                {scene.parts.map((spec, i) => {
-                    const state = stateOf(spec.id, selectedId, hoverId);
-                    const showLabel =
-                        state === "selected" || state === "hover"
-                            ? "always"
-                            : labels === "all"
-                              ? "exploded"
-                              : "never";
-                    return (
-                        <PartNode
-                            key={spec.id}
-                            spec={spec}
-                            index={i}
-                            count={scene.parts.length}
-                            stagger={stagger}
-                            layout={layout}
-                            state={state}
-                            showLabel={showLabel}
-                            compact={labels === "selected"}
-                            onSelect={select}
-                            onHover={props.onHover}
-                        />
-                    );
-                })}
-            </group>
+            <ExplodeDriver target={target} instant={instant} />
+            <Rig look={STUDIO} dir={VIEW_DIR[layout]} frames={outline} explode={explode}>
+                <group rotation={turn}>
+                    {scene.parts.map((spec, i) => {
+                        const state = stateOf(spec.id, selectedId, hoverId);
+                        return (
+                            <PartNode
+                                key={spec.id}
+                                spec={spec}
+                                index={i}
+                                count={scene.parts.length}
+                                stagger={stagger}
+                                layout={layout}
+                                state={state}
+                                showLabel={labelFor(state)}
+                                compact={labels === "selected"}
+                                pointer={onSelect && partPointer(spec.id, (id) => onSelect(nextSelection(selectedId, id)), onHover)}
+                            />
+                        );
+                    })}
+                </group>
+            </Rig>
         </>
     );
 }
@@ -196,12 +192,7 @@ function Scene(props: ExplodeCanvasProps) {
 export default function ExplodeCanvas(props: ExplodeCanvasProps) {
     const explode = useRef(props.instant ? props.explode : 0);
     return (
-        <Stage
-            animate={!props.instant}
-            visible={props.visible}
-            onReady={props.onReady}
-            onPointerMissed={() => props.onSelect(null)}
-        >
+        <Stage animate={!props.instant} visible={props.visible} onReady={props.onReady} onPointerMissed={() => props.onSelect?.(null)}>
             <ExplodeContext.Provider value={explode}>
                 <Scene {...props} />
             </ExplodeContext.Provider>
