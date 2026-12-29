@@ -160,6 +160,29 @@ export function authoredComparisonDirectory(
     }));
 }
 
+// Published pairs that nearest-peer selection no longer proposes after a catalog
+// update. They stay up so existing links and search results keep working. Add
+// only pairs that were live; one drops out if either model stops qualifying.
+export const KEPT_COMPARISONS: readonly (readonly [string, string])[] = [
+    ["cubemars-r60-kv115", "cubemars-ri60-kv120"],
+    ["cubemars-r60-kv115", "cubemars-ri80-v2-kv75"],
+    ["cubemars-r60-kv115", "ipower-gm8112-80t"],
+    ["cubemars-ri80-v2-kv75", "leadshine-fm2-05014"],
+    ["cubemars-ri80-v2-kv75", "maxon-ec-frameless-90-flat-260w"],
+    ["cubemars-ri80-v2-kv75", "tq-robodrive-ilm85x26"],
+    ["damiao-dm-j6248p-2ec", "robstride-04"],
+    ["damiao-dm-j6248p-2ec", "steadywin-gim6010-36"],
+    ["encos-ec-a4315-p2-36", "myactuator-rmd-x8-120"],
+    ["ipower-gm8112-80t", "leadshine-fm2-05014"],
+];
+
+function keptPairs(records: readonly ComparisonRecord[]): ComparisonPair[] {
+    return KEPT_COMPARISONS.flatMap((kept) =>
+        // A two-record registry holds the pair only if both models still qualify.
+        buildComparisonRegistry(records.filter((record) => kept.includes(record.id))),
+    );
+}
+
 export function comparisonDirectory(
     records: readonly ComparisonRecord[],
     authoredList: readonly AuthoredComparison[] = AUTHORED_COMPARISONS,
@@ -167,10 +190,14 @@ export function comparisonDirectory(
     // Validate authored identities before they can suppress generated paths.
     const authored = authoredComparisonDirectory(records, authoredList);
     const authoredPaths = new Set(authored.map((pair) => pair.path));
+    const generated = new Map(
+        [...buildComparisonRegistry(records), ...keptPairs(records)].map((pair) => [
+            pair.path,
+            pair,
+        ]),
+    );
     return [
-        ...buildComparisonRegistry(records).filter(
-            (pair) => !authoredPaths.has(pair.path),
-        ),
+        ...[...generated.values()].filter((pair) => !authoredPaths.has(pair.path)),
         ...authored,
     ].sort((a, b) => order(a.path, b.path));
 }
