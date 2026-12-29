@@ -40,6 +40,7 @@ import { startupsBody } from "./startups";
 import { ALTS_PAGE } from "./supply-chain/alts";
 import { BOM_CASE_PAGES, BOM_INDEX_PAGE } from "./supply-chain/bom";
 import { COUNTRY_PAGE_ENTRIES } from "./supply-chain/country";
+import { SC_PAGE } from "./supply-chain/hub";
 import { MANUFACTURING_PAGE } from "./supply-chain/manufacturing";
 import { METAL_INVESTORS_PAGE } from "./supply-chain/metal-investors";
 import { METAL_MARKET_PAGE } from "./supply-chain/metal-market";
@@ -164,6 +165,7 @@ const STATIC_PAGES: Page[] = [
     },
     HUMANOIDS_PAGE,
     OPEN_SOURCE_PAGE,
+    SC_PAGE,
     METALS_PAGE,
     ...METAL_REGION_PAGES,
     METAL_MARKET_PAGE,
