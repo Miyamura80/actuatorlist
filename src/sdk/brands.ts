@@ -256,6 +256,9 @@ export const SDK_BRANDS: readonly SdkBrand[] = [
     none("zeroerr", "ZeroErr", ["ZeroErr"], UNSCORED),
     none("tc-drive", "TC Drive", ["TC Drive"], UNSCORED),
     none("fashion-star", "Fashion Star", ["Fashion Star"], UNSCORED),
+    none("elephant-robotics", "Elephant Robotics", ["Elephant Robotics"], UNSCORED),
+    none("energize-lab", "Energize Lab", ["Energize Lab"], UNSCORED),
+    none("yahboom", "Yahboom", ["Yahboom"], UNSCORED),
 ];
 
 const byCatalogBrand = new Map(
