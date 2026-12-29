@@ -77,7 +77,7 @@ ${FIELDS.map(([k, v]) => `- \`${k}\`: ${v}`).join("\n")}
 
 ## Robots
 
-Robot records carry dof, payload_kg, reach_mm, weight_kg, price_usd (and price_max_usd for ranges), and joints: a list of { role, motor, count }. Each motor has torque, speed, gear ratio and mass, plus actuator_id when it matches a catalog actuator.
+Robot records carry dof, payload_kg (payload_basis says whether that is per_arm or whole_body), reach_mm, weight_kg, price_usd (and price_max_usd for ranges), and joints: a list of { role, motor, count }. Each motor has torque, speed, gear ratio and mass, plus actuator_id when it matches a catalog actuator.
 `,
 };
 

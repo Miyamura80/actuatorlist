@@ -1,6 +1,6 @@
 import type { Robot, RobotKind } from "../../types";
 import { hours, usdShort } from "../../lib/format";
-import { KIND_COLOR, liftRatio, robotCardHref, runtimeHours } from "../../lib/robots";
+import { KIND_COLOR, liftRatio, payloadNote, robotCardHref, runtimeHours } from "../../lib/robots";
 import { navigate } from "../../lib/router";
 import { BarChart } from "../BarChart";
 import type { BarItem } from "../BarChart";
@@ -89,10 +89,11 @@ const cards = (robots: readonly Robot[]) => [
             metric: liftRatio,
             fmt: (v) => v.toFixed(2),
             dir: "desc",
-            // Legged robots always carry on the whole body, so only the
-            // exceptions among arms and humanoids are marked.
-            label: (r) =>
-                r.payload_basis === "whole_body" && r.kind !== "quadruped" ? `${r.name} (whole body)` : r.name,
+            // Per-arm and whole-body figures share this chart, so say which is which.
+            label: (r) => {
+                const basis = payloadNote(r);
+                return basis ? `${r.name} (${basis})` : r.name;
+            },
         }),
     },
 ];

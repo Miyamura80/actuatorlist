@@ -4,6 +4,7 @@
 import { describe, expect, test } from "bun:test";
 import {
     motorCount,
+    payloadNote,
     ROBOT_MOTORS,
     ROBOTS,
     resolveJoints,
@@ -45,6 +46,29 @@ describe("motorCount", () => {
 
     test("is zero for an empty loadout", () => {
         expect(motorCount(makeRobot([]))).toBe(0);
+    });
+});
+
+describe("payloadNote", () => {
+    const note = (id: string) => payloadNote(ROBOTS.find((r) => r.id === id)!);
+
+    test("labels two-armed robots and leaves single arms and quadrupeds plain", () => {
+        expect(note("dexterity-mech")).toBe("per arm");
+        expect(note("robot-com-r-noid")).toBe("per arm");
+        expect(note("1x-neo")).toBe("whole body");
+        expect(note("i2rt-yam")).toBeNull();
+        expect(note("unitree-go2")).toBeNull();
+        expect(note("cobot-proxie")).toBeNull();
+    });
+});
+
+describe("drive links", () => {
+    // Their torques are joint limits from the makers' robot models, which the
+    // product pages do not list.
+    test("Taku and Flexiv drives open the model file with their torque limits", () => {
+        const drives = Object.values(ROBOT_MOTORS).filter((m) => /^(dyna-taku|flexiv)-/.test(m.id));
+        expect(drives).toHaveLength(15);
+        for (const m of drives) expect(m.product_url).toMatch(/^https:\/\/github\.com\/.+\.xml$/);
     });
 });
 

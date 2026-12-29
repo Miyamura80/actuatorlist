@@ -7,6 +7,7 @@ import {
     type RobotKind,
 } from "@/catalog";
 import { evidenceFor, fieldCaveat } from "@/catalog/evidence";
+import { payloadBasisLabel } from "@/catalog/payload";
 import { jointRows, robotsUsingActuator } from "@/catalog/query";
 import { humanoidLinks, patentLinks } from "@/related/actuator";
 import { absoluteUrl } from "../site";
@@ -303,13 +304,19 @@ function motorCell(j: ReturnType<typeof jointRows>[number]): string {
         : mdText(label);
 }
 
+// Payload with what it covers, such as "30 kg (per arm)".
+export function payloadText(r: Robot): string {
+    const basis = payloadBasisLabel(r);
+    return `${num(r.payload_kg, "kg")}${basis ? ` (${basis})` : ""}`;
+}
+
 export function robotSection(r: Robot, level = 2): string {
     const h = "#".repeat(level);
     const facts = [
         `Brand: ${mdText(r.brand)}${r.country ? ` (${mdText(r.country)})` : ""}`,
         `Type: ${ROBOT_KIND_LABEL[r.kind]}`,
         `Degrees of freedom: ${num(r.dof)}`,
-        `Payload: ${num(r.payload_kg, "kg")}${r.payload_basis === "whole_body" ? " (whole body)" : ""}`,
+        `Payload: ${payloadText(r)}`,
         ...sizeFacts(r),
         `Weight: ${num(r.weight_kg, "kg", 2)}`,
         `Price: ${usd(r.price_usd)}${r.price_max_usd ? ` to ${usd(r.price_max_usd)}` : ""}`,

@@ -6,7 +6,7 @@ import { sdkBrand, sdkList } from "@/api/sdk";
 import { DIMENSION_SHORT, FORUM_LABEL } from "@/sdk";
 import { countryListView } from "@/supply-chain/country-pages/views";
 import { absoluteUrl } from "../../site";
-import { actuatorTable } from "../catalog-md";
+import { actuatorTable, payloadText } from "../catalog-md";
 import { bullets, mdLink, mdTable, mdText, num, usd } from "../md";
 import {
     OPEN_ROBOT_COLUMNS,
@@ -48,7 +48,7 @@ export function listRobots(ctx: ApiContext): string {
         ),
         mdText(r.brand),
         num(r.dof),
-        num(r.payload_kg, "kg"),
+        payloadText(r),
         num(r.weight_kg, "kg", 2),
         usd(r.price_usd),
         String(r.joints.reduce((n, j) => n + j.count, 0)),
