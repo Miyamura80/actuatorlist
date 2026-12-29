@@ -13,8 +13,8 @@ const SUPPLY = supplyChainMenu().flatMap((g) => g.links.map((l) => l.href));
 test("Explore holds market intel and Supply chain is its own dropdown", () => {
     const view = render(<PublicHeader path="/patents" />);
     const menus = [...view.container.querySelectorAll(".site-sub")];
-    expect(menus.map((m) => m.getAttribute("data-menu"))).toEqual(["explore", "supply-chain"]);
-    const [explore, supply] = menus as [Element, Element];
+    expect(menus.map((m) => m.getAttribute("data-menu"))).toEqual(["supply-chain", "explore"]);
+    const [supply, explore] = menus as [Element, Element];
     const market = [...explore.querySelectorAll(".site-sub-panel > section")];
     expect(market.map((s) => s.getAttribute("data-group"))).toEqual(["market-intel"]);
     expect(Boolean(market[0]!.querySelector('h3 > svg.site-nav-icon[aria-hidden="true"]'))).toBe(true);
@@ -26,11 +26,26 @@ test("Explore holds market intel and Supply chain is its own dropdown", () => {
     expect(view.container.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/patents");
 });
 
+test("Supply chain links to /sc and its arrow opens the list", () => {
+    const view = render(<PublicHeader path="/metals" />);
+    const split = view.container.querySelector("nav > .site-split")!;
+    const link = split.querySelector<HTMLAnchorElement>(":scope > a")!;
+    expect(link.getAttribute("href")).toBe("/sc");
+    expect(link.textContent).toBe("Supply chain");
+    expect(link.className).toBe("is-current");
+    const menu = split.querySelector<HTMLDetailsElement>("details")!;
+    expect(menu.querySelector("summary")?.getAttribute("aria-label")).toBe("Supply chain pages");
+    expect(menu.querySelector("summary a")).toBeNull();
+    expect(view.container.querySelector("nav")!.lastElementChild?.getAttribute("data-menu")).toBe("explore");
+    // Server and client headers agree.
+    expect(publicHeader("/metals")).toContain('<div class="site-split"><a href="/sc" class="is-current">');
+});
+
 // Seven since Supply chain got its own dropdown next to Explore.
 test("header keeps seven or fewer top-level items", () => {
     const view = render(<PublicHeader path="/" />);
     const header = view.container.querySelector("header")!;
-    const top = header.querySelectorAll(":scope > a:not(.site-brand), nav > a, nav > .site-sub");
+    const top = header.querySelectorAll(":scope > a:not(.site-brand), nav > a, nav > .site-sub, nav > .site-split");
     expect(top.length).toBeLessThanOrEqual(7);
 });
 

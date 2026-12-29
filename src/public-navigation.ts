@@ -119,6 +119,8 @@ export interface HeaderMenuGroup {
 export interface HeaderMenu {
     id: string;
     label: string;
+    // The label links here and a separate arrow opens the menu.
+    href?: string;
     groups: HeaderMenuGroup[];
 }
 
@@ -136,12 +138,18 @@ export function supplyChainMenu(
     })).filter((g) => g.links.length > 0);
 }
 
-// Two header dropdowns: "Explore" (market intel) and a dedicated "Supply
-// chain" section with its own Chain and Countries columns. A menu with no
+// Two header dropdowns: a "Supply chain" section with Chain and Countries
+// columns, whose label links to /sc, then "Explore" (market intel). A menu with no
 // links is dropped. `supplyChainPreview` lists every planned atlas page
 // (/lab/supply-chain).
 export function headerMenus(supplyChainPreview = false): HeaderMenu[] {
     const menus: HeaderMenu[] = [
+        {
+            id: "supply-chain",
+            label: "Supply chain",
+            href: "/sc",
+            groups: supplyChainMenu(supplyChainPreview),
+        },
         {
             id: "explore",
             label: "Explore",
@@ -154,11 +162,6 @@ export function headerMenus(supplyChainPreview = false): HeaderMenu[] {
                     ),
                 },
             ],
-        },
-        {
-            id: "supply-chain",
-            label: "Supply chain",
-            groups: supplyChainMenu(supplyChainPreview),
         },
     ];
     return menus.filter((m) => m.groups.some((g) => g.links.length > 0));
@@ -273,7 +276,15 @@ function headerIcon(item: string): string {
 
 function menuHtml(menu: HeaderMenu, path: string): string {
     const current = menu.groups.some((g) => g.links.some((l) => l.href === path));
-    return `<details class="site-sub" data-menu="${menu.id}"><summary${current ? ' class="is-current"' : ""}>${headerIcon(menu.id)}${menu.label}</summary><div class="site-sub-panel">${menu.groups.map((g) => `<section${g.icon ? ` data-group="${g.icon}"` : ""}><h3>${g.icon ? headerIcon(g.icon) : ""}${g.label}</h3><div class="site-sub-links">${g.links.map((l) => `<a href="${l.href}"${path === l.href ? ' aria-current="page"' : ""}>${l.label}</a>`).join("")}</div></section>`).join("")}</div></details>`;
+    const name = `${headerIcon(menu.id)}${menu.label}`;
+    const cls = current ? ' class="is-current"' : "";
+    const summary = menu.href
+        ? `<summary aria-label="${menu.label} pages"></summary>`
+        : `<summary${cls}>${name}</summary>`;
+    const details = `<details class="site-sub" data-menu="${menu.id}">${summary}<div class="site-sub-panel">${menu.groups.map((g) => `<section${g.icon ? ` data-group="${g.icon}"` : ""}><h3>${g.icon ? headerIcon(g.icon) : ""}${g.label}</h3><div class="site-sub-links">${g.links.map((l) => `<a href="${l.href}"${path === l.href ? ' aria-current="page"' : ""}>${l.label}</a>`).join("")}</div></section>`).join("")}</div></details>`;
+    return menu.href
+        ? `<div class="site-split"><a href="${menu.href}"${cls}${path === menu.href ? ' aria-current="page"' : ""}>${name}</a>${details}</div>`
+        : details;
 }
 
 function footerLinksHtml(groups: readonly FooterGroup[]): string {
