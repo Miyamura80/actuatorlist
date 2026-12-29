@@ -10,24 +10,28 @@ afterEach(cleanup);
 const MARKET = MARKET_INTEL_GROUPS.flatMap((g) => g.links.map(([href]) => href));
 const SUPPLY = supplyChainMenu().flatMap((g) => g.links.map((l) => l.href));
 
-test("one Explore menu groups market intel and supply chain under icon headings", () => {
+test("Explore holds market intel and Supply chain is its own dropdown", () => {
     const view = render(<PublicHeader path="/patents" />);
     const menus = [...view.container.querySelectorAll(".site-sub")];
-    expect(menus.map((m) => m.getAttribute("data-menu"))).toEqual(["explore"]);
-    const sections = [...menus[0]!.querySelectorAll(".site-sub-panel > section")];
-    expect(sections.map((s) => s.getAttribute("data-group"))).toEqual(["market-intel", "supply-chain"]);
-    for (const s of sections) expect(Boolean(s.querySelector('h3 > svg.site-nav-icon[aria-hidden="true"]'))).toBe(true);
-    expect([...sections[0]!.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(MARKET);
-    expect([...sections[1]!.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(SUPPLY);
-    expect(menus[0]!.querySelector("summary")?.className).toBe("is-current");
+    expect(menus.map((m) => m.getAttribute("data-menu"))).toEqual(["explore", "supply-chain"]);
+    const [explore, supply] = menus as [Element, Element];
+    const market = [...explore.querySelectorAll(".site-sub-panel > section")];
+    expect(market.map((s) => s.getAttribute("data-group"))).toEqual(["market-intel"]);
+    expect(Boolean(market[0]!.querySelector('h3 > svg.site-nav-icon[aria-hidden="true"]'))).toBe(true);
+    expect([...explore.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(MARKET);
+    expect([...supply.querySelectorAll(".site-sub-panel h3")].map((h) => h.textContent)).toEqual(["Chain", "Countries"]);
+    expect([...supply.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(SUPPLY);
+    expect(explore.querySelector("summary")?.className).toBe("is-current");
+    expect(supply.querySelector("summary")?.className).toBe("");
     expect(view.container.querySelector('a[aria-current="page"]')?.getAttribute("href")).toBe("/patents");
 });
 
-test("header keeps six or fewer top-level items", () => {
+// Seven since Supply chain got its own dropdown next to Explore.
+test("header keeps seven or fewer top-level items", () => {
     const view = render(<PublicHeader path="/" />);
     const header = view.container.querySelector("header")!;
     const top = header.querySelectorAll(":scope > a:not(.site-brand), nav > a, nav > .site-sub");
-    expect(top.length).toBeLessThanOrEqual(6);
+    expect(top.length).toBeLessThanOrEqual(7);
 });
 
 test("search is a labelled header icon that opens the palette, and Cmd+K still works", async () => {
