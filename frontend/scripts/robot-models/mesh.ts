@@ -32,7 +32,7 @@ export function areaNormal(a: Vec3, b: Vec3, c: Vec3): Vec3 {
     return [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
 }
 
-// Join corners closer than 5 micrometres and drop the triangles that vanish.
+// Join corners that round to the same 5 micrometre step and drop the triangles that vanish.
 function weld(corners: Float32Array): Mesh {
     const PER_METRE = 2e5;
     const seen = new Map<string, number>();

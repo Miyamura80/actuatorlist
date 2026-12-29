@@ -50,10 +50,17 @@ export function loopPoints(loop: ProcessLoopSpec): Vector3[] {
     }
     for (const p of loop.particles ?? []) {
         const c = p.center ?? [0, 0, 0];
-        for (const x of [-0.5, 0.5])
-            for (const y of [-0.5, 0.5])
-                for (const z of [-0.5, 0.5])
-                    out.push(new Vector3(c[0] + x * p.size[0], c[1] + y * p.size[1], c[2] + z * p.size[2]));
+        const axis = p.axis ?? "y";
+        for (let i = 0; i < PHASES; i++) {
+            const s = sampleTrack(p.track, i / PHASES);
+            if (s.opacity < 0.05) continue;
+            // Aligning powder spreads along its axis by the track's scale.
+            const [w, h, d] = p.size.map((v, k) => (p.mode === "align" && "xyz"[k] === axis ? v * s.scale : v)) as Vec3;
+            for (const x of [-0.5, 0.5])
+                for (const y of [-0.5, 0.5])
+                    for (const z of [-0.5, 0.5])
+                        out.push(new Vector3(c[0] + s.position[0] + x * w, c[1] + s.position[1] + y * h, c[2] + s.position[2] + z * d));
+        }
     }
     return out;
 }

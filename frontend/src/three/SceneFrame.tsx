@@ -50,11 +50,11 @@ export function SceneFrame({ title, poster: src, wake, eager, className, frameRe
     const root = frameRef ?? own;
     const key = `${src}:${useId()}`;
     const reduced = useReducedMotion();
-    const { visible, seen } = useInView(root);
+    const visible = useInView(root);
     const [failed, setFailed] = useState(false);
     const [ready, setReady] = useState(false);
     const usable = hasWebGL() && !failed;
-    const live = useLiveSlot(key, wake === "auto" && usable && seen) && usable;
+    const live = useLiveSlot(key, wake === "auto" && usable && visible) && usable;
     const poster = <Poster src={src} alt={title} eager={eager} />;
     return (
         <figure

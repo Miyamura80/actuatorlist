@@ -346,7 +346,7 @@ export const MAGNETIC_GEAR_EXPLODE: ExplodeSceneSpec = {
         {
             id: "modulator",
             label: "Steel pole pieces, 11 (modulator)",
-            material: "alu",
+            material: "steel",
             component: "arc-segment",
             props: { outer: 27, inner: 22, angle: 0.32, length: 24, count: 11 },
             accent: true,

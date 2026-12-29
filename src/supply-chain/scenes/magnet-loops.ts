@@ -572,7 +572,7 @@ export const MACHINING_LOOP: ProcessLoopSpec = {
             (x, i): LoopActor => ({
                 id: `wire-${i + 1}`,
                 label: "Diamond wire",
-                material: "brass",
+                material: "steel",
                 component: "cylinder" as const,
                 props: { radius: 0.5, length: 44 },
                 assembled: { position: [x, 0, 0] as Vec3 },

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { Vector3 } from "three";
+import { Box3, type BufferAttribute, Vector3 } from "three";
 import type { RobotKind } from "../src/lib/robot-art";
 import { linkFrames, parseRobot, placePieces } from "../src/three/looks/robot-file";
 import { robotDrives } from "../src/three/looks/robot-drives";
@@ -53,12 +53,15 @@ describe("robot models", () => {
     test("every joint drive has a cyan body, placed on the robot", async () => {
         for (const kind of KINDS) {
             const file = await load(kind);
-            const pieces = robotDrives(kind, linkFrames(file, POSES[kind]));
+            const frames = linkFrames(file, POSES[kind]);
+            const pieces = robotDrives(kind, frames);
+            const body = new Box3();
+            for (const { geometry } of placePieces(file, frames)) body.union(new Box3().setFromBufferAttribute(geometry.getAttribute("position") as BufferAttribute));
             const cyan = pieces.filter((p) => p.finish.color === CYAN);
             expect(cyan).toHaveLength(DRIVES[kind].length + (kind === "robot_arm" ? BANDS.length : 0));
             for (const { geometry } of cyan) {
                 geometry.computeBoundingSphere();
-                expect(geometry.boundingSphere?.center.length()).toBeLessThan(1500);
+                expect(body.containsPoint(geometry.boundingSphere?.center ?? new Vector3(Number.NaN))).toBe(true);
                 expect(geometry.boundingSphere?.radius).toBeGreaterThan(5);
             }
         }
@@ -66,6 +69,7 @@ describe("robot models", () => {
 
     test("the makers' licences ship with the models", async () => {
         const notice = await Bun.file(new URL("NOTICE.txt", dir)).text();
-        for (const line of ["Unitree G1", "Unitree Go2", "I2RT YAM", "Redistributions in binary form", "Permission is hereby granted"]) expect(notice).toContain(line);
+        const makers = [["Unitree G1", "Redistributions in binary form"], ["Unitree Go2", "Redistributions in binary form"], ["I2RT YAM", "Permission is hereby granted"]] as const;
+        for (const [maker, licence] of makers) expect(notice.split(`--- ${maker} ---`)[1]?.split("\n--- ")[0]).toContain(licence);
     });
 });

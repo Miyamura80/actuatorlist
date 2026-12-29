@@ -36,7 +36,6 @@ export const QDD_JOINT: ExplodeSceneSpec = {
                 length: 34,
                 wall: 3,
                 ribs: 24,
-                bolts: 8,
                 bore: 9,
             },
             explodedOffset: z(-72),

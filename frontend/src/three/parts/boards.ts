@@ -8,6 +8,7 @@ import {
     ringGeometry,
     rod,
 } from "./geometry";
+import { opticalScale } from "./tools";
 
 export function encoderPart(p: EncoderProps, chamfer: number): Piece[] {
     const t = p.thickness;
@@ -37,6 +38,7 @@ export function encoderPart(p: EncoderProps, chamfer: number): Piece[] {
     return [
         { geometry: ringGeometry(p.radius, p.radius * 0.2, t, chamfer) },
         { geometry: head, tone: "alt" },
+        ...opticalScale(p.radius, t),
     ];
 }
 

@@ -40,27 +40,20 @@ export function useReducedMotion(): boolean {
     );
 }
 
-// Whether the element is on screen now, and whether it ever has been.
-// Without IntersectionObserver everything counts as visible.
-export function useInView(ref: RefObject<Element | null>): { visible: boolean; seen: boolean } {
-    const [state, setState] = useState(() => {
-        const io = typeof IntersectionObserver === "function";
-        return { visible: !io, seen: !io };
-    });
+// Whether the element is on screen now. Without IntersectionObserver everything counts as visible.
+export function useInView(ref: RefObject<Element | null>): boolean {
+    const [visible, setVisible] = useState(() => typeof IntersectionObserver !== "function");
     useEffect(() => {
         const el = ref.current;
         if (!el || typeof IntersectionObserver !== "function") return;
         const obs = new IntersectionObserver(
-            ([entry]) => {
-                const visible = Boolean(entry?.isIntersecting);
-                setState((s) => ({ visible, seen: s.seen || visible }));
-            },
+            ([entry]) => setVisible(Boolean(entry?.isIntersecting)),
             { rootMargin: "120px 0px", threshold: 0.15 },
         );
         obs.observe(el);
         return () => obs.disconnect();
     }, [ref]);
-    return state;
+    return visible;
 }
 
 // ---- One WebGL context per page ------------------------------------------

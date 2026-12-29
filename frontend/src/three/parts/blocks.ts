@@ -20,7 +20,9 @@ function sectorShape(outer: number, inner: number, angle: number): Shape {
 }
 
 export function arcSegmentPart(p: ArcSegmentProps, chamfer: number): Piece[] {
-    const geometry = extrude(sectorShape(p.outer, p.inner, p.angle), p.length, chamfer, 24);
+    // A cable or a thin shell has no room for the usual bevel.
+    const bevel = Math.min(chamfer, (p.outer - p.inner) * 0.3);
+    const geometry = extrude(sectorShape(p.outer, p.inner, p.angle), p.length, bevel, 24);
     const count = Math.max(1, Math.round(p.count ?? 1));
     if (count === 1) return [{ geometry }];
     return alternatingPoles(geometry, count);

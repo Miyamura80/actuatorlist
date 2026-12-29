@@ -112,7 +112,7 @@ function byKind(shape: PartShape): Slots {
         case "bearing":
             return slots("alu", "alu", "ball");
         case "encoder":
-            return shape.props.kind === "magnetic" ? slots("magnetN", "magnetS", "chip", "board") : slots("glass", "chip", "chip");
+            return shape.props.kind === "magnetic" ? slots("magnetN", "magnetS", "chip", "board") : slots("glass", "chip", "steel");
         case "pcb":
             return (tone, i) => (tone === "alt" ? "chip" : i > 0 ? "plastic" : "board");
         case "housing":

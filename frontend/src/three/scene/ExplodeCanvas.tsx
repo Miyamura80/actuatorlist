@@ -3,7 +3,7 @@
 import { Html } from "@react-three/drei";
 import { type ThreeElements, useFrame, useThree } from "@react-three/fiber";
 import { createContext, type RefObject, useContext, useEffect, useMemo, useRef } from "react";
-import { Euler, type Group } from "three";
+import type { Group } from "three";
 import {
     explodedPosition,
     nextSelection,
@@ -16,6 +16,7 @@ import { Rig } from "../looks/Rig";
 import { StyledPart } from "../looks/StyledPart";
 import type { PartLook, PartState } from "../looks/skins";
 import { STUDIO } from "../looks/types";
+import { type Layout, ROOT_ROTATION, VIEW_DIR } from "./layouts";
 import { Stage } from "./Stage";
 
 export interface ExplodeCanvasProps {
@@ -33,20 +34,6 @@ export interface ExplodeCanvasProps {
     onHover?: (id: string | null) => void;
     onReady?: () => void;
 }
-
-type Layout = "wide" | "tall";
-
-// Wide frames lay the assembly axis left to right; tall ones stand it up.
-const ROOT_ROTATION: Record<Layout, Euler> = {
-    wide: new Euler(0, Math.PI / 2, 0),
-    tall: new Euler(-Math.PI / 2, 0, 0),
-};
-// Camera directions. Constants, because a new array would refit the camera
-// and undo the viewer's own turn of the model.
-const VIEW_DIR: Record<Layout, [number, number, number]> = {
-    wide: [0.62, 0.36, 0.78],
-    tall: [0.62, 0.42, 0.66],
-};
 
 const ExplodeContext = createContext<RefObject<number>>({ current: 0 });
 

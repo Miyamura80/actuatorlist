@@ -35,6 +35,8 @@ const EXPOSURES = 48;
 // Exposures before the average is good enough to start showing.
 const FADE_FROM = 6;
 const FADE_TO = 22;
+// The buffers take about 80 bytes a pixel, so this keeps them near 200 MB.
+const MAX_PIXELS = 2.5e6;
 
 // Radical inverse: a sequence whose every prefix covers [0, 1) evenly.
 export function spread(i: number, base: number): number {
@@ -276,7 +278,10 @@ export function Exposure({ look, radius, lights, lamps, focus, floorAt, floorSiz
         };
     }, [gl]);
     useLayoutEffect(() => {
-        const made = targetsFor(Math.floor(size.width * dpr), Math.floor(size.height * dpr), sampleCount(gl.getContext() as WebGL2RenderingContext));
+        // A large, dense screen gets a slightly softer picture instead of
+        // half a gigabyte of buffers.
+        const ratio = Math.min(dpr, Math.sqrt(MAX_PIXELS / (size.width * size.height)));
+        const made = targetsFor(Math.floor(size.width * ratio), Math.floor(size.height * ratio), sampleCount(gl.getContext() as WebGL2RenderingContext));
         targets.current = made;
         mirror.map.value = made.floor.texture;
         seen.current = [];

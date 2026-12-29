@@ -59,9 +59,9 @@ export function litSkin(f: Finish, size: number, open?: Plane): Skin {
             const state = look.state ?? "rest";
             const glow = look.glow ?? 0;
             face.emissive.copy(BLACK).lerp(CYAN, LIFT[state] * 0.6);
-            if (f.emits) face.emissive.copy(base).multiplyScalar(f.emits);
             // Heat, current and light all read as a cyan glow.
-            if (glow > 0) face.emissive.lerp(CYAN, glow * 0.14);
+            if (f.emits) face.emissive.copy(base).multiplyScalar(f.emits * (1 + glow * 0.14));
+            else if (glow > 0) face.emissive.lerp(CYAN, glow * 0.14);
             face.color.copy(base).lerp(CYAN, glow * 0.25);
             fadeTo(face, (look.opacity ?? 1) * FADE[state] * (f.opacity ?? 1));
         },

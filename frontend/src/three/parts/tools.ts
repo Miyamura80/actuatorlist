@@ -110,6 +110,20 @@ export function finishingStonePart(p: FinishingStoneProps, chamfer: number): Pie
     return [{ geometry: extrude(s, p.depth, chamfer, 24) }];
 }
 
+// The marks on an encoder disc: a ring of ticks, and inside it dashes with gaps
+// that stand in for the absolute code. They stand proud of both faces.
+export function opticalScale(radius: number, thickness: number): Piece[] {
+    const deep = thickness + 0.16;
+    const ticks = 90;
+    const tick = box(radius * 0.15, ((TAU * radius) / ticks) * 0.34, deep, 0);
+    const dashes = 36;
+    const dash = box(radius * 0.07, ((TAU * radius * 0.7) / dashes) * 0.8, deep, 0);
+    return [
+        { geometry: tick, matrices: aroundZ(ticks, radius * 0.87), tone: "alt" },
+        { geometry: dash, matrices: aroundZ(dashes, radius * 0.7).filter((_, i) => (i * i) % 7 < 3), tone: "alt" },
+    ];
+}
+
 export function gratingDiscPart(p: GratingDiscProps, chamfer: number): Piece[] {
     const t = p.thickness;
     const hub = p.hub ?? p.radius * 0.2;
@@ -118,16 +132,6 @@ export function gratingDiscPart(p: GratingDiscProps, chamfer: number): Piece[] {
         { geometry: ringGeometry(hub * 1.3, hub, t * 2.2, chamfer), tone: "alt" },
     ];
     if (p.face === "blank") return glass;
-    // The scale: a ring of ticks, and inside it dashes with gaps that stand in
-    // for the absolute code. They stand proud of both faces.
-    const deep = t + 0.16;
-    const ticks = 90;
-    const tick = box(p.radius * 0.15, ((TAU * p.radius) / ticks) * 0.34, deep, 0);
-    const dashes = 36;
-    const dash = box(p.radius * 0.07, ((TAU * p.radius * 0.7) / dashes) * 0.8, deep, 0);
-    const scale: Piece[] = [
-        { geometry: tick, matrices: aroundZ(ticks, p.radius * 0.87), tone: "alt" },
-        { geometry: dash, matrices: aroundZ(dashes, p.radius * 0.7).filter((_, i) => (i * i) % 7 < 3), tone: "alt" },
-    ];
+    const scale = opticalScale(p.radius, t);
     return p.face === "scale" ? scale : [...glass, ...scale];
 }

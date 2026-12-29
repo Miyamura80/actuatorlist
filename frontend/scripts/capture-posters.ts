@@ -73,6 +73,8 @@ const browser = await chromium.launch({
     executablePath: process.env.CHROME_PATH,
     args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
+// Turns screenshots into webp.
+const encoder = await browser.newPage();
 const pages = new Map<number, Awaited<ReturnType<typeof browser.newPage>>>();
 for (const t of TARGETS) {
     const page =
@@ -99,16 +101,25 @@ for (const t of TARGETS) {
     await page.mouse.move(0, 0);
     await stage.locator('canvas[data-settled="true"]').waitFor({ timeout: 180_000 });
     await stage.scrollIntoViewIfNeeded();
+    // The frame around the stage, or the card on /alts, would leave a line
+    // along the edge.
+    await page.addStyleTag({ content: ".x3, .al-sp { border-color: #000 !important; }" });
     await stage.evaluate((el, bare) => {
         for (const tag of el.querySelectorAll<HTMLElement>(".x3-tag")) tag.style.visibility = bare ? "hidden" : "";
     }, t.bare ?? false);
-    const clip = await stage.evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        return { x: r.x + window.scrollX, y: r.y + window.scrollY, width: r.width, height: r.height, scale: 1 };
-    });
-    const cdp = await page.context().newCDPSession(page);
-    const { data } = await cdp.send("Page.captureScreenshot", { format: "webp", quality: 88, clip });
-    await cdp.detach();
+    // Not CDP's own webp capture: it resets the pixel ratio, which starts the
+    // exposures over and catches a rough first frame at half the size.
+    const png = (await stage.screenshot()).toString("base64");
+    const data = await encoder.evaluate(async (src) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${src}`;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        canvas.getContext("2d")?.drawImage(image, 0, 0);
+        return canvas.toDataURL("image/webp", 0.88).split(",")[1] as string;
+    }, png);
     await Bun.write(`${out}/${t.id}.webp`, Buffer.from(data, "base64"));
     console.log(`Captured ${t.id}`);
 }

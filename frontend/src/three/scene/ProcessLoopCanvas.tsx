@@ -80,7 +80,7 @@ export default function ProcessLoopCanvas(props: ProcessLoopCanvasProps) {
                         <Actor key={a.id} actor={a} />
                     ))}
                     {(loop.fields ?? []).map((f) => (
-                        <FieldLines key={f.id} spec={f} still={props.still} />
+                        <FieldLines key={f.id} spec={f} still={!moving} />
                     ))}
                     {(loop.particles ?? []).map((p) => (
                         <Particles key={p.id} spec={p} still={!moving} />

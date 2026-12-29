@@ -1398,6 +1398,7 @@ table.board {
     border: 0;
     /* Scrolling drives it; the pointer passes through to the page. */
     pointer-events: none;
+    .x3-wake { pointer-events: auto; }
     /* The studio floor fades into the page instead of ending at an edge. */
     mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 76%, transparent);
     mask-composite: intersect;
@@ -1677,7 +1678,7 @@ table.board {
     font-size: 13px;
     line-height: 1.45;
     /* Keeps clear of the robot on the right. */
-    max-width: min(44ch, 52%);
+    max-width: min(44ch, 88%);
 }
 .cat-go {
     display: inline-block;

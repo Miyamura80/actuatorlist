@@ -1,7 +1,8 @@
 // The humanoid of the guide's labelled diagram, modelled at real-world scale
 // (metres, y up, facing +x) with forward kinematics so poses stay physically
-// plausible: a Unitree G1-class biped, about 1.3 m tall. Every joint carries a
-// detailed actuator with its name and a typical peak torque for that class.
+// plausible: a Unitree G1-class biped, about 1.3 m tall. Every motorised
+// joint carries a detailed actuator with its name and a typical peak torque for
+// that class; the wrist is only an anchor for the guide's callout.
 import { M, type Mat4, V, type Vec3 } from "./math";
 import { Scene } from "./scene";
 

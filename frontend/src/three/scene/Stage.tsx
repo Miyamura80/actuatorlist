@@ -88,6 +88,14 @@ export function Stage({ animate, visible, onReady, onPointerMissed, children }: 
         [],
     );
 
+    // A driver may drop the context at any time, which would leave it black.
+    useEffect(() => {
+        const el = canvas.current;
+        const onLost = () => setFailure(new Error("WebGL context lost"));
+        el?.addEventListener("webglcontextlost", onLost);
+        return () => el?.removeEventListener("webglcontextlost", onLost);
+    }, []);
+
     const frameloop = !visible ? "never" : animate ? "always" : "demand";
     useLayoutEffect(() => {
         const el = canvas.current;

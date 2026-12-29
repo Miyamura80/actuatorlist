@@ -61,7 +61,8 @@ function flangePart(p: CylinderProps, chamfer: number): Piece[] {
     const d = pocket * 1.05;
     return [
         { geometry: mergeAll([front, back, rim, hub]) },
-        { geometry: socketScrew(d, plate, chamfer), matrices: aroundZ(6, at, length / 2 - lip - plate * 0.96), tone: "alt" },
+        // Heads flush with the face; the shanks are buried, so barely drawn.
+        { geometry: socketScrew(d, d * 0.05, 0), matrices: aroundZ(6, at, length / 2 - lip - d * 0.75), tone: "alt" },
     ];
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type BufferGeometry, Euler, Matrix4, ShaderLib, Vector3 } from "three";
+import { type BufferGeometry, Matrix4, ShaderLib, Vector3 } from "three";
 import { ALT_SCENES } from "../../src/supply-chain/alts";
 import { BOM_CASES } from "../../src/supply-chain/bom";
 import { caseScene } from "../../src/supply-chain/bom/scene";
@@ -15,6 +15,7 @@ import { floorMaterial, spread, sampleCount } from "../src/three/looks/Exposure"
 import { refinedPart } from "../src/three/looks/refine";
 import { fitPoints } from "../src/three/looks/Rig";
 import { glassSkin, litSkin } from "../src/three/looks/skins";
+import { ROOT_ROTATION, VIEW_DIR } from "../src/three/scene/layouts";
 import { swap } from "../src/three/looks/surface";
 
 const explodes = [...DEMO_SCENES, HERO_ACTUATOR, PRODUCT_CONCEPT, ...BOM_CASES.map(caseScene)];
@@ -99,18 +100,22 @@ describe("3D looks", () => {
 
     test("every scene fits its frame", () => {
         const tan = Math.tan((26 * Math.PI) / 360);
-        const turn = new Euler(0, Math.PI / 2, 0);
-        const outlines = [...explodes.map((s) => explodePoints(s.parts, 1, s.stagger ?? 0, turn)), ...loops.map(loopPoints)];
-        const back = new Vector3(0.62, 0.36, 0.78).normalize();
-        const right = new Vector3(0, 1, 0).cross(back).normalize();
-        const up = back.clone().cross(right).normalize();
-        for (const points of outlines) {
-            const fit = fitPoints(points, back, tan, 960, 540, 1);
-            for (const p of points) {
-                const v = p.clone().add(fit.offset);
-                const half = tan * (fit.distance - v.dot(back));
-                expect(Math.abs(v.dot(up))).toBeLessThanOrEqual(half * 1.001);
-                expect(Math.abs(v.dot(right))).toBeLessThanOrEqual(half * (960 / 540) * 1.001);
+        // Wide on a desktop, stood up on a phone; loops keep one view.
+        const frames = [["wide", 960, 540], ["tall", 350, 440]] as const;
+        for (const [layout, width, height] of frames) {
+            const pulled = [0, 0.5, 1].flatMap((t) => explodes.map((s) => explodePoints(s.parts, t, s.stagger ?? 0, ROOT_ROTATION[layout])));
+            const back = new Vector3(...VIEW_DIR[layout]).normalize();
+            const right = new Vector3(0, 1, 0).cross(back).normalize();
+            const up = back.clone().cross(right).normalize();
+            for (const points of [...pulled, ...loops.map(loopPoints)]) {
+                const fit = fitPoints(points, back, tan, width, height, 1);
+                let worst = 0;
+                for (const p of points) {
+                    const v = p.clone().add(fit.offset);
+                    const half = tan * (fit.distance - v.dot(back));
+                    worst = Math.max(worst, Math.abs(v.dot(up)) / half, Math.abs(v.dot(right)) / (half * (width / height)));
+                }
+                expect(worst).toBeLessThanOrEqual(1.001);
             }
         }
     });
