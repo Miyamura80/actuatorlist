@@ -21,7 +21,7 @@ import {
     chartSeries,
     magnetMetalValue2024,
 } from "../../../../../src/supply-chain/metals/demand";
-import { MAGNET_PRICE, MAGNET_USD_NOTES, METAL_FLOWS, METAL_FLOW_NOTES, METAL_USD, ROBOT_VALUES } from "../../../../../src/supply-chain/metals/demand-value";
+import { MAGNET_PRICE, MAGNET_USD_NOTES, METAL_FLOWS, METAL_FLOW_NOTES, METAL_USD, type Metric, ROBOT_VALUES } from "../../../../../src/supply-chain/metals/demand-value";
 import { getMetal } from "../../../../../src/supply-chain/metals/elements";
 import { type Sourced, isSourced } from "../../../../../src/supply-chain/sourced";
 import { ProjectionChart } from "../../../components/market/ProjectionChart";
@@ -33,8 +33,10 @@ import { SourcesSection } from "../../../components/supply-chain/SourcesSection"
 import { Fold } from "../../../components/ui/Fold";
 import { InfoTip } from "../../../components/ui/InfoTip";
 import { MagnetUseSankey } from "./MagnetUseSankey";
-import { MarketTreemap } from "./MarketTreemap";
+import { MagnetYears } from "./MagnetYears";
+import { MarketTreemap, ROBOT_HEADLINE } from "./MarketTreemap";
 import MetalUseSankey from "./MetalUseSankey";
+import { METRICS, both } from "./metric";
 import { Segments } from "./Segments";
 import "../../tools.css";
 import "../../startups.css";
@@ -57,13 +59,14 @@ function NumberSources() {
     return null;
 }
 
-function Section({ n, id, title, children }: { n: string; id: string; title: string; children: ReactNode }) {
+function Section({ n, id, title, aside, children }: { n: string; id: string; title: string; aside?: ReactNode; children: ReactNode }) {
     return (
         <section className="mt-sec" id={id} aria-labelledby={`${id}-h`}>
             <h2 id={`${id}-h`}>
                 <span>{n}</span>
                 {title}
             </h2>
+            {aside}
             {children}
         </section>
     );
@@ -98,8 +101,11 @@ function Sizes() {
                     <SourcedValue value={s.reeVolume} /> of element, 2024
                 </p>
                 <p className="mm-sub mm-basis">
-                    The IEA's valuation. Ours, for the magnet four at USGS prices: {formatValue(magnetMetalValue2024(), "USD")}
-                    <InfoTip label="About the value of rare earths">{VALUE_BASIS}</InfoTip>
+                    The IEA's valuation
+                    <InfoTip label="About the value of rare earths">
+                        <span>Ours, for the magnet four at USGS prices: {formatValue(magnetMetalValue2024(), "USD")}.</span>
+                        <span>{VALUE_BASIS}</span>
+                    </InfoTip>
                 </p>
                 <PartBar label="Magnet metals, by value" share={s.magnetValueShare} />
                 <PartBar label="Magnet metals, by weight" share={s.magnetVolumeShare} />
@@ -148,23 +154,28 @@ const EXACT: Record<string, (v: number) => string> = {
     USD: (v) => `$${digits(v / 1e9)}B`,
 };
 
-function Outlook({ group, title }: { group: DemandView["group"]; title: string }) {
-    const views = DEMAND_VIEWS.filter((v) => v.group === group);
-    const [id, setId] = useState(views[0]?.id ?? "");
-    const view = views.find((v) => v.id === id);
+const unitOf = (v: DemandView): Metric => (v.series[0]?.unit === "USD" ? "usd" : "t");
+
+function Outlook({ group, title, metric }: { group: DemandView["group"]; title: string; metric: Metric }) {
+    const views = DEMAND_VIEWS.filter((v) => v.group === group && unitOf(v) === metric);
+    const [label, setLabel] = useState(views[0]?.label ?? "");
+    const view = views.find((v) => v.label === label);
     if (!view) return null;
-    const unit = view.series[0]?.unit ?? "t";
+    const unit = view.series[0]?.unit ?? "USD";
     return (
         <section className="mm-outlook">
-            <h3>{title}</h3>
-            <Segments label={`${title} measure`} options={views.map((v) => ({ id: v.id, label: v.label }))} value={id} onChange={setId} />
+            <div className="mm-outlook-head">
+                <h3>{title}</h3>
+                {views.length > 1 ? <Segments label={title} options={views.map((v) => ({ id: v.label, label: v.label }))} value={label} onChange={setLabel} /> : null}
+            </div>
             <ProjectionChart key={view.id} title={view.title} note={view.note} series={view.series.map(chartSeries)} height={300} format={FORMAT[unit]} formatExact={EXACT[unit]} renderSources={(s) => <ChartRef s={s} />} />
         </section>
     );
 }
 
-function Robots() {
-    const max = Math.max(...ROBOT_VALUES.map((r) => r.usd.value));
+function Robots({ metric }: { metric: Metric }) {
+    const size = (r: (typeof ROBOT_VALUES)[number]) => (metric === "usd" ? r.usd.value : r.value.value);
+    const max = Math.max(...ROBOT_VALUES.map(size));
     return (
         <section className="mm-robots">
             <div className="mm-head">
@@ -177,18 +188,18 @@ function Robots() {
                         </span>
                     ))}
                 </InfoTip>
-                <small>our estimate, at 2024 prices</small>
+                <span className="mk-own">our estimate{metric === "usd" ? ", 2024 prices" : null}</span>
             </div>
             <ul>
                 {ROBOT_VALUES.map((r) => (
                     <li key={r.id} className={r.robots ? "is-robots" : undefined}>
                         <span className="mm-robot-name">{r.label}</span>
                         <i aria-hidden="true">
-                            <em style={{ width: `${(r.usd.value / max) * 100}%` }} />
+                            <em style={{ width: `${(size(r) / max) * 100}%` }} />
                         </i>
                         <span className="mm-robot-value">
-                            <b>{formatValue(r.usd.value, "USD")}</b>
-                            <SourcedValue value={r.value} />
+                            <b>{both(metric, r.usd.value, r.value.value)[0]}</b>
+                            {metric === "usd" ? <SourcedValue value={r.value} /> : <SourcedValue value={r.usd} />}
                         </span>
                     </li>
                 ))}
@@ -230,7 +241,22 @@ function UseFigures() {
 const USE_SOURCES = [...new Set([...Object.values(METAL_USD).flatMap((v) => v?.sources ?? []), ...METAL_USES.flatMap((m) => m.shares.flatMap((s) => s.share.sources)), ...UNSPLIT_METALS.flatMap((u) => u.sources)])];
 const DOE_REF = MAGNET_APPLICATIONS[0]?.tonnes[2020];
 
+function MagnetNotes() {
+    return (
+        <>
+            <InfoTip label="About the uses of NdFeB magnets">
+                {MAGNET_USD_NOTES.map((n) => (
+                    <span key={n}>{n}</span>
+                ))}
+            </InfoTip>
+            {DOE_REF ? <FootnoteRef sources={[...DOE_REF.sources, ...MAGNET_PRICE.sources]} asOf={MAGNET_PRICE.asOf} confidence="modeled" /> : null}
+            <span className="mk-own">our estimate, August 2026 prices</span>
+        </>
+    );
+}
+
 export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
+    const [metric, setMetric] = useState<Metric>("usd");
     useEffect(() => {
         const prev = document.title;
         document.title = TITLE;
@@ -259,15 +285,23 @@ export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
                         <Sizes />
                     </Section>
 
-                    <Section n="02" id="outlook" title="Where demand is heading">
+                    <Section n="02" id="outlook" title="Where demand is heading" aside={<Segments label="Show the figures below in" options={METRICS} value={metric} onChange={setMetric} />}>
                         <div className="mm-outlooks">
-                            <Outlook group="metals" title="The metals" />
-                            <Outlook group="magnets" title="The magnets" />
+                            <Outlook group="metals" title="The metals" metric={metric} />
+                            <Outlook group="magnets" title="The magnets" metric={metric} />
                         </div>
-                        <Robots />
+                        <Robots metric={metric} />
                     </Section>
 
-                    <Section n="03" id="uses" title="What it goes into">
+                    <Section n="03" id="share" title="Who takes the magnets">
+                        <div className="mm-head">
+                            <h3>NdFeB magnets by use</h3>
+                            <MagnetNotes />
+                        </div>
+                        <MagnetYears metric={metric} />
+                    </Section>
+
+                    <Section n="04" id="uses" title="What it goes into">
                         <div className="mm-head">
                             <h3>The metals</h3>
                             <InfoTip label="About the uses of each metal">
@@ -279,30 +313,23 @@ export function MetalMarket({ menuOpen = false }: { menuOpen?: boolean }) {
                                 ))}
                             </InfoTip>
                             <FootnoteRef sources={USE_SOURCES} asOf="2024 prices" confidence="modeled" />
-                            <small>our estimate, at 2024 prices</small>
+                            <span className="mk-own">our estimate{metric === "usd" ? ", 2024 prices" : null}</span>
                         </div>
                         <div className="mt-flows">
-                            <MetalUseSankey />
+                            <MetalUseSankey metric={metric} />
                         </div>
                         <UseFigures />
                         <div className="mm-head is-next">
                             <h3>The magnets</h3>
-                            <InfoTip label="About the uses of NdFeB magnets">
-                                {MAGNET_USD_NOTES.map((n) => (
-                                    <span key={n}>{n}</span>
-                                ))}
-                            </InfoTip>
-                            {DOE_REF ? <FootnoteRef sources={[...DOE_REF.sources, ...MAGNET_PRICE.sources]} asOf={MAGNET_PRICE.asOf} confidence="modeled" /> : null}
-                            <small>our estimate, at August 2026 prices</small>
+                            <MagnetNotes />
                         </div>
-                        <MagnetUseSankey />
-                    </Section>
-
-                    <Section n="04" id="share" title="Who takes the most">
-                        <MarketTreemap />
+                        <MagnetUseSankey metric={metric} />
                     </Section>
 
                     <div className="mm-folds">
+                        <Fold title="By metal, and neodymium by use" headline={ROBOT_HEADLINE}>
+                            <MarketTreemap metric={metric} />
+                        </Fold>
                         <Fold title="Where sources disagree" count={MARKET_DISAGREEMENTS.length}>
                             <dl className="mm-notes">
                                 {MARKET_DISAGREEMENTS.map((d) => (

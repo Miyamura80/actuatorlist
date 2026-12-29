@@ -159,7 +159,9 @@ export function FundingTreemap({
                     const roomy = known && t.h > 100 && t.valueText.length * 23 <= t.w - 24;
                     // Tiles too small for a label rely on the hover title and the list below.
                     const name = t.h >= 46 ? fit(t.name, t.x + t.w - textX - 8, 14) : "";
-                    const value = t.h >= 72 ? fit(t.valueText, t.w - 24, roomy ? 23 : 12) : "";
+                    const short = t.h >= 72 ? fit(t.valueText, t.w - 24, roomy ? 23 : 12) : "";
+                    // A cut-off number reads as a wrong one.
+                    const value = turnLabels && short !== t.valueText ? "" : short;
                     const turned = turnLabels && t.w >= 36 && t.name.length * 14 > t.w - 24 && t.h > t.w * 1.5 && fit(t.name, t.h - 32, 14) === t.name;
                     return (
                         <g

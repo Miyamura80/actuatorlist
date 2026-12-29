@@ -28,7 +28,7 @@ export function UsesTeaser({ element, onElement }: { element: MetalId; onElement
                     ))}
                 </InfoTip>
                 <FootnoteRef sources={SOURCES} asOf="2024 prices" confidence="modeled" />
-                <small>our estimate, at 2024 prices</small>
+                <span className="mk-own">our estimate, 2024 prices</span>
             </div>
         </div>
     );

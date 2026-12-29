@@ -1,15 +1,15 @@
 import { useMemo } from "react";
-import { formatValue, percent } from "../../../../../src/supply-chain/format";
-import { type MetalUse, USE_LABEL } from "../../../../../src/supply-chain/metals/demand";
-import { type FlowMetal, METAL_FLOWS, METAL_USD, PRICED_TOTAL, flowMetal } from "../../../../../src/supply-chain/metals/demand-value";
+import { percent } from "../../../../../src/supply-chain/format";
+import { METAL_TONNES_2024, type MetalUse, USE_LABEL } from "../../../../../src/supply-chain/metals/demand";
+import { FLOW_TOTAL, type FlowMetal, METAL_FLOWS, METAL_USD, type Metric, flowMetal } from "../../../../../src/supply-chain/metals/demand-value";
 import type { MetalId } from "../../../../../src/supply-chain/metals/elements";
 import { type FlowLink, type FlowNode, ValueSankey } from "../../../components/flows/ValueSankey";
 import { METAL_COLOR } from "./market-colors";
+import { amountText } from "./metric";
 
-// Metal to what it is used for, in 2024 dollars. Samarium has no price, so it
-// is hatched at a fixed width and never shows an amount.
+// Metal to what it is used for in 2024. Samarium has no price or tonnage, so
+// it is hatched at a fixed width and never shows an amount.
 
-const usd = (v: number) => formatValue(v, "USD");
 const useNode = (u: MetalUse) => `use-${u}`;
 const METALS: readonly { id: FlowMetal; element: MetalId; label: string }[] = [
     { id: "ndpr", element: "nd", label: "Nd + Pr" },
@@ -20,8 +20,8 @@ const METALS: readonly { id: FlowMetal; element: MetalId; label: string }[] = [
 ];
 const USES = Object.keys(USE_LABEL) as MetalUse[];
 
-// Drawn width of the unpriced metal, in dollars of chart space only.
-const UNPRICED_WIDTH = 3e8;
+// Drawn width of the unpriced metal, as a part of the chart only.
+const UNPRICED_PART = 0.023;
 
 const NODES: FlowNode[] = [
     ...METALS.map((m) => ({ id: m.id, label: m.label, color: METAL_COLOR[m.element], ...(METAL_USD[m.id] ? {} : { tone: "unpriced" as const }) })),
@@ -31,39 +31,44 @@ const NODES: FlowNode[] = [
         ...(METAL_FLOWS.some((f) => f.use === u && f.usd !== undefined) ? {} : { tone: "unpriced" as const, color: METAL_COLOR.sm }),
     })),
 ];
-const LINKS: FlowLink[] = METAL_FLOWS.map((f) => ({ source: f.metal, target: useNode(f.use), value: f.usd ?? UNPRICED_WIDTH * f.share.value }));
+const missing = (metric: Metric) => (metric === "usd" ? "not priced" : "not published");
 
-function useText(u: MetalUse): string {
-    const flows = METAL_FLOWS.filter((f) => f.use === u);
-    const priced = flows.filter((f) => f.usd !== undefined);
-    if (priced.length === 0) return `not priced · ${percent(flows[0]?.share.value ?? 0)}`;
-    const total = priced.reduce((t, f) => t + (f.usd ?? 0), 0);
-    return `${usd(total)} · ${percent(total / PRICED_TOTAL)}`;
+function chart(metric: Metric) {
+    const total = FLOW_TOTAL[metric];
+    const withPart = (v: number) => `${amountText(metric, v)} · ${v / total < 0.005 ? "<1%" : percent(v / total)}`;
+    const text = new Map<string, string>(METALS.map((m) => {
+        const v = metric === "usd" ? METAL_USD[m.id]?.value : METAL_TONNES_2024[m.id]?.value;
+        return [m.id, v === undefined ? missing(metric) : withPart(v)];
+    }));
+    for (const u of USES) {
+        const flows = METAL_FLOWS.filter((f) => f.use === u);
+        const known = flows.filter((f) => f[metric] !== undefined);
+        text.set(useNode(u), known.length > 0 ? withPart(known.reduce((t, f) => t + (f[metric] ?? 0), 0)) : missing(metric));
+    }
+    const links: FlowLink[] = METAL_FLOWS.map((f) => ({ source: f.metal, target: useNode(f.use), value: f[metric] ?? UNPRICED_PART * total * f.share.value }));
+    return { links, headline: amountText(metric, total), nodeValue: (id: string) => text.get(id) ?? "" };
 }
-const TEXT: Record<string, string> = Object.fromEntries([
-    ...METALS.map((m) => {
-        const v = METAL_USD[m.id]?.value;
-        return [m.id, v === undefined ? "not priced" : `${usd(v)} · ${percent(v / PRICED_TOTAL)}`];
-    }),
-    ...USES.map((u) => [useNode(u), useText(u)]),
-]);
-const nodeValue = (id: string) => TEXT[id] ?? "";
+const CHART: Record<Metric, ReturnType<typeof chart>> = { usd: chart("usd"), t: chart("t") };
 
-function linkText(source: string, target: string): string {
+function linkText(metric: Metric, source: string, target: string): string {
     const f = METAL_FLOWS.find((x) => x.metal === source && useNode(x.use) === target);
-    return f ? `${f.usd === undefined ? "not priced" : usd(f.usd)} · ${percent(f.share.value)} of it` : "";
+    if (!f) return "";
+    const v = f[metric];
+    return `${v === undefined ? missing(metric) : amountText(metric, v)} · ${percent(f.share.value)} of it`;
 }
 
-export default function MetalUseSankey({ selected, onSelect, height = 400 }: { selected?: MetalId | null; onSelect?: (id: MetalId) => void; height?: number }) {
+export default function MetalUseSankey({ metric = "usd", selected, onSelect, height = 400 }: { metric?: Metric; selected?: MetalId | null; onSelect?: (id: MetalId) => void; height?: number }) {
     const controlled = useMemo(() => (selected === undefined ? {} : { selectedId: selected ? flowMetal(selected) : null }), [selected]);
     return (
         <ValueSankey
             nodes={NODES}
-            links={LINKS}
+            links={CHART[metric].links}
             label="Metal sold in 2024, by use"
-            headline={usd(PRICED_TOTAL)}
-            nodeValue={nodeValue}
-            linkText={linkText}
+            unit={metric === "usd" ? "USD" : "t"}
+            headline={CHART[metric].headline}
+            nodeValue={CHART[metric].nodeValue}
+            linkText={(s, t) => linkText(metric, s, t)}
+            keepOrder
             orientation="horizontal"
             height={height}
             onSelectNode={(id) => {

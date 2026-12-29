@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { MarketSchema } from "@/api/market";
-import { MARKET_CHARTS, SOURCES } from "@/market";
+import { BOTTOM_UP_FORMULA, MARKET_CHARTS, SOURCES } from "@/market";
 import { mdText } from "@/server/agent/md";
 import { get, getMarkdown } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
@@ -27,6 +27,9 @@ describe("/market", () => {
             expect(md).toContain(mdText(c.note));
             for (const s of c.series) expect(md).toContain(mdText(s.scope));
         }
+        expect(md).toContain(BOTTOM_UP_FORMULA);
+        expect(md).toContain("borrow the strain-wave price");
+        expect(md).toContain("not priced");
         expect(md).toContain("our estimate");
         expect(md).not.toContain(String.fromCharCode(0x2014));
         const api = await (await get("/api/v1/market.md")).text();
@@ -49,10 +52,21 @@ describe("/market", () => {
         const cited = [
             ...rest.sizes,
             ...rest.forecasts.flatMap((f) => f.series),
+            ...rest.bottom_up.points,
             ...rest.joint_flows.views.flatMap((v) => v.robots),
             ...rest.splits,
             ...rest.inputs,
         ].flatMap((r) => r.source_ids);
         for (const id of cited) expect(ids.has(id)).toBe(true);
+        const { points, actuators_per_humanoid } = rest.bottom_up;
+        expect(points.length).toBeGreaterThan(0);
+        for (const p of points)
+            expect(p.actuators).toBe(
+                Math.round(p.humanoids * actuators_per_humanoid.typical),
+            );
+        expect(rest.joint_flows.views[0]?.not_priced).toEqual([
+            "Mobile robots",
+            "Quadrupeds",
+        ]);
     });
 });

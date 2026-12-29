@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { ProjectionChart } from "../../components/market/ProjectionChart";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
 import { InfoTip } from "../../components/ui/InfoTip";
-import { DRIVER_CHARTS, HUMANOID_ACTUATOR_CHART, MARKET_AS_OF, MARKET_PATH, MARKET_SCOPES, type MarketChart, exactCount, exactUsd, formatCount, formatUsd } from "../../../../src/market";
-import { JointFlows } from "./JointFlows";
+import { HUMANOID_ACTUATOR_CHART, MARKET_AS_OF, MARKET_PATH, MARKET_SCOPES, formatUsd } from "../../../../src/market";
+import { Compare } from "./Compare";
+import { Drivers } from "./Drivers";
+import type { Metric } from "./metric";
+import { Projection } from "./Projection";
 import { Splits } from "./Splits";
 import { Refs, SourceList } from "./sources";
-import { Switch } from "./Switch";
 import "../tools.css";
 import "./market.css";
 
@@ -22,8 +23,7 @@ const RELATED = [
 ] as const;
 
 export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
-    const [driver, setDriver] = useState(DRIVER_CHARTS[0]?.id ?? "");
-    const chart = DRIVER_CHARTS.find((c) => c.id === driver) ?? DRIVER_CHARTS[0];
+    const [metric, setMetric] = useState<Metric>("usd");
     useEffect(() => {
         const prev = document.title;
         document.title = TITLE;
@@ -60,13 +60,8 @@ export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
                     <Projection chart={HUMANOID_ACTUATOR_CHART} />
                 </section>
 
-                <section className="ma-section" aria-labelledby="ma-drivers">
-                    <h2 id="ma-drivers">What drives it</h2>
-                    <Switch label="Chart" options={DRIVER_CHARTS.map((c) => ({ id: c.id, label: c.tab }))} value={driver} onChange={setDriver} />
-                    {chart && <Projection key={chart.id} chart={chart} />}
-                </section>
-
-                <JointFlows />
+                <Drivers metric={metric} setMetric={setMetric} />
+                <Compare metric={metric} />
                 <Splits />
 
                 <nav className="ma-related" aria-label="Related pages">
@@ -81,21 +76,6 @@ export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
             </main>
             <PublicFooter />
         </div>
-    );
-}
-
-function Projection({ chart }: { chart: MarketChart }) {
-    const usd = chart.unit === "USD";
-    return (
-        <ProjectionChart
-            title={chart.title}
-            note={chart.note}
-            series={chart.series}
-            log={chart.log}
-            format={usd ? formatUsd : formatCount}
-            formatExact={usd ? exactUsd : exactCount}
-            renderSources={(s) => <Refs ids={s.sources} />}
-        />
     );
 }
 

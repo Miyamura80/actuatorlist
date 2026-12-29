@@ -38,7 +38,12 @@ export function marketLicenceErrors(): string[] {
                 .map((s): Citation => [`market ${c.id}/${s.id}`, s.sources]),
         ),
         ...FLOW_VIEWS.flatMap((v) =>
-            v.inputs.map((i): Citation => [`market ${v.id}/${i.robot}`, i.sources]),
+            v.inputs.map(
+                (i): Citation => [
+                    `market ${v.id}/${i.robot}`,
+                    [...i.sources, ...i.price.sources],
+                ],
+            ),
         ),
         ...MARKET_SPLITS.map((s): Citation => [`market split ${s.id}`, s.sources]),
     ];

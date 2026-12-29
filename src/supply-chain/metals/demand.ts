@@ -169,7 +169,7 @@ function cobaltUsd(tonnes: Sourced<number>): Sourced<number> {
 export const DEMAND_VIEWS: readonly DemandView[] = [
     {
         id: "ree-value",
-        label: "Rare earths, $",
+        label: "Rare earths",
         group: "metals",
         title: "Value of magnet rare earth oxides consumed",
         note: "Same firm, one edition apart: the later one starts and ends lower.",
@@ -208,7 +208,7 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
     },
     {
         id: "cobalt-value",
-        label: "Cobalt, $",
+        label: "Cobalt",
         group: "metals",
         title: "Cobalt demand at 2024 prices",
         note: "Our estimate: published tonnes times the 2024 average price, held constant. A price forecast is not included.",
@@ -237,7 +237,7 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
     },
     {
         id: "ree-tonnes",
-        label: "Rare earths, t",
+        label: "Rare earths",
         group: "metals",
         title: "Demand for the magnet rare earths",
         series: [
@@ -285,7 +285,7 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
     },
     {
         id: "cobalt-tonnes",
-        label: "Cobalt, t",
+        label: "Cobalt",
         group: "metals",
         title: "Cobalt demand",
         note: "Batteries take about three quarters of this; magnets are not itemised.",
@@ -314,7 +314,7 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
     },
     {
         id: "magnet-value",
-        label: "Magnets, $",
+        label: "Magnets",
         group: "magnets",
         title: "Rare earth magnet sales",
         series: [
@@ -333,7 +333,7 @@ export const DEMAND_VIEWS: readonly DemandView[] = [
     },
     {
         id: "magnet-tonnes",
-        label: "Magnets, t",
+        label: "Magnets",
         group: "magnets",
         title: "NdFeB magnets in products sold",
         note: "A high-growth case that assumes fast decarbonisation.",
@@ -631,6 +631,14 @@ export const METAL_VALUE_2024: readonly TreemapSlice[] = [
     { ...worth("dy", "Dysprosium", DY_2024, "dy-oxide", true), short: "Dy" },
     { ...worth("tb", "Terbium", TB_2024, "tb-oxide", true), short: "Tb" },
 ];
+
+// The tonnes behind each of those values.
+export const METAL_TONNES_2024: Record<string, Sourced<number>> = {
+    co: COBALT_2024_TONNES,
+    ndpr: NDPR_2024,
+    dy: DY_2024,
+    tb: TB_2024,
+};
 
 // Our estimate, for the size card beside its tonnes.
 export const COBALT_VALUE_2024 = METAL_VALUE_2024[0]?.value as Sourced<number>;

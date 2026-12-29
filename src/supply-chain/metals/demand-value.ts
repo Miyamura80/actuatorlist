@@ -3,6 +3,7 @@ import type { Sourced } from "../sourced";
 import {
     MAGNET_APPLICATIONS,
     MAGNET_YEARS,
+    METAL_TONNES_2024,
     METAL_USES,
     METAL_VALUE_2024,
     type MagnetApplication,
@@ -22,6 +23,9 @@ import type { MetalId } from "./elements";
 // one constant price each. Everything here is our estimate, never a
 // publisher's forecast; the published figure stays beside it on the page.
 
+// The page's one switch: dollars unless a reader asks for tonnes.
+export type Metric = "usd" | "t";
+
 // ----------------------------------------------------------- metals by use
 
 // Nd and Pr are priced and sold together; samarium has no published tonnage.
@@ -31,8 +35,9 @@ export interface MetalFlow {
     metal: FlowMetal;
     use: MetalUse;
     share: Sourced<number>;
-    // Undefined when nothing prices the metal.
+    // Undefined when nothing prices the metal; the tonnes behind it, likewise.
     usd?: number;
+    t?: number;
 }
 
 const FLOW_METAL: Partial<Record<MetalId, FlowMetal>> = {
@@ -55,14 +60,23 @@ export const METAL_FLOWS: readonly MetalFlow[] = METAL_USES.flatMap((m) => {
         metal,
         use: s.use,
         share: s.share,
-        ...(total === undefined ? {} : { usd: roundUsd(total * s.share.value) }),
+        ...(total === undefined
+            ? {}
+            : {
+                  usd: roundUsd(total * s.share.value),
+                  t: (METAL_TONNES_2024[metal]?.value ?? 0) * s.share.value,
+              }),
     }));
 });
 
-export const PRICED_TOTAL = METAL_VALUE_2024.reduce((t, s) => t + s.value.value, 0);
+// Every priced metal together, in each measure.
+export const FLOW_TOTAL: Record<Metric, number> = {
+    usd: METAL_VALUE_2024.reduce((t, s) => t + s.value.value, 0),
+    t: Object.values(METAL_TONNES_2024).reduce((t, s) => t + s.value, 0),
+};
 
 export const METAL_FLOW_NOTES: readonly string[] = [
-    "Our estimate: what a metal sold for in 2024, worldwide, times the share each use takes.",
+    "Our estimate: metal sold worldwide in 2024, at that year's average price, times the share each use takes.",
     "Shares are older or narrower than the values. Rare earths: EU end uses, 2016 to 2020. Cobalt: world, 2025.",
     "Samarium is hatched and not priced: no open source gives its tonnes. The width of its band means nothing.",
 ];

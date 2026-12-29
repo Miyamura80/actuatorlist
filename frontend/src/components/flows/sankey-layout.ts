@@ -50,6 +50,9 @@ export interface LayoutOptions {
     // Fix the value scale (the column total that fills the chart), so several
     // Sankeys compare at one scale. Defaults to the chart's own largest column.
     valueMax?: number;
+    // Keep each column in the order of `ids` instead of untangling it, so
+    // nodes stay put while their values change.
+    keepOrder?: boolean;
 }
 
 export const linkKey = (l: { source: string; target: string }) => `${l.source}->${l.target}`;
@@ -57,8 +60,10 @@ export const linkKey = (l: { source: string; target: string }) => `${l.source}->
 interface SNode { id: string; x0?: number; x1?: number; y0?: number; y1?: number; value?: number; depth?: number }
 interface SLink { source: string | SNode; target: string | SNode; value: number; width?: number; y0?: number; y1?: number }
 
-function run(ids: readonly string[], links: readonly FlowLink[], length: number, breadth: number, nodeWidth: number, nodePadding: number) {
-    return sankey<SNode, SLink>()
+function run(ids: readonly string[], links: readonly FlowLink[], length: number, breadth: number, nodeWidth: number, nodePadding: number, keepOrder: boolean) {
+    const layout = sankey<SNode, SLink>();
+    if (keepOrder) layout.nodeSort(null);
+    return layout
         .nodeId((n) => n.id)
         .nodeAlign(sankeyJustify)
         .nodeWidth(nodeWidth)
@@ -90,18 +95,18 @@ function densest(nodes: SNode[]): { total: number; count: number } {
 }
 
 export function layoutSankey(ids: readonly string[], links: readonly FlowLink[], opts: LayoutOptions): SankeyLayout {
-    const { width, height, vertical = false, nodeWidth = 10, nodePadding = 14, valueMax } = opts;
+    const { width, height, vertical = false, nodeWidth = 10, nodePadding = 14, valueMax, keepOrder = false } = opts;
     const length = vertical ? height : width;
     let breadth = vertical ? width : height;
     const usable = links.filter((l) => l.value > 0 && ids.includes(l.source) && ids.includes(l.target));
     let g: ReturnType<typeof run>;
     try {
-        g = run(ids, usable, length, breadth, nodeWidth, nodePadding);
+        g = run(ids, usable, length, breadth, nodeWidth, nodePadding, keepOrder);
         if (valueMax && valueMax > 0) {
             const { total, count } = densest(g.nodes);
             const pad = nodePadding * Math.max(0, count - 1);
             breadth = pad + (breadth - pad) * Math.min(1, total / valueMax);
-            g = run(ids, usable, length, breadth, nodeWidth, nodePadding);
+            g = run(ids, usable, length, breadth, nodeWidth, nodePadding, keepOrder);
         }
     } catch {
         // A circular link has no Sankey layout.

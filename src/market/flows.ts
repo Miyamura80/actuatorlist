@@ -2,6 +2,14 @@ import { ROBOTS } from "../catalog";
 import { type ActuatorType, HUMANOIDS, humanoidTotals } from "../humanoids";
 import { INSTALLS, unitsIn } from "./charts";
 import { FACTS } from "./facts";
+import { median } from "./median";
+import {
+    FACTORY_PRICE,
+    type JointPrice,
+    RV_NOTE,
+    humanoidPrice,
+    unpriced,
+} from "./prices";
 import type { MarketSourceId } from "./sources";
 
 // Our estimate of how many actuated joints go into each kind of robot:
@@ -18,14 +26,14 @@ const JOINT_TYPES = {
 } as const;
 export type JointType = keyof typeof JOINT_TYPES;
 
-// Names short enough for a treemap tile.
+// Names short enough for a Sankey label on a phone.
 export const JOINT_SHORT: Readonly<Record<JointType, string>> = {
     rv: "RV gear",
     strainWave: "Strain-wave",
     planetary: "Planetary",
     wheel: "Wheel drive",
     screw: "Screw",
-    tendon: "Tendon",
+    tendon: "Tendon, hydraulic",
     undisclosed: "Undisclosed",
 };
 
@@ -53,18 +61,21 @@ const JOINT_OF: Record<ActuatorType, JointType> = {
     other: "undisclosed",
 };
 
-const median = (values: number[]): number => {
-    const v = [...values].sort((a, b) => a - b);
-    const m = Math.floor(v.length / 2);
-    return v.length % 2
-        ? (v[m] as number)
-        : ((v[m - 1] as number) + (v[m] as number)) / 2;
-};
-
 const TOTALS = HUMANOIDS.map(humanoidTotals);
 
 // Actuators in the median humanoid on /humanoids.
 export const HUMANOID_JOINTS = median(TOTALS.map((t) => t.actuators));
+
+// The spread of today's designs, and how many of them have hand actuators in
+// the count: most makers do not publish those.
+export const HUMANOID_DESIGNS = {
+    robots: HUMANOIDS.length,
+    low: Math.min(...TOTALS.map((t) => t.actuators)),
+    high: Math.max(...TOTALS.map((t) => t.actuators)),
+    withHands: HUMANOIDS.filter((h) =>
+        h.joints.some((j) => j.canonical.endsWith("hand")),
+    ).length,
+} as const;
 
 // Joint mix of the average humanoid model: every model counts once, because
 // shipments per model are not published.
@@ -91,11 +102,14 @@ export interface RobotInput {
     unitsNote: string;
     jointsNote: string;
     sources: readonly MarketSourceId[];
+    price: JointPrice;
 }
 
 export interface FlowView {
-    id: "today" | "2030-low" | "2030-high";
-    label: string;
+    id: string;
+    year: number;
+    // Who counted or forecast the humanoids.
+    publisher: string;
     title: string;
     inputs: readonly RobotInput[];
 }
@@ -113,6 +127,7 @@ function factory(installs: number, cobots: number, year: string): RobotInput[] {
             jointsNote:
                 "Six axes: three RV, three strain-wave. SCARA and delta robots have fewer, so this leans high.",
             sources: ["ifr-industrial-2026", "insidedeeptech-ifr", "evst-arm-anatomy"],
+            price: { ...FACTORY_PRICE, note: `${FACTORY_PRICE.note} ${RV_NOTE}` },
         },
         {
             robot: "cobot",
@@ -128,6 +143,7 @@ function factory(installs: number, cobots: number, year: string): RobotInput[] {
                 "insidedeeptech-ifr",
                 "evst-arm-anatomy",
             ],
+            price: FACTORY_PRICE,
         },
     ];
 }
@@ -149,75 +165,88 @@ function humanoid(
         unitsNote,
         jointsNote: `Median of the ${HUMANOIDS.length} robots on /humanoids, with each model's joint mix weighted equally. Hands count only where that map has their joints.`,
         sources: [...sources, "own-humanoids"],
+        price: humanoidPrice(HUMANOID_JOINTS),
     };
 }
 
 const later = Math.round(INSTALLS.later * COBOT_SHARE);
 
-export const FLOW_VIEWS: readonly FlowView[] = [
+// Every robot type but humanoids, at its 2025 count.
+const OTHERS_2025: readonly RobotInput[] = [
+    ...factory(INSTALLS.now, FACTS.cobots2025.value, "2025"),
     {
-        id: "today",
-        label: "2025",
-        title: "Robot joints shipped in 2025",
-        inputs: [
-            ...factory(INSTALLS.now, FACTS.cobots2025.value, "2025"),
-            {
-                robot: "mobile",
-                units: FACTS.mobile2025.value,
-                joints: { wheel: FACTS.mobileDrives.value },
-                unitsNote:
-                    "IFR sample of transport and logistics robots, so it leans low.",
-                jointsNote: "Two driven wheels each.",
-                sources: ["ifr-service-2026", "hkt-differential-drive"],
-            },
-            {
-                robot: "quadruped",
-                units: FACTS.quadrupeds2025.value,
-                joints: { planetary: QUADRUPED_JOINTS },
-                unitsNote: "Counterpoint; IDC counts about 58,000.",
-                jointsNote:
-                    "Median joint count of the quadrupeds on /robots, whose figures come from search summaries. Low-ratio drives assumed for all.",
-                sources: ["36kr-quadrupeds", "own-robots"],
-            },
-            humanoid(
-                unitsIn("omdia", 2025),
-                ["agibot-omdia-2025", ...FACTS.humanoidsFullSize2025.sources],
-                "Omdia; IFR counts almost 6,900 full-size ones.",
-            ),
-        ],
+        robot: "mobile",
+        units: FACTS.mobile2025.value,
+        joints: { wheel: FACTS.mobileDrives.value },
+        unitsNote: "IFR sample of transport and logistics robots, so it leans low.",
+        jointsNote: "Two driven wheels each.",
+        sources: ["ifr-service-2026", "hkt-differential-drive"],
+        price: unpriced("no wheel drive in our catalog has a price."),
     },
     {
-        id: "2030-low",
-        label: "2030, low",
-        title: "Robot joints shipped around 2030, low case",
-        inputs: [
-            ...factory(INSTALLS.later, later, "2029"),
-            humanoid(
-                unitsIn("sag", 2030),
-                ["sag-humanoid-2026"],
-                "Smart Analytics Global forecast for 2030.",
-            ),
-        ],
-    },
-    {
-        id: "2030-high",
-        label: "2030, high",
-        title: "Robot joints shipped around 2030, high case",
-        inputs: [
-            ...factory(INSTALLS.later, later, "2029"),
-            humanoid(
-                unitsIn("bofa", 2030),
-                ["bofa-physical-ai"],
-                "Bank of America forecast for 2030.",
-            ),
-        ],
+        robot: "quadruped",
+        units: FACTS.quadrupeds2025.value,
+        joints: { planetary: QUADRUPED_JOINTS },
+        unitsNote: "Counterpoint; IDC counts about 58,000.",
+        jointsNote:
+            "Median joint count of the quadrupeds on /robots, whose figures come from search summaries. Low-ratio drives assumed for all.",
+        sources: ["36kr-quadrupeds", "own-robots"],
+        price: unpriced(
+            "twelve joints at catalog list prices would cost more than a whole Unitree Go2.",
+        ),
     },
 ];
+
+const TODAY: FlowView = {
+    id: "2025",
+    year: 2025,
+    publisher: "Omdia",
+    title: "Robot joints shipped in 2025",
+    inputs: [
+        ...OTHERS_2025,
+        humanoid(
+            unitsIn("omdia", 2025),
+            ["agibot-omdia-2025", ...FACTS.humanoidsFullSize2025.sources],
+            "Omdia; IFR counts almost 6,900 full-size ones.",
+        ),
+    ],
+};
+
+const forecast = (id: string, publisher: string, source: MarketSourceId): FlowView => ({
+    id: `2030-${id}`,
+    year: 2030,
+    publisher,
+    title: `Robot joints shipped around 2030, ${publisher} forecast`,
+    inputs: [
+        ...factory(INSTALLS.later, later, "2029"),
+        humanoid(unitsIn(id, 2030), [source], `${publisher} forecast for 2030.`),
+    ],
+});
+
+// 2025, then each publisher's 2030 forecast of humanoids, lowest first.
+export const FLOW_VIEWS: readonly FlowView[] = [
+    TODAY,
+    forecast("sag", "Smart Analytics Global", "sag-humanoid-2026"),
+    forecast("idc", "IDC", "embodiedwire-forecasts"),
+    forecast("goldman", "Goldman Sachs", "goldman-humanoid-2026"),
+    forecast("bofa", "Bank of America", "bofa-physical-ai"),
+];
+
+// A year in which `humanoids` ship and every other robot stays at 2025.
+export const scenario = (humanoids: number): FlowView => ({
+    id: "scenario",
+    year: 2025,
+    publisher: "",
+    title: "Robot joints in one year",
+    inputs: [...OTHERS_2025, humanoid(humanoids, [], "The number you set.")],
+});
 
 export interface JointFlow {
     joint: JointType;
     robot: RobotType;
     joints: number;
+    // Null when the robot is not priced.
+    usd: number | null;
 }
 
 // Whole joints per drive that add up to the robot's own total: round down,
@@ -236,7 +265,12 @@ function wholeJoints(i: RobotInput): [JointType, number][] {
 
 export function jointFlows(view: FlowView): JointFlow[] {
     return view.inputs.flatMap((i) =>
-        wholeJoints(i).map(([joint, joints]) => ({ joint, robot: i.robot, joints })),
+        wholeJoints(i).map(([joint, joints]) => ({
+            joint,
+            robot: i.robot,
+            joints,
+            usd: i.price.usd === null ? null : joints * i.price.usd,
+        })),
     );
 }
 
@@ -245,14 +279,25 @@ export const jointTotal = (view: FlowView, robot?: RobotType): number =>
         .filter((f) => !robot || f.robot === robot)
         .reduce((s, f) => s + f.joints, 0);
 
+// Dollars of the priced robots; null when none of the ones asked for has a price.
+export function dollarTotal(view: FlowView, robot?: RobotType): number | null {
+    const priced = jointFlows(view).flatMap((f) =>
+        f.usd !== null && (!robot || f.robot === robot) ? [f.usd] : [],
+    );
+    return priced.length ? priced.reduce((s, v) => s + v, 0) : null;
+}
+
 export const jointsPerRobot = (i: RobotInput): number =>
     Object.values(i.joints).reduce((s, n) => s + n, 0);
 
 // Robot types counted in 2025 that this view has no forecast for.
 export const missingRobots = (view: FlowView): RobotType[] =>
-    (FLOW_VIEWS[0] as FlowView).inputs
+    TODAY.inputs
         .map((i) => i.robot)
         .filter((r) => !view.inputs.some((i) => i.robot === r));
+
+export const unpricedRobots = (view: FlowView): RobotType[] =>
+    view.inputs.flatMap((i) => (i.price.usd === null ? [i.robot] : []));
 
 // What the estimate leaves out, and why.
 export const FLOW_GAPS: readonly string[] = [

@@ -2,6 +2,8 @@ import "./happydom";
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { ValueSankey } from "../src/components/flows/ValueSankey";
+import { MAGNET_APPLICATIONS } from "../../src/supply-chain/metals/demand";
+import { MAGNET_TOTALS } from "../../src/supply-chain/metals/demand-value";
 import { MetalMarket } from "../src/pages/supply-chain/metals/MetalMarket";
 
 afterEach(cleanup);
@@ -18,19 +20,25 @@ test("renders four sections, the Sankeys, a treemap, the charts and one call to 
     expect(c.querySelectorAll(".mt-sec")).toHaveLength(4);
     expect(c.querySelectorAll(".mk-chart")).toHaveLength(2);
     expect(c.querySelectorAll(".fk-sankey")).toHaveLength(4);
-    expect(c.querySelectorAll(".su-map")).toHaveLength(1);
+    expect(c.querySelectorAll(".mm-maps .su-map")).toHaveLength(3);
+    expect(c.querySelectorAll("main details[open], main details details")).toHaveLength(0);
     expect(c.querySelectorAll(".cta-primary")).toHaveLength(1);
 });
 
-test("dollars lead: every size card and both charts open on value, with tonnes one press away", () => {
+test("dollars lead everywhere, and one switch turns the page to tonnes", () => {
     const { container: c } = render(<MetalMarket />);
     for (const big of c.querySelectorAll(".mm-big")) expect(big.textContent).toContain("$");
-    const tabs = [...c.querySelectorAll(".mm-outlook .mt-seg")].map((g) => [...g.querySelectorAll("button")].map((b) => b.textContent));
-    expect(tabs).toEqual([["Rare earths, $", "Cobalt, $", "Rare earths, t", "Cobalt, t"], ["Magnets, $", "Magnets, t"]]);
+    const groups = [...c.querySelectorAll(".mt-seg")].map((g) => [...g.querySelectorAll("button")].map((b) => b.textContent));
+    expect(groups).toEqual([["Dollars", "Tonnes"], ["Rare earths", "Cobalt"], ["By metal", "Neodymium by use"]]);
     const titles = () => [...c.querySelectorAll(".mk-head h3")].map((h) => h.textContent);
     expect(titles()).toEqual(["Value of magnet rare earth oxides consumed", "Rare earth magnet sales"]);
-    press(c, "Rare earths, t");
+    press(c, "Tonnes");
     expect(titles()[0]).toBe("Demand for the magnet rare earths");
+    const nodes = labels(c, ".fk-node-hit");
+    expect(nodes.find((n) => n.startsWith("Nd + Pr:"))).toMatch(/ kt · \d+%$/);
+    expect(nodes).toContain("Samarium: not published");
+    expect(nodes).toContain("EV motors: 7.3 kt");
+    expect(c.querySelector(".mm-robot-value > b")?.textContent).toMatch(/ k?t$/);
 });
 
 test("sources behind closed tabs are numbered and listed from the start", () => {
@@ -39,7 +47,7 @@ test("sources behind closed tabs are numbered and listed from the start", () => 
     const before = listed();
     expect(before).toBeGreaterThan(10);
     expect(c.querySelector(".sc-sources")?.textContent).toContain("Adamas Intelligence");
-    press(c, "Rare earths, t");
+    press(c, "Tonnes");
     expect(listed()).toBe(before);
 });
 
@@ -52,7 +60,7 @@ test("metal uses lead with dollars, and samarium says it is not priced", () => {
     expect(nodes).toContain("NdFeB magnets: $5.9B · 46%");
     expect(nodes).toContain("EV batteries: $2.37B · 18%");
     expect(nodes).toContain("Samarium: not priced");
-    expect(nodes).toContain("SmCo magnets: not priced · 97%");
+    expect(nodes).toContain("SmCo magnets: not priced");
     expect(c.querySelectorAll(".fk-node.is-unpriced")).toHaveLength(2);
 });
 
@@ -66,11 +74,28 @@ test("every flow gives its own amount to the keyboard and the readout", () => {
     expect(c.querySelector(".fk-readout")?.textContent).toBe("Dysprosium to NdFeB magnets$800M · 100% of it");
 });
 
-test("the magnet years stand side by side in dollars, with tonnes second", () => {
+test("the magnet years stand side by side in dollars", () => {
     const { container: c } = render(<MetalMarket />);
     const years = [...c.querySelectorAll(".mm-years .fk-sankey")];
-    expect(years.map((y) => y.querySelector(".fk-readout")?.textContent)).toEqual(["2020$3.99B · 119.2 kt", "2030 projected$13B · 387 kt", "2050 projected$25.2B · 753.1 kt"]);
-    expect(years.map((y) => labels(y, ".fk-node-hit").find((l) => l.startsWith("EV motors")))).toEqual(["EV motors: $240M · 7.3 kt", "EV motors: $3.82B · 114.1 kt", "EV motors: $8.9B · 266 kt"]);
+    expect(years.map((y) => y.querySelector(".fk-readout")?.textContent)).toEqual(["2020$3.99B", "2030 projected$13B", "2050 projected$25.2B"]);
+    expect(years.map((y) => labels(y, ".fk-node-hit").find((l) => l.startsWith("EV motors")))).toEqual(["EV motors: $240M", "EV motors: $3.82B", "EV motors: $8.9B"]);
+});
+
+test("magnet treemaps share one scale: area per dollar is the same in every year", () => {
+    const { container: c } = render(<MetalMarket />);
+    const maps = [...c.querySelectorAll<HTMLElement>(".mm-maps li")];
+    const perUnit = maps.flatMap((li, i) => {
+        const { year } = MAGNET_TOTALS[i] as (typeof MAGNET_TOTALS)[number];
+        // Tiles are inset by 2 units. Page width per drawing unit, the same factor for each map.
+        const zoom = Number(li.style.getPropertyValue("--side")) / Number(li.querySelector("svg")?.getAttribute("viewBox")?.split(" ")[2]);
+        const tiles = [...li.querySelectorAll(".su-tile")];
+        expect(tiles).toHaveLength(MAGNET_APPLICATIONS.length);
+        return MAGNET_APPLICATIONS.map((a) => {
+            const rect = tiles.find((t) => t.querySelector("title")?.textContent?.startsWith(`${a.label},`))?.querySelector("rect");
+            return ((Number(rect?.getAttribute("width")) + 2) * (Number(rect?.getAttribute("height")) + 2) * zoom ** 2) / a.tonnes[year].value;
+        });
+    });
+    for (const x of perUnit) expect(x / (perUnit[0] ?? 0)).toBeCloseTo(1, 6);
 });
 
 test("robots and the neodymium treemap show dollars first", () => {
@@ -78,7 +103,7 @@ test("robots and the neodymium treemap show dollars first", () => {
     expect([...c.querySelectorAll(".mm-robot-value > b")].map((b) => b.textContent)).toEqual(["$84M", "$570M", "$1.32B", "$5.53B"]);
     press(c, "Neodymium by use");
     expect(c.querySelector(".mm-readout")?.textContent).toBe("Robots take $500M, 9%, our estimate");
-    const robot = [...c.querySelectorAll(".su-tile")].find((t) => t.textContent?.startsWith("Industrial robots"));
+    const robot = [...c.querySelectorAll(".mm-folds .su-tile")].find((t) => t.textContent?.startsWith("Industrial robots"));
     fireEvent.focus(robot as Element);
     expect(c.querySelector(".mm-readout")?.textContent).toContain("Industrial robots $440M · 8%");
 });

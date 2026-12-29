@@ -155,6 +155,14 @@ export const SOURCES = {
         asOf: "2026-12",
         confidence: "medium",
     },
+    "own-catalog": {
+        publisher: "actuatorlist",
+        title: "Actuator catalog: list prices of strain-wave joints",
+        url: "/actuators",
+        reuse: "open",
+        asOf: "2026-12",
+        confidence: "low",
+    },
     "own-robots": {
         publisher: "actuatorlist",
         title: "Robot catalog: joints per quadruped",

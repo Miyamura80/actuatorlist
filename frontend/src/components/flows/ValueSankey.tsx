@@ -46,6 +46,8 @@ export interface ValueSankeyProps {
     renderNode?: (node: FlowNode, laid: LaidNode) => ReactNode;
     // Shared value scale across several Sankeys (see layoutSankey).
     valueMax?: number;
+    // Nodes stay in the given order, for charts whose values move.
+    keepOrder?: boolean;
     orientation?: "auto" | "horizontal" | "vertical";
     // Chart height when horizontal; vertical charts grow with their depth.
     height?: number;
@@ -68,7 +70,7 @@ function usdFormat(unit: string) {
 // Value-added Sankey: band width is the value that flows, left to right
 // (top to bottom on narrow screens). Hover or focus a node to light its
 // upstream and downstream paths; click to select it (`onSelectNode`).
-export function ValueSankey({ nodes, links, label, unit = "USD", format, linkText, nodeValue, headline, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, orientation = "auto", height = 400 }: ValueSankeyProps) {
+export function ValueSankey({ nodes, links, label, unit = "USD", format, linkText, nodeValue, headline, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, keepOrder, orientation = "auto", height = 400 }: ValueSankeyProps) {
     const { ref, width } = useWidth<HTMLElement>(720);
     const fmt = format ?? usdFormat(unit);
     const text = (n: LaidNode) => nodeValue?.(n.id, n.value) ?? fmt(n.value);
@@ -101,7 +103,8 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, linkTex
         nodeWidth: vertical ? 8 : 10,
         nodePadding: vertical ? 10 : 18,
         valueMax,
-    }), [ids, links, width, h, vertical, valueMax]);
+        keepOrder,
+    }), [ids, links, width, h, vertical, valueMax, keepOrder]);
     const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
     const [hoverLink, setHoverLink] = useState<string | null>(null);
     const [pickedLink, setPickedLink] = useState<string | null>(null);
@@ -188,7 +191,7 @@ export function ValueSankey({ nodes, links, label, unit = "USD", format, linkTex
                     {layout.nodes.map((n) => <tr key={n.id}>
                         <th scope="row">{byId.get(n.id)?.label ?? n.id}</th>
                         <td>{text(n)}</td>
-                        <td>{fmt(valueAdded(n))}</td>
+                        <td>{byId.get(n.id)?.tone === "unpriced" ? text(n) : fmt(valueAdded(n))}</td>
                         <td>{links.filter((l) => l.source === n.id).map((l) => byId.get(l.target)?.label ?? l.target).join(", ")}</td>
                     </tr>)}
                 </tbody>

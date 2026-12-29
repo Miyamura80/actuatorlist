@@ -1,17 +1,30 @@
 import {
+    BOTTOM_UP_FORMULA,
+    CROSS_CHECK,
+    FACTORY,
+    FACTORY_JOINTS_EACH,
     FACTS,
     FLOW_GAPS,
     FLOW_VIEWS,
+    HUMANOID_DESIGNS,
+    HUMANOID_JOINTS,
+    HUMANOID_POINTS,
     MARKET_AS_OF,
     MARKET_CHARTS,
     MARKET_PATH,
     MARKET_SCOPES,
     MARKET_SPLITS,
+    OVERTAKE,
+    PRICE_CHECK,
+    SIZE_CHECK,
     SOURCES,
+    bottomUp,
+    dollarTotal,
     jointFlows,
     jointLabel,
     jointTotal,
     robotLabel,
+    unpricedRobots,
 } from "@/market";
 import { absoluteUrl } from "@/server/site";
 import { SOURCE_REUSE } from "@/supply-chain/reuse";
@@ -65,19 +78,68 @@ const marketOut = z.object({
             ),
         }),
     ),
+    bottom_up: z
+        .object({
+            estimated_by_us: z.literal(true),
+            formula: z.string(),
+            actuators_per_humanoid: z.object({
+                typical: z.number(),
+                low: z.number(),
+                high: z.number(),
+                robots: z.number().int(),
+                robots_with_hand_actuators: z.number().int(),
+            }),
+            usd_per_humanoid: z.number(),
+            factory_robots_2025: z.object({
+                robots: z.number(),
+                joints_each: z.number(),
+                joints: z.number(),
+                usd: z.number(),
+            }),
+            overtakes_factory_robots_at: z.object({
+                humanoids_by_joints: z.number(),
+                humanoids_by_usd: z.number(),
+            }),
+            points: z.array(
+                z.object({
+                    publisher: z.string(),
+                    year: z.number().int(),
+                    humanoids: z.number(),
+                    actuators: z.number(),
+                    usd: z.number(),
+                    times_factory_joints: z.number(),
+                    times_factory_usd: z.number(),
+                    source_ids: sourceIds,
+                }),
+            ),
+        })
+        .describe(
+            "Humanoids shipped in a year times actuators per robot in today's designs, next to factory robots in 2025.",
+        ),
     joint_flows: z.object({
         estimated_by_us: z.literal(true),
+        price_notes: z.array(z.string()),
         left_out: z.array(z.string()),
         views: z.array(
             z.object({
                 id: z.string(),
                 title: z.string(),
+                year: z.number().int(),
+                humanoid_count_by: z.string(),
                 total_joints: z.number(),
+                total_usd: z
+                    .number()
+                    .nullable()
+                    .describe("Priced robots only; see `not_priced`."),
+                not_priced: z.array(z.string()),
                 robots: z.array(
                     z.object({
                         robot: z.string(),
                         units: z.number(),
                         joints: z.number(),
+                        usd: z.number().nullable(),
+                        usd_per_joint: z.number().nullable(),
+                        price_basis: z.string(),
                         basis: z.string(),
                         source_ids: sourceIds,
                     }),
@@ -87,6 +149,7 @@ const marketOut = z.object({
                         drive: z.string(),
                         robot: z.string(),
                         joints: z.number(),
+                        usd: z.number().nullable(),
                     }),
                 ),
             }),
@@ -135,6 +198,8 @@ const marketOut = z.object({
 export const MarketSchema = marketOut;
 schemaRegistry.add(MarketSchema, { id: "Market" });
 
+const whole = (v: number | null) => (v === null ? null : Math.round(v));
+
 export function marketView(): z.infer<typeof marketOut> {
     return {
         as_of: MARKET_AS_OF,
@@ -162,24 +227,68 @@ export function marketView(): z.infer<typeof marketOut> {
                 points: s.points.map((p) => ({ ...p })),
             })),
         })),
+        bottom_up: {
+            estimated_by_us: true,
+            formula: BOTTOM_UP_FORMULA,
+            actuators_per_humanoid: {
+                typical: HUMANOID_JOINTS,
+                low: HUMANOID_DESIGNS.low,
+                high: HUMANOID_DESIGNS.high,
+                robots: HUMANOID_DESIGNS.robots,
+                robots_with_hand_actuators: HUMANOID_DESIGNS.withHands,
+            },
+            usd_per_humanoid: CROSS_CHECK.perRobot,
+            factory_robots_2025: {
+                robots: FACTORY.robots,
+                joints_each: FACTORY_JOINTS_EACH,
+                joints: FACTORY.actuators,
+                usd: Math.round(FACTORY.usd),
+            },
+            overtakes_factory_robots_at: {
+                humanoids_by_joints: Math.round(OVERTAKE.joints),
+                humanoids_by_usd: Math.round(OVERTAKE.usd),
+            },
+            points: HUMANOID_POINTS.map((p) => {
+                const b = bottomUp(p.humanoids);
+                return {
+                    publisher: p.publisher,
+                    year: p.year,
+                    humanoids: p.humanoids,
+                    actuators: b.actuators,
+                    usd: Math.round(b.usd),
+                    times_factory_joints: Number(b.timesFactory.toFixed(2)),
+                    times_factory_usd: Number(b.timesFactoryUsd.toFixed(2)),
+                    source_ids: [...p.sources],
+                };
+            }),
+        },
         joint_flows: {
             estimated_by_us: true,
+            price_notes: [PRICE_CHECK, ...SIZE_CHECK],
             left_out: [...FLOW_GAPS],
             views: FLOW_VIEWS.map((v) => ({
                 id: v.id,
                 title: v.title,
+                year: v.year,
+                humanoid_count_by: v.publisher,
                 total_joints: jointTotal(v),
+                total_usd: whole(dollarTotal(v)),
+                not_priced: unpricedRobots(v).map(robotLabel),
                 robots: v.inputs.map((i) => ({
                     robot: robotLabel(i.robot),
                     units: i.units,
                     joints: jointTotal(v, i.robot),
+                    usd: whole(dollarTotal(v, i.robot)),
+                    usd_per_joint: i.price.usd,
+                    price_basis: i.price.note,
                     basis: `${i.unitsNote} ${i.jointsNote}`,
-                    source_ids: [...i.sources],
+                    source_ids: [...new Set([...i.sources, ...i.price.sources])],
                 })),
                 flows: jointFlows(v).map((f) => ({
                     drive: jointLabel(f.joint),
                     robot: robotLabel(f.robot),
                     joints: f.joints,
+                    usd: whole(f.usd),
                 })),
             })),
         },

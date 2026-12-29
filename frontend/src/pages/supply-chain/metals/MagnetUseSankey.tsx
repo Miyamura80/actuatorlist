@@ -1,50 +1,50 @@
 import { useMemo } from "react";
-import { formatValue, percent } from "../../../../../src/supply-chain/format";
+import { percent } from "../../../../../src/supply-chain/format";
 import { MAGNET_APPLICATIONS, MAGNET_YEARS } from "../../../../../src/supply-chain/metals/demand";
-import { MAGNET_TOTALS, type MagnetTotal, magnetUsd } from "../../../../../src/supply-chain/metals/demand-value";
+import { MAGNET_TOTALS, type MagnetTotal, type Metric, magnetUsd } from "../../../../../src/supply-chain/metals/demand-value";
 import { type FlowLink, type FlowNode, ValueSankey } from "../../../components/flows/ValueSankey";
 import { SourcedValue } from "../../../components/supply-chain/SourcedValue";
 import { Fold } from "../../../components/ui/Fold";
 import { USE_COLOR } from "./market-colors";
+import { amountText, both, shortUse, yearLabel } from "./metric";
 
 // Where NdFeB magnets end up, one Sankey per year on one dollar scale, so the
 // growth shows without switching.
 
-const usd = (v: number) => formatValue(v, "USD");
-const kt = (v: number) => formatValue(v, "t");
 // Height follows the total, so a dollar is equally tall in every year. GAPS is
 // the space ValueSankey puts between the uses.
 const GAPS = 18 * (MAGNET_APPLICATIONS.length - 1);
 const PX_PER_USD = 270 / Math.max(...MAGNET_TOTALS.map((t) => t.usd));
-// The long name would run into the year's own label in the narrow 2020 chart.
-const shortLabel = (label: string) => label.replace("Consumer electronics", "Electronics");
-const yearLabel = (y: number) => (y === MAGNET_YEARS[0] ? String(y) : `${y} projected`);
 
-function YearSankey({ total }: { total: MagnetTotal }) {
+function YearSankey({ total, metric }: { total: MagnetTotal; metric: Metric }) {
     const { year } = total;
-    const nodes = useMemo<FlowNode[]>(() => [{ id: "all", label: String(year) }, ...MAGNET_APPLICATIONS.map((a) => ({ id: a.id, label: shortLabel(a.label), color: USE_COLOR[a.id] }))], [year]);
-    const tonnes = useMemo(() => new Map(MAGNET_APPLICATIONS.map((a) => [a.id, a.tonnes[year].value])), [year]);
-    const links = useMemo<FlowLink[]>(() => MAGNET_APPLICATIONS.map((a) => ({ source: "all", target: a.id, value: magnetUsd(a, year).value })), [year]);
+    const nodes = useMemo<FlowNode[]>(() => [{ id: "all", label: String(year) }, ...MAGNET_APPLICATIONS.map((a) => ({ id: a.id, label: shortUse(a.label), color: USE_COLOR[a.id] }))], [year]);
+    const pairs = useMemo(() => new Map(MAGNET_APPLICATIONS.map((a) => [a.id, both(metric, magnetUsd(a, year).value, a.tonnes[year].value)])), [metric, year]);
+    // One price for every use, so tonnes and dollars draw the same bands.
+    const links = useMemo<FlowLink[]>(() => MAGNET_APPLICATIONS.map((a) => ({ source: "all", target: a.id, value: a.tonnes[year].value })), [year]);
+    const all = both(metric, total.usd, total.tonnes);
     return (
         <ValueSankey
             nodes={nodes}
             links={links}
+            unit="t"
             label={yearLabel(year)}
-            headline={`${usd(total.usd)} · ${kt(total.tonnes)}`}
-            nodeValue={(id, v) => (id === "all" ? usd(total.usd) : `${usd(v)} · ${kt(tonnes.get(id) ?? 0)}`)}
-            linkText={(_, target, v) => `${usd(v)} · ${percent(v / total.usd)} · ${kt(tonnes.get(target) ?? 0)}`}
+            headline={all[0]}
+            nodeValue={(id) => (id === "all" ? all[0] : (pairs.get(id)?.[0] ?? ""))}
+            linkText={(_, target, v) => [pairs.get(target)?.[0], percent(v / total.tonnes), pairs.get(target)?.[1]].join(" · ")}
+            keepOrder
             orientation="horizontal"
             height={Math.round(GAPS + total.usd * PX_PER_USD)}
         />
     );
 }
 
-export function MagnetUseSankey() {
+export function MagnetUseSankey({ metric }: { metric: Metric }) {
     return (
         <>
             <div className="mm-years mt-flows">
                 {MAGNET_TOTALS.map((t) => (
-                    <YearSankey key={t.year} total={t} />
+                    <YearSankey key={t.year} total={t} metric={metric} />
                 ))}
             </div>
             <Fold title="Every figure" count={MAGNET_APPLICATIONS.length * MAGNET_YEARS.length}>
@@ -66,7 +66,7 @@ export function MagnetUseSankey() {
                                     <th scope="row">{a.label}</th>
                                     {MAGNET_YEARS.map((y) => (
                                         <td key={y}>
-                                            <b>{usd(magnetUsd(a, y).value)}</b> <SourcedValue value={a.tonnes[y]} />
+                                            <b>{amountText("usd", magnetUsd(a, y).value)}</b> <SourcedValue value={a.tonnes[y]} />
                                         </td>
                                     ))}
                                 </tr>
