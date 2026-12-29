@@ -1,98 +1,51 @@
-import { percentDigits } from "../../../../../src/supply-chain/format";
-import {
-    GRADE_IDS,
-    type GradeId,
-    MAGNET_GRADES,
-    gradeComposition,
-    humanoidElementMass,
-} from "../../../../../src/supply-chain/metals/grades";
 import { METAL_CLASS_LABEL, METALS, type MetalId } from "../../../../../src/supply-chain/metals/elements";
-import type { Sourced } from "../../../../../src/supply-chain/sourced";
-import { FootnoteRef, SourcedValue } from "../../../components/supply-chain/SourcedValue";
-import { Fold } from "../../../components/ui/Fold";
+import { METAL_PHOTOS, PHOTO_LICENCES } from "../../../../../src/supply-chain/metals/photos";
+import { FootnoteRef } from "../../../components/supply-chain/SourcedValue";
+import { MassKey, MassMark, PriceKey, PriceMark } from "./TileMarks";
 
-// 1. What goes in: six element tiles, the grade's composition as one bar and
-// what one humanoid's magnets hold.
+// 1. What goes in: six element tiles, each with what the metal looks like, how
+// pricey it is and how much of it one humanoid holds.
 
-const share = (s: Sourced<number>) =>
-    s.range ? `${percentDigits(s.range[0])}-${percentDigits(s.range[1])}` : percentDigits(s.value);
-
-const grams = (s: Sourced<number>) =>
-    s.range ? `${s.range[0]}-${s.range[1]} g` : `${s.value} g`;
-
-const PARTS = [
-    { key: "ndpr", label: "Nd+Pr", className: "mt-part-ndpr" },
-    { key: "dy", label: "Dy", className: "mt-part-dy" },
-    { key: "boron", label: "B", className: "mt-part-b" },
-    { key: "iron", label: "Fe+", className: "mt-part-fe" },
-] as const;
-
-export function WhatGoesIn({ element, grade, onElement, onGrade }: {
+export function WhatGoesIn({ element, onElement }: {
     element: MetalId;
-    grade: GradeId;
     onElement: (id: MetalId) => void;
-    onGrade: (id: GradeId) => void;
 }) {
     const picked = METALS.find((m) => m.id === element) ?? METALS[0]!;
-    const comp = gradeComposition(grade);
-    const mass = humanoidElementMass(grade);
-    const g = MAGNET_GRADES.find((x) => x.id === grade)!;
     return <div className="mt-in">
         <div className="mt-tiles" role="group" aria-label="Element">
             {METALS.map((m) => <button key={m.id} type="button" data-element={m.id}
                 className={`mt-tile mt-tile-${m.class}${m.id === element ? " is-on" : ""}`}
                 aria-pressed={m.id === element} onClick={() => onElement(m.id)}>
-                <b>{m.symbol}</b>
-                <span>{m.name}</span>
-                <i>{m.magnet}</i>
+                <img className="mt-photo" src={METAL_PHOTOS[m.id].path} alt={METAL_PHOTOS[m.id].alt}
+                    width={360} height={360} decoding="async" />
+                <span className="mt-tile-text">
+                    <b>{m.symbol}</b>
+                    <span>{m.name}</span>
+                    <PriceMark metal={m.id} />
+                    <MassMark metal={m.id} />
+                </span>
             </button>)}
         </div>
         <p className="mt-role" title={METAL_CLASS_LABEL[picked.class]}>
             <b>{picked.name}</b> · {picked.role}
             <FootnoteRef sources={picked.sources} asOf="2026" confidence="reported" />
         </p>
-
-        <figure className="mt-comp">
-            <figcaption>
-                <span>Sintered NdFeB by weight</span>
-                <span className="mt-seg" role="group" aria-label="Temperature grade">
-                    {GRADE_IDS.map((id) => {
-                        const x = MAGNET_GRADES.find((m) => m.id === id)!;
-                        return <button key={id} type="button" aria-pressed={id === grade}
-                            className={id === grade ? "is-on" : undefined} onClick={() => onGrade(id)}>
-                            {x.suffix === "none" ? "N" : x.suffix.split(" ")[0]}
-                        </button>;
-                    })}
-                </span>
-            </figcaption>
-            <div className="mt-bar" role="img"
-                aria-label={PARTS.map((p) => `${p.label} ${share(comp[p.key])}`).join(", ")}>
-                {PARTS.map((p) => <span key={p.key} className={p.className}
-                    style={{ width: `${Math.max(comp[p.key].value, 0.004) * 100}%` }} />)}
-            </div>
-            <ul className="mt-bar-legend">
-                {PARTS.map((p) => <li key={p.key}>
-                    <i className={p.className} aria-hidden="true" />
-                    <span>{p.label}</span>
-                    <SourcedValue value={comp[p.key]} format={share} />
-                </li>)}
-            </ul>
-            <Fold className="mt-grade-use" title="Used in" headline={g.use}>
-                <ul className="mt-grade-list">
-                    {MAGNET_GRADES.map((x) => <li key={x.id} className={x.id === grade ? "is-on" : undefined}>
-                        <b>{x.suffix === "none" ? "N" : x.suffix}</b> {x.use}
-                    </li>)}
-                </ul>
-            </Fold>
-        </figure>
-
-        <dl className="mt-humanoid">
-            <dt>One humanoid, {g.suffix === "none" ? "N" : g.suffix} grade</dt>
-            {(["nd", "pr", "dy"] as const).map((k) => <dd key={k}>
-                <span>{k === "nd" ? "Nd" : k === "pr" ? "Pr" : "Dy"}</span>
-                <SourcedValue value={mass[k]} format={grams} />
-            </dd>)}
-            <dd className="mt-more"><a href="/humanoids">Per joint, 21 robots</a></dd>
-        </dl>
+        <div className="mt-keys">
+            <PriceKey />
+            <MassKey />
+            <a href="/humanoids">Per joint, by robot</a>
+        </div>
+        <PhotoCredits />
     </div>;
+}
+
+// CC BY credit: author, licence, the change made and a link to each original.
+function PhotoCredits() {
+    const { author, authorUrl, licence } = METAL_PHOTOS.nd;
+    return <p className="mt-credits">
+        Photos: <a href={authorUrl}>{author}</a>, <a href={PHOTO_LICENCES[licence]}>{licence}</a>, cropped.
+        Originals: {METALS.map((m, i) => <span key={m.id}>
+            {i > 0 ? ", " : null}<a href={METAL_PHOTOS[m.id].sourceUrl} aria-label={`${m.name} photo original`}>{m.symbol}</a>
+        </span>)}
+    </p>;
 }
