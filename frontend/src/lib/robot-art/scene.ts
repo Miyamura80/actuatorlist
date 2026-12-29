@@ -82,13 +82,8 @@ interface LinkOpts extends SqOpts {
 
 const signedPow = (w: number, e: number) => Math.sign(w) * Math.abs(w) ** e;
 
-// Axial offsets (in motor lengths) of each stage in the exploded view.
-const EXPLODE = { cap: -0.9, body: 0, stage: 0.9, output: 1.8 } as const;
-type Stage = keyof typeof EXPLODE;
-
 export class Scene {
     meshes: Mesh[] = [];
-    labels: Label[] = [];
     // Named points that are not drawn: hooks for overlays (e.g. a hand).
     anchors: Label[] = [];
     motors: Motor[] = [];
@@ -109,10 +104,6 @@ export class Scene {
     next(): this {
         this.part++;
         return this;
-    }
-
-    label(p: Vec3, text: string): void {
-        this.labels.push({ p, text });
     }
 
     anchor(p: Vec3, text: string): void {
@@ -219,18 +210,12 @@ export class Scene {
 
     // Detailed rotary actuator centred on c, output face toward `ax`: encoder
     // cap, finned housing, planetary stage, flange with a bolt circle, hub and
-    // keyed shaft. `explode` > 0 slides the stages apart along the axis.
-    motor(c: Vec3, ax: Vec3, r: number, L: number, tag: JointTag, explode = 0): Motor {
+    // keyed shaft.
+    motor(c: Vec3, ax: Vec3, r: number, L: number, tag: JointTag): Motor {
         const a = V.norm(ax);
         const [ex, , ez] = basis(a);
         const mid = this.motors.length;
-        const shift = (st: Stage) => V.mul(a, L * explode * EXPLODE[st]);
-        const own = (m: Mesh, st: Stage) => {
-            const o = shift(st);
-            if (explode) {
-                m.v = m.v.map((p) => V.add(p, o));
-                m.c = V.add(m.c, o);
-            }
+        const own = (m: Mesh) => {
             m.joint = { ...tag, c, ax: a };
             m.mid = mid;
         };
@@ -239,21 +224,19 @@ export class Scene {
         const back = at(c, -0.5);
         const front = at(c, 0.5);
 
-        own(this.tube(back, at(back, 0.1), r * 0.8, r * 0.8, "actD"), "cap");
-        own(this.tube(at(back, 0.1), front, r, r, "act"), "body");
+        own(this.tube(back, at(back, 0.1), r * 0.8, r * 0.8, "actD"));
+        own(this.tube(at(back, 0.1), front, r, r, "act"));
         for (let i = 0; i < 18; i++) {
             const d = radial((i / 18) * Math.PI * 2, 1);
-            own(this.cuboid(V.add(at(c, -0.06), V.mul(d, r * 1.05)), [d, a, V.cross(d, a)], [r * 0.07, L * 0.3, r * 0.022], "actD"), "body");
+            own(this.cuboid(V.add(at(c, -0.06), V.mul(d, r * 1.05)), [d, a, V.cross(d, a)], [r * 0.07, L * 0.3, r * 0.022], "actD"));
         }
         const flangeTop = at(front, 0.12);
-        own(this.tube(front, flangeTop, r * 0.55, r * 0.55, "actB"), "output");
-        own(this.tube(flangeTop, at(front, 0.2), r * 0.2, r * 0.2, "actB"), "output");
+        own(this.tube(front, flangeTop, r * 0.55, r * 0.55, "actB"));
+        own(this.tube(flangeTop, at(front, 0.2), r * 0.2, r * 0.2, "actB"));
         for (let i = 0; i < 6; i++) {
             const p = V.add(flangeTop, radial((i / 6) * Math.PI * 2 + 0.5, r * 0.4));
-            own(this.tube(p, V.add(p, V.mul(a, L * 0.03)), r * 0.065, r * 0.065, "actK", { n: 8 }), "output");
+            own(this.tube(p, V.add(p, V.mul(a, L * 0.03)), r * 0.065, r * 0.065, "actK", { n: 8 }));
         }
-        if (explode) own(this.tube(front, at(front, 0.05), r * 0.95, r * 0.95, "actD"), "stage");
-
         // Toothed ring of n teeth, radius R, tooth height amp, centred at off.
         const ring = (o: Vec3, R: number, n: number, amp: number, rot = 0, off: Vec3 = [0, 0, 0]) => {
             const pts: Vec3[] = [];
@@ -263,21 +246,19 @@ export class Scene {
             }
             return pts;
         };
-        const detail = (kind: Detail["kind"], st: Stage, pts: Vec3[], plane: Vec3, closed = true) => {
-            const o = shift(st);
-            this.details.push({ kind, mid, pts: pts.map((p) => V.add(p, o)), c: V.add(plane, o), n: a, closed });
+        const detail = (kind: Detail["kind"], pts: Vec3[], plane: Vec3, closed = true) => {
+            this.details.push({ kind, mid, pts, c: plane, n: a, closed });
         };
-        const face = at(front, explode ? 0.05 : 1e-3);
-        detail("gear", "stage", ring(face, r * 0.92, 40, -r * 0.06), face);
-        for (let k = 0; k < 3; k++) detail("planet", "stage", ring(face, r * 0.11, 10, r * 0.035, 0.2, radial(k * 2.094 + 0.3, r * 0.72)), face);
-        if (explode) detail("planet", "stage", ring(face, r * 0.2, 8, r * 0.05), face);
+        const face = at(front, 1e-3);
+        detail("gear", ring(face, r * 0.92, 40, -r * 0.06), face);
+        for (let k = 0; k < 3; k++) detail("planet", ring(face, r * 0.11, 10, r * 0.035, 0.2, radial(k * 2.094 + 0.3, r * 0.72)), face);
         const hubFace = at(front, 0.2 + 1e-3);
         const key = [0, 1, 2, 3].map((i) => V.add(hubFace, radial(Math.PI / 4 + (i * Math.PI) / 2, r * 0.1)));
-        detail("key", "output", key, hubFace);
+        detail("key", key, hubFace);
         const arcPlane = at(front, 0.08);
         const arc = Array.from({ length: 25 }, (_, i) => V.add(arcPlane, radial(-0.4 + (i / 24) * 1.9, r * 1.32)));
-        detail("arc", "output", arc, arcPlane, false);
-        detail("stator", "body", ring(c, r * 0.8, 12, -r * 0.14), c);
+        detail("arc", arc, arcPlane, false);
+        detail("stator", ring(c, r * 0.8, 12, -r * 0.14), c);
 
         const m: Motor = { ...tag, mid, c, a, r, L };
         this.motors.push(m);

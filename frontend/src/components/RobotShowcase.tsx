@@ -98,7 +98,7 @@ function RobotThumb({ robot }: { robot: Robot }) {
                     onError={() => setFailed(true)}
                 />
             ) : (
-                <RobotArt kind={robot.kind} framing="plain" />
+                <RobotArt kind={robot.kind} />
             )}
             {robot.dof != null && <span className="robot-dof">{robot.dof}-DOF</span>}
         </div>

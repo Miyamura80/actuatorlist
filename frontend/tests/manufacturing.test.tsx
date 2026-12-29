@@ -71,7 +71,7 @@ test("deep link #step= zooms to steps and opens the step card with its poster", 
     // One 3D figure on the page, and it is a poster (no live WebGL here).
     expect(c.querySelectorAll("figure.x3")).toHaveLength(1);
     expect(c.querySelector("figure.x3")?.getAttribute("data-mode")).toBe("poster");
-    expect(c.querySelector("figure.x3 img")?.getAttribute("src")).toBe("/posters/jet-milling-loop.png");
+    expect(c.querySelector("figure.x3 img")?.getAttribute("src")).toBe("/posters/jet-milling-loop.webp");
     expect(card?.querySelector('a[href="/metals?element=nd"]')).not.toBeNull();
     expect(card?.textContent).toContain("Monopolized");
 });
@@ -174,7 +174,7 @@ test("the product node shows the rotor explode", () => {
     setURL("/manufacturing#step=product");
     const c = render(<Manufacturing />).container;
     expect(c.querySelector(".mf-card h3")?.textContent).toBe("Rotor segment");
-    expect(c.querySelector("figure.x3 img")?.getAttribute("src")).toBe("/posters/magnet-rotor.png");
+    expect(c.querySelector("figure.x3 img")?.getAttribute("src")).toBe("/posters/magnet-rotor.webp");
 });
 
 test("phones get stage cards; tapping a step opens a full-screen card", () => {
