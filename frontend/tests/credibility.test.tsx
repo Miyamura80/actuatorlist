@@ -32,6 +32,13 @@ test("conflicting fields and reducer placeholders are qualified beside their val
     }
 });
 
+test("theoretical peak torque is flagged beside the value in the drawer", () => {
+    const a = ACTUATORS.find((record) => record.id === "minebeamitsumi-bldc130-frameless")!;
+    const detail = render(<DetailPanel actuator={a} onClose={() => {}} raw={false} onRaw={() => {}} />);
+    const field = Array.from(detail.container.querySelectorAll(".spec")).find((el) => el.querySelector("dt")?.textContent === "Peak torque");
+    expect(field?.querySelector("dd")?.textContent).toContain("theoretical stall torque");
+});
+
 test("product visual headers qualify conflict and family spec chips", () => {
     for (const a of ACTUATORS.filter((a) => a.id === "cubemars-ak80-9" || isReducerFamily(a.id))) {
         const view = render(<ExplodedView id={a.id} />);
