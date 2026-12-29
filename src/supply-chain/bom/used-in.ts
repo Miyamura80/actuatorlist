@@ -159,7 +159,7 @@ export function heroOf(c: BomCase, uses: readonly BomUse[] = usesOf(c)): BomHero
         };
     return {
         kind: "render",
-        src: `/posters/bom-${c.slug}.png`,
+        src: `/posters/bom-${c.slug}.webp`,
         alt: `${c.name}, exploded 3D model`,
         href: null,
         caption: "Our 3D model, exploded",

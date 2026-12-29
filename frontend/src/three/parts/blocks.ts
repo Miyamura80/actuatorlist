@@ -1,30 +1,12 @@
-import { BoxGeometry, Shape, Vector3 } from "three";
+import { Shape } from "three";
 import type { ArcSegmentProps, BlockProps } from "../../../../src/supply-chain/scenes/spec";
-import { type Piece, alternatingPoles, extrude, polylines } from "./geometry";
+import { type Piece, alternatingPoles, box, extrude } from "./geometry";
 
 // Prismatic parts shared by /manufacturing vignettes and /bom explodes:
 // sintered blocks, tanks and trucks (block) and arc magnet segments.
 
-export function blockPart(p: BlockProps): Piece[] {
-    const pieces: Piece[] = [{ geometry: new BoxGeometry(p.width, p.height, p.depth), edges: 30 }];
-    const n = Math.max(0, Math.round(p.slices ?? 0));
-    if (n > 0) {
-        const w = p.width / 2;
-        const h = p.height / 2 + 0.02;
-        const d = p.depth / 2 + 0.02;
-        const lines: Vector3[][] = [];
-        for (let i = 1; i <= n; i++) {
-            const x = -w + (i * p.width) / (n + 1);
-            lines.push([
-                new Vector3(x, -h, d),
-                new Vector3(x, h, d),
-                new Vector3(x, h, -d),
-                new Vector3(x, -h, -d),
-            ]);
-        }
-        pieces.push({ geometry: polylines(lines, true), tone: "lines" });
-    }
-    return pieces;
+export function blockPart(p: BlockProps, chamfer: number): Piece[] {
+    return [{ geometry: box(p.width, p.height, p.depth, chamfer) }];
 }
 
 // One annular sector centred on +X, extruded along Z.
@@ -37,9 +19,11 @@ function sectorShape(outer: number, inner: number, angle: number): Shape {
     return s;
 }
 
-export function arcSegmentPart(p: ArcSegmentProps): Piece[] {
-    const geometry = extrude(sectorShape(p.outer, p.inner, p.angle), p.length, 24);
+export function arcSegmentPart(p: ArcSegmentProps, chamfer: number): Piece[] {
+    // A cable or a thin shell has no room for the usual bevel.
+    const bevel = Math.min(chamfer, (p.outer - p.inner) * 0.3);
+    const geometry = extrude(sectorShape(p.outer, p.inner, p.angle), p.length, bevel, 24);
     const count = Math.max(1, Math.round(p.count ?? 1));
-    if (count === 1) return [{ geometry, edges: 30 }];
+    if (count === 1) return [{ geometry }];
     return alternatingPoles(geometry, count);
 }

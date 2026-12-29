@@ -1,4 +1,4 @@
-import { CatmullRomCurve3, Path, Shape, TubeGeometry, type Vector2 } from "three";
+import { CatmullRomCurve3, Path, Shape, TubeGeometry, Vector2 } from "three";
 import type { CoilProps, RotorCoreProps } from "../../../../src/supply-chain/scenes/spec";
 import { type Piece, TAU, aroundZ, circlePath, extrude, helixLine, mergeAll, polar, ringGeometry, rod } from "./geometry";
 
@@ -43,14 +43,14 @@ function rectPath(cx: number, cy: number, a: number, len: number, wid: number): 
     return p;
 }
 
-export function rotorCorePart(p: RotorCoreProps): Piece[] {
+export function rotorCorePart(p: RotorCoreProps, chamfer: number): Piece[] {
     const poles = Math.max(2, Math.round(p.poles));
     const pitch = TAU / poles;
     const bore = circlePath(p.inner);
     if (p.kind === "salient") {
         const shape = new Shape(salientPoints(poles, p.outer, p.inner + (p.outer - p.inner) * 0.55));
         shape.holes.push(bore);
-        return [{ geometry: extrude(shape, p.length, 12), edges: 30 }];
+        return [{ geometry: extrude(shape, p.length, chamfer, 12) }];
     }
     const disc = new Shape();
     disc.absarc(0, 0, p.outer, 0, TAU, false);
@@ -66,7 +66,7 @@ export function rotorCorePart(p: RotorCoreProps): Piece[] {
                 disc.holes.push(sectorPath(rOut - band * 0.6, rOut, q, pitch * (0.78 - 0.16 * j)));
             }
         }
-        return [{ geometry: extrude(disc, p.length, 48), edges: 30 }];
+        return [{ geometry: extrude(disc, p.length, chamfer, 48) }];
     }
     if (p.kind === "cage") {
         const bars = Math.max(6, Math.round(p.bars ?? 24));
@@ -79,14 +79,14 @@ export function rotorCorePart(p: RotorCoreProps): Piece[] {
             disc.holes.push(hole);
         }
         const ends = [-1, 1].map((s) => {
-            const g = ringGeometry(rAt + rBar, rAt - rBar, p.length * 0.08);
+            const g = ringGeometry(rAt + rBar, rAt - rBar, p.length * 0.08, chamfer);
             g.translate(0, 0, s * p.length * 0.54);
             return g;
         });
         return [
-            { geometry: extrude(disc, p.length, 48), edges: 30 },
-            { geometry: rod(rBar * 0.95, p.length * 1.08, 10), matrices: aroundZ(bars, rAt), tone: "alt", edges: false },
-            { geometry: mergeAll(ends), tone: "alt", edges: 30 },
+            { geometry: extrude(disc, p.length, chamfer, 48) },
+            { geometry: rod(rBar * 0.95, p.length * 1.08, chamfer, 10), matrices: aroundZ(bars, rAt), tone: "alt" },
+            { geometry: mergeAll(ends), tone: "alt" },
         ];
     }
     // Spoke rotor: radial slots holding tangentially magnetised ferrite blocks.
@@ -98,22 +98,11 @@ export function rotorCorePart(p: RotorCoreProps): Piece[] {
         const c = polar(rMid, a);
         disc.holes.push(rectPath(c.x, c.y, a, len, wid));
     }
-    const magnet = extrude(
-        (() => {
-            const s = new Shape();
-            s.moveTo(-len / 2, -wid / 2);
-            s.lineTo(len / 2, -wid / 2);
-            s.lineTo(len / 2, wid / 2);
-            s.lineTo(-len / 2, wid / 2);
-            s.closePath();
-            return s;
-        })(),
-        p.length * 0.96,
-        2,
-    );
+    const slab = new Shape([new Vector2(-len / 2, -wid / 2), new Vector2(len / 2, -wid / 2), new Vector2(len / 2, wid / 2), new Vector2(-len / 2, wid / 2)]);
+    const magnet = extrude(slab, p.length * 0.96, chamfer, 2);
     return [
-        { geometry: extrude(disc, p.length, 48), edges: 30 },
-        { geometry: magnet, matrices: aroundZ(poles, rMid), tone: "alt", edges: 30 },
+        { geometry: extrude(disc, p.length, chamfer, 48) },
+        { geometry: magnet, matrices: aroundZ(poles, rMid), tone: "alt" },
     ];
 }
 
@@ -131,11 +120,10 @@ export function coilPart(p: CoilProps): Piece[] {
         return new TubeGeometry(new CatmullRomCurve3(pts), Math.max(24, pts.length * 2), p.wire, 6, false);
     };
     const one = Array.from({ length: strands }, (_, i) => tube((i / strands) * TAU, 1));
-    // A high crease angle keeps only the lines running along the wire.
-    const pieces: Piece[] = [{ geometry: mergeAll(one), edges: 50 }];
+    const pieces: Piece[] = [{ geometry: mergeAll(one) }];
     if (p.crossed) {
         const other = Array.from({ length: strands }, (_, i) => tube((i / strands) * TAU, -1));
-        pieces.push({ geometry: mergeAll(other), tone: "alt", edges: 50 });
+        pieces.push({ geometry: mergeAll(other), tone: "alt" });
     }
     return pieces;
 }

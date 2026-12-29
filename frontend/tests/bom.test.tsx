@@ -76,7 +76,7 @@ test("the index lists every case with its margin bar", () => {
     expect(document.querySelectorAll(".bm-card .bm-hero")).toHaveLength(BOM_CASES.length);
     expect(document.querySelector('.bm-hero img[src="/actuator-images/unitree-go-m8010-6.webp"]')).toBeTruthy();
     // No own photo: the case's 3D render, never a drawn placeholder.
-    expect(document.querySelector('.bm-hero.is-render img[src="/posters/bom-optimus-linear.png"]')).toBeTruthy();
+    expect(document.querySelector('.bm-hero.is-render img[src="/posters/bom-optimus-linear.webp"]')).toBeTruthy();
     expect(document.querySelector('.bm-used img.bm-avatar[src="/robot-images/menlo-asimov-1.webp"]')).toBeTruthy();
     expect(document.querySelectorAll("svg.bm-use-ph")).toHaveLength(0);
     expect(getAllByRole("img", { name: /Share of the price/ })).toHaveLength(BOM_CASES.length);

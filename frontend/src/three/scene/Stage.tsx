@@ -21,21 +21,16 @@ import {
     Color,
     DirectionalLight,
     Group,
-    HemisphereLight,
     InstancedMesh,
-    LineSegments,
     Mesh,
-    type PerspectiveCamera,
     TOUCH,
-    Vector3,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { INK } from "./look";
 
 // R3F's <Canvas> registers the whole THREE namespace, which defeats tree
 // shaking. The kit registers only the classes it renders, which keeps the
 // lazy 3D chunk inside its size budget.
-extend({ Color, DirectionalLight, Group, HemisphereLight, InstancedMesh, LineSegments, Mesh });
+extend({ Color, DirectionalLight, Group, InstancedMesh, Mesh });
 
 export interface StageProps {
     // Animate every frame; otherwise render on demand (reduced motion, idle).
@@ -47,9 +42,6 @@ export interface StageProps {
     children: ReactNode;
 }
 
-// The one canvas setup every kit scene uses: black stage, soft key light so
-// near-black faces still read as solids, orbit without zoom or pan so the
-// page keeps its scroll.
 interface Size {
     width: number;
     height: number;
@@ -57,11 +49,16 @@ interface Size {
     left: number;
 }
 
+// The one canvas setup every kit scene uses: a black stage, and orbit without
+// zoom or pan so the page keeps its scroll.
 export function Stage({ animate, visible, onReady, onPointerMissed, children }: StageProps) {
     const wrap = useRef<HTMLDivElement>(null);
     const canvas = useRef<HTMLCanvasElement>(null);
     const root = useRef<ReconcilerRoot<HTMLCanvasElement> | null>(null);
     const [size, setSize] = useState<Size | null>(null);
+    const [failure, setFailure] = useState<Error | null>(null);
+    // Rethrown here so the frame's boundary puts the poster back.
+    if (failure) throw failure;
 
     useLayoutEffect(() => {
         const el = wrap.current;
@@ -91,6 +88,14 @@ export function Stage({ animate, visible, onReady, onPointerMissed, children }: 
         [],
     );
 
+    // A driver may drop the context at any time, which would leave it black.
+    useEffect(() => {
+        const el = canvas.current;
+        const onLost = () => setFailure(new Error("WebGL context lost"));
+        el?.addEventListener("webglcontextlost", onLost);
+        return () => el?.removeEventListener("webglcontextlost", onLost);
+    }, []);
+
     const frameloop = !visible ? "never" : animate ? "always" : "demand";
     useLayoutEffect(() => {
         const el = canvas.current;
@@ -98,7 +103,10 @@ export function Stage({ animate, visible, onReady, onPointerMissed, children }: 
         if (!root.current) root.current = createRoot(el);
         const r = root.current;
         r.configure({
-            gl: { antialias: true, alpha: false },
+            // The exposures are drawn into their own buffers, which do the
+            // smoothing.
+            gl: { antialias: false, alpha: false, localClippingEnabled: true },
+            shadows: "percentage",
             events,
             frameloop,
             dpr: [1, 2],
@@ -112,14 +120,12 @@ export function Stage({ animate, visible, onReady, onPointerMissed, children }: 
         }).then(() =>
             r.render(
                 <>
-                    <color attach="background" args={[INK.background]} />
-                    <hemisphereLight args={["#d8fffd", "#000000", 2.2]} />
-                    <directionalLight position={[2, 3, 4]} intensity={2.4} />
+                    <color attach="background" args={["#000000"]} />
                     {children}
                     <Controls />
                 </>,
             ),
-        );
+        ).catch(setFailure);
     });
 
     return (
@@ -141,6 +147,7 @@ function Controls() {
         controls.enableZoom = false;
         controls.enablePan = false;
         controls.enableDamping = true;
+        controls.dampingFactor = 0.1;
         controls.rotateSpeed = 0.55;
         controls.touches = { ONE: null, TWO: TOUCH.DOLLY_ROTATE };
         gl.domElement.style.touchAction = "pan-y";
@@ -154,61 +161,5 @@ function Controls() {
         };
     }, [controls, gl, set, invalidate]);
     useFrame(() => controls.update(), -1);
-    return null;
-}
-
-// Place the camera along `dir` so every corner fits the frame with a margin.
-export function fitDistance(
-    corners: Vector3[],
-    center: Vector3,
-    dir: Vector3,
-    fovDeg: number,
-    aspect: number,
-    margin = 1.12,
-): number {
-    const back = dir.clone().normalize();
-    const right = new Vector3(0, 1, 0).cross(back).normalize();
-    const up = back.clone().cross(right).normalize();
-    const tanV = Math.tan(((fovDeg / 2) * Math.PI) / 180);
-    const tanH = tanV * aspect;
-    let d = 0;
-    for (const c of corners) {
-        const v = c.clone().sub(center);
-        const z = v.dot(back);
-        d = Math.max(d, (Math.abs(v.dot(right)) * margin) / tanH + z, (Math.abs(v.dot(up)) * margin) / tanV + z);
-    }
-    return d;
-}
-
-export function boxCorners(min: Vector3, max: Vector3): Vector3[] {
-    const out: Vector3[] = [];
-    for (const x of [min.x, max.x])
-        for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) out.push(new Vector3(x, y, z));
-    return out;
-}
-
-// Frames `corners` (world space) from direction `dir`, refitting on resize.
-export function Frame({ corners, dir, margin = 1.12 }: { corners: Vector3[]; dir: Vector3; margin?: number }) {
-    const camera = useThree((s) => s.camera) as PerspectiveCamera;
-    const size = useThree((s) => s.size);
-    const controls = useThree((s) => s.controls) as unknown as { target: Vector3; update: () => void } | null;
-    const invalidate = useThree((s) => s.invalidate);
-    useLayoutEffect(() => {
-        const center = corners
-            .reduce((acc, c) => acc.add(c), new Vector3())
-            .multiplyScalar(1 / Math.max(1, corners.length));
-        const aspect = size.width / Math.max(1, size.height);
-        const d = fitDistance(corners, center, dir, camera.fov, aspect, margin);
-        camera.position.copy(center).add(dir.clone().normalize().multiplyScalar(d));
-        camera.near = Math.max(0.5, d / 50);
-        camera.far = d * 6;
-        camera.lookAt(center);
-        camera.updateProjectionMatrix();
-        if (controls) {
-            controls.target.copy(center);
-            controls.update();
-        }
-        invalidate();
-    }, [corners, dir, margin, camera, size.width, size.height, controls, invalidate]);
     return null;
 }
