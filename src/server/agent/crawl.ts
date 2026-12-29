@@ -4,6 +4,7 @@ import { CATALOG_UPDATED_AT } from "./freshness";
 import { product } from "./jsonld";
 import { PATHS } from "./links";
 import { allPages } from "./pages";
+import { SITE_DOCUMENTS } from "./site-index/documents";
 
 // Crawler-facing documents: robots.txt, sitemap.xml, the NLWeb schema map and
 // the JSON Lines feed it points at.
@@ -61,16 +62,6 @@ function xmlEscape(s: string): string {
         .replace(/"/g, "&quot;");
 }
 
-// Documents that are not HTML pages but are worth crawling.
-const EXTRA_URLS = [
-    PATHS.apiDocs,
-    PATHS.llms,
-    PATHS.llmsFull,
-    PATHS.agentsMd,
-    PATHS.authMd,
-    PATHS.pricingMd,
-];
-
 function priority(path: string): string {
     if (path === "/") return "1.0";
     if (path.startsWith("/actuators/")) return "0.7";
@@ -80,7 +71,7 @@ function priority(path: string): string {
 export function sitemapXml(): string {
     const pages = [
         ...allPages(),
-        ...EXTRA_URLS.map((path) => ({ path, updatedAt: CATALOG_UPDATED_AT })),
+        ...SITE_DOCUMENTS.map(({ path }) => ({ path, updatedAt: CATALOG_UPDATED_AT })),
     ];
     const entries = pages.map(
         (p) =>
