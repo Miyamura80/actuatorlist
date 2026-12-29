@@ -1,16 +1,20 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import type { Robot, RobotKind } from "../types";
-import { ROBOTS, ROBOT_CREDIT, ROBOT_MOTORS, liftRatio, motorCount, payloadNote, runtimeHours } from "../lib/robots";
+import { ROBOTS, ROBOT_CREDIT, liftRatio, motorCount, payloadNote, runtimeHours } from "../lib/robots";
 import { hours, num, price } from "../lib/format";
+import type { TierIcon } from "../lib/columns";
+import { ACTUATORS } from "../lib/data";
 import { navigate, useLocationKey } from "../lib/router";
 import { BrandGlyph } from "./BrandGlyph";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { RobotArt } from "./RobotArt";
-import { makerOf } from "../../../src/brands";
 import { CompanyLogo } from "./CompanyLogo";
 import { CountryFlag } from "./CountryFlag";
+import { DetailPanel } from "./DetailPanel";
 import { RobotCharts } from "./robots/RobotCharts";
 import { RobotFacts } from "./robots/RobotFacts";
+import { RobotLoadout } from "./robots/RobotLoadout";
+import { TierSwap } from "./ui/Tier";
 
 // Price shown as a single value or a range when the product has variants.
 function priceLabel(r: Robot): string {
@@ -21,10 +25,13 @@ function priceLabel(r: Robot): string {
     return price(r.price_usd);
 }
 
-// Whole N·m for joint motors, but keep two places for hobby servos under 1 N·m,
-// which would otherwise round to 0 or 1.
-function torque(v: number | null): string {
-    return num(v, v != null && v < 1 ? 2 : 0);
+// A figure as an icon level, uncovered on hover, tap or keyboard focus. The
+// cuts are where the second, third and fourth icons light up.
+const PRICE_CUTS = [3000, 6000, 20000];
+const WEIGHT_CUTS = [10, 30, 60];
+function Level({ icon, value, cuts, raw, children }: { icon: TierIcon; value: number | null; cuts: number[]; raw: boolean; children: ReactNode }) {
+    if (raw || value == null) return children;
+    return <TierSwap icon={icon} level={1 + cuts.filter((c) => value >= c).length}>{children}</TierSwap>;
 }
 
 // Mains-powered machines read "Mains"; a battery robot with no published
@@ -108,8 +115,16 @@ function RobotThumb({ robot }: { robot: Robot }) {
     );
 }
 
-function RobotCard({ robot, active }: { robot: Robot; active: boolean }) {
-    const joints = robot.joints.map((j) => ({ ...j, motor: j.motor ? ROBOT_MOTORS[j.motor] : undefined }));
+interface CardProps {
+    robot: Robot;
+    active: boolean;
+    // Figures instead of icon levels, shared with the side panel.
+    raw: boolean;
+    // Opens a catalog motor in the side panel.
+    onOpen: (actuatorId: string) => void;
+}
+
+function RobotCard({ robot, active, raw, onOpen }: CardProps) {
     const total = motorCount(robot);
     const lift = liftRatio(robot);
     const basis = payloadNote(robot);
@@ -121,7 +136,9 @@ function RobotCard({ robot, active }: { robot: Robot; active: boolean }) {
                 <div className="robot-head">
                     <h3 className="robot-name">{robot.name}</h3>
                     <div className="robot-head-right">
-                        <span className="robot-price">{priceLabel(robot)}</span>
+                        <span className="robot-price">
+                            <Level icon="usd" value={robot.price_usd} cuts={PRICE_CUTS} raw={raw}>{priceLabel(robot)}</Level>
+                        </span>
                         <CopyLinkButton
                             path={`/robots#${robot.id}`}
                             label={`Copy link to ${robot.name}`}
@@ -146,7 +163,11 @@ function RobotCard({ robot, active }: { robot: Robot; active: boolean }) {
                     <SizeStat robot={robot} />
                     <div>
                         <dt>Weight</dt>
-                        <dd>{robot.weight_kg == null ? "–" : `${num(robot.weight_kg, 2)} kg`}</dd>
+                        <dd>
+                            <Level icon="mass" value={robot.weight_kg} cuts={WEIGHT_CUTS} raw={raw}>
+                                {robot.weight_kg == null ? "–" : `${num(robot.weight_kg, 2)} kg`}
+                            </Level>
+                        </dd>
                     </div>
                     <div>
                         <dt>Actuators</dt>
@@ -169,56 +190,7 @@ function RobotCard({ robot, active }: { robot: Robot; active: boolean }) {
 
                 <RobotFacts robot={robot} />
 
-                <div className="robot-loadout">
-                    <span className="robot-loadout-label">Actuator loadout</span>
-                    {joints.length > 0 ? (
-                        <ul className="motor-list">
-                            {joints.map((j) => (
-                                <li key={j.role} className="motor-row">
-                                    <span className="motor-id">
-                                        {j.motor && makerOf(j.motor.brand) !== makerOf(robot.brand) && (
-                                            <CompanyLogo name={makerOf(j.motor.brand)} standalone />
-                                        )}
-                                        {!j.motor ? (
-                                            <span className="motor-name" data-unnamed="true">
-                                                {j.count}× motor not named
-                                            </span>
-                                        ) : j.motor.actuator_id ? (
-                                            <a
-                                                className="motor-name"
-                                                data-catalog="true"
-                                                href={`/actuators/${encodeURIComponent(j.motor.actuator_id)}`}
-                                                title="Open in the actuator catalog"
-                                            >
-                                                {j.count}× {j.motor.name}
-                                            </a>
-                                        ) : (
-                                            <a
-                                                className="motor-name"
-                                                href={j.motor.product_url ?? "#"}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                {j.count}× {j.motor.name}
-                                            </a>
-                                        )}
-                                    </span>
-                                    <span className="motor-role">{j.role}</span>
-                                    {j.motor && (
-                                        <span className="motor-torque">
-                                            {torque(j.motor.rated_torque_nm)}/{torque(j.motor.peak_torque_nm)} N·m
-                                            {j.motor.gear_ratio ? ` · ${j.motor.gear_ratio}` : ""}
-                                        </span>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p className="motor-unknown">
-                            Per-joint motor list not published yet.
-                        </p>
-                    )}
-                </div>
+                <RobotLoadout robot={robot} onOpen={onOpen} />
 
                 {robot.notes && (
                     <details className="robot-notes">
@@ -305,6 +277,8 @@ export function RobotShowcase() {
     const shown = kind ? ROBOTS.filter((r) => r.kind === kind) : ROBOTS;
     // The card the current hash points at, briefly highlighted after a jump.
     const [active, setActive] = useState<string | null>(null);
+    const [opened, setOpened] = useState<string | null>(null);
+    const [raw, setRaw] = useState(false);
 
     // On any location change (hard load, back/forward, or a palette jump that
     // pushes /robots#<id>), scroll the targeted card into view and flash it.
@@ -347,12 +321,19 @@ export function RobotShowcase() {
                         </h3>
                         <div className="robot-grid">
                             {robots.map((r) => (
-                                <RobotCard key={r.id} robot={r} active={active === r.id} />
+                                <RobotCard key={r.id} robot={r} active={active === r.id} raw={raw} onOpen={setOpened} />
                             ))}
                         </div>
                     </div>
                 );
             })}
+
+            <DetailPanel
+                actuator={ACTUATORS.find((a) => a.id === opened) ?? null}
+                onClose={() => setOpened(null)}
+                raw={raw}
+                onRaw={setRaw}
+            />
 
             <p className="robot-credit">
                 YAM actuator loadout compiled with info from {ROBOT_CREDIT.name} (
