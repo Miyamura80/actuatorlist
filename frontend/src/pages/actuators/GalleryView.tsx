@@ -3,6 +3,7 @@ import type { GalleryGrouping, GallerySection, GallerySize } from "../../../../s
 import type { Actuator } from "../../types";
 import { num } from "../../lib/format";
 import { Link } from "../../lib/router";
+import { ActuatorLogo } from "../../components/logos/ActuatorLogo";
 import { ActuatorThumb } from "../../components/ActuatorThumb";
 
 interface Props {
@@ -126,7 +127,10 @@ function GalleryCard({ actuator, size, priority }: { actuator: Actuator; size: G
                 <ActuatorThumb actuator={actuator} className="thumb-svg" priority={priority} />
             </div>
             <div className="bento-meta">
-                <h3 className="bento-name">{actuator.name}</h3>
+                <h3 className="bento-name">
+                    <ActuatorLogo id={actuator.id} />
+                    {actuator.name}
+                </h3>
                 <p className="bento-stat">
                     {density != null ? (
                         <>

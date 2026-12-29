@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { type Humanoid, metalValue, reeByDesign } from "../../../../src/humanoids";
+import { MotorLogo } from "../../components/logos/ActuatorLogo";
 import {
     ELEMENT_COLOR,
     ELEMENT_NAME,
@@ -86,6 +87,7 @@ export function ReeByActuator({ robot }: { robot: Humanoid }) {
                 {rows.map((r) => (
                     <div key={r.key} className="ree-row">
                         <span className="ree-name" title={`${r.label} x${r.count}`}>
+                            <MotorLogo motor={r.label} robotBrand={robot.brand} />
                             {r.label} <em>x{r.count}</em>
                         </span>
                         <StackBar values={r.values} max={max} />

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { type TrendChart, type TrendPoint, allPoints, chartSources, formatValue, perNm, sourceOf, yearSpan } from "../../../../src/trends";
+import { ActuatorLogo } from "../../components/logos/ActuatorLogo";
 import { BarChart } from "./BarChart";
 import { LineChart } from "./LineChart";
 import { colorAt } from "./scale";
@@ -60,6 +61,7 @@ export function TrendFigure({ chart }: { chart: TrendChart }) {
                                 style={{ color: colorAt(i) }}
                             >
                                 <span className="tr-swatch" aria-hidden="true" />
+                                {s.actuatorId && <ActuatorLogo id={s.actuatorId} label={s.label} />}
                                 <span className="tr-legend-text">{s.label}</span>
                             </button>
                         </li>

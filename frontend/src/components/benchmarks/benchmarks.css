@@ -66,8 +66,9 @@
 .bm-delta-groups { display: grid; gap: 18px; }
 .bm-delta-group h3 { margin: 0 0 6px; color: var(--muted); font: 600 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
 .bm-delta { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.bm-delta li { display: grid; grid-template-columns: minmax(140px, 260px) minmax(0, 1fr) 64px 120px; align-items: center; gap: 12px; min-height: 30px; }
+.bm-delta li { display: grid; grid-template-columns: minmax(162px, 282px) minmax(0, 1fr) 64px 120px; align-items: center; gap: 12px; min-height: 30px; }
 .bm-delta-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.bm-delta-name .company-logo { align-self: center; }
 .bm-delta-name small { flex: none; color: var(--muted); font: 600 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
 .bm-delta a { color: var(--text); text-decoration: none; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bm-delta a:hover { color: var(--cyan); }
@@ -90,6 +91,9 @@
 /* T-N picker */
 .bm-picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 .bm-picks button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     min-height: 32px;
     padding: 0 10px;
     border: 1px solid var(--line-strong);

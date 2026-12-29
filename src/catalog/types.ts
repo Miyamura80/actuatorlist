@@ -122,6 +122,9 @@ export interface Robot {
     // "cover" for photos shot on their own backdrop, which should fill the
     // tile instead of sitting inset on the light studio panel.
     image_fit?: "contain" | "cover";
+    // "blank" when the drawing for this kind would mislead, such as legs on
+    // a robot that has wheels: a robot with no photo then gets a plain tile.
+    image_fallback?: "blank";
     // Build-time crop for the photo script; not used at runtime.
     image_crop?: [number, number, number, number];
     // Researched buying, power and openness facts. Optional so a robot can be

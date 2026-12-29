@@ -182,6 +182,13 @@ export const DIRECTORY_ORGS = {
         country: "US",
         brandId: "mjbots",
     },
+    // Name, logo and site come from its /startups entry (src/startups.ts).
+    caldera: {
+        name: "Caldera",
+        url: "https://calderaindustries.ai/",
+        country: "US",
+        brandId: "caldera",
+    },
     ubtech: {
         name: "UBTech Robotics",
         url: "https://www.ubtrobot.com/",

@@ -79,7 +79,7 @@ describe("/index lists the whole site", () => {
                 .flatMap((g) => g.links.map((l) => l.href))
                 .filter((path) => !inFolder.has(path)),
         );
-        expect([paths("Market intel"), paths("Supply chain")]).toEqual(menuPaths);
+        expect([paths("Supply chain"), paths("Market intel")]).toEqual(menuPaths);
         expect(paths("Supply chain")).toContain("/sc");
         // Every page of today has a home in the navigation.
         expect(siteIndexGroups(allPages()).map((g) => g.label)).not.toContain("More");

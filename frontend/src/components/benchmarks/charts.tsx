@@ -5,6 +5,7 @@ import {
     ORIGIN_LABEL,
     measuredPeak,
 } from "../../../../src/benchmarks";
+import { ActuatorLogo } from "../logos/ActuatorLogo";
 import "./benchmarks.css";
 
 // Shared SVG charts for measured runs: the T-N overlay (/benchmarks, the
@@ -98,6 +99,7 @@ export function TnChart({ series, title }: { series: Series[]; title: string }) 
             <ul className="bm-legend">
                 {shown.map((s, i) => <li key={`${s.run.actuatorId}/${s.run.runId}`}>
                     <svg width="28" height="8" aria-hidden="true"><line x1="0" x2="28" y1="4" y2="4" stroke={SERIES[i]?.stroke} strokeDasharray={SERIES[i]?.dash} strokeWidth="2" /></svg>
+                    {shown.length > 1 ? <ActuatorLogo id={s.run.actuatorId} /> : null}
                     <a href={runHref(s.run)}>{s.label}</a>
                     <span className="bm-mono">{s.run.rig.busV === null ? "bus not stated" : `${s.run.rig.busV} V`} · {s.run.dataMethod}</span>
                 </li>)}
@@ -146,6 +148,7 @@ export function ThermalChart({ series, title }: { series: Series[]; title: strin
             <ul className="bm-legend">
                 {shown.map((s, i) => <li key={`${s.run.actuatorId}/${s.run.runId}`}>
                     <svg width="28" height="8" aria-hidden="true"><line x1="0" x2="28" y1="4" y2="4" stroke={SERIES[i]?.stroke} strokeDasharray={SERIES[i]?.dash} strokeWidth="2" /></svg>
+                    {shown.length > 1 ? <ActuatorLogo id={s.run.actuatorId} /> : null}
                     <a href={runHref(s.run)}>{s.label}</a>
                     <span className="bm-mono">{s.run.rig.ambientC === null ? "ambient not stated" : `${s.run.rig.ambientC} °C`}</span>
                 </li>)}

@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { DIRECTORY, DOMAIN_LABEL, ORGS, type Org, type OrgId, PEOPLE_DOMAINS, type PeopleDomain, getDirectoryPerson, initials } from "../../../../src/people";
 import { countryName } from "../../../../src/country-flag";
-import { type NetNode, PERSON_RADIUS, netRadius, orgLogoOnLight, orgLogoUrl, peopleNetwork } from "../../../../src/people/views";
+import { type NetEdge, type NetNode, PERSON_RADIUS, netRadius, orgLogoOnLight, orgLogoUrl, peopleNetwork } from "../../../../src/people/views";
 import { LOGO_TOKEN } from "../../lib/logo-token";
 import { LABEL_FONT, placeLabels, shortName } from "./labels";
 
@@ -20,6 +20,15 @@ const labelText = (n: NetNode) => (n.kind === "person" ? shortName(n.label) : n.
 // Hubs (two or more links) are named all the time, orgs first.
 const isHub = (n: NetNode) => n.degree >= 2;
 const hubOrder = (a: NetNode, b: NetNode) => (a.kind === b.kind ? b.degree - a.degree : a.kind === "org" ? -1 : 1);
+
+// A node's neighbours plus everyone sharing an org with it: the nodes that
+// can be lit at the same time as it.
+function linkedTo(id: string, edges: NetEdge[]): Set<string> {
+    const orgs = new Set(edges.filter((e) => e.from === id || e.to === id).map((e) => e.to));
+    const linked = new Set(edges.filter((e) => orgs.has(e.to)).flatMap((e) => [e.from, e.to]));
+    linked.delete(id);
+    return linked;
+}
 
 // Org logos resolved like CompanyLogo (own file, self-hosted mark, then the
 // provider when a token is set). A URL that fails to load, such as a
@@ -85,11 +94,11 @@ export function PeopleNetwork({ domain, selected, onSelect }: { domain: PeopleDo
     const { nodes, edges } = useMemo(() => peopleNetwork(W, H, DIRECTORY), []);
     const at = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
     const labels = useMemo(() => placeLabels(
-        nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, r: drawnRadius(n), text: labelText(n) })),
+        nodes.map((n) => ({ id: n.id, x: n.x, y: n.y, r: drawnRadius(n), text: labelText(n), linked: linkedTo(n.id, edges) })),
         nodes.filter(isHub).sort(hubOrder).map((n) => n.id),
         W,
         H,
-    ), [nodes]);
+    ), [nodes, edges]);
     const [hover, setHover] = useState<NetNode | null>(null);
     const logos = useOrgLogos();
     const selId = selected?.kind === "person" ? selected.id : selected?.kind === "org" ? `org:${selected.id}` : null;

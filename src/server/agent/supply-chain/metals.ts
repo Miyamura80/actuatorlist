@@ -6,6 +6,8 @@ import {
     BASIS_LABEL,
     MAGNET_GRADES,
     MARKET_LABEL,
+    MASS_BASIS,
+    MASS_TIERS,
     METALS,
     METALS_AS_OF,
     METALS_PATH,
@@ -18,16 +20,24 @@ import {
     PRICE_CHAIN,
     PRICE_DRIVERS,
     PRICE_SERIES,
+    PRICE_TIERS,
     RESERVES,
     type ReserveTable,
+    TIER_BASIS,
     buildersOutsideChina,
     companyPageHref,
     gradeComposition,
-    humanoidElementMass,
+    humanoidMass,
+    massRangeText,
+    massSources,
+    massText,
+    metalPrice,
     metalStageLabel,
     priceSpreads,
     sortedPoints,
     stageEntry,
+    tierEvidence,
+    tierRange,
     yearsOfSupply,
 } from "@/supply-chain/metals";
 import { METAL_REGIONS, metalRegionPath } from "@/supply-chain/metals/regions";
@@ -63,13 +73,26 @@ function share(fn: Footnotes, s: Sourced<number>): string {
     return `${s.confidence === "estimated" ? "~" : ""}${body}${fn.ref(s.sources)}${tag}`;
 }
 
+// "$$$ (3/5)", escaped so no renderer reads the signs as math.
+const priceMark = (tier: number) =>
+    `${"\\$".repeat(tier)} (${tier}/${PRICE_TIERS.length})`;
+
+// "~300 g, 130 to 660 g (5/5)", or "none typical".
+function massMark(id: MetalId): string {
+    const { tier } = humanoidMass(id);
+    if (!tier) return massText(id);
+    return `${massText(id)}, ${massRangeText(id)} (${tier}/${MASS_TIERS.length})`;
+}
+
 function whatGoesIn(fn: Footnotes): string {
     const elements = mdTable(
-        ["Element", "Class", "Magnet", "Role"],
+        ["Element", "Class", "Magnet", "Price", "In one humanoid", "Role"],
         METALS.map((m) => [
             `${m.symbol} ${m.name}`,
             METAL_CLASS_LABEL[m.class],
             m.magnet,
+            priceMark(metalPrice(m.id).band.tier),
+            massMark(m.id),
             `${mdText(m.role)}${fn.ref(m.sources)}`,
         ]),
     );
@@ -82,16 +105,27 @@ function whatGoesIn(fn: Footnotes): string {
             share(fn, gradeComposition(g.id).ndpr),
         ]),
     );
-    const m = humanoidElementMass("sh");
+    const evidence = tierEvidence();
+    const bands = PRICE_TIERS.map(
+        (b) => `${b.tier} is ${tierRange(b.tier)} (${b.label})`,
+    ).join(", ");
     return `## What goes in
 
 ${elements}
 
+Price is a rough tier out of ${PRICE_TIERS.length}, US$ per kg as of ${evidence.asOf}${fn.ref(evidence.sources)}: ${bands}. ${TIER_BASIS}
+
+Grams in one humanoid${fn.ref(massSources())}. ${MASS_BASIS} Steps at ${MASS_TIERS.slice(
+        1,
+    )
+        .map((b) => b.from)
+        .join(
+            ", ",
+        )} g. Per joint, by robot (undocumented hands are not counted): ${absoluteUrl("/humanoids")}.
+
 Sintered NdFeB by temperature grade. Dysprosium replaces part of the neodymium, so total rare earth stays near 32% while Dy rises with the grade; boron is about ${fn.value(gradeComposition("n").boron)} and iron the rest.
 
-${grades}
-
-One humanoid with SH-grade magnets holds about ${fn.value(m.nd)} of Nd, ${fn.value(m.pr)} of Pr and ${fn.value(m.dy)} of Dy. Per-joint estimates for 21 humanoids: ${absoluteUrl("/humanoids")}.`;
+${grades}`;
 }
 
 function whereFrom(fn: Footnotes): string {

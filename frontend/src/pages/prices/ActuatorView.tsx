@@ -11,6 +11,7 @@ import {
     yearFraction,
 } from "../../../../src/prices";
 import { formatValue, sourceOf } from "../../../../src/trends";
+import { ActuatorLogo } from "../../components/logos/ActuatorLogo";
 import { Axes, frame, money, pct, useWidth } from "./chart";
 
 const H = 260;
@@ -89,16 +90,19 @@ export function ActuatorView({ id, onPick }: { id: string; onPick: (id: string) 
             </h2>
             <label className="pr-pick">
                 <span className="pr-pick-label">Actuator</span>
-                <select value={id} onChange={(e) => onPick(e.target.value)}>
-                    {ids.map((x) => {
-                        const ax = getActuator(x);
-                        return (
-                            <option key={x} value={x}>
-                                {ax ? `${ax.brand} ${ax.name}` : x} ({historyFor(x).length})
-                            </option>
-                        );
-                    })}
-                </select>
+                <span className="with-logo">
+                    <ActuatorLogo id={id} size={20} label={a?.brand} />
+                    <select value={id} onChange={(e) => onPick(e.target.value)}>
+                        {ids.map((x) => {
+                            const ax = getActuator(x);
+                            return (
+                                <option key={x} value={x}>
+                                    {ax ? `${ax.brand} ${ax.name}` : x} ({historyFor(x).length})
+                                </option>
+                            );
+                        })}
+                    </select>
+                </span>
             </label>
             {a && listed ? (
                 <>

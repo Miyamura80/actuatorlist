@@ -91,6 +91,12 @@ const ROBOT_MAKERS: Row[] = [
     ["therobotstudio", "TheRobotStudio", "therobotstudio.com"],
     ["hello-robot", "Hello Robot", "hello-robot.com"],
     ["franka", "Franka Robotics", "franka.de", ["Franka"]],
+    // Bay Area makers added Dec 2026; domains checked on each maker's own
+    // site. "Flexiv" alone is also a Dutch property firm.
+    ["flexiv", "Flexiv Robotics", "flexiv.com", ["Flexiv"]],
+    ["weave", "Weave Robotics", "weaverobotics.com"],
+    ["dexterity", "Dexterity", "dexterity.ai"],
+    ["robot-com", "Robot.com", "robot.com"],
     // Domain from its own product page (yor.manmaruai.co.jp) in robots.json.
     ["manmaru", "ManmaruAI", "manmaruai.co.jp", ["Manmaru"]],
     // The Asimov 1 bill of materials, not a company: always a monogram.
@@ -563,6 +569,14 @@ export function resolveBrand(nameOrId: string): BrandEntry | undefined {
         INDEX.get(normalizeBrand(nameOrId)) ??
         INDEX.get(normalizeBrand(canonicalBrand(nameOrId)))
     );
+}
+
+// Who built a part, from its catalog brand: a rebadged product names its OEM
+// ("Waveshare (Feetech OEM)" -> "Feetech"). Use it for an actuator's logo;
+// resolveBrand keeps naming the company that sells it.
+export function makerOf(brand: string): string {
+    const maker = /\((.+) OEM\)/.exec(brand)?.[1] ?? brand;
+    return resolveBrand(maker)?.name ?? maker;
 }
 
 // Up to two initials for the monogram fallback ("Harmonic Drive" -> "HD").

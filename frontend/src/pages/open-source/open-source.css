@@ -47,6 +47,7 @@
 .os-more summary { cursor: pointer; font-size: 13px; color: var(--muted); min-height: 32px; display: flex; align-items: center; }
 .os-more p { font-size: 13px; line-height: 1.5; color: var(--muted); }
 .os-joints { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.6; }
+.os-joints .company-logo { margin-right: 5px; }
 .os-joints a { color: var(--cyan); }
 .os-links { display: flex; gap: 12px; }
 .os-links a { color: var(--text); }
@@ -77,6 +78,7 @@
 .os-bars button.is-on { border-color: var(--cyan); }
 .os-bars button:focus-visible { outline: 2px solid var(--cyan); }
 .os-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-bar-label .company-logo, .os-no-logo { display: inline-block; width: 16px; margin-right: 6px; vertical-align: middle; }
 .os-bar-label small { margin-left: 6px; color: var(--os-faint); }
 .os-bar-track { height: 10px; }
 .os-bar { display: block; height: 100%; border: 1px solid var(--cyan-dim); }

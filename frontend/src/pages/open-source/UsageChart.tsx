@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { SDK_PATH, actuatorUsage, brandUsage } from "../../../../src/open-source";
+import { resolveBrand } from "../../../../src/brands";
+import { CompanyLogo } from "../../components/CompanyLogo";
 
 const TOP = 12;
 
@@ -9,8 +11,8 @@ export function UsageChart({ selected, onSelect }: { selected: string | null; on
     const [by, setBy] = useState<"model" | "brand">(selected?.startsWith("brand:") ? "brand" : "model");
     const rows =
         by === "model"
-            ? actuatorUsage().map((u) => ({ key: u.key, label: u.name, sub: u.brand, joints: u.joints, robots: u.robots.length, catalog: u.actuatorId }))
-            : brandUsage().map((u) => ({ key: `brand:${u.brand}`, label: u.brand, sub: "", joints: u.joints, robots: u.robots.length, catalog: u.catalog }));
+            ? actuatorUsage().map((u) => ({ key: u.key, label: u.name, sub: u.brand, brand: u.brand, joints: u.joints, robots: u.robots.length, catalog: u.actuatorId }))
+            : brandUsage().map((u) => ({ key: `brand:${u.brand}`, label: u.brand, sub: "", brand: u.brand, joints: u.joints, robots: u.robots.length, catalog: u.catalog }));
     const shown = rows.slice(0, TOP);
     const max = shown[0]?.joints ?? 1;
     return (
@@ -40,6 +42,7 @@ export function UsageChart({ selected, onSelect }: { selected: string | null; on
                             onClick={() => onSelect(selected === r.key ? null : r.key)}
                         >
                             <span className="os-bar-label">
+                                {resolveBrand(r.brand) ? <CompanyLogo name={r.brand} /> : <i className="os-no-logo" />}
                                 {r.label}
                                 {r.sub && <small>{r.sub}</small>}
                             </span>

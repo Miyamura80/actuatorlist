@@ -1,10 +1,11 @@
-import { canonicalBrand, colorForBrand } from "@/catalog/brands";
+import { makerOf } from "@/brands";
 import {
     type ShortlistActuator,
     type ShortlistRow,
     TORQUE_FIT_LABEL,
     integrationNote,
 } from "@/catalog/shortlist";
+import { companyLogoHtml } from "./company-logo";
 import { esc } from "./head";
 
 // Server-rendered shortlist rows for pages whose text stays outside React
@@ -25,16 +26,7 @@ function value(v: number | null, unit: string): string {
 }
 
 function badge(brand: string): string {
-    const name = canonicalBrand(brand);
-    const initials = name
-        .split(/[\s/-]+/)
-        .filter(Boolean)
-        .map((w) => w[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase();
-    const two = initials.length > 1;
-    return `<span class="brand-badge" title="${esc(brand)}"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="0.5" y="0.5" width="15" height="15" rx="3" fill="${colorForBrand(brand)}"/><text x="8" y="${two ? 10.8 : 11.6}" text-anchor="middle" fill="#000" font-weight="700" font-family="JetBrains Mono, ui-monospace, monospace" font-size="${two ? 7.5 : 10}">${esc(initials)}</text></svg><span>${esc(name)}</span></span>`;
+    return `<span class="brand-badge" title="${esc(brand)}">${companyLogoHtml(brand)}<span>${esc(makerOf(brand))}</span></span>`;
 }
 
 const SPEC: Record<string, [string, string]> = {

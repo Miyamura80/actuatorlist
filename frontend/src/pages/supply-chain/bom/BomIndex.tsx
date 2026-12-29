@@ -10,7 +10,7 @@ import { SourcedValue } from "../../../components/supply-chain/SourcedValue";
 import { SourcesSection } from "../../../components/supply-chain/SourcesSection";
 import { Fold } from "../../../components/ui/Fold";
 import { readSelection } from "../../../lib/supply-chain-selection";
-import { BomHeroImage, CardUsedIn } from "./BomUses";
+import { BomHeroImage, CardUsedIn, CaseLogo } from "./BomUses";
 import { MarginBar } from "./MarginBar";
 import { caseModel, topSankey } from "./model";
 import { money, usdText } from "./PartPanel";
@@ -68,7 +68,7 @@ export function BomIndex({ menuOpen }: { menuOpen: boolean }) {
                             <BomHeroImage hero={{ ...hero, href: bomCasePath(c.slug) }} />
                             <a className="bm-card-link" href={bomCasePath(c.slug)}>
                                 <span className="bm-card-kicker">{c.short}</span>
-                                <span className="bm-card-name">{c.name}</span>
+                                <span className="bm-card-name"><CaseLogo name={c.name} size={20} />{c.name}</span>
                             </a>
                             <p className="bm-card-idiot" aria-label={`Idiot index ${root?.idiot ? idiotText(root.idiot) : "n/a"}`}>
                                 <b className="bm-idiot">{root?.idiot ? idiotText(root.idiot) : "n/a"}</b>

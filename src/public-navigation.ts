@@ -1,4 +1,5 @@
 // Dependency-neutral navigation shared by runtime HTML and the browser build.
+import { countryFlag } from "./country-flag";
 import {
     CODE_LICENSE,
     GITHUB_MARK_SVG,
@@ -7,9 +8,10 @@ import {
     isRepoHref,
 } from "./repo-link";
 import { SHORT_DOMAIN_TAIL } from "./short-domain";
-import { LIVE_COUNTRY_PATHS } from "./supply-chain/country-pages";
+import { COUNTRY_OF, LIVE_COUNTRY_PATHS } from "./supply-chain/country-pages";
 
-// Decorative 24 × 24 outline icons for the top-level navigation.
+// Decorative 24 × 24 outline icons for the top-level navigation and the
+// Supply chain menu's Chain column.
 export const HEADER_ICON_PATHS: Readonly<Record<string, string | undefined>> = {
     "/": "M8 21h8m-4-7v7M7 4h10v5c0 3-2 5-5 5s-5-2-5-5V4Zm0 2H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4",
     "/robots":
@@ -20,6 +22,16 @@ export const HEADER_ICON_PATHS: Readonly<Record<string, string | undefined>> = {
     "supply-chain":
         "M9 15l6-6m-4 8-2 2a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m0-3 2-2a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0",
     explore: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm3.5 5.5-2 5-5 2 2-5 5-2Z",
+    "/sc": "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h6v6h-6v-6Z",
+    "/metals": "M8.5 4h7l2 7h-11l2-7ZM4 13h6l1.5 7h-9L4 13Zm10 0h6l1.5 7h-9l1.5-7Z",
+    "/metals/startups":
+        "M12 3c3 2 4.5 5 4.5 8.5L15 16H9l-1.5-4.5C7.5 8 9 5 12 3Zm0 5v3m-4.5.5-3 3.5v3L9 16m7.5-4.5 3 3.5v3L15 16m-3 2.5V21",
+    "/metals/investors":
+        "M12 4c4 0 7 1.3 7 3s-3 3-7 3-7-1.3-7-3 3-3 7-3ZM5 7v5c0 1.7 3 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3 3 7 3s7-1.3 7-3v-5",
+    "/policy": "M4 9l8-5 8 5H4Zm2 3v5m4-5v5m4-5v5m4-5v5M4 20h16",
+    "/bom": "M9 6h11M9 12h11M9 18h11M4 6h1m-1 6h1m-1 6h1",
+    "/manufacturing": "M3 20V9l6 4V9l6 4V4h5v16H3Zm5-3h1m4 0h1",
+    "/alts": "M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4",
     search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4",
 };
 
@@ -108,6 +120,8 @@ export interface SupplyChainMenuLink {
     href: string;
     label: string;
     live: boolean;
+    // Decorative flag emoji before a country page's label.
+    flag?: string;
 }
 
 export interface HeaderMenuGroup {
@@ -120,8 +134,14 @@ export interface HeaderMenuGroup {
 export interface HeaderMenu {
     id: string;
     label: string;
+    // The label links here and a separate arrow opens the menu.
+    href?: string;
     groups: HeaderMenuGroup[];
 }
+
+const FLAGS = new Map(
+    Object.entries(COUNTRY_OF).map(([slug, code]) => [`/${slug}`, countryFlag(code)]),
+);
 
 // Menu groups with live links only, or every planned link (flagged) when
 // previewing on /lab/supply-chain. Empty groups are dropped.
@@ -132,17 +152,28 @@ export function supplyChainMenu(
     return SUPPLY_CHAIN_GROUPS.map((g) => ({
         label: g.label,
         links: g.links
-            .map(([href, label]) => ({ href, label, live: live.has(href) }))
+            .map(([href, label]) => ({
+                href,
+                label,
+                live: live.has(href),
+                flag: FLAGS.get(href),
+            }))
             .filter((l) => preview || l.live),
     })).filter((g) => g.links.length > 0);
 }
 
-// Two header dropdowns: "Explore" (market intel) and a dedicated "Supply
-// chain" section with its own Chain and Countries columns. A menu with no
+// Two header dropdowns: a "Supply chain" section with Chain and Countries
+// columns, whose label links to /sc, then "Explore" (market intel). A menu with no
 // links is dropped. `supplyChainPreview` lists every planned atlas page
 // (/lab/supply-chain).
 export function headerMenus(supplyChainPreview = false): HeaderMenu[] {
     const menus: HeaderMenu[] = [
+        {
+            id: "supply-chain",
+            label: "Supply chain",
+            href: "/sc",
+            groups: supplyChainMenu(supplyChainPreview),
+        },
         {
             id: "explore",
             label: "Explore",
@@ -155,11 +186,6 @@ export function headerMenus(supplyChainPreview = false): HeaderMenu[] {
                     ),
                 },
             ],
-        },
-        {
-            id: "supply-chain",
-            label: "Supply chain",
-            groups: supplyChainMenu(supplyChainPreview),
         },
     ];
     return menus.filter((m) => m.groups.some((g) => g.links.length > 0));
@@ -277,7 +303,15 @@ function headerIcon(item: string): string {
 
 function menuHtml(menu: HeaderMenu, path: string): string {
     const current = menu.groups.some((g) => g.links.some((l) => l.href === path));
-    return `<details class="site-sub" data-menu="${menu.id}"><summary${current ? ' class="is-current"' : ""}>${headerIcon(menu.id)}${menu.label}</summary><div class="site-sub-panel">${menu.groups.map((g) => `<section${g.icon ? ` data-group="${g.icon}"` : ""}><h3>${g.icon ? headerIcon(g.icon) : ""}${g.label}</h3><div class="site-sub-links">${g.links.map((l) => `<a href="${l.href}"${path === l.href ? ' aria-current="page"' : ""}>${l.label}</a>`).join("")}</div></section>`).join("")}</div></details>`;
+    const name = `${headerIcon(menu.id)}${menu.label}`;
+    const cls = current ? ' class="is-current"' : "";
+    const summary = menu.href
+        ? `<summary aria-label="${menu.label} pages"></summary>`
+        : `<summary${cls}>${name}</summary>`;
+    const details = `<details class="site-sub" data-menu="${menu.id}">${summary}<div class="site-sub-panel">${menu.groups.map((g) => `<section${g.icon ? ` data-group="${g.icon}"` : ""}><h3>${g.icon ? headerIcon(g.icon) : ""}${g.label}</h3><div class="site-sub-links">${g.links.map((l) => `<a href="${l.href}"${path === l.href ? ' aria-current="page"' : ""}>${l.flag ? `<span aria-hidden="true">${l.flag}</span>` : headerIcon(l.href)}${l.label}</a>`).join("")}</div></section>`).join("")}</div></details>`;
+    return menu.href
+        ? `<div class="site-split"><a href="${menu.href}"${cls}${path === menu.href ? ' aria-current="page"' : ""}>${name}</a>${details}</div>`
+        : details;
 }
 
 function footerLinksHtml(groups: readonly FooterGroup[]): string {

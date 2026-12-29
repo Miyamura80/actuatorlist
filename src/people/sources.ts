@@ -309,6 +309,41 @@ export const PEOPLE_SOURCES: PeopleSource[] = [
         "https://www.jaredwatkins.com/research/robotics/humanoid/us-companies/figure-ai/",
         "reference",
     ),
+    s(
+        "linkedin-raghav-kumar",
+        "LinkedIn",
+        "Raghav Kumar, profile",
+        "https://www.linkedin.com/in/raghav2956/",
+        "reference",
+    ),
+    s(
+        "linkedin-yeok-tatt-cheah",
+        "LinkedIn",
+        "Yeok Tatt Cheah, profile",
+        "https://www.linkedin.com/in/yeok-tatt-cheah/",
+        "reference",
+    ),
+    s(
+        "ef-caldera",
+        "Entrepreneurs First",
+        "Portfolio: Caldera Dynamics",
+        "https://www.joinef.com/portfolio/?company=caldera-dynamics",
+        "reference",
+    ),
+    s(
+        "ashby-caldera",
+        "Caldera Dynamics",
+        "Robotics Engineer job posting",
+        "https://jobs.ashbyhq.com/calderadynamics/f7d8589a-4db4-4b08-9a25-6400617afce3",
+        "company-site",
+    ),
+    s(
+        "arxiv-opa-pack-2025",
+        "arXiv",
+        "OPA-Pack: Object-Property-Aware Robotic Bin Packing (2025)",
+        "https://arxiv.org/abs/2505.13339",
+        "academic",
+    ),
     // REE and magnet industry
     s(
         "mp-northlake-2026",

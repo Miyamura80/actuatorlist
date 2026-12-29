@@ -1,3 +1,5 @@
+import { companyLogoHtml } from "./html/company-logo";
+
 const AK = "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html";
 const FAMILY =
     "https://www.cubemars.com/data/cms/202602/ak-series-prodcut-manual-v3-2-0-for-ak-3-0-robotic-actuator.pdf";
@@ -23,8 +25,10 @@ function photo(
     chips: string,
     citation: string,
     note: string,
+    // Names the maker when the heading is a model, not a concept.
+    brand?: string,
 ): string {
-    return `<article class="ga-photo-card"><a class="ga-photo-link" href="/actuators/${id}"><img src="/actuator-images/${id}.webp" alt="${alt} product photo" width="320" height="320"></a><div class="ga-photo-copy"><h2><a href="/actuators/${id}">${name}</a></h2><dl class="ga-spec-grid">${chips}</dl><p class="ga-photo-note"><span class="ga-badge">Manufacturer spec</span> ${citation}. ${note}</p></div></article>`;
+    return `<article class="ga-photo-card"><a class="ga-photo-link" href="/actuators/${id}"><img src="/actuator-images/${id}.webp" alt="${alt} product photo" width="320" height="320"></a><div class="ga-photo-copy"><h2${brand ? ' class="with-logo"' : ""}>${brand ? companyLogoHtml(brand, 20, true) : ""}<a href="/actuators/${id}">${name}</a></h2><dl class="ga-spec-grid">${chips}</dl><p class="ga-photo-note"><span class="ga-badge">Manufacturer spec</span> ${citation}. ${note}</p></div></article>`;
 }
 
 // Original 24-unit engineering pictograms; paths stay inline and decorative.
@@ -99,6 +103,7 @@ export function comparisonDashboard(): string {
                 chip("Reduction", "9:1"),
             source(AK, "CubeMars model page"),
             "Peak is not sustained duty. Firmware unconfirmed.",
+            "CubeMars",
         ) +
         photo(
             "xiaomi-cybergear",
@@ -111,6 +116,7 @@ export function comparisonDashboard(): string {
                 chip("Reduction", "7.75:1"),
             source(CYBER, "Original Chinese manual, mirror"),
             "Document-scoped configuration, not a named hardware revision. Peak is not sustained duty.",
+            "Xiaomi",
         );
     return `<div class="ga-dashboard"><p class="ga-deck">Size from documented ratings. Validate performance on the same mission.</p><div class="ga-product-pair">${cards}</div>${photoNote}<p class="ga-provenance-alert">CyberGear source caveat: ${mirrorNote} Vendor cooling and mounting conditions are not shown to match AK.</p>${legend}<div class="ga-editorial-grid">
 ${panel("Efficiency", "energy", "Energy flow: bus to driver to motor to gearbox to output", `<p><span class="ga-badge">Unknown</span> Matched bus-to-output efficiency. No demonstrated winner.</p><p><span class="ga-badge">Estimate</span> Measure shared torque–speed points, then replay the mission. Reducer efficiency is not complete-actuator efficiency. ${source(URS, "Urs et al., measurement boundary")}</p>`)}
