@@ -234,20 +234,21 @@ a:hover {
 .hi-chart {
     overflow-x: auto;
 }
-.hi-adv {
-    margin-top: 14px;
-}
 .hi-country {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-height: 32px;
-    font-size: 13px;
+    gap: 7px;
+    min-height: 24px;
+    font-size: 12px;
+    color: var(--muted);
     cursor: pointer;
 }
+.hi-country:hover {
+    color: var(--text);
+}
 .hi-country input {
-    width: 16px;
-    height: 16px;
+    width: 13px;
+    height: 13px;
     margin: 0;
     accent-color: var(--cyan);
     cursor: pointer;
@@ -2743,6 +2744,43 @@ foreignObject > .company-logo {
 }
 .fold-body {
     padding: 0 0 16px 22px;
+}
+/* A small secondary control: content width, muted, no rule above it. */
+.fold-compact {
+    border-top: 0;
+}
+.fold-compact > .fold-summary {
+    width: fit-content;
+    gap: 6px;
+    padding: 8px 0 6px;
+    color: var(--muted);
+}
+.fold-compact .fold-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+.fold-compact .fold-chev {
+    order: 1;
+    width: 9px;
+    height: 9px;
+}
+.fold-compact > .fold-body {
+    padding: 0 0 4px 19px;
+}
+/* Finger-sized targets: more height, same small text. */
+@media (pointer: coarse) {
+    .fold-compact > .fold-summary {
+        min-height: 44px;
+        box-sizing: border-box;
+        padding: 0 12px 0 0;
+    }
+    .hi-country {
+        min-height: 44px;
+        padding-right: 12px;
+    }
 }
 .topn-more {
     all: unset;

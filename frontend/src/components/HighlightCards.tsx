@@ -31,6 +31,13 @@ function topBy(
         .slice(0, n);
 }
 
+// The company that made it: a rebadged product names its OEM in the catalog
+// brand, as in "Waveshare (Feetech OEM)".
+function makerOf(brand: string): string {
+    const maker = brand.match(/\((.+) OEM\)/)?.[1] ?? brand;
+    return resolveBrand(maker)?.name ?? maker;
+}
+
 function toItems(list: Actuator[], metric: (a: Actuator) => number, fmt: (v: number) => string): BarItem[] {
     return list.map((a) => ({
         id: a.id,
@@ -39,9 +46,19 @@ function toItems(list: Actuator[], metric: (a: Actuator) => number, fmt: (v: num
         display: fmt(metric(a)),
         flag: a.country_flag,
         color: colorForBrand(a.brand),
-        maker: resolveBrand(a.brand)?.name ?? a.brand,
+        maker: makerOf(a.brand),
         country: a.country,
     }));
+}
+
+function SlidersIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+            <path d="M1 4.5h7M12 4.5h3M1 11.5h3M8 11.5h7" />
+            <circle cx="10" cy="4.5" r="2" />
+            <circle cx="6" cy="11.5" r="2" />
+        </svg>
+    );
 }
 
 export function HighlightCards({ actuators, onSelect }: Props) {
@@ -101,7 +118,7 @@ export function HighlightCards({ actuators, onSelect }: Props) {
                     </section>
                 ))}
             </div>
-            <Fold title="Advanced" headline="Country flags" className="hi-adv">
+            <Fold title={<><SlidersIcon />Advanced</>} className="fold-compact">
                 <label className="hi-country">
                     <input
                         type="checkbox"

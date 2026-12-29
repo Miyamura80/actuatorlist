@@ -37,12 +37,25 @@ test("bars use the shared logo: the maker's image, then its initials when it fai
     // Markup before any image has loaded: the real logo file.
     const html = renderToString(<HighlightCards actuators={ACTUATORS} onSelect={() => {}} />);
     expect(html).toContain('src="/logos/brands/robstride.png"');
-    expect(html).not.toContain("company-logo-mono");
+    // Only DAMIAO's wordmark, unreadable at this size, starts as initials.
+    const mono = [...html.matchAll(/company-logo-mono[^>]*>([^<]*)</g)].map((m) => m[1]);
+    expect([...new Set(mono)]).toEqual(["DM"]);
     // happy-dom loads no images, so CompanyLogo sees each one as failed.
     const { container } = draw();
     const bar = container.querySelector('[aria-label="RobStride 04 by RobStride"]');
     expect(bar?.querySelector("img")).toBeNull();
     expect(bar?.querySelector(".company-logo-mono")?.textContent).toBe("RO");
+});
+
+test("a rebadged actuator is credited to the OEM that made it", () => {
+    const rebadged = ACTUATORS.filter((a) => a.brand === "Waveshare (Feetech OEM)" && isRankable(a));
+    expect(rebadged.length).toBeGreaterThan(0);
+    const node = <HighlightCards actuators={rebadged} onSelect={() => {}} />;
+    const html = renderToString(node);
+    expect(html).toContain("/logos/brands/feetech.png");
+    expect(html).not.toContain("/logos/brands/waveshare.png");
+    const { container } = render(node);
+    for (const bar of container.querySelectorAll(".bar-g")) expect(bar.getAttribute("aria-label")).toEndWith(" by Feetech");
 });
 
 test("Show country, in a closed Advanced fold, adds flags beside the logos", () => {

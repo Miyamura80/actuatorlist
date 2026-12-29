@@ -95,6 +95,8 @@
     {
         "id": "damiao",
         "logo": "/logos/brands/damiao.png",
+        "minSize": 64,
+        "initials": "DM",
         "source": "https://www.damiaokeji.com/uploadfile/202606/8e721034bb0a.png"
     },
     {
