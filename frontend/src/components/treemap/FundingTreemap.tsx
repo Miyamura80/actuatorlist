@@ -1,4 +1,5 @@
 import { CompanyLogo } from "../CompanyLogo";
+import "../market/projected.css";
 
 // The money-raised treemap shared by /startups and /metals/startups: one tile
 // per company sized by a figure, optionally clustered into nested treemaps
@@ -123,6 +124,8 @@ export function FundingTreemap({
     W,
     H,
     grouped,
+    turnLabels = false,
+    projected = false,
     focus,
     setFocus,
 }: {
@@ -133,6 +136,10 @@ export function FundingTreemap({
     W: number;
     H: number;
     grouped: boolean;
+    // Run the label down tall tiles that are too narrow for it.
+    turnLabels?: boolean;
+    // A forecast: hatched tiles in the same hues, and "projected" for readers.
+    projected?: boolean;
     focus: string | null;
     setFocus: (id: string | null) => void;
 }) {
@@ -140,11 +147,18 @@ export function FundingTreemap({
     return (
         <figure className="su-map">
             <figcaption>{caption}</figcaption>
-            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Treemap of ${caption.toLowerCase()}`}>
+            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Treemap of ${caption.toLowerCase()}${projected ? ", projected" : ""}`}>
                 <defs>
                     <pattern id={`su-hatch-${id}`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                         <line x1="0" y1="0" x2="0" y2="8" stroke="var(--line-strong)" strokeWidth="2" />
                     </pattern>
+                    {projected &&
+                        tiles.map((t) => (
+                            <pattern key={t.id} id={`su-later-${id}-${t.id}`} width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                                <rect width="14" height="14" fill={t.color} fillOpacity="0.2" />
+                                <line x1="0" y1="0" x2="0" y2="14" stroke={t.color} strokeOpacity="0.6" strokeWidth="6" />
+                            </pattern>
+                        ))}
                 </defs>
                 {tiles.map((t) => {
                     const known = t.value !== null;
@@ -156,27 +170,31 @@ export function FundingTreemap({
                     const roomy = known && t.h > 100 && t.valueText.length * 23 <= t.w - 24;
                     // Tiles too small for a label rely on the hover title and the list below.
                     const name = t.h >= 46 ? fit(t.name, t.x + t.w - textX - 8, 14) : "";
-                    const value = t.h >= 72 ? fit(t.valueText, t.w - 24, roomy ? 23 : 12) : "";
+                    const short = t.h >= 72 ? fit(t.valueText, t.w - 24, roomy ? 23 : 12) : "";
+                    // A cut-off number reads as a wrong one.
+                    const value = turnLabels && short !== t.valueText ? "" : short;
+                    const turned = turnLabels && t.w >= 36 && t.name.length * 14 > t.w - 24 && t.h > t.w * 1.5 && fit(t.name, t.h - 32, 14) === t.name;
                     return (
                         <g
                             key={t.id}
-                            className={`su-tile${dim ? " dim" : ""}`}
+                            className={`su-tile${dim ? " dim" : ""}${projected ? " is-projected" : ""}`}
                             tabIndex={0}
                             onMouseEnter={() => setFocus(t.id)}
                             onMouseLeave={() => setFocus(null)}
                             onFocus={() => setFocus(t.id)}
                             onBlur={() => setFocus(null)}
                         >
-                            <title>{t.title}</title>
+                            <title>{projected ? `${t.title}, projected` : t.title}</title>
                             <rect
                                 x={t.x + 1}
                                 y={t.y + 1}
                                 width={Math.max(0, t.w - 2)}
                                 height={Math.max(0, t.h - 2)}
-                                fill={known ? t.color : `url(#su-hatch-${id})`}
-                                fillOpacity={known ? 0.9 : 1}
-                                stroke={known ? "none" : "var(--line-strong)"}
-                                strokeDasharray={known ? undefined : "4 4"}
+                                fill={known ? (projected ? `url(#su-later-${id}-${t.id})` : t.color) : `url(#su-hatch-${id})`}
+                                fillOpacity={known && !projected ? 0.9 : 1}
+                                stroke={known ? (projected ? t.color : "none") : "var(--line-strong)"}
+                                strokeWidth={known && projected ? 2 : undefined}
+                                strokeDasharray={known ? (projected ? "9 6" : undefined) : "4 4"}
                             />
                             <clipPath id={clip}>
                                 <rect x={t.x} y={t.y} width={t.w} height={t.h} />
@@ -186,17 +204,25 @@ export function FundingTreemap({
                                     <CompanyLogo name={t.id} size={30} className="su-tile-logo" />
                                 </foreignObject>
                             )}
-                            <text clipPath={`url(#${clip})`} x={textX} y={t.y + 36} className={`su-name${known ? "" : " muted"}`}>
-                                {name}
-                            </text>
-                            <text
-                                clipPath={`url(#${clip})`}
-                                x={t.x + 16}
-                                y={t.y + (roomy ? 80 : 62)}
-                                className={`su-value${known ? "" : " muted"}${roomy ? " big" : ""}`}
-                            >
-                                {value}
-                            </text>
+                            {turned ? (
+                                <text transform={`translate(${t.x + t.w / 2} ${t.y + 16}) rotate(90)`} dominantBaseline="middle" className="su-name">
+                                    {fit(`${t.name} ${t.valueText}`, t.h - 32, 14) === `${t.name} ${t.valueText}` ? `${t.name} ${t.valueText}` : t.name}
+                                </text>
+                            ) : (
+                                <>
+                                    <text clipPath={`url(#${clip})`} x={textX} y={t.y + 36} className={`su-name${known ? "" : " muted"}`}>
+                                        {name}
+                                    </text>
+                                    <text
+                                        clipPath={`url(#${clip})`}
+                                        x={t.x + 16}
+                                        y={t.y + (roomy ? 80 : 62)}
+                                        className={`su-value${known ? "" : " muted"}${roomy ? " big" : ""}`}
+                                    >
+                                        {value}
+                                    </text>
+                                </>
+                            )}
                         </g>
                     );
                 })}

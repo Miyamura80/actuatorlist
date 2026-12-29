@@ -1,0 +1,153 @@
+/* /market: tools.css drafting sheet. Cyan marks the robot-only figure and the
+   pressed switch; chart series keep the data hues. */
+
+.ma-section { padding: 32px 0 28px; border-bottom: 1px solid var(--line); }
+.ma-section h2 { margin: 0 0 16px; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.2; letter-spacing: -0.01em; }
+.ma-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 16px; }
+.ma-section .ma-head h2 { margin: 0; }
+.ma-lead { margin: 0 0 12px; font-size: 15px; }
+.ma-lead small { font-size: 12px; color: var(--muted); }
+.ma-lead b { font-family: var(--mono); color: var(--cyan); }
+.ma-note { margin: 12px 0; max-width: 78ch; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.ma-asof { margin: 0 0 32px; font: 12px var(--mono); color: var(--muted); }
+
+.ma-scopes { list-style: none; margin: 0; padding: 0; }
+.ma-scopes li { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr) 150px; gap: 20px; align-items: center; padding: 10px 0; }
+.ma-scope-name { font-size: 14px; font-weight: 500; }
+.ma-scope-bar { height: 22px; background: var(--panel); }
+.ma-scope-bar i { display: block; height: 100%; min-width: 3px; background: var(--line-strong); }
+.is-robots .ma-scope-bar i { background: var(--cyan); }
+.ma-scope-value { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.ma-scope-value b { font-size: 16px; color: var(--text); }
+
+.ma-switch { display: flex; gap: 6px; margin-left: auto; }
+.ma-switch button { min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--panel); color: var(--muted); font: 500 13px var(--sans); cursor: pointer; }
+.ma-switch button:hover { color: var(--text); }
+.ma-switch button[aria-pressed="true"] { border-color: var(--cyan); color: var(--text); }
+.ma-switch button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.ma-refs { margin-left: 3px; font: 10px var(--mono); }
+.mk-legend button + .ma-refs { margin-left: -8px; }
+.ma-refs a { padding: 0 2px; color: var(--muted); }
+.ma-refs a:hover { color: var(--text); }
+
+.ma-table-wrap { position: relative; overflow-x: auto; }
+.ma-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ma-table th, .ma-table td { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.ma-table td { font-family: var(--mono); white-space: nowrap; }
+.ma-table th { font-weight: 500; }
+.ma-table thead th { color: var(--muted); }
+.ma-table .ma-basis { min-width: 220px; font-family: var(--sans); white-space: normal; color: var(--muted); line-height: 1.5; }
+.ma-section .fk-sankey { margin-bottom: 16px; }
+.ma-table td small { display: block; font-size: 10px; color: var(--muted); }
+.ma-gaps { margin: 0 0 12px; padding-left: 18px; font-size: 12px; line-height: 1.6; color: var(--muted); }
+
+/* Slider: a square cyan thumb on a hairline, 44px tall to touch. The dashed
+   mark is where humanoids match factory robots in the chosen metric. */
+.ma-slider label { display: block; font-size: 15px; }
+.ma-slider output { display: block; margin-top: 4px; font: 600 clamp(30px, 5vw, 44px)/1.1 var(--mono); color: var(--cyan); font-variant-numeric: tabular-nums; }
+.ma-track { --thumb: 20px; position: relative; padding-bottom: 20px; }
+.ma-track input { display: block; width: 100%; height: 44px; margin: 0; background: transparent; appearance: none; cursor: pointer; }
+.ma-track input::-webkit-slider-runnable-track { height: 2px; background: var(--line-strong); }
+.ma-track input::-moz-range-track { height: 2px; background: var(--line-strong); }
+.ma-track input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: 28px; margin-top: -13px; border: 0; border-radius: 2px; background: var(--cyan); }
+.ma-track input::-moz-range-thumb { width: var(--thumb); height: 28px; border: 0; border-radius: 2px; background: var(--cyan); }
+.ma-track input:focus-visible { outline: none; }
+.ma-track input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--text); outline-offset: 3px; }
+.ma-track input:focus-visible::-moz-range-thumb { outline: 2px solid var(--text); outline-offset: 3px; }
+.ma-overtake { position: absolute; top: 12px; left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at)); padding: 30px 0 0 6px; border-left: 1px dashed var(--muted); font: 11px/1 var(--mono); color: var(--muted); white-space: nowrap; pointer-events: none; }
+.ma-presets { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.ma-presets li { position: relative; display: flex; }
+.ma-presets button { flex: 1; min-height: 44px; padding: 8px 24px 8px 10px; border: 1px solid var(--line-strong); border-radius: 2px; background: var(--panel); color: var(--muted); font: 12px/1.35 var(--sans); text-align: left; cursor: pointer; }
+.ma-presets button b { display: block; font: 600 15px/1.3 var(--mono); color: var(--text); }
+.ma-presets button.pj-zone { border-style: dashed; background: var(--pj-hatch); }
+.ma-presets button[aria-pressed="true"] { border-color: var(--cyan); }
+.ma-presets button[aria-pressed="true"] b { color: var(--cyan); }
+.ma-presets button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.ma-presets .ma-refs { position: absolute; top: 8px; right: 6px; }
+
+/* The two sums, term by term, each ending in a bar. */
+.ma-chain { margin: 28px 0 0; padding: 0; list-style: none; }
+.ma-chain li { display: grid; grid-template-columns: 170px 1fr 16px 1.5fr 16px 1.1fr 16px 1fr 16px 80px; gap: 4px 16px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+.ma-step { display: contents; }
+.ma-chain-name { font-size: 14px; font-weight: 600; line-height: 24px; }
+.ma-term { font-size: 12px; color: var(--muted); }
+.ma-term b { display: block; font: 600 18px/24px var(--mono); color: var(--text); }
+.ma-term small { display: block; font-size: 11px; }
+.ma-op { font: 18px/24px var(--mono); color: var(--muted); text-align: center; }
+.is-humanoid .ma-term.is-lit b { color: var(--cyan); }
+.ma-chain-bar { grid-column: 1 / -1; height: 12px; background: var(--panel); }
+.ma-chain-bar i { display: block; height: 100%; min-width: 2px; color: var(--muted); }
+.is-humanoid .ma-chain-bar i { color: var(--cyan); }
+.ma-result { margin: 12px 0 28px; max-width: 70ch; font-size: 17px; line-height: 1.55; }
+.ma-result b { font-family: var(--mono); color: var(--cyan); }
+/* The driver sum: a page section folded to one row. */
+.ma-drivers { border-top: 0; }
+.ma-drivers > .fold-summary .fold-title { white-space: nowrap; }
+.ma-drivers > .fold-summary .fold-headline { text-align: right; }
+.ma-drivers > .fold-body { padding: 12px 0 28px; }
+.ma-drivers > .fold-body > .mk-chart + .mk-chart { margin-top: 24px; }
+.ma-sub { margin: 28px 0 12px; font-size: 15px; }
+.ma-drives h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 15px; }
+.ma-drives.pj-zone { padding: 12px 12px 0; }
+/* Both numbers of a node on one line, so neighbours never collide. */
+.ma-drives .fk-label { display: flex; align-items: baseline; gap: 6px; max-width: none; }
+.ma-drives .fk-label-badges { margin: 0; }
+.ma-second { font: 11px/1.2 var(--mono); color: var(--muted); white-space: nowrap; }
+.ma-second i { font-style: normal; }
+.ma-drives .fk-label-value { color: var(--text); }
+
+/* Five maps on one scale: a map's side is the square root of its total.
+   --gaps is all the room between and around them. */
+.ma-compare { --gaps: 104px; container-type: inline-size; display: flex; align-items: flex-end; gap: 24px; }
+.ma-group h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 20px; line-height: 1.3; }
+.ma-group.pj-zone { padding: 12px 15px 15px; }
+.ma-group:first-child { padding-bottom: 16px; }
+.ma-group ul { display: flex; align-items: flex-end; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ma-group li { flex: none; width: calc((100cqw - var(--gaps)) * var(--row)); }
+.ma-compare p { display: grid; margin: 0 0 6px; font-size: 12px; line-height: 1.35; color: var(--muted); }
+.ma-compare p b { font: 600 18px/1.3 var(--mono); color: var(--text); }
+.ma-compare p small { font: 11px var(--mono); white-space: nowrap; }
+.ma-compare .su-map { padding: 0; border: 0; background: var(--black); }
+.ma-compare .su-map figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.ma-key { margin: 20px 0; border-collapse: collapse; font-size: 13px; }
+.ma-key th, .ma-key td { padding: 3px 32px 3px 0; text-align: left; vertical-align: baseline; }
+.ma-key thead th { padding-bottom: 8px; font-size: 12px; }
+.ma-key thead th:first-child { color: var(--muted); font-weight: 500; }
+.ma-key td { font: 12px/1.5 var(--mono); color: var(--text); }
+.ma-key td:has(i) { white-space: nowrap; }
+.ma-key tr.is-dim { opacity: 0.4; }
+.ma-key i { display: inline-block; width: 18px; height: 12px; margin-right: 8px; vertical-align: -1px; color: var(--hue); }
+.ma-split { margin-bottom: 28px; }
+
+.ma-related { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 20px 0; font-size: 14px; }
+.ma-sources { padding: 12px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.ma-sources summary { min-height: 32px; line-height: 32px; cursor: pointer; }
+.ma-sources summary span, .ma-sources small { color: var(--muted); }
+.ma-sources ol { margin: 8px 0; padding-left: 28px; line-height: 1.7; color: var(--muted); }
+.ma-sources li { scroll-margin-top: 80px; }
+.ma-sources a { color: var(--text); }
+.ma-sources li:target { background: var(--panel); }
+
+@media (max-width: 860px) {
+    .ma-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ma-second i { display: none; }
+    .ma-track { padding-bottom: 34px; }
+    .ma-overtake { width: calc((100% - var(--thumb)) * (1 - var(--at))); line-height: 1.3; white-space: normal; }
+    .ma-chain li { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px 10px; }
+    .ma-step { display: flex; gap: 10px; }
+    .ma-chain-name, .ma-chain-bar { flex: 0 0 100%; }
+    .ma-compare { --col: calc((100cqw - 36px) / 2); flex-direction: column; align-items: stretch; gap: 16px; }
+    .ma-group:first-child { padding: 0 11px; }
+    .ma-group.pj-zone { padding: 11px; }
+    .ma-group ul { flex-wrap: wrap; gap: 16px 12px; }
+    .ma-group li { width: var(--col); }
+    .ma-map { width: calc(100% * var(--pair)); }
+    .ma-key th, .ma-key td { padding-right: 10px; }
+    .ma-key td { font-size: 11.5px; }
+    .ma-key i { width: 12px; margin-right: 5px; }
+}
+@media (max-width: 640px) {
+    .ma-scopes li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+    .ma-scope-bar { grid-column: 1 / -1; grid-row: 2; height: 14px; }
+}

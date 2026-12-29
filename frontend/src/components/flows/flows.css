@@ -44,6 +44,11 @@
 .fk-link.is-value { stroke: var(--fk-value, #8a7a52); stroke-opacity: 0.16; }
 .fk-sankey.has-focus .fk-link.is-value { stroke-opacity: 0.1; }
 .fk-sankey.has-focus .fk-link.is-value.is-lit { stroke: var(--fk-value, #8a7a52); stroke-opacity: 0.6; }
+/* Bands that answer on their own (linkText): a wide unseen stroke for the
+   pointer, and a dot that only a keyboard reaches. */
+.fk-link-hit { fill: none; stroke: transparent; pointer-events: stroke; cursor: pointer; }
+.fk-link-key { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: none; }
+.fk-link-key:focus-visible { background: var(--cyan); outline: 2px solid var(--text); outline-offset: 2px; }
 .fk-node-hit {
     position: absolute;
     padding: 0;

@@ -14,6 +14,8 @@ const optimusClass = (n: string) =>
 
 const optimus = robot({
     id: "tesla-optimus",
+    bodyGap: null,
+    handCount: "published",
     name: "Optimus Gen 2",
     brand: "Tesla",
     country: "US",
@@ -120,6 +122,7 @@ const FIGURE_TYPE =
 
 const figure = robot({
     id: "figure-02",
+    bodyGap: null,
     name: "Figure 02",
     brand: "Figure AI",
     country: "US",
@@ -178,6 +181,7 @@ const ATLAS_TYPE =
 
 const atlas = robot({
     id: "boston-dynamics-atlas",
+    bodyGap: "Atlas has 56 DOF; its extra rotation axes are not mapped.",
     name: "Atlas (electric)",
     brand: "Boston Dynamics",
     country: "US",
@@ -242,6 +246,7 @@ const DIGIT_TYPE =
 
 const digit = robot({
     id: "agility-digit",
+    bodyGap: null,
     name: "Digit",
     brand: "Agility Robotics",
     country: "US",
@@ -294,6 +299,7 @@ const APOLLO_ROTARY = "custom Apptronik rotary actuators; reducer types not publ
 
 const apollo = robot({
     id: "apptronik-apollo",
+    bodyGap: null,
     name: "Apollo",
     brand: "Apptronik",
     country: "US",
@@ -367,6 +373,9 @@ const WALDEN_ARM =
 
 const walden = robot({
     id: "walden-robotics",
+    bodyGap:
+        "Only the arms are mapped, on an assumed layout; torso, waist and lift are not published.",
+    handCount: "assumed",
     name: "Walden",
     brand: "Walden Robotics",
     country: "US",
@@ -419,6 +428,8 @@ const TAKU_LIMIT = "Joint force limit in Dyna's MuJoCo model";
 
 const taku = robot({
     id: "dyna-taku",
+    bodyGap: null,
+    handCount: "published",
     robotId: "dyna-taku",
     name: "Taku",
     brand: "Dyna Robotics",

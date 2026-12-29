@@ -11,6 +11,8 @@ const WALKER_TYPE =
 
 const walker = robot({
     id: "ubtech-walker-s2",
+    bodyGap: null,
+    handCount: "published",
     name: "Walker S2",
     brand: "UBTECH Robotics",
     country: "CN",
@@ -97,6 +99,7 @@ const X1_ARM_FIT =
 
 const x1 = robot({
     id: "agibot-x1",
+    bodyGap: null,
     name: "X1",
     brand: "AgiBot",
     country: "CN",
@@ -185,6 +188,8 @@ const GR1_SRC = ["gr1-urdf", "grx-readme"];
 
 const gr1 = robot({
     id: "fourier-gr1",
+    bodyGap: null,
+    handCount: "assumed",
     name: "GR-1",
     brand: "Fourier",
     country: "CN",
@@ -294,6 +299,7 @@ const GR2_SRC = ["gr2-urdf", "gr2-technode"];
 
 const gr2 = robot({
     id: "fourier-gr2",
+    bodyGap: null,
     name: "GR-2",
     brand: "Fourier",
     country: "CN",
@@ -383,6 +389,7 @@ const K2_ROTARY = "rotary at waist and shoulders, as on the K1; drive not publis
 
 const k2 = robot({
     id: "kepler-k2",
+    bodyGap: "52 DOF less two 11-DOF hands leaves 30 body axes; 27 are mapped.",
     name: "Forerunner K2",
     brand: "Kepler",
     country: "CN",
@@ -456,6 +463,7 @@ const IRON_TYPE =
 
 const iron = robot({
     id: "xpeng-iron",
+    bodyGap: "82 DOF less two 22-DOF hands leaves 38 body axes; 27 are mapped.",
     name: "IRON",
     brand: "XPeng",
     country: "CN",
@@ -519,6 +527,7 @@ const PM01_SRC = ["pm01-urdf", "pm01-joints"];
 
 const pm01 = robot({
     id: "engineai-pm01",
+    bodyGap: null,
     name: "PM01",
     brand: "EngineAI",
     country: "CN",

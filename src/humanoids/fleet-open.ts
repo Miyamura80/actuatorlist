@@ -10,6 +10,8 @@ const NEO_BODY =
 
 const neo = robot({
     id: "1x-neo",
+    bodyGap: "75 DOF less two 22-DOF hands leaves 31 body axes; 29 are mapped.",
+    handCount: "assumed",
     robotId: "1x-neo",
     name: "NEO",
     brand: "1X Technologies",
@@ -93,6 +95,8 @@ const PHOENIX_SRC = ["phoenix-gen7", "phoenix-hands"];
 
 const phoenix = robot({
     id: "sanctuary-phoenix",
+    bodyGap: "Leg actuation is not documented.",
+    handCount: "assumed",
     name: "Phoenix Gen 7",
     brand: "Sanctuary AI",
     country: "CA",
@@ -140,6 +144,7 @@ const KBOT_SRC = ["kbot-docs", "kbot-deepwiki"];
 
 const kbot = robot({
     id: "kscale-kbot",
+    bodyGap: null,
     name: "K-Bot",
     brand: "K-Scale Labs",
     country: "US",
@@ -196,6 +201,7 @@ const BHL_SRC = ["bhl-urdf", "bhl-paper", "bhl-orobot"];
 
 const bhl = robot({
     id: "berkeley-humanoid-lite",
+    bodyGap: null,
     name: "Berkeley Humanoid Lite",
     brand: "UC Berkeley Hybrid Robotics",
     country: "US",
@@ -255,6 +261,7 @@ const ASIMOV_H =
 
 const asimov = robot({
     id: "menlo-asimov-1",
+    bodyGap: null,
     robotId: "menlo-asimov-1",
     name: "Asimov 1",
     brand: "Menlo Research",
