@@ -30,7 +30,7 @@ describe("RobotThumb fallback", () => {
 
         // The photo is replaced by the 3D render, not a broken icon.
         expect(thumb?.querySelector("img.robot-photo")).toBeNull();
-        expect(thumb?.querySelector("canvas")).not.toBeNull();
+        expect(thumb?.querySelector("img.cat-art")?.getAttribute("src")).toMatch(/^\/posters\/robot-/);
         expect(thumb?.getAttribute("data-photo")).toBe("false");
     });
 });

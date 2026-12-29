@@ -3,31 +3,28 @@
 import { useFrame } from "@react-three/fiber";
 import { createContext, type RefObject, useContext, useLayoutEffect, useMemo, useRef } from "react";
 import {
-    Box3,
     BoxGeometry,
+    IcosahedronGeometry,
     BufferGeometry,
     CatmullRomCurve3,
-    Euler,
     Line,
     LineDashedMaterial,
     type InstancedMesh,
     Matrix4,
-    MeshLambertMaterial,
+    MeshStandardMaterial,
     Quaternion,
     Vector3,
 } from "three";
-import { partExtent, sampleTrack } from "../../../../src/supply-chain/scenes/motion";
+import { sampleTrack } from "../../../../src/supply-chain/scenes/motion";
 import type {
     Axis,
     FieldLinesSpec,
+    ParticleGrain,
     ParticlesSpec,
-    ProcessLoopSpec,
-    Vec3,
 } from "../../../../src/supply-chain/scenes/spec";
-import { boxCorners } from "./Stage";
-import { INK } from "./look";
+import { CORE_CYAN, CYAN } from "../looks/palette";
 
-// Helpers for ProcessLoop: field lines, particles and the loop's framing box.
+// Helpers for ProcessLoop: field lines and particles.
 
 export const PhaseContext = createContext<RefObject<number>>({ current: 0 });
 
@@ -77,7 +74,7 @@ export function FieldLines({ spec, still }: { spec: FieldLinesSpec; still: boole
     const phase = useContext(PhaseContext);
     const flow = useRef(0);
     const material = useMemo(
-        () => new LineDashedMaterial({ color: INK.edge, dashSize: 5, gapSize: 3, transparent: true }),
+        () => new LineDashedMaterial({ color: CORE_CYAN, dashSize: 5, gapSize: 3, transparent: true }),
         [],
     );
     const lines = useMemo(
@@ -136,12 +133,35 @@ const tmpQ = new Quaternion();
 const tmpP = new Vector3();
 const tmpS = new Vector3(1, 1, 1);
 
-export function Particles({ spec }: { spec: ParticlesSpec }) {
+interface Grain {
+    size: number;
+    long: number;
+    round?: boolean;
+}
+
+const POWDER: Grain = { size: 0.045, long: 2.6 };
+const GRAINS: Record<ParticleGrain, Grain> = {
+    rock: { size: 0.09, long: 0.8 },
+    droplet: { size: 0.045, long: 1, round: true },
+    spark: { size: 0.03, long: 5 },
+    quench: { size: 0.035, long: 1, round: true },
+    atom: { size: 0.04, long: 1, round: true },
+    ball: { size: 0.05, long: 1, round: true },
+    flake: { size: 0.1, long: 1.4 },
+};
+
+export function Particles({ spec, still }: { spec: ParticlesSpec; still: boolean }) {
+    // Time the stream has been flowing; a photograph freezes it mid-fall.
+    const flowed = useRef(1.7);
     const phase = useContext(PhaseContext);
     const ref = useRef<InstancedMesh>(null);
     const size = Math.min(...spec.size);
-    const geometry = useMemo(() => new BoxGeometry(size * 0.04, size * 0.16, size * 0.04), [size]);
-    const material = useMemo(() => new MeshLambertMaterial({ color: INK.accent, transparent: true }), []);
+    const grain = spec.grain ? GRAINS[spec.grain] : POWDER;
+    const geometry = useMemo(() => {
+        if (grain.round) return new IcosahedronGeometry(size * grain.size, 2);
+        return new BoxGeometry(size * grain.size, size * grain.size * grain.long, size * grain.size * 0.8);
+    }, [size, grain]);
+    const material = useMemo(() => new MeshStandardMaterial({ color: CYAN, transparent: true, metalness: 0.3, roughness: 0.4 }), []);
     const seeds = useMemo(() => {
         const r = rng(spec.seed ?? 1);
         return Array.from({ length: spec.count }, () => ({
@@ -162,14 +182,15 @@ export function Particles({ spec }: { spec: ParticlesSpec }) {
         },
         [geometry, material],
     );
-    useFrame((state) => {
+    useFrame((_, dt) => {
+        if (!still) flowed.current += Math.min(dt, 0.1);
         const mesh = ref.current;
         if (!mesh) return;
         const s = sampleTrack(spec.track, phase.current);
         material.opacity = s.opacity;
         material.visible = s.opacity > 0.01;
         const center = new Vector3(...(spec.center ?? [0, 0, 0])).add(new Vector3(...s.position));
-        const t = state.clock.elapsedTime;
+        const t = flowed.current;
         seeds.forEach((p, i) => {
             tmpP.set(p.u.x * spec.size[0], p.u.y * spec.size[1], p.u.z * spec.size[2]);
             // Aligning powder: scale compacts along the field axis only.
@@ -189,34 +210,5 @@ export function Particles({ spec }: { spec: ParticlesSpec }) {
         });
         mesh.instanceMatrix.needsUpdate = true;
     });
-    return <instancedMesh ref={ref} args={[geometry, material, spec.count]} raycast={() => null} />;
-}
-
-const v = (a: Vec3) => new Vector3(...a);
-
-// World-space corners to frame a loop: every actor across its whole track,
-// field loops and particle boxes.
-export function loopCorners(loop: ProcessLoopSpec): Vector3[] {
-    const min = new Vector3(Infinity, Infinity, Infinity);
-    const max = new Vector3(-Infinity, -Infinity, -Infinity);
-    const grow = (c: Vector3, half: Vector3) => {
-        min.min(c.clone().sub(half));
-        max.max(c.clone().add(half));
-    };
-    for (const a of loop.actors) {
-        const { r, h } = partExtent(a);
-        const local = new Box3(new Vector3(-r, -r, -h), new Vector3(r, r, h));
-        const rot = new Matrix4().makeRotationFromEuler(new Euler(...(a.assembled?.rotation ?? [0, 0, 0])));
-        const half = local.applyMatrix4(rot).getSize(new Vector3()).multiplyScalar(0.5);
-        const base = v(a.assembled?.position ?? [0, 0, 0]);
-        const keys = [{ position: [0, 0, 0] as Vec3 }, ...a.track.filter((k) => k.position)];
-        for (const k of keys) grow(base.clone().add(v(k.position ?? [0, 0, 0])), half);
-    }
-    for (const f of loop.fields ?? []) {
-        const along = AXIS[f.axis ?? "y"].clone().multiplyScalar(f.length * 0.4);
-        const across = new Vector3(1, 1, 1).sub(AXIS[f.axis ?? "y"]).multiplyScalar(f.radius * 1.6);
-        grow(v(f.center ?? [0, 0, 0]), along.add(across));
-    }
-    for (const p of loop.particles ?? []) grow(v(p.center ?? [0, 0, 0]), v(p.size).multiplyScalar(0.5));
-    return boxCorners(min, max);
+    return <instancedMesh ref={ref} args={[geometry, material, spec.count]} castShadow raycast={() => null} />;
 }

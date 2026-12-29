@@ -64,7 +64,7 @@ const SAMPLE_SHAPES: PartShape[] = [
     { component: "pcb", props: { shape: "rect", width: 40, height: 30 } },
     { component: "housing", props: { profile: "cup", outer: 50, length: 30, wall: 3 } },
     { component: "bolt", props: { diameter: 3, length: 12, count: 8, circle: 40 } },
-    { component: "block", props: { width: 40, height: 16, depth: 24, slices: 3 } },
+    { component: "block", props: { width: 40, height: 16, depth: 24 } },
     {
         component: "arc-segment",
         props: { outer: 26, inner: 20, angle: 0.55, length: 16, count: 10 },
@@ -81,7 +81,7 @@ const SAMPLE_SHAPES: PartShape[] = [
         component: "finishing-stone",
         props: { width: 8, height: 14, depth: 10, radius: 20 },
     },
-    { component: "grating-disc", props: { radius: 20, thickness: 1.5, lines: 90 } },
+    { component: "grating-disc", props: { radius: 20, thickness: 1.5 } },
 ];
 
 const part = (over: Partial<PartSpec> = {}): PartSpec =>
