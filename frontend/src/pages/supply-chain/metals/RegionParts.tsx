@@ -122,7 +122,7 @@ const NO_COBALT_COMPANIES = "The companies tracked here work rare earths, not co
 function RegionWaffle({ r, metal, stage, share }: { r: MetalRegion; metal: RegionMetalId; stage: MetalStage; share: RegionShare }) {
     const e = stageEntry(metal, stage);
     if (e.kind === "gap") return <span className="mt-rg-mw is-empty" aria-hidden="true" />;
-    const parts = waffleCells(e.shares.value);
+    const parts = waffleCells(chartSplit(e.shares).value);
     const own = parts.reduce((t, p) => t + (r.countries.includes(p.key) ? p.cells : 0), 0);
     const folded = share.kind === "named" ? Math.round(share.share * 100) - own : 0;
     const tone = (key: string, i: number) => {
