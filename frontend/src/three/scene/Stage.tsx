@@ -101,14 +101,13 @@ export function Stage({ animate, visible, onReady, onPointerMissed, look, childr
         if (!root.current) root.current = createRoot(el);
         const r = root.current;
         r.configure({
-            gl: { antialias: true, alpha: false, localClippingEnabled: look?.id === "section" },
-            shadows: look?.id === "studio" || look?.id === "section" ? "percentage" : false,
-            flat: look?.id === "iso",
-            orthographic: look?.ortho ?? false,
+            // A look draws into its own buffers, which do the smoothing.
+            gl: { antialias: !look, alpha: false, localClippingEnabled: look?.id === "section" },
+            shadows: look ? "percentage" : false,
             events,
             frameloop,
             dpr: [1, 2],
-            camera: look?.ortho ? { near: 0.1, far: 8000, position: [0, 0, 600], zoom: 1 } : { fov: 26, near: 1, far: 8000, position: [0, 0, 600] },
+            camera: { fov: 26, near: 1, far: 8000, position: [0, 0, 600] },
             size,
             onPointerMissed,
             onCreated: (state) => {

@@ -14,6 +14,7 @@ import {
     type InstancedMesh,
     Matrix4,
     MeshLambertMaterial,
+    MeshStandardMaterial,
     Quaternion,
     Vector3,
 } from "three";
@@ -157,7 +158,9 @@ const GRAINS: [RegExp, Grain][] = [
 const POWDER: Grain = { size: 0.045, long: 2.6 };
 const grainOf = (id: string): Grain => GRAINS.find(([re]) => re.test(id))?.[1] ?? POWDER;
 
-export function Particles({ spec }: { spec: ParticlesSpec }) {
+export function Particles({ spec, still }: { spec: ParticlesSpec; still: boolean }) {
+    // Time the stream has been flowing; a photograph freezes it mid-fall.
+    const flowed = useRef(1.7);
     const phase = useContext(PhaseContext);
     const ref = useRef<InstancedMesh>(null);
     const size = Math.min(...spec.size);
@@ -168,7 +171,13 @@ export function Particles({ spec }: { spec: ParticlesSpec }) {
         if (grain) return new BoxGeometry(size * grain.size, size * grain.size * grain.long, size * grain.size * 0.8);
         return new BoxGeometry(size * 0.04, size * 0.16, size * 0.04);
     }, [size, grain]);
-    const material = useMemo(() => new MeshLambertMaterial({ color: INK.accent, transparent: true }), []);
+    const material = useMemo(
+        () =>
+            grain
+                ? new MeshStandardMaterial({ color: INK.accent, transparent: true, metalness: 0.3, roughness: 0.4 })
+                : new MeshLambertMaterial({ color: INK.accent, transparent: true }),
+        [grain],
+    );
     const seeds = useMemo(() => {
         const r = rng(spec.seed ?? 1);
         return Array.from({ length: spec.count }, () => ({
@@ -189,14 +198,15 @@ export function Particles({ spec }: { spec: ParticlesSpec }) {
         },
         [geometry, material],
     );
-    useFrame((state) => {
+    useFrame((state, dt) => {
+        if (!still) flowed.current += Math.min(dt, 0.1);
         const mesh = ref.current;
         if (!mesh) return;
         const s = sampleTrack(spec.track, phase.current);
         material.opacity = s.opacity;
         material.visible = s.opacity > 0.01;
         const center = new Vector3(...(spec.center ?? [0, 0, 0])).add(new Vector3(...s.position));
-        const t = state.clock.elapsedTime;
+        const t = look ? flowed.current : state.clock.elapsedTime;
         seeds.forEach((p, i) => {
             tmpP.set(p.u.x * spec.size[0], p.u.y * spec.size[1], p.u.z * spec.size[2]);
             // Aligning powder: scale compacts along the field axis only.
@@ -216,7 +226,7 @@ export function Particles({ spec }: { spec: ParticlesSpec }) {
         });
         mesh.instanceMatrix.needsUpdate = true;
     });
-    return <instancedMesh ref={ref} args={[geometry, material, spec.count]} raycast={() => null} />;
+    return <instancedMesh ref={ref} args={[geometry, material, spec.count]} castShadow={Boolean(grain)} raycast={() => null} />;
 }
 
 const v = (a: Vec3) => new Vector3(...a);

@@ -1,5 +1,6 @@
 import type { PartShape } from "../../../../src/supply-chain/scenes/spec";
 import type { Piece } from "../parts/geometry";
+import type { Grain } from "./surface";
 
 // The site's scheme: greys on black, with cyan kept for the one part a scene
 // is about. Materials differ by lightness and shine, never by hue.
@@ -14,8 +15,8 @@ export interface Finish {
     color: string;
     metal: number;
     rough: number;
-    // Flat colour for the isometric look.
-    flat: string;
+    // Tool marks; blasted metal when not given.
+    grain?: Grain;
     // A structural shell: glass in the X-ray look, cut open in the section.
     shell?: boolean;
     // Fluids, glass and films: how much light they stop.
@@ -25,41 +26,41 @@ export interface Finish {
 }
 
 export const FINISHES = {
-    housing: { color: "#585c5d", metal: 0.9, rough: 0.36, flat: "#242626", shell: true },
-    alu: { color: "#a8b0b2", metal: 1, rough: 0.34, flat: "#585c5d", shell: true },
-    steel: { color: "#c3ccce", metal: 1, rough: 0.22, flat: "#717677" },
-    ball: { color: "#eef9f9", metal: 1, rough: 0.08, flat: "#b5bec0" },
-    lamination: { color: "#757a7b", metal: 0.9, rough: 0.48, flat: "#373a3b", shell: true },
-    dark: { color: "#454849", metal: 0.7, rough: 0.5, flat: "#1b1c1c", shell: true },
-    copper: { color: "#8f9698", metal: 1, rough: 0.3, flat: "#4e5253" },
-    magnetN: { color: "#e1ecef", metal: 0.35, rough: 0.34, flat: "#a8b0b2" },
-    magnetS: { color: "#3d4041", metal: 0.95, rough: 0.2, flat: "#202222" },
-    ferrite: { color: "#353839", metal: 0.25, rough: 0.7, flat: "#1d1e1e" },
-    gear: { color: "#bbc4c6", metal: 1, rough: 0.26, flat: "#7a8082" },
-    gearRing: { color: "#808688", metal: 1, rough: 0.34, flat: "#3f4243", shell: true },
-    brass: { color: "#a0a8aa", metal: 1, rough: 0.24, flat: "#606465" },
-    spring: { color: "#b4bcbe", metal: 1, rough: 0.18, flat: "#6b7071" },
-    tool: { color: "#b4bcbe", metal: 1, rough: 0.28, flat: "#6b7071" },
-    board: { color: "#373a3b", metal: 0.1, rough: 0.45, flat: "#1f2020" },
-    chip: { color: "#868c8e", metal: 0.3, rough: 0.28, flat: "#505455" },
-    plastic: { color: "#d8e2e5", metal: 0, rough: 0.5, flat: "#8f9698" },
-    bolt: { color: "#505455", metal: 0.9, rough: 0.35, flat: "#5c6061" },
-    abrasive: { color: "#5c6061", metal: 0, rough: 0.95, flat: "#393c3d" },
-    rubber: { color: "#2a2c2d", metal: 0, rough: 0.8, flat: "#171818", shell: true },
-    fibre: { color: "#ccd6d9", metal: 0, rough: 0.55, flat: "#868c8e" },
-    film: { color: "#8f9698", metal: 0, rough: 0.3, flat: "#5c6061", opacity: 0.72 },
-    glass: { color: "#bfc8ca", metal: 0.1, rough: 0.05, flat: "#737879", opacity: 0.42 },
-    aqueous: { color: "#353839", metal: 0, rough: 0.12, flat: "#1d1e1e", opacity: 0.78 },
-    organic: { color: "#737879", metal: 0, rough: 0.12, flat: "#454849", opacity: 0.82 },
-    refractory: { color: "#505455", metal: 0, rough: 0.85, flat: "#454849", shell: true },
-    rockA: { color: "#696e6f", metal: 0, rough: 1, flat: "#3b3e3f" },
-    rockB: { color: "#525657", metal: 0, rough: 1, flat: "#2c2e2f" },
-    rockC: { color: "#3f4243", metal: 0, rough: 1, flat: "#202222" },
-    ore: { color: "#2e3031", metal: 0, rough: 1, flat: "#171818" },
-    paint: { color: "#ccd6d9", metal: 0.1, rough: 0.4, flat: "#8f9698" },
-    alloy: { color: "#8b9294", metal: 0.9, rough: 0.42, flat: "#525657" },
-    light: { color: "#7de6e2", metal: 0, rough: 0.3, flat: "#7de6e2", emits: 1.6 },
-    anodised: { color: "#b2babc", metal: 0.9, rough: 0.3, flat: "#6b7071" },
+    housing: { color: "#6b7071", metal: 0.9, rough: 0.36, shell: true, grain: "cast" },
+    alu: { color: "#a8b0b2", metal: 1, rough: 0.34, shell: true, grain: "turned" },
+    steel: { color: "#c3ccce", metal: 1, rough: 0.22, grain: "turned" },
+    ball: { color: "#eef9f9", metal: 1, rough: 0.08, grain: "none" },
+    lamination: { color: "#757a7b", metal: 0.9, rough: 0.48, shell: true, grain: "sheets" },
+    dark: { color: "#454849", metal: 0.7, rough: 0.5, shell: true, grain: "satin" },
+    copper: { color: "#8f9698", metal: 1, rough: 0.3, grain: "satin" },
+    magnetN: { color: "#e1ecef", metal: 0.35, rough: 0.34, grain: "turned" },
+    magnetS: { color: "#3d4041", metal: 0.95, rough: 0.2, grain: "turned" },
+    ferrite: { color: "#353839", metal: 0.25, rough: 0.7, grain: "cast" },
+    gear: { color: "#bbc4c6", metal: 1, rough: 0.26, grain: "turned" },
+    gearRing: { color: "#808688", metal: 1, rough: 0.34, shell: true, grain: "turned" },
+    brass: { color: "#a0a8aa", metal: 1, rough: 0.24, grain: "turned" },
+    spring: { color: "#b4bcbe", metal: 1, rough: 0.18, grain: "turned" },
+    tool: { color: "#b4bcbe", metal: 1, rough: 0.28, grain: "turned" },
+    board: { color: "#373a3b", metal: 0.1, rough: 0.45, grain: "satin" },
+    chip: { color: "#868c8e", metal: 0.3, rough: 0.28, grain: "satin" },
+    plastic: { color: "#d8e2e5", metal: 0, rough: 0.5, grain: "satin" },
+    bolt: { color: "#505455", metal: 0.9, rough: 0.35, grain: "turned" },
+    abrasive: { color: "#5c6061", metal: 0, rough: 0.95, grain: "rough" },
+    rubber: { color: "#2a2c2d", metal: 0, rough: 0.8, shell: true, grain: "satin" },
+    fibre: { color: "#ccd6d9", metal: 0, rough: 0.55, grain: "satin" },
+    film: { color: "#8f9698", metal: 0, rough: 0.3, opacity: 0.72, grain: "none" },
+    glass: { color: "#bfc8ca", metal: 0.1, rough: 0.05, opacity: 0.42, grain: "none" },
+    aqueous: { color: "#353839", metal: 0, rough: 0.12, opacity: 0.78, grain: "none" },
+    organic: { color: "#737879", metal: 0, rough: 0.12, opacity: 0.82, grain: "none" },
+    refractory: { color: "#505455", metal: 0, rough: 0.85, shell: true, grain: "rough" },
+    rockA: { color: "#696e6f", metal: 0, rough: 1, grain: "rough" },
+    rockB: { color: "#525657", metal: 0, rough: 1, grain: "rough" },
+    rockC: { color: "#3f4243", metal: 0, rough: 1, grain: "rough" },
+    ore: { color: "#2e3031", metal: 0, rough: 1, grain: "rough" },
+    paint: { color: "#ccd6d9", metal: 0.1, rough: 0.4, grain: "satin" },
+    alloy: { color: "#8b9294", metal: 0.9, rough: 0.42, grain: "cast" },
+    light: { color: "#7de6e2", metal: 0, rough: 0.3, emits: 1.6, grain: "none" },
+    anodised: { color: "#b2babc", metal: 0.9, rough: 0.3, grain: "turned" },
 } satisfies Record<string, Finish>;
 
 export type FinishId = keyof typeof FINISHES;
@@ -73,7 +74,7 @@ export const CORE_CYAN = "#c3fffd";
 export function accented(f: Finish): Finish {
     const strength = Math.min(1, Math.max(0.24, Number.parseInt(f.color.slice(3, 5), 16) / 140));
     const tint = `#${[1, 3, 5].map((i) => Math.round(Number.parseInt(CYAN.slice(i, i + 2), 16) * strength).toString(16).padStart(2, "0")).join("")}`;
-    return { ...f, color: tint, flat: tint, metal: 0.35, rough: Math.max(0.34, f.rough) };
+    return { ...f, color: tint, metal: Math.max(0.55, Math.min(0.8, f.metal)), rough: Math.min(0.5, Math.max(0.28, f.rough)) };
 }
 
 // First match wins and covers every piece of the part.
@@ -151,7 +152,7 @@ function byKind(shape: PartShape): Slots {
         case "pcb":
             return (tone, i) => (tone === "alt" ? "chip" : i > 0 ? "plastic" : "board");
         case "housing":
-            return all("housing");
+            return (tone) => (tone === "alt" ? "bolt" : "housing");
         case "bolt":
             return all("bolt");
         case "block":

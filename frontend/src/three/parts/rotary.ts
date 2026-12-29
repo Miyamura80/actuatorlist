@@ -1,4 +1,4 @@
-import { type BufferGeometry, CylinderGeometry, Shape, Vector2, Vector3 } from "three";
+import { type BufferGeometry, CatmullRomCurve3, CylinderGeometry, Shape, TubeGeometry, Vector2, Vector3 } from "three";
 import type {
     BoltProps,
     CylinderProps,
@@ -26,6 +26,7 @@ import {
     revolve,
     ringGeometry,
     rod,
+    threadedRod,
 } from "./geometry";
 
 export function cylinderPart(p: CylinderProps): Piece[] {
@@ -90,11 +91,45 @@ export function housingPart(p: HousingProps): Piece[] {
             return circleLine(hole, p.length / 2 + 0.05, r * Math.cos(a), r * Math.sin(a), 16);
         });
         pieces.push({ geometry: polylines(lines, true), tone: "lines" });
+        if (isDetailed()) {
+            const d = Math.min(p.wall * 0.42, 2.4);
+            pieces.push({ geometry: socketScrew(d, d * 2.4), matrices: aroundZ(bolts, r, p.length / 2, undefined, Math.PI / bolts), tone: "alt" });
+        }
     }
     return pieces;
 }
 
+// A cap screw with a hex socket, head up, its seat at z = 0.
+function socketScrew(diameter: number, length: number, thread = 0): BufferGeometry {
+    const r = diameter * 0.82;
+    const h = diameter * 0.75;
+    const head = circleShape(r);
+    head.holes.push(polygonPath(Array.from({ length: 6 }, (_, i) => polar(r * 0.52, (i / 6) * TAU))));
+    const cap = extrude(head, h, 32, diameter * 0.09);
+    cap.translate(0, 0, h / 2);
+    const floor = new CylinderGeometry(r * 0.6, r * 0.6, h * 0.35, 6);
+    floor.rotateX(Math.PI / 2);
+    floor.translate(0, 0, h * 0.2);
+    const shank = thread > 0 ? threadedRod(diameter / 2, length, thread, 1, false, 24) : rod(diameter / 2, length, 24);
+    shank.translate(0, 0, -length / 2);
+    return mergeAll([cap, floor, shank]);
+}
+
+function circleShape(r: number): Shape {
+    const s = new Shape();
+    s.absarc(0, 0, r, 0, TAU, false);
+    return s;
+}
+
 export function boltPart(p: BoltProps): Piece[] {
+    if (isDetailed()) {
+        const h = p.diameter * 0.75;
+        const screw = socketScrew(p.diameter, p.length - h, p.diameter * 0.2);
+        screw.translate(0, 0, p.length / 2 - h);
+        const n = p.count ?? 1;
+        const at = n > 1 || p.circle ? aroundZ(n, p.circle ?? 0, 0, undefined, Math.PI / n) : undefined;
+        return [{ geometry: screw, matrices: at }];
+    }
     const head = new CylinderGeometry(p.diameter * 0.85, p.diameter * 0.85, p.diameter * 0.65, 6);
     head.rotateX(Math.PI / 2);
     head.translate(0, 0, p.length / 2 - (p.diameter * 0.65) / 2);
@@ -160,17 +195,32 @@ export function laminationPart(p: LaminationStackProps): Piece[] {
     return pieces;
 }
 
-// A coil as a stack of wire layers, so it reads as wound copper.
-function woundCoil(frame: Shape, height: number): BufferGeometry {
-    const layers = 6;
-    const t = height / layers;
-    return mergeAll(
-        Array.from({ length: layers }, (_, i) => {
-            const g = extrude(frame, t, 4, t * 0.32);
-            g.translate(0, 0, (i + 0.5) * t - height / 2);
-            return g;
-        }),
+// A coil wound turn by turn from round enamelled wire around `frame`, over a
+// plain core that fills the gaps between turns.
+function woundCoil(frame: Shape, l: number, w: number, height: number, wire: number): BufferGeometry {
+    const turns = Math.max(4, Math.min(11, Math.round(height / (wire * 0.62))));
+    const t = height / turns;
+    const core = extrude(frame, height * 0.96, 4, t * 0.3);
+    core.scale(1 - (t * 0.8) / l, 1 - (t * 0.8) / w, 1);
+    const x = l - t / 2;
+    const y = w - t / 2;
+    const c = Math.min(x, y) * 0.45;
+    const corner = (cx: number, cy: number, from: number) =>
+        [0, 0.25, 0.5, 0.75, 1].map((k) => new Vector3(cx + c * Math.cos(from + (k * Math.PI) / 2), cy + c * Math.sin(from + (k * Math.PI) / 2), 0));
+    const path = new CatmullRomCurve3(
+        [
+            ...corner(x - c, y - c, 0),
+            ...corner(-x + c, y - c, Math.PI / 2),
+            ...corner(-x + c, -y + c, Math.PI),
+            ...corner(x - c, -y + c, Math.PI * 1.5),
+        ],
+        true,
     );
+    const turn = new TubeGeometry(path, 40, t * 0.52, 7, true);
+    const loops = Array.from({ length: turns }, (_, i) => turn.clone().translate(0, 0, (i + 0.5) * t - height / 2));
+    const all = mergeAll([core, ...loops]);
+    for (const g of [turn, ...loops]) g.dispose();
+    return all;
 }
 
 // One concentrated coil per tooth, a rectangular frame around the tooth body.
@@ -200,7 +250,7 @@ export function windingPart(p: WindingCoilsProps): Piece[] {
         ]),
     );
     // Frame lies in (axial, tangential); extrude it radially along +X.
-    const coil = isDetailed() ? woundCoil(frame, radial) : extrude(frame, radial, 4);
+    const coil = isDetailed() ? woundCoil(frame, l, w, radial, wire) : extrude(frame, radial, 4);
     coil.rotateY(Math.PI / 2);
     const shoe = tip + (yoke - tip) * 0.16;
     const r0 = (yoke + shoe) / 2;

@@ -203,14 +203,15 @@ export function quadruped(q: QuadrupedPose = {}): Scene {
     const B = M.T(x, h, 0);
     const ax = axesOf(B);
 
-    // Body shell, top rail panel, belly, head block with two eye lights, lidar.
-    s.box(M.p(B, [0, 0, 0]), ax, [0.29, 0.058, 0.115], "shell", 0.3, 0.28);
-    s.box(M.p(B, [-0.02, 0.066, 0]), ax, [0.2, 0.01, 0.075], "dark");
+    // A headless body: one shell with the same flush end plate front and back,
+    // a top deck with two equipment rails, a belly pan, and the lidar on deck.
+    s.box(M.p(B, [0, 0, 0]), ax, [0.285, 0.056, 0.112], "shell", 0.28, 0.24);
+    for (const end of [-1, 1]) s.box(M.p(B, [end * 0.278, 0, 0]), ax, [0.018, 0.04, 0.086], "dark", 0.25, 0.25);
     s.box(M.p(B, [0, -0.05, 0]), ax, [0.24, 0.02, 0.09], "dark");
-    s.box(M.p(B, [0.29, -0.005, 0]), ax, [0.05, 0.05, 0.095], "dark", 0.35, 0.4);
-    for (const ez of [-0.04, 0.04]) s.box(M.p(B, [0.336, 0.008, ez]), ax, [0.006, 0.01, 0.022], "accent", 0.5, 0.5);
-    s.tube(M.p(B, [0.25, 0.05, 0]), M.p(B, [0.25, 0.1, 0]), 0.034, 0.03, "dark");
-    s.tube(M.p(B, [0.25, 0.085, 0]), M.p(B, [0.25, 0.092, 0]), 0.034, 0.034, "accent2");
+    for (const side of [-1, 1]) s.box(M.p(B, [-0.02, 0.062, side * 0.062]), ax, [0.215, 0.008, 0.009], "metal", 0.15, 0.15);
+    s.tube(M.p(B, [0.17, 0.05, 0]), M.p(B, [0.17, 0.072, 0]), 0.042, 0.042, "dark");
+    s.tube(M.p(B, [0.17, 0.072, 0]), M.p(B, [0.17, 0.077, 0]), 0.036, 0.036, "accent2");
+    s.tube(M.p(B, [0.17, 0.077, 0]), M.p(B, [0.17, 0.112, 0]), 0.037, 0.034, "glass");
 
     // Legs: hip ab/ad drum, thigh drum, two-link leg solved by IK.
     const l = 0.213;

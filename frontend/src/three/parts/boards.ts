@@ -6,6 +6,7 @@ import {
     box,
     circleLine,
     extrude,
+    isDetailed,
     polylines,
     ringGeometry,
     rod,
@@ -87,6 +88,21 @@ export function pcbPart(p: PcbProps): Piece[] {
     const pieces: Piece[] = [{ geometry: board, edges: 30 }];
     if (chips) pieces.push({ geometry: chip, matrices, tone: "alt", edges: 30 });
     if (traces.length) pieces.push({ geometry: polylines(traces, false), tone: "lines" });
+    if (isDetailed()) {
+        // Passives in short rows, as they sit around the packages.
+        const rows: Matrix4[] = [];
+        for (let i = 0; i < 46; i++) {
+            const a = Math.floor(i / 4) * 2.4 + 0.2;
+            const r = (round ? 0.2 + 0.24 * rand(Math.floor(i / 4) + 40) : 0.12 + 0.3 * rand(Math.floor(i / 4) + 40)) * Math.min(w, h);
+            const s = Math.min(w, h) * 0.018;
+            rows.push(
+                new Matrix4()
+                    .makeTranslation(r * Math.cos(a) + (i % 4) * s * 1.9, r * Math.sin(a), t / 2 + s * 0.3)
+                    .multiply(new Matrix4().makeScale(s, s * 1.9, s * 0.7)),
+            );
+        }
+        pieces.push({ geometry: new BoxGeometry(1, 1, 1), matrices: rows });
+    }
     if (round) {
         const connector = rod(w * 0.04, t * 3, 12);
         connector.translate(-w * 0.3, -w * 0.18, t * 1.5);

@@ -1,15 +1,14 @@
 // three.js objects and frame refs are mutated every frame by design (R3F).
 /* eslint-disable react-hooks/immutability */
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { type RefObject, useContext, useLayoutEffect, useMemo, useRef } from "react";
 import { type BufferGeometry, type Group, type InstancedMesh, type Material, Matrix4, type Object3D, Vector3 } from "three";
 import { partExtent } from "../../../../src/supply-chain/scenes/motion";
 import type { PartShape } from "../../../../src/supply-chain/scenes/spec";
 import { planetaryPose } from "../parts";
-import { edgeLines } from "../parts/geometry";
 import type { PartLook } from "../scene/look";
 import { type FinishId, accented, finish, finishFor, isSectioned, spinOf } from "./palette";
-import { outlineHull, refinedPart } from "./refine";
+import { refinedPart } from "./refine";
 import { type Skin, aimPlanes, createSkin, newWedge } from "./skins";
 import { type Look, RunContext } from "./types";
 
@@ -52,8 +51,7 @@ export function StyledPart({ shape, label, accent, ghost, state, look, applyRef 
     const key = JSON.stringify([shape.component, shape.props]);
     // Keyed on the serialised shape: callers may pass a fresh object each render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    const pieces = useMemo(() => refinedPart(shape, look.detailed), [key, look]);
-    const size = useThree((s) => s.size);
+    const pieces = useMemo(() => refinedPart(shape, true), [key]);
     const group = useRef<Group>(null);
     const turn = useRef<Group>(null);
     const run = useContext(RunContext);
@@ -71,22 +69,17 @@ export function StyledPart({ shape, label, accent, ghost, state, look, applyRef 
             const f = accent ? accented(finish(id)) : finish(id);
             const skin = createSkin(look.id, {
                 finish: f,
-                wedge: cutOpen ? wedge : undefined,
+                // Balls and rollers are left whole, as on a real cutaway.
+                wedge: cutOpen && id !== "ball" ? wedge : undefined,
                 solid: accent && !ghost && shape.component !== "housing" && !/sleeve/i.test(label),
-                hatch: Math.max(1.1, r * 0.055),
+                size: r,
                 ghost,
-                accent,
             });
             made.set(id, skin);
             return skin;
         });
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [pieces, label, accent, ghost, look, cutOpen, wedge]);
-    const hulls = useMemo(
-        () => pieces.map((p, i) => (skins[i]?.ink && p.tone !== "lines" ? outlineHull(p.geometry) : null)),
-        [pieces, skins],
-    );
-    const edges = useMemo(() => pieces.map((p, i) => (skins[i]?.edge ? edgeLines(p) : null)), [pieces, skins]);
     const apply = useMemo(() => {
         const unique = [...new Set(skins.filter((s): s is Skin => s !== null))];
         return (l: PartLook) => {
@@ -98,15 +91,6 @@ export function StyledPart({ shape, label, accent, ghost, state, look, applyRef 
         apply(state ?? {});
         if (applyRef) applyRef.current = apply;
     }, [apply, state, applyRef]);
-    useLayoutEffect(() => {
-        for (const s of skins) (s?.ink?.uniforms.view.value as Vector3 | undefined)?.set(size.width, size.height, 1.5);
-    }, [skins, size]);
-    useLayoutEffect(
-        () => () => {
-            for (const g of [...hulls, ...edges]) g?.dispose();
-        },
-        [hulls, edges],
-    );
     useLayoutEffect(
         () => () => {
             for (const s of skins) s?.dispose();
@@ -157,14 +141,10 @@ export function StyledPart({ shape, label, accent, ghost, state, look, applyRef 
                     const k = `${i}`;
                     const skin = skins[i];
                     if (!skin) return null;
-                    const hull = hulls[i];
-                    const edge = edges[i];
                     return (
                         <group key={k}>
-                            <Copies geometry={p.geometry} matrices={p.matrices} material={skin.face} shadow={look.id !== "iso" && look.id !== "xray"} />
+                            <Copies geometry={p.geometry} matrices={p.matrices} material={skin.face} shadow={!skin.clear} />
                             {skin.cut && <Copies geometry={p.geometry} matrices={p.matrices} material={skin.cut} />}
-                            {hull && skin.ink && <Copies geometry={hull} matrices={p.matrices} material={skin.ink} />}
-                            {edge && skin.edge && <lineSegments geometry={edge} material={skin.edge} raycast={() => null} />}
                         </group>
                     );
                 })}

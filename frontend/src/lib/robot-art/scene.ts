@@ -36,7 +36,14 @@ export interface Mesh {
     edges?: Map<string, number[]>;
     joint?: JointTag & { c: Vec3; ax: Vec3 };
     mid?: number;
+    // The primitive this mesh was built from, for renderers that rebuild it
+    // at a finer resolution.
+    prim?: Primitive;
 }
+
+export type Primitive =
+    | { kind: "tube"; a: Vec3; b: Vec3; r0: number; r1: number }
+    | { kind: "sq"; c: Vec3; axes: [Vec3, Vec3, Vec3]; s: Vec3; e1: number; e2: number; taper: [number, number] };
 
 export interface Label {
     p: Vec3;
@@ -143,7 +150,9 @@ export class Scene {
             capB.push(n + i);
         }
         f.push(capA, capB);
-        return this.add(v, f, mat);
+        const m = this.add(v, f, mat);
+        if (n >= 32) m.prim = { kind: "tube", a, b, r0, r1 };
+        return m;
     }
 
     // Joint drum: a cylinder centred on c along `axis`.
@@ -181,7 +190,9 @@ export class Scene {
                 const b = i * nu + ((j + 1) % nu);
                 f.push([a, b, b + nu, a + nu]);
             }
-        return this.add(v, f, mat);
+        const m = this.add(v, f, mat);
+        m.prim = { kind: "sq", c, axes, s, e1, e2, taper: [tx1, tz1] };
+        return m;
     }
 
     // Rounded box spanning a to b, cross-section w (toward hint) by d.

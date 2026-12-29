@@ -11,6 +11,7 @@ import { HERO_ACTUATOR, PRODUCT_CONCEPT } from "../../src/supply-chain/scenes/si
 import type { PartShape } from "../../src/supply-chain/scenes/spec";
 import { explodePoints, loopPoints } from "../src/three/looks/bounds";
 import { CYAN, FINISHES, accented, finish, finishFor } from "../src/three/looks/palette";
+import { spread } from "../src/three/looks/Exposure";
 import { refinedPart } from "../src/three/looks/refine";
 import { fitPoints } from "../src/three/looks/Rig";
 import { LOOKS } from "../src/three/looks/types";
@@ -35,6 +36,15 @@ function volume(g: BufferGeometry): number {
 }
 
 describe("3D looks", () => {
+    test("exposures cover the soft box and the pixel evenly", () => {
+        for (const base of [2, 3, 5, 7]) {
+            const at = Array.from({ length: 48 }, (_, i) => spread(i + 1, base));
+            expect(Math.min(...at)).toBeGreaterThanOrEqual(0);
+            expect(Math.max(...at)).toBeLessThan(1);
+            expect(at.reduce((a, b) => a + b, 0) / at.length).toBeCloseTo(0.5, 1);
+        }
+    });
+
     test("the hero and product scenes are sound", () => {
         expect([HERO_ACTUATOR, PRODUCT_CONCEPT].flatMap(sceneProblems)).toEqual([]);
     });
@@ -53,12 +63,12 @@ describe("3D looks", () => {
     });
 
     test("the looks keep to black, grey and cyan", () => {
-        const spread = (hex: string) => {
+        const tint = (hex: string) => {
             const c = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
             return Math.max(...c) - Math.min(...c);
         };
         for (const f of Object.values(FINISHES))
-            for (const hex of [f.color, f.flat]) if (hex !== CYAN) expect(spread(hex)).toBeLessThan(16);
+            if (f.color !== CYAN) expect(tint(f.color)).toBeLessThan(16);
         expect(accented(FINISHES.steel).color).toBe(CYAN);
         // North and south poles stay apart on a cyan magnet ring.
         expect(accented(FINISHES.magnetS).color).not.toBe(accented(FINISHES.magnetN).color);
@@ -69,7 +79,7 @@ describe("3D looks", () => {
         const reach = (shape: PartShape, detailed: boolean) =>
             Math.max(
                 ...refinedPart(shape, detailed)
-                    .filter((p) => p.tone !== "lines")
+                    .filter((p) => p.tone !== "lines" && p.tone !== "alt")
                     .map((p) => {
                         p.geometry.computeBoundingBox();
                         return p.geometry.boundingBox?.max.z ?? 0;
@@ -96,10 +106,10 @@ describe("3D looks", () => {
             const right = new Vector3(0, 1, 0).cross(back).normalize();
             const up = back.clone().cross(right).normalize();
             for (const points of outlines) {
-                const fit = fitPoints(points, back, tan, 960, 540, 1, look.ortho);
+                const fit = fitPoints(points, back, tan, 960, 540, 1);
                 for (const p of points) {
                     const v = p.clone().add(fit.offset);
-                    const half = look.ortho ? 270 / fit.scale : tan * (fit.distance - v.dot(back));
+                    const half = tan * (fit.distance - v.dot(back));
                     expect(Math.abs(v.dot(up))).toBeLessThanOrEqual(half * 1.001);
                     expect(Math.abs(v.dot(right))).toBeLessThanOrEqual(half * (960 / 540) * 1.001);
                 }

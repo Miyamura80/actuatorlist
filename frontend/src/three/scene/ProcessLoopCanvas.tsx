@@ -59,7 +59,7 @@ function Actor({ actor }: { actor: LoopActor }) {
         g.position.set(...s.position);
         g.rotation.set(...s.rotation);
         g.scale.setScalar(s.scale);
-        apply.current?.({ glow: s.value, opacity: ghost && styled?.id !== "iso" ? s.opacity / peak : s.opacity });
+        apply.current?.({ glow: s.value, opacity: ghost && styled ? s.opacity / peak : s.opacity });
         if (materials.current) applyLook(materials.current, { accent: actor.accent, glow: s.value, opacity: s.opacity });
     });
     return (
@@ -92,7 +92,7 @@ export default function ProcessLoopCanvas(props: ProcessLoopCanvasProps) {
                     <FieldLines key={f.id} spec={f} still={props.still} />
                 ))}
                 {(loop.particles ?? []).map((p) => (
-                    <Particles key={p.id} spec={p} />
+                    <Particles key={p.id} spec={p} still={props.still || !props.playing} />
                 ))}
         </>
     );
@@ -101,7 +101,7 @@ export default function ProcessLoopCanvas(props: ProcessLoopCanvasProps) {
             <PhaseContext.Provider value={phase}>
                 <Clock loop={loop} playing={props.playing} still={props.still} onStep={props.onStep} />
                 {frame ? (
-                    <Rig look={frame} dir={frame.loopDir} frames={outline} still={props.still || !props.playing}>
+                    <Rig look={frame} dir={frame.loopDir} frames={outline} still={props.still || !props.playing} acting>
                         {content}
                     </Rig>
                 ) : (

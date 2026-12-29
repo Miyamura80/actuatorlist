@@ -1,5 +1,5 @@
 import type { BufferGeometry } from "three";
-import { mergeVertices, toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { partExtent } from "../../../../src/supply-chain/scenes/motion";
 import type { PartShape } from "../../../../src/supply-chain/scenes/spec";
 import { buildPart, type Piece } from "../parts";
@@ -41,16 +41,6 @@ function refine(source: BufferGeometry): BufferGeometry {
     const g = toCreasedNormals(flat, CREASE);
     if (signedVolume(g) < 0) flip(g);
     return g;
-}
-
-// Position-only copy with shared vertices, for the ink outline: averaged
-// normals push the hull out without splitting at corners.
-export function outlineHull(source: BufferGeometry): BufferGeometry {
-    const g = source.clone();
-    for (const name of Object.keys(g.attributes)) if (name !== "position") g.deleteAttribute(name);
-    const merged = mergeVertices(g, 1e-3);
-    merged.computeVertexNormals();
-    return merged;
 }
 
 const cache = new Map<string, Piece[]>();

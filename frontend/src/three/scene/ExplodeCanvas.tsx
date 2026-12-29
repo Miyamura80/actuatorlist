@@ -210,7 +210,7 @@ function Scene({ frame, ...props }: ExplodeCanvasProps & { frame: Look | null })
         <>
             <ExplodeDriver target={props.explode} instant={props.instant} />
             {frame ? (
-                <Rig look={frame} dir={layout === "tall" && !upright && !frame.ortho ? [0.62, 0.42, 0.66] : frame.explodeDir} frames={outline} explode={explode} still={props.instant}>
+                <Rig look={frame} dir={layout === "tall" && !upright ? [0.62, 0.42, 0.66] : frame.explodeDir} frames={outline} explode={explode} still={props.instant}>
                     {parts}
                 </Rig>
             ) : (
