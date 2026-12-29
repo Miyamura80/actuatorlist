@@ -1,0 +1,69 @@
+import "./happydom";
+import { afterEach, expect, test } from "bun:test";
+import { cleanup, fireEvent, render } from "@testing-library/react";
+import type { MarketSeries } from "../../src/market/types";
+import { ProjectionChart } from "../src/components/market/ProjectionChart";
+import { lastActualYear, layoutProjection } from "../src/components/market/projection-layout";
+
+afterEach(cleanup);
+
+const BOX = { width: 600, height: 300, pad: { l: 40, r: 40, t: 20, b: 20 } };
+const A: MarketSeries = {
+    id: "a",
+    label: "Bank A",
+    sources: ["a"],
+    unit: "USD bn",
+    scope: "Robots only.",
+    published: "2024-01",
+    points: [
+        { year: 2022, value: 2, kind: "actual" },
+        { year: 2023, value: 3, kind: "actual" },
+        { year: 2030, value: 20, low: 10, high: 40, kind: "projection" },
+        { year: 2035, value: 38, low: 20, high: 60, kind: "projection" },
+    ],
+};
+const B: MarketSeries = { id: "b", label: "Bank B", sources: ["b"], unit: "USD bn", scope: "All.", points: [{ year: 2035, value: 38.2, low: 30, high: 45, kind: "projection" }] };
+
+test("counted years join solid, projections dashed, ranges shade", () => {
+    const { series, lastActual } = layoutProjection([A, B], BOX);
+    expect(series[0]?.segments.map((s) => s.dashed)).toEqual([false, true, true]);
+    expect(series[0]?.bands).toHaveLength(1);
+    expect(series[1]?.bands).toHaveLength(0);
+    expect(series[1]?.whiskers).toHaveLength(1);
+    expect(lastActual).toBe(2023);
+});
+
+test("the divider falls back to estimates and vanishes for pure forecasts", () => {
+    expect(lastActualYear([{ ...A, points: [{ year: 2024, value: 1, kind: "estimate" }] }])).toBe(2024);
+    expect(lastActualYear([B])).toBeNull();
+});
+
+test("end labels in one column do not overlap", () => {
+    const [a, b] = layoutProjection([A, B], BOX).series;
+    expect(Math.abs((a?.end.y ?? 0) - (b?.end.y ?? 0))).toBeGreaterThanOrEqual(13);
+});
+
+test("series in different units are refused", () => {
+    expect(() => layoutProjection([A, { ...B, unit: "units" }], BOX)).toThrow("one unit");
+});
+
+test("a year reads out by focus and arrow keys, and every figure is in the table", () => {
+    const { container } = render(<ProjectionChart title="Market" series={[A, B]} format={(v) => `$${v}B`} renderSources={(s) => <sup>{s.sources[0]}</sup>} />);
+    const hits = [...container.querySelectorAll<HTMLButtonElement>(".mk-hit")];
+    expect(hits.map((h) => h.tabIndex)).toEqual([0, -1, -1, -1]);
+    fireEvent.focus(hits[0] as HTMLButtonElement);
+    expect(container.querySelector(".mk-tip")?.textContent).toContain("2022");
+    fireEvent.keyDown(hits[0] as HTMLButtonElement, { key: "End" });
+    expect(document.activeElement).toBe(hits[3] as HTMLButtonElement);
+    const tip = container.querySelector(".mk-tip")?.textContent;
+    expect(tip).toContain("Bank A$38B");
+    expect(tip).toContain("Projected, $30B to $45B");
+    expect(container.querySelectorAll(".mk-table tbody tr")).toHaveLength(5);
+    expect(container.querySelector(".mk-scope")?.textContent).toBe("Robots only. Published 2024-01.a");
+});
+
+test("a legend entry singles out its series", () => {
+    const { container } = render(<ProjectionChart title="Market" series={[A, B]} />);
+    fireEvent.click(container.querySelector(".mk-legend button") as HTMLButtonElement);
+    expect([...container.querySelectorAll(".mk-series")].map((g) => g.classList.contains("is-dim"))).toEqual([false, true]);
+});

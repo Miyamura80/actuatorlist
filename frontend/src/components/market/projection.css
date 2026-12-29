@@ -1,0 +1,61 @@
+/* <ProjectionChart>: counted years solid, projections dashed on a faint
+   panel, one hue per source. Text keeps the text tokens. */
+
+.mk-chart { margin: 0; min-width: 0; }
+.mk-stage { position: relative; }
+.mk-stage svg { display: block; overflow: visible; }
+.mk-future { fill: var(--panel); }
+.mk-grid { stroke: var(--line); }
+.mk-axis { fill: var(--muted); font: 11px var(--mono); }
+.mk-divider { stroke: var(--muted); stroke-dasharray: 2 3; }
+.mk-divider-label { fill: var(--muted); font: 11px var(--mono); }
+.mk-cross { stroke: var(--line-strong); }
+.mk-series { transition: opacity 0.15s; }
+.mk-series.is-dim { opacity: 0.15; }
+.mk-band { fill: currentColor; fill-opacity: 0.16; }
+.mk-whisker { fill: currentColor; fill-opacity: 0.22; }
+.mk-line { fill: none; stroke: currentColor; stroke-width: 2; }
+.mk-dot { fill: currentColor; stroke: var(--black); stroke-width: 1.5; }
+.mk-dot.is-projected { fill: var(--black); stroke: currentColor; stroke-width: 2; }
+.mk-end { fill: var(--text); font: 600 12px var(--mono); }
+
+.mk-hit { position: absolute; padding: 0; border: 0; background: none; cursor: crosshair; }
+.mk-hit:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
+
+.mk-tip {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    gap: 6px;
+    width: max-content;
+    max-width: min(260px, 56%);
+    padding: 8px 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-2);
+    font-size: 12px;
+    pointer-events: none;
+}
+.mk-tip > b { font: 600 12px var(--mono); }
+.mk-tip-row { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 0 6px; align-items: baseline; }
+.mk-tip-row i { width: 8px; height: 8px; }
+.mk-tip-name { color: var(--muted); }
+.mk-tip-row strong { font: 600 12px var(--mono); }
+.mk-tip-row small { grid-column: 2 / -1; color: var(--muted); font-size: 11px; }
+
+.mk-legend { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 10px 20px; }
+.mk-legend button { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px 0 0; border: 0; background: none; color: var(--text); font: 500 13px var(--sans); text-align: left; cursor: pointer; }
+.mk-legend button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.mk-legend button[aria-pressed="true"] .mk-name { text-decoration: underline; text-underline-offset: 4px; }
+.mk-key { flex: none; }
+.mk-scope { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.mk-help { margin: 12px 0; color: var(--muted); font-size: 12px; }
+
+.mk-table-wrap { overflow-x: auto; }
+.mk-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.mk-table caption { padding-bottom: 6px; color: var(--muted); text-align: left; }
+.mk-table th, .mk-table td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.mk-table td { font-family: var(--mono); white-space: nowrap; }
+.mk-table thead th { color: var(--muted); font-weight: 500; }
+.mk-table .mk-note { min-width: 220px; font-family: var(--sans); white-space: normal; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) { .mk-series { transition: none; } }

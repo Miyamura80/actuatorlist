@@ -1,0 +1,219 @@
+import { type KeyboardEvent, type ReactNode, useId, useMemo, useRef, useState } from "react";
+import type { MarketPoint, MarketPointKind, MarketSeries } from "../../../../src/market/types";
+import { useWidth } from "../flows/use-width";
+import { Fold } from "../ui/Fold";
+import { layoutProjection } from "./projection-layout";
+import "./projection.css";
+
+// The site's chart hues, ordered so neighbours stay apart for colour-blind
+// readers; end labels, marker shapes and the legend back the colour up.
+const PROJECTION_COLORS = ["#4dabf7", "#ffb547", "#9775fa", "#51cf66", "#ff6b9a", "#ffe066"];
+
+const KIND_LABEL: Record<MarketPointKind, string> = { actual: "Actual", estimate: "Estimate", projection: "Projected" };
+
+const plain = (v: number) => v.toLocaleString("en-US", { maximumFractionDigits: 2 });
+
+export interface ProjectionChartProps {
+    // Names the chart for assistive tech and the data table.
+    title: string;
+    series: readonly MarketSeries[];
+    // Log value axis, when forecasts differ by orders of magnitude.
+    log?: boolean;
+    height?: number;
+    // Value with its unit, e.g. "$38B". Used on labels, tooltip and table.
+    format?: (v: number) => string;
+    // The page's citation for a series, e.g. a <FootnoteRef>.
+    renderSources?: (s: MarketSeries) => ReactNode;
+    colors?: Readonly<Record<string, string>>;
+}
+
+// Market size over time, one line per source: counted years solid and filled,
+// projections dashed and hollow, published ranges shaded, with a divider after
+// the last counted year. Point, tap or use the arrow keys to read a year;
+// press a legend entry to single out one source.
+export function ProjectionChart({ title, series, log = false, height = 340, format = plain, renderSources, colors }: ProjectionChartProps) {
+    const { ref, width } = useWidth<HTMLDivElement>(720);
+    const [year, setYear] = useState<number | null>(null);
+    const [picked, setPicked] = useState<string | null>(null);
+    const hits = useRef(new Map<number, HTMLButtonElement>());
+    const clip = useId();
+    const layout = useMemo(() => {
+        const longest = Math.max(...series.map((s) => format(s.points[s.points.length - 1]?.value ?? 0).length));
+        return layoutProjection(series, { width, height, pad: { l: 48, r: 14 + longest * 7, t: 24, b: 28 } }, log);
+    }, [series, width, height, log, format]);
+    const { years, x, y, lastActual } = layout;
+    const color = (s: MarketSeries) => colors?.[s.id] ?? (PROJECTION_COLORS[series.indexOf(s) % PROJECTION_COLORS.length] as string);
+    const top = 24;
+    const bottom = height - 28;
+    const step = (x(years[years.length - 1] as number) - x(years[0] as number)) / Math.max(1, (years[years.length - 1] as number) - (years[0] as number));
+    // The divider sits half a year after the last counted year.
+    const divider = lastActual !== null && years.some((v) => v > lastActual) ? x(lastActual + 0.5) : null;
+    const rows = year === null ? [] : series.flatMap((s) => s.points.filter((p) => p.year === year).map((p) => ({ s, p })));
+
+    const onKey = (e: KeyboardEvent, i: number) => {
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: years.length - 1 }[e.key];
+        if (e.key === "Escape") return setYear(null);
+        const next = to === undefined ? undefined : years[to];
+        if (next === undefined) return;
+        e.preventDefault();
+        hits.current.get(next)?.focus();
+    };
+    // Each year's hit column reaches halfway to its neighbours.
+    const column = (i: number) => {
+        const at = x(years[i] as number);
+        const from = i === 0 ? at - step / 2 : (x(years[i - 1] as number) + at) / 2;
+        const to = i === years.length - 1 ? at + step / 2 : (at + x(years[i + 1] as number)) / 2;
+        return { left: from, width: Math.max(1, to - from) };
+    };
+
+    return (
+        <figure className="mk-chart" aria-label={title}>
+            <div className="mk-stage" ref={ref} style={{ height }} onPointerLeave={(e) => e.pointerType === "mouse" && setYear(null)}>
+                <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+                    <clipPath id={clip}>
+                        <rect x={0} y={top - 8} width={width} height={bottom - top + 16} />
+                    </clipPath>
+                    {divider !== null && <rect className="mk-future" x={divider} y={top} width={Math.max(0, width - divider)} height={bottom - top} />}
+                    {y.ticks.map((t) => (
+                        <g key={t}>
+                            <line className="mk-grid" x1={48} x2={width} y1={y.at(t)} y2={y.at(t)} />
+                            <text className="mk-axis" x={42} y={y.at(t) + 3} textAnchor="end">
+                                {format(t)}
+                            </text>
+                        </g>
+                    ))}
+                    {layout.yearTicks.map((t) => (
+                        <text key={t} className="mk-axis" x={x(t)} y={height - 8} textAnchor="middle">
+                            {t}
+                        </text>
+                    ))}
+                    {divider !== null && (
+                        <>
+                            <line className="mk-divider" x1={divider} x2={divider} y1={8} y2={bottom} />
+                            <text className="mk-divider-label" x={divider + 6} y={16}>
+                                projected
+                            </text>
+                        </>
+                    )}
+                    {year !== null && <line className="mk-cross" x1={x(year)} x2={x(year)} y1={top} y2={bottom} />}
+                    {layout.series.map(({ s, pts, segments, bands, whiskers, end }) => (
+                        <g key={s.id} className={`mk-series${picked && picked !== s.id ? " is-dim" : ""}`} style={{ color: color(s) }}>
+                            <g clipPath={`url(#${clip})`}>
+                                {bands.map((d) => (
+                                    <path key={d} className="mk-band" d={d} />
+                                ))}
+                            </g>
+                            {whiskers.map((w) => (
+                                <rect key={w.x} className="mk-whisker" x={w.x - 5} y={Math.min(w.y0, w.y1)} width={10} height={Math.abs(w.y1 - w.y0)} />
+                            ))}
+                            {segments.map((g) => (
+                                <path key={g.d} className="mk-line" d={g.d} strokeDasharray={g.dashed ? "5 4" : undefined} />
+                            ))}
+                            {pts.map(({ p, x: px, y: py }) => (
+                                <circle key={p.year} className={`mk-dot${p.kind === "projection" ? " is-projected" : ""}`} cx={px} cy={py} r={p.year === year ? 5.5 : 4} />
+                            ))}
+                            <text className="mk-end" x={end.x + 10} y={end.y + 4}>
+                                {format(end.value)}
+                            </text>
+                        </g>
+                    ))}
+                </svg>
+                {years.map((v, i) => (
+                    <button
+                        key={v}
+                        type="button"
+                        className="mk-hit"
+                        ref={(el) => {
+                            if (el) hits.current.set(v, el);
+                            else hits.current.delete(v);
+                        }}
+                        style={{ ...column(i), top, height: bottom - top }}
+                        // One tab stop for the chart; arrow keys move between years.
+                        tabIndex={(year ?? years[0]) === v ? 0 : -1}
+                        aria-label={`${v}: ${series.flatMap((s) => s.points.filter((p) => p.year === v).map((p) => `${s.label} ${format(p.value)}, ${KIND_LABEL[p.kind].toLowerCase()}`)).join("; ")}`}
+                        onPointerEnter={() => setYear(v)}
+                        onFocus={() => setYear(v)}
+                        onBlur={() => setYear(null)}
+                        onClick={() => setYear(v)}
+                        onKeyDown={(e) => onKey(e, i)}
+                    />
+                ))}
+                {year !== null && rows.length > 0 && (
+                    <div className="mk-tip" style={x(year) > width / 2 ? { right: width - x(year) + 12, top } : { left: x(year) + 12, top }}>
+                        <b>{year}</b>
+                        {rows.map(({ s, p }) => (
+                            <TipRow key={s.id} s={s} p={p} color={color(s)} format={format} />
+                        ))}
+                    </div>
+                )}
+            </div>
+            <ul className="mk-legend">
+                {series.map((s) => (
+                    <li key={s.id}>
+                        <button type="button" aria-pressed={picked === s.id} onClick={() => setPicked(picked === s.id ? null : s.id)}>
+                            <svg className="mk-key" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true" style={{ color: color(s) }}>
+                                <path className="mk-line" d="M0,5H22" strokeDasharray={s.points.every((p) => p.kind === "projection") ? "5 4" : undefined} />
+                                <circle className="mk-dot" cx="11" cy="5" r="4" />
+                            </svg>
+                            <span className="mk-name">{s.label}</span>
+                        </button>
+                        <span className="mk-scope">
+                            {s.scope}
+                            {s.published ? ` Published ${s.published}.` : ""}
+                            {renderSources?.(s)}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+            <p className="mk-help">Dots are published figures. Lines only join them; no year in between is claimed.</p>
+            <Fold title="Every figure" count={series.reduce((n, s) => n + s.points.length, 0)}>
+                <div className="mk-table-wrap">
+                    <table className="mk-table">
+                        <caption>{title}</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Source</th>
+                                <th scope="col">Year</th>
+                                <th scope="col">Value</th>
+                                <th scope="col">Range</th>
+                                <th scope="col">Kind</th>
+                                <th scope="col">Note</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {series.flatMap((s) =>
+                                s.points.map((p) => (
+                                    <tr key={`${s.id}-${p.year}`}>
+                                        <th scope="row">{s.label}</th>
+                                        <td>{p.year}</td>
+                                        <td>{format(p.value)}</td>
+                                        <td>{range(p, format)}</td>
+                                        <td>{KIND_LABEL[p.kind]}</td>
+                                        <td className="mk-note">{p.note ?? ""}</td>
+                                    </tr>
+                                )),
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </Fold>
+        </figure>
+    );
+}
+
+const range = (p: MarketPoint, format: (v: number) => string) => (p.low !== undefined && p.high !== undefined ? `${format(p.low)} to ${format(p.high)}` : "");
+
+function TipRow({ s, p, color, format }: { s: MarketSeries; p: MarketPoint; color: string; format: (v: number) => string }) {
+    const span = range(p, format);
+    return (
+        <span className="mk-tip-row">
+            <i style={{ background: color }} />
+            <span className="mk-tip-name">{s.label}</span>
+            <strong>{format(p.value)}</strong>
+            <small>
+                {KIND_LABEL[p.kind]}
+                {span ? `, ${span}` : ""}
+            </small>
+        </span>
+    );
+}

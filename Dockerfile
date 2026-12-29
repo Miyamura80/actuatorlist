@@ -23,6 +23,7 @@ COPY src/supply-chain ./src/supply-chain
 # Open-source robot directory (/open-source).
 COPY src/open-source ./src/open-source
 # Dated, cited trend points (/trends).
+COPY src/market ./src/market
 COPY src/trends ./src/trends
 # Price history (/prices): analysis code and the weekly snapshot points.
 COPY src/prices ./src/prices
