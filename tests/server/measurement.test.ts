@@ -90,14 +90,19 @@ test("privacy describes conditional opt-in cookies and preference storage withou
 import { measurementAsset } from "../../src/server/routes/measurement";
 test("bootstrap asset resolves built runtime or checked-in public without a build", async () => {
     const directory = await mkdtemp(join(tmpdir(), "measurement-asset-"));
+    const request = new Request("http://localhost/measurement.js");
     try {
         await Bun.write(
             `${directory}/measurement.js`,
             await Bun.file("frontend/public/measurement.js").text(),
         );
-        const built = await measurementAsset(directory, "missing-public");
+        const built = await measurementAsset(request, directory, "missing-public");
         expect(await built.text()).toContain("actuatorlist.analytics.v1");
-        const checkout = await measurementAsset("missing-dist", "frontend/public");
+        const checkout = await measurementAsset(
+            request,
+            "missing-dist",
+            "frontend/public",
+        );
         expect(await checkout.text()).toContain("actuatorlist.analytics.v1");
     } finally {
         await rm(directory, { recursive: true, force: true });
