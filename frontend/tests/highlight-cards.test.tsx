@@ -52,7 +52,8 @@ test("a rebadged actuator is credited to the OEM that made it", () => {
     const rebadged = ACTUATORS.filter((a) => a.brand === "Waveshare (Feetech OEM)" && isRankable(a));
     expect(rebadged.length).toBeGreaterThan(0);
     const node = <HighlightCards actuators={rebadged} onSelect={() => {}} />;
-    const html = renderToString(node);
+    // The actuator charts only: the SDK chart below them ranks Waveshare itself.
+    const html = renderToString(node).split("hi-wide")[0] ?? "";
     expect(html).toContain("/logos/brands/feetech.png");
     expect(html).not.toContain("/logos/brands/waveshare.png");
     const { container } = render(node);

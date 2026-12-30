@@ -11,12 +11,12 @@ import {
     SDK_AS_OF,
     SDK_DIMENSIONS,
     SDK_METHOD,
-    SDK_PATH,
     SDK_PRESETS,
     type SdkEvidence,
     type SdkPreset,
     UNSCORED_BRANDS,
     checksFor,
+    sdkBrandPath,
     sdkLeaderboard,
     sdkScoreForActuator,
 } from "./index";
@@ -147,7 +147,7 @@ export function sdkBrandView(
     return {
         id,
         name: s.brand.name,
-        url: absoluteUrl(`${SDK_PATH}#brand=${id}`),
+        url: absoluteUrl(sdkBrandPath(id)),
         rank: s.rank,
         overall: s.score.overall,
         confidence: s.confidence,

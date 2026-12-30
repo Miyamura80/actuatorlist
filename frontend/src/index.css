@@ -243,6 +243,101 @@ a:hover {
 .hi-chart {
     overflow-x: auto;
 }
+/* Charts from other pages (heat curves, SDK scores): full width under the
+   three, each heading a link. */
+.hi-wide { grid-column: 1 / -1; }
+.hi-wide .hi-head { color: var(--text); text-decoration: none; }
+.hi-go { margin-left: auto; color: var(--muted); font-size: 18px; }
+.hi-wide .hi-head:hover .hi-go { color: var(--cyan); }
+.hi-wide a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media (max-width: 720px) {
+    .hi-heat .bm-axes text:not(.bm-axis-label) { font-size: 9.5px; }
+}
+/* SDK scores: ranks 1 to 5 down the left, 6 to 10 down the right. */
+.hi-sdk-list {
+    display: grid;
+    grid: repeat(5, auto) / auto-flow minmax(0, 1fr);
+    gap: 2px 36px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.hi-sdk-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.4em 24px 13em minmax(0, 1fr) 1.7em;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: none;
+}
+.hi-sdk-rank,
+.hi-sdk-score {
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: right;
+}
+.hi-sdk-score { color: var(--text); font-weight: 600; }
+.hi-sdk-track { height: 16px; background: var(--line); }
+.hi-sdk-bar { display: block; box-sizing: border-box; height: 100%; background: currentColor; }
+.hi-sdk-bar.is-low { background: var(--panel); border: 1.5px solid; }
+.hi-sdk-row:hover { text-decoration: none; }
+.hi-sdk-row:hover .hi-sdk-name,
+.hi-sdk-row:focus-visible .hi-sdk-name { color: var(--text); }
+.hi-sdk-row:hover .hi-sdk-bar { opacity: 0.8; }
+.hi-sdk-tip {
+    display: none;
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: calc(100% - 4px);
+    padding: 4px 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-2);
+    color: var(--text);
+    font: 11px var(--mono);
+    pointer-events: none;
+}
+.hi-sdk-row:hover .hi-sdk-tip,
+.hi-sdk-row:focus-visible .hi-sdk-tip { display: block; }
+@media (max-width: 1000px) {
+    .hi-sdk-row { grid-template-columns: 1.4em 24px 8em minmax(0, 1fr) 1.7em; }
+}
+@media (max-width: 640px) {
+    .hi-sdk-list { grid: none / minmax(0, 1fr); }
+}
+@media (any-pointer: coarse) {
+    .hi-sdk-row { min-height: 44px; }
+}
+.hi-country {
+    min-height: 33px; /* the title's line, so the text centres on it */
+}
+.hi-card {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 16px;
+}
+.hi-head {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+.hi-head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+.hi-head p {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--muted);
+}
+.hi-chart {
+    overflow-x: auto;
+}
 /* The heat curves: one full-width chart under the three, its heading a link. */
 .hi-heat { grid-column: 1 / -1; }
 .hi-heat .hi-head { color: var(--text); text-decoration: none; }

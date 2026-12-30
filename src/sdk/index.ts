@@ -31,6 +31,9 @@ export type { SdkCheck } from "./checks";
 
 export const SDK_PATH = "/sdk";
 
+// Deep link that opens one brand on /sdk.
+export const sdkBrandPath = (id: string) => `${SDK_PATH}#brand=${id}`;
+
 interface ScoresFile {
     asOf: string;
     method: {
@@ -127,8 +130,9 @@ export function sdkLeaderboard(preset: SdkPreset = "balanced"): BrandSummary[] {
     return rows.map((r, i) => ({ ...r, rank: i + 1 }));
 }
 
-const BALANCED = sdkLeaderboard();
-const summaryById = new Map(BALANCED.map((s) => [s.brand.id, s]));
+// The ranking /sdk opens with, computed once.
+export const BALANCED_LEADERBOARD = sdkLeaderboard();
+const summaryById = new Map(BALANCED_LEADERBOARD.map((s) => [s.brand.id, s]));
 
 export function brandSummary(id: string): BrandSummary | undefined {
     return summaryById.get(id);
@@ -168,9 +172,9 @@ function lookupFor(b: SdkBrand | undefined): SdkLookup | null {
         brandName: b.name,
         overall: s.score.overall,
         rank: s.rank,
-        of: BALANCED.length,
+        of: BALANCED_LEADERBOARD.length,
         confidence: s.confidence,
-        url: `${SDK_PATH}#brand=${b.id}`,
+        url: sdkBrandPath(b.id),
     };
 }
 
