@@ -44,6 +44,12 @@ test("end labels in one column do not overlap", () => {
     expect(Math.abs((a?.end.y ?? 0) - (b?.end.y ?? 0))).toBeGreaterThanOrEqual(13);
 });
 
+test("an earlier start leaves the years without a figure empty", () => {
+    const { years, x } = layoutProjection([A], BOX, false, 2020);
+    expect(years[0]).toBe(2022);
+    expect(x(2022)).toBeGreaterThan(layoutProjection([A], BOX).x(2022));
+});
+
 test("series in different units are refused", () => {
     expect(() => layoutProjection([A, { ...B, unit: "units" }], BOX)).toThrow("one unit");
 });

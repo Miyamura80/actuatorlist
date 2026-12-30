@@ -76,14 +76,15 @@ function runs<T>(items: readonly T[], keep: (t: T) => boolean): T[][] {
     return out;
 }
 
-export function layoutProjection(series: readonly MarketSeries[], box: Box, log = false): ProjectionLayout {
+export function layoutProjection(series: readonly MarketSeries[], box: Box, log = false, start = Number.POSITIVE_INFINITY): ProjectionLayout {
     const all = series.flatMap((s) => s.points);
     if (all.length === 0) throw new RangeError("a projection chart needs at least one point");
     const units = new Set(series.map((s) => s.unit));
     if (units.size > 1) throw new RangeError(`one axis, one unit: got ${[...units].join(", ")}`);
     const { width, height, pad } = box;
     const years = [...new Set(all.map((p) => p.year))].sort((a, b) => a - b);
-    const first = years[0] as number;
+    // An earlier start leaves the years without a figure visibly empty.
+    const first = Math.min(start, years[0] as number);
     const last = years[years.length - 1] as number;
     // Half a year of air on both sides, so end dots clear the axis.
     const x = (year: number) => pad.l + ((year - first + 0.5) / (last - first + 1)) * (width - pad.l - pad.r);
