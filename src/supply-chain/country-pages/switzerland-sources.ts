@@ -44,6 +44,7 @@ const OPENED: ReadonlySet<string> = new Set([
     "maxon-driven-2025",
     "maxon-shadow-robot",
     "maxon-synapticon-2025",
+    "ifr-density-2026",
 ]);
 
 export const SWITZERLAND_SOURCES: SwitzerlandSource[] = [

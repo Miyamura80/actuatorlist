@@ -1,8 +1,8 @@
 import type { SourceReuse } from "../reuse";
 
 // Sources behind the /germany dataset: company sites for headquarters and plants,
-// trade press for deals and status. Every figure was read from search results,
-// so no source carries an `accessed` date (see SourceRef in ../sources). A
+// trade press for deals and status. Most were read from search results
+// only, so just the opened ones carry an `accessed` date (see SourceRef in ../sources). A
 // source used by two of the three European pages is listed once, in the file
 // of the country it says most about.
 
@@ -23,6 +23,7 @@ interface GermanySource {
     url: string;
     kind: Kind;
     reuse: SourceReuse;
+    accessed?: string;
 }
 
 function src(
@@ -35,6 +36,12 @@ function src(
 ): GermanySource {
     return { id, publisher, title, url, kind, reuse };
 }
+
+// Pages opened and read on the date below; the rest were seen only in search.
+const OPENED: ReadonlySet<string> = new Set([
+    "ifr-eu-2026",
+    "ifr-executive-summary-2026",
+]);
 
 export const GERMANY_SOURCES: GermanySource[] = [
     src(
@@ -568,4 +575,4 @@ export const GERMANY_SOURCES: GermanySource[] = [
         "https://www.rls.si/eng/success-stories/tq-motors",
         "company-site",
     ),
-];
+].map((s) => (OPENED.has(s.id) ? { ...s, accessed: "2026-12-30" } : s));

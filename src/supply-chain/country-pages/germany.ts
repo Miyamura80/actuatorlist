@@ -75,7 +75,7 @@ export const GERMANY_PAGE: CountryContent = {
                 sources: ["ifr-eu-2026", "ifr-executive-summary-2026"],
                 asOf: "2025",
                 confidence: "modeled",
-                note: "Computed as Germany's 24,842 installations over the world's 603,307 in 2025, both from IFR World Robotics 2026.",
+                note: "Computed as about 24,800 installations in Germany over the world's 603,307 in 2025, both from IFR World Robotics 2026.",
             },
         },
     ],

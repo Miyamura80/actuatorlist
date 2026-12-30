@@ -38,7 +38,11 @@ function src(
 }
 
 // Pages opened and read on the date below; the rest were seen only in search.
-const OPENED: ReadonlySet<string> = new Set(["yasa-super-factory-2025", "yasa-about"]);
+const OPENED: ReadonlySet<string> = new Set([
+    "yasa-super-factory-2025",
+    "yasa-about",
+    "ifr-uk-2024",
+]);
 
 export const UK_SOURCES: UkSource[] = [
     src(
