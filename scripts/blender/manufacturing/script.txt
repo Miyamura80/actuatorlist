@@ -354,18 +354,18 @@ That was step fifty one. Now all the parts exist, and we can build the joint.
 
 == fit-motor | fit-motor | BUILDING THE JOINT
 The site does not list the final assembly. This is the order we would use for the joint in our drawing, with the housing cut open.
-First, the stator goes in. The housing is warmed so that it grows, and the stator slides home. When the housing cools, it grips.
-Then the rotor follows, with its magnets. It does not want to go in straight. The magnets pull hard towards the steel, so a guide has to hold it in the centre.
+First, the {L:stator:Stator:warm housing grips it}stator goes in. The housing is warmed so that it grows, and the stator slides home. When the housing cools, it grips.
+Then the {L:shaft:Rotor:its magnets pull hard}rotor follows, with its magnets. It does not want to go in straight. The magnets pull hard towards the steel, so a guide has to hold it in the centre.
 
 == fit-gear | fit-gear | BUILDING THE JOINT
-Next comes the gear. The toothed ring is bolted to the housing. The oval cam goes onto the motor shaft.
-Then the cup is pushed in, and it has to find its teeth. If it goes in one tooth off on one side, the gear will still turn, but it will wear out early.
-The bearing follows, then the output flange. From here on, the front of the joint is closed.
+Next comes the gear. The {L:ring:Toothed ring:bolted in}toothed ring is bolted to the housing. The {L:wave:Oval cam:on the motor shaft}oval cam goes onto the motor shaft.
+Then the {L:cup:Cup:must find its teeth}cup is pushed in, and it has to find its teeth. If it goes in one tooth off on one side, the gear will still turn, but it will wear out early.
+The {L:bearing:Bearing:carries the load}bearing follows, then the {L:flange:Output flange:closes the front}output flange. From here on, the front of the joint is closed.
 
 == fit-back | fit-back | BUILDING THE JOINT
 Then the joint is turned round, and the back is filled.
-The brake goes on first, then the encoder ring, then the driver board. The board has to sit close to the encoder without touching it.
-The cover closes it. The first time it is powered, the board learns where the magnets are, compared with the encoder. Without that step, the motor would not know which coil to fire.
+The {L:brake:Brake:first on}brake goes on first, then the {L:encoder:Encoder ring:on the shaft}encoder ring, then the {L:board:Driver board:close, never touching}driver board. The board has to sit close to the encoder without touching it.
+The {L:cover:Rear cover:closes the back}cover closes it. The first time it is powered, the board learns where the magnets are, compared with the encoder. Without that step, the motor would not know which coil to fire.
 
 == joint-test | joint-test | BUILDING THE JOINT
 The last step is to make it work. The {L:joint:Finished joint:on a test stand}joint swings a {L:weight:Known weight:on a known arm}known weight on a known arm, back and forth, while the tester records torque, heat, noise and position.

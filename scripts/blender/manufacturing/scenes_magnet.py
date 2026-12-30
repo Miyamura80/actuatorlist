@@ -24,8 +24,8 @@ def decrepitate(s):
         c = parts[rng.randrange(len(parts))][1]
         gas.append((copy(seed), Vector((c.x + rng.uniform(-0.5, 0.5), c.y + rng.uniform(-0.5, 0.5), 0)), rng.uniform(0, 0.5), rng.uniform(1.8, 3.2)))
     seed.hide_render = True
-    s.mark("flake", (-2.4, -1.2, 0.3))
-    s.mark("gas", (0.8, 0, 1.5))
+    for name, x, y in (("flake", -2.2, -1.0), ("gas", 0.9, 0.5)):
+        s.mark(name, (0, 0, 0.28), min(parts, key=lambda p, at=Vector((x, y, 0)): (p[1] - at).length)[0])
     s.light(O, 9, (12, 20, 20, 6))
 
     def pose(i):
@@ -117,7 +117,7 @@ def press(s):
     lines = [rod((-1.5, -0.85, z), (1.5, -0.85, z), 0.014, s.cyan) for z in (-0.6, -0.3, 0, 0.3, 0.6)]
     s.mark("coil", (2.6, -1.3, 0.3))
     s.mark("grain", (-0.5, -0.8, 0.1))
-    s.mark("punch", (0.6, -0.76, 0.85), top)
+    s.mark("punch", (1.0, -0.76, -0.75), low)
     s.light(O, 9, (12, 18, 18, 8))
 
     def pose(i):

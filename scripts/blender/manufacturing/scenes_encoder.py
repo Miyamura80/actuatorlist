@@ -203,7 +203,7 @@ def asic(s):
         box((0.42, 0.22, 0.18), (-3.3 + 1.1 * k, -2.45 if k % 2 else 2.45, -0.15), s.black if k % 3 else s.wire, None, 0.02)
         for dx in (-0.21, 0.21):
             box((0.09, 0.23, 0.19), (-3.3 + 1.1 * k + dx, -2.45 if k % 2 else 2.45, -0.15), s.nickel, None, 0.01)
-    s.mark("die", (0.3, -0.7, 0.06))
+    s.mark("die", (0.82, 0.6, 0.04))
     s.mark("wire", (1.3, -0.7, 0.36))
     s.light(O, 8, (12, 18, 18, 6))
 

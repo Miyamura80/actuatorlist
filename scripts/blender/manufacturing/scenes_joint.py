@@ -417,6 +417,7 @@ def build(name, frames, start, moves, a, b, loop=0):
         for p, e in j.parts.items():
             if p not in start and p not in {m[0] for m in moves}:
                 show(e, False)
+        s.mark("shaft", (0, -0.75, 1.6), j.parts["rotor"])
         s.light(O, 12, (14, 20, 20, 9))
 
         def pose(i):

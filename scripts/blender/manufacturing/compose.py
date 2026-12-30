@@ -14,6 +14,7 @@ import pathlib
 import subprocess
 from concurrent.futures import ProcessPoolExecutor
 
+import numpy as np
 import skia
 from canvas import BLACK, CYAN, FPS, GREY, LINE, WHITE, H, W, bar, ease, paint, panel, text, width
 from charts import DATA, FULL, side
@@ -22,10 +23,16 @@ DISSOLVE = 0.4
 CARD_TOP, CARD_H = 874, 136
 SHIFT = -250  # the picture slides left to make room for a side chart
 DROP = {"versus": 110, "cut": 110, "explode": 70}  # shots framed high, moved down on black
-KEEP = {"explode": 3}  # labels on screen at once; the rest fade
+KEEP = {"explode": 3, "fit-motor": 1, "fit-gear": 1, "fit-back": 2}  # labels on screen at once; the rest fade
 PICKS_AT = {"trade-gear": (1180, 180)}  # choice cards placed under the part they name
 # Clips whose action should wait for a sentence, as (beat, sentence index).
 WAIT = {"grating-lithography": 2, "cut": 0, "takeapart": 0, "coating": 2, "magnetising": 4, "sintering": 0, "field-pressing": 1, "grain-boundary-diffusion": 4}
+# Assembly shots follow the voice: (time in the beat, frame) pairs, straight lines between them.
+SYNC = {
+    "fit-motor": ((0, 0), (8.0, 6), (13.5, 52), (16.4, 54), (21.0, 112), (26.9, 131)),
+    "fit-gear": ((0, 0), (1.5, 2), (4.1, 36), (6.9, 64), (10.4, 92), (16.4, 94), (19.5, 132), (20.6, 148), (23.1, 155)),
+    "fit-back": ((0, 0), (3.7, 2), (5.5, 34), (6.6, 60), (8.0, 86), (11.7, 90), (13.4, 124), (23.6, 131)),
+}
 PUBLISHER = {
     "International Islamic University Malaysia": "IIU Malaysia", "Vietnam Journal of Science, Technology and Engineering": "Vietnam J. Sci. Tech.", "PatSnap (CNIPA patent CN1702785A)": "patent CN1702785A",
     "Critical Materials Institute (Idaho National Laboratory)": "Critical Materials Inst.", "Case Western Reserve University": "Case Western Reserve", "Surface and Coatings Technology": "Surf. Coat. Technol.",
@@ -98,6 +105,9 @@ def frame_at(n, shot, t):
     """(frame, next frame, blend) of a shot at beat time t."""
     start, end, clip, back = shot
     total, loop = CLIPS[clip]
+    if clip in SYNC:
+        f = float(np.interp(t, *zip(*SYNC[clip])))
+        return int(f), min(total - 1, int(f) + 1), f % 1
     begin = start + 0.3
     if start == 0 and clip in WAIT and SHEET[n]["id"] == clip or clip in ("cut", "takeapart"):
         begin = SHEET[n]["lines"][min(WAIT.get(clip, 0), len(SHEET[n]["lines"]) - 1)][0]
@@ -175,6 +185,10 @@ def layout(n):
         if (shot[2], i) not in masks:
             img = picture(shot[2], i).resize(160, 90)
             luma = img.toarray()[..., :3].max(axis=2) > 26
+            if shot[2] in SYNC:  # the part is still sliding in, so keep clear of its way as well
+                for wait in (0.3, 0.9, 1.5):
+                    path = picture(shot[2], nearest(shot[2], frame_at(n, shot, t + wait)[0])).resize(160, 90)
+                    luma = luma | (path.toarray()[..., :3].max(axis=2) > 26)
             masks[shot[2], i] = luma
         x, y = to_screen(n, look, *points(shot[2], i)[name])
         best = None
