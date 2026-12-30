@@ -57,6 +57,16 @@ export const CENTRAL = ["neck", "waist"] as const;
 export type CentralJoint = (typeof CENTRAL)[number];
 export type CanonicalJoint = CentralJoint | `${"l" | "r"}-${SidedJoint}`;
 
+const CANONICAL: ReadonlySet<string> = new Set([
+    ...CENTRAL,
+    ...SIDED.flatMap((j) => [`l-${j}`, `r-${j}`]),
+]);
+
+// A joint named in a URL, or null when there is no such joint.
+export function parseJoint(v: string | null): CanonicalJoint | null {
+    return v !== null && CANONICAL.has(v) ? (v as CanonicalJoint) : null;
+}
+
 // Size class: of the motor (from its motor-side torque, see ./magnet), or of
 // the joint's load (from output torque or force).
 export type SizeClass = "xs" | "s" | "m" | "l" | "xl";

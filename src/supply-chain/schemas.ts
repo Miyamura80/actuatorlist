@@ -61,11 +61,24 @@ export const companySchema = z.object({
     stages: z.array(z.enum(STAGES)).min(1),
     segment: z.enum(SEGMENTS),
     ownership: z
-        .object({
-            kind: z.enum(["listed", "private", "state", "subsidiary"]),
-            ticker: z.string().min(1).optional(),
-            parent: z.string().min(1).optional(),
-        })
+        .discriminatedUnion("kind", [
+            z.strictObject({
+                kind: z.literal("listed"),
+                ticker: z.string().min(1),
+                parent: z.string().min(1).optional(),
+            }),
+            z.strictObject({ kind: z.literal("private") }),
+            z.strictObject({
+                kind: z.literal("state"),
+                ticker: z.string().min(1).optional(),
+                parent: z.string().min(1).optional(),
+            }),
+            z.strictObject({
+                kind: z.literal("subsidiary"),
+                ticker: z.string().min(1).optional(),
+                parent: z.string().min(1),
+            }),
+        ])
         .optional(),
     revenue: sourcedNumberSchema.optional(),
     grossMargin: sourcedNumberSchema

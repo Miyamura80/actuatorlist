@@ -6,7 +6,6 @@ import {
     assertPublicUrl,
     isPublicAddress,
 } from "../../scripts/price-snapshot/public-url";
-import { causeOf } from "../../scripts/price-snapshot/report";
 import { runSnapshot } from "../../scripts/price-snapshot/snapshot";
 
 // The collector must not be led to a private host. No test touches the
@@ -185,8 +184,6 @@ describe("requests", () => {
         expect(failures.map((f) => f.reason)).toEqual([
             "request not sent to `http://127.0.0.1:8080`: not a public address",
         ]);
-        expect(causeOf(failures[0]?.reason ?? "")).toBe(
-            "Unsafe address (request not sent)",
-        );
+        expect(failures[0]?.cause).toBe("unsafe");
     });
 });

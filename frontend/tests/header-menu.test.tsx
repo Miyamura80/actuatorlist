@@ -77,13 +77,19 @@ test("the palette takes typing at once and lists matches when the catalog arrive
     const view = render(<CommandPalette />);
     fireEvent.keyDown(window, { key: "k", metaKey: true });
     const input = view.getByLabelText("Search query") as HTMLInputElement;
-    fireEvent.change(input, { target: { value: "ak80-9" } });
+    // happy-dom lacks `oninput` on document; React's polyfill reads on keyup.
+    const type = (value: string) => {
+        fireEvent.focusIn(input);
+        fireEvent.change(input, { target: { value } });
+        fireEvent.keyUp(input);
+    };
+    type("ak80-9");
     // Never "No matches" before there is anything to match.
     expect(view.queryByText(/No matches/)).toBeNull();
     await waitFor(() => expect(view.container.querySelector(".cmdk-list")?.getAttribute("aria-busy")).toBe("false"));
     expect(input.value).toBe("ak80-9");
     expect(view.container.querySelector(".cmdk-item")?.textContent).toContain("AK80-9");
-    fireEvent.change(input, { target: { value: "zzzz" } });
+    type("zzzz");
     expect(view.getByText(/No matches/)).toBeTruthy();
 });
 

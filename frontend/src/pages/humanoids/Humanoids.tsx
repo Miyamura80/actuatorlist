@@ -2,7 +2,18 @@ import { HUMANOIDS_PATH } from "../../../../src/paths";
 import { useEffect, useMemo, useState } from "react";
 import { PublicHeader } from "../../components/PublicHeader";
 import { PublicFooter } from "../../components/PublicFooter";
-import { ACTUATOR_TYPE_COLOR, ACTUATOR_TYPE_LABEL, ACTUATOR_TYPES, type CanonicalJoint, getHumanoid, HUMANOIDS, HUMANOIDS_AS_OF, type Humanoid, humanoidTotals } from "../../../../src/humanoids";
+import {
+    ACTUATOR_TYPE_COLOR,
+    ACTUATOR_TYPE_LABEL,
+    ACTUATOR_TYPES,
+    type CanonicalJoint,
+    getHumanoid,
+    HUMANOIDS,
+    HUMANOIDS_AS_OF,
+    parseJoint,
+    type Humanoid,
+    humanoidTotals,
+} from "../../../../src/humanoids";
 import { CompanyLogo } from "../../components/CompanyLogo";
 import { Flag } from "../../components/Flag";
 import { FleetTable } from "./FleetTable";
@@ -10,7 +21,7 @@ import { JointPanel } from "./JointPanel";
 import { Method } from "./Method";
 import { Silhouette } from "./Silhouette";
 import { Totals } from "./Totals";
-import { BomDonut } from "./BomDonut";
+import { BomDonut, type Highlight } from "./BomDonut";
 import { ReeByActuator } from "./ReeByActuator";
 import "../tools.css";
 import "./humanoids.css";
@@ -27,8 +38,7 @@ function readState(): State {
     const q = new URLSearchParams(window.location.search);
     const robot = getHumanoid(q.get("robot") ?? "")?.id ?? HUMANOIDS[0]!.id;
     const vsId = getHumanoid(q.get("vs") ?? "")?.id ?? null;
-    const joint = (q.get("joint") as CanonicalJoint | null) ?? null;
-    return { robot, vs: vsId === robot ? null : vsId, joint };
+    return { robot, vs: vsId === robot ? null : vsId, joint: parseJoint(q.get("joint")) };
 }
 
 function writeState(s: State) {
@@ -77,7 +87,7 @@ function Picker({
 
 function Card({ robot, joint, onJoint }: { robot: Humanoid; joint: CanonicalJoint | null; onJoint: (j: CanonicalJoint | null) => void }) {
     const totals = useMemo(() => humanoidTotals(robot), [robot]);
-    const [slice, setSlice] = useState<{ key: string; joints: CanonicalJoint[] } | null>(null);
+    const [slice, setSlice] = useState<Highlight | null>(null);
     const [shown, setShown] = useState(robot.id);
     if (shown !== robot.id) {
         setShown(robot.id);
@@ -102,7 +112,7 @@ function Card({ robot, joint, onJoint }: { robot: Humanoid; joint: CanonicalJoin
                     key={robot.id}
                     robot={robot}
                     highlight={slice?.key ?? null}
-                    onHighlight={(key, joints) => setSlice(key && joints ? { key, joints } : null)}
+                    onHighlight={setSlice}
                 />
             </div>
         </figure>

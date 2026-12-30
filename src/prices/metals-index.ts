@@ -1,6 +1,6 @@
 import { priceAt } from "../supply-chain/metals/prices";
-import { PRICE_POINTS, isPriced, yearFraction } from "./history";
-import type { PricePoint } from "./types";
+import { PRICE_POINTS, yearFraction } from "./history";
+import { type PricePoint, isPriced } from "./types";
 
 // Actuator price index against NdPr oxide (/metals).
 //

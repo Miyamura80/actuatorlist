@@ -4,7 +4,6 @@ import { readPage } from "../../scripts/price-snapshot/extract";
 import { optionGroups } from "../../scripts/price-snapshot/extract/cubemars";
 import { PoliteFetcher } from "../../scripts/price-snapshot/fetch";
 import { toOutcome } from "../../scripts/price-snapshot/record";
-import { causeOf } from "../../scripts/price-snapshot/report";
 import { OVERRIDES, type Target, targets } from "../../scripts/price-snapshot/targets";
 import { runBackfill } from "../../scripts/price-snapshot/wayback";
 import { ACTUATORS } from "../../src/catalog";
@@ -128,7 +127,7 @@ describe("a pinned option", () => {
         ] as [string, Record<string, string>][]) {
             const { out } = await read(html, prices);
             expect(out.kind).toBe("failure");
-            expect(out.kind === "failure" && causeOf(out.reason)).toStartWith("Pinned");
+            expect(out.kind === "failure" && out.cause).toBe("option");
         }
     });
 

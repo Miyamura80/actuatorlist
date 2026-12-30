@@ -9,19 +9,12 @@ type PageFiles = Partial<Record<PageKey, { js: string[]; css: string[] }>>;
 // Long enough to skip links the pointer or Tab key only passes over.
 const DWELL_MS = 65;
 
-let files: Promise<PageFiles> | undefined;
-function pageFiles(): Promise<PageFiles> {
-    files ??= fetch("/page-chunks.json")
+const pageFiles = (): Promise<PageFiles> =>
+    fetch("/page-chunks.json")
         .then((res): Promise<PageFiles> | PageFiles => (res.ok ? res.json() : {}))
         .catch((): PageFiles => ({}));
-    return files;
-}
 
-const asked = new Set<string>();
-
-function hint(url: string, as: "script" | "style") {
-    if (asked.has(url)) return;
-    asked.add(url);
+function hintFile(url: string, as: "script" | "style") {
     const link = document.createElement("link");
     if (link.relList.supports?.("prefetch")) {
         link.rel = "prefetch";
@@ -36,19 +29,11 @@ function hint(url: string, as: "script" | "style") {
 
 // The document itself, where the browser can hold one for the next click.
 function hintDocument(path: string) {
-    if (asked.has(path) || !HTMLScriptElement.supports?.("speculationrules")) return;
-    asked.add(path);
+    if (!HTMLScriptElement.supports?.("speculationrules")) return;
     const rules = document.createElement("script");
     rules.type = "speculationrules";
     rules.textContent = JSON.stringify({ prefetch: [{ urls: [path] }] });
     document.head.append(rules);
-}
-
-async function prefetchPage(url: URL, page: PageKey) {
-    hintDocument(url.pathname + url.search);
-    const own = (await pageFiles())[page];
-    for (const css of own?.css ?? []) hint(css, "style");
-    for (const js of own?.js ?? []) hint(js, "script");
 }
 
 function pageLink(target: EventTarget | null): { url: URL; page: PageKey } | null {
@@ -60,24 +45,37 @@ function pageLink(target: EventTarget | null): { url: URL; page: PageKey } | nul
     return page && { url, page };
 }
 
-let started = false;
-
-export function prefetchPages(): void {
+// Watches the links under `root`. Call once per page.
+export function prefetchPages(root: Document | HTMLElement = document): void {
     const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
-    if (started || connection?.saveData) return;
-    started = true;
+    if (connection?.saveData) return;
+    let files: Promise<PageFiles> | undefined;
+    const asked = new Set<string>();
+    const once = (key: string, run: () => void) => {
+        if (asked.has(key)) return;
+        asked.add(key);
+        run();
+    };
+    const prefetch = async ({ url, page }: { url: URL; page: PageKey }) => {
+        const path = url.pathname + url.search;
+        once(path, () => hintDocument(path));
+        files ??= pageFiles();
+        const own = (await files)[page];
+        for (const css of own?.css ?? []) once(css, () => hintFile(css, "style"));
+        for (const js of own?.js ?? []) once(js, () => hintFile(js, "script"));
+    };
     let timer: ReturnType<typeof setTimeout> | undefined;
     const dwell = (event: Event) => {
         clearTimeout(timer);
         const to = pageLink(event.target);
-        if (to) timer = setTimeout(prefetchPage, DWELL_MS, to.url, to.page);
+        if (to) timer = setTimeout(prefetch, DWELL_MS, to);
     };
-    document.addEventListener("pointerover", dwell, { passive: true });
-    document.addEventListener("focusin", dwell);
+    root.addEventListener("pointerover", dwell, { passive: true });
+    root.addEventListener("focusin", dwell);
     // A finger down is usually a tap; a scroll that starts on a link costs one
     // page's code at most.
-    document.addEventListener("touchstart", (event) => {
+    root.addEventListener("touchstart", (event) => {
         const to = pageLink(event.target);
-        if (to) prefetchPage(to.url, to.page);
+        if (to) prefetch(to);
     }, { passive: true });
 }

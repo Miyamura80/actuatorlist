@@ -9,6 +9,11 @@ const FILES = {
 };
 let fetched: ReturnType<typeof spyOn<typeof globalThis, "fetch">>;
 const nav = document.createElement("nav");
+// Keeps the events from the listeners that pages mounted by other tests left
+// on the document.
+const frame = document.createElement("div");
+for (const type of ["pointerover", "focusin", "touchstart"]) frame.addEventListener(type, (e) => e.stopPropagation());
+frame.append(nav);
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // Links where the browser supports prefetch, plain requests where it does not.
 const hinted = () => [
@@ -23,12 +28,12 @@ beforeAll(() => {
     nav.innerHTML = ["/people", "/prices", "/trends", "/#tradeoff", "https://example.com/people", "/people.md"]
         .map((href) => `<a href="${href}"><b>x</b></a>`)
         .join("");
-    document.body.append(nav);
-    prefetchPages();
+    document.body.append(frame);
+    prefetchPages(nav);
 });
 afterAll(() => {
     fetched.mockRestore();
-    nav.remove();
+    frame.remove();
     for (const el of document.querySelectorAll('link[rel="prefetch"], script[type="speculationrules"]')) el.remove();
 });
 

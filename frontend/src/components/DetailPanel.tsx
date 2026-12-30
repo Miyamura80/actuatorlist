@@ -132,7 +132,7 @@ export function DetailPanel({ actuator, onClose, raw, onRaw, back, onRobot }: Pr
             path={actuatorHref(a.id)}
             onClose={onClose}
             back={back}
-            still={back != null}
+            replaces={back && { focusHref: null }}
         >
             {/* Keyed, so one part's failed photo never hides the next one's. */}
             <div className="drawer-photo">

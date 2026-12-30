@@ -144,11 +144,13 @@ describe("robot side panel", () => {
         expect(dialog()).toBeNull();
     });
 
-    test("search opened over the panel keeps Tab to itself", () => {
+    test("search opened over the panel keeps Tab to itself", async () => {
         window.history.replaceState({}, "", `/robots?sel=${YAM}`);
-        const { getByLabelText, getByRole } = render(<><RobotShowcase /><CommandPalette /></>);
+        const { getByLabelText, getByRole, findByText } = render(<><RobotShowcase /><CommandPalette /></>);
         act(() => void window.dispatchEvent(new Event(OPEN_PALETTE_EVENT)));
         const input = getByLabelText("Search query");
+        // The list loads when search opens.
+        await findByText(/^\d+ results$/);
         input.focus();
         fireEvent.keyDown(input, { key: "Tab", shiftKey: true });
         const last = document.activeElement as HTMLElement;

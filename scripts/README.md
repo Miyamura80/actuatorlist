@@ -9,6 +9,7 @@ Utility scripts for the actuatorlist project.
 - **fetch_actuator_images.ts**, **fetch_robot_images.ts** - Self-host product photos from cited pages
 - **optimize_actuator_images.ts** - Resizes self-hosted photos to WebP
 - **citation-audit.ts** - CI gate for the supply-chain registry citations
+- **parallel.ts** - Bounded concurrency shared by the scripts: `mapLimit`, and `mapGrouped` for one request at a time per site
 - **check_ai_writing.ts** - Checks for em dashes in the codebase (AI writing detector)
 - **validate-agents-md.ts** - Validates CLAUDE.md/AGENTS.md has required sections
 - **sync_agent_config.ts** - Syncs Claude and Codex skills and subagents (`make sync-agent-config`)
