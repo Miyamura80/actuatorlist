@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import type { RobotKind } from "../types";
 import { actuatorHref, ROBOTS, ROBOT_CREDIT, withQuery } from "../lib/robots";
 import { ACTUATORS } from "../lib/data";
-import { navigate, useLocationKey } from "../lib/router";
+import { Link, navigate, useLocationKey } from "../lib/router";
 import { BrandGlyph } from "./BrandGlyph";
 import { CompanyLogo } from "./CompanyLogo";
 import { DetailPanel } from "./DetailPanel";
+import { RobotArt } from "./RobotArt";
 import { RobotCard } from "./robots/RobotCard";
 import { RobotCharts } from "./robots/RobotCharts";
 import { RobotPanel } from "./robots/RobotPanel";
@@ -13,10 +14,10 @@ import { RobotTable } from "./robots/RobotTable";
 import { SpecSwitch, Switch } from "./ui/Switch";
 
 // Section order and headings for the grouped grid.
-const GROUPS: { kind: RobotKind; title: string }[] = [
-    { kind: "humanoid", title: "Humanoids" },
-    { kind: "robot_arm", title: "Robot arms" },
-    { kind: "quadruped", title: "Quadrupeds" },
+const GROUPS: { kind: RobotKind; title: string; useCase: string }[] = [
+    { kind: "humanoid", title: "Humanoids", useCase: "humanoid_joint" },
+    { kind: "robot_arm", title: "Robot arms", useCase: "robot_arm" },
+    { kind: "quadruped", title: "Quadrupeds", useCase: "quadruped_leg" },
 ];
 
 // The robot the hash points at: "#<id>", or "#robot-<id>" as some links have it.
@@ -40,25 +41,39 @@ function kindParam(): RobotKind | null {
     return GROUPS.some((g) => g.kind === k) ? (k as RobotKind) : null;
 }
 
+// Picture tabs: one per robot type, and all three pictures for "All". A picked
+// type also links to the catalog's actuators for it.
 function KindFilter({ kind }: { kind: RobotKind | null }) {
-    const options: { kind: RobotKind | null; title: string; n: number }[] = [
-        { kind: null, title: "All", n: ROBOTS.length },
-        ...GROUPS.map((g) => ({ ...g, n: ROBOTS.filter((r) => r.kind === g.kind).length })),
+    const options: { kind: RobotKind | null; title: string; art: RobotKind[]; n: number }[] = [
+        { kind: null, title: "All", art: GROUPS.map((g) => g.kind), n: ROBOTS.length },
+        ...GROUPS.map((g) => ({ ...g, art: [g.kind], n: ROBOTS.filter((r) => r.kind === g.kind).length })),
     ];
+    const picked = GROUPS.find((g) => g.kind === kind);
     return (
-        <div className="chips robot-kind-filter" role="group" aria-label="Robot type">
-            {options.map((o) => (
-                <button
-                    type="button"
-                    key={o.kind ?? "all"}
-                    className="chip"
-                    aria-pressed={o.kind === kind}
-                    data-on={o.kind === kind}
-                    onClick={() => navigate(withQuery({ kind: o.kind }), { keepScroll: true })}
-                >
-                    {o.title} <span className="chip-count">{o.n}</span>
-                </button>
-            ))}
+        <div className="kind-filter">
+            <div className="kind-tabs" role="group" aria-label="Robot type">
+                {options.map((o) => (
+                    <button
+                        type="button"
+                        key={o.kind ?? "all"}
+                        className="kind-tab"
+                        aria-pressed={o.kind === kind}
+                        onClick={() => navigate(withQuery({ kind: o.kind }), { keepScroll: true })}
+                    >
+                        <span className="kind-art">
+                            {o.art.map((k) => <RobotArt key={k} kind={k} />)}
+                        </span>
+                        <span className="kind-name">
+                            {o.title} <span className="chip-count">{o.n}</span>
+                        </span>
+                    </button>
+                ))}
+            </div>
+            {picked && (
+                <Link to={`/actuators?use=${picked.useCase}`} className="kind-actuators">
+                    {ACTUATORS.filter((a) => a.use_cases?.includes(picked.useCase)).length} actuators for {picked.title.toLowerCase()} →
+                </Link>
+            )}
         </div>
     );
 }

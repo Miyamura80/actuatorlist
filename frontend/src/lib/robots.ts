@@ -37,7 +37,7 @@ export function motorCount(robot: Robot): number {
     return robot.joints.reduce((n, j) => n + j.count, 0);
 }
 
-// Chart colour per robot type; same hues as the robot-type cards on the home page.
+// Chart colour per robot type.
 export const KIND_HUE: Record<RobotKind, number> = { humanoid: 262, robot_arm: 210, quadruped: 152 };
 export const KIND_COLOR: Record<RobotKind, string> = {
     humanoid: "hsl(262 60% 66%)",
