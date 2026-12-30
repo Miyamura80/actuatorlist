@@ -17,7 +17,7 @@ export function createHandler(registry: Registry): FetchHandler {
             if (res) return res;
         }
         if (req.method === "GET" || req.method === "HEAD") {
-            const asset = await serveAsset(new URL(req.url).pathname);
+            const asset = await serveAsset(req);
             if (asset) return asset;
         }
         return notFound(req);

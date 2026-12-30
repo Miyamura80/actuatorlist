@@ -5,3 +5,4 @@
 # Frontend tests run from within frontend/ (see .github/workflows/frontend_tests.yaml).
 [test]
 root = "tests"
+preload = ["./tests/no-frontend-build.ts"]

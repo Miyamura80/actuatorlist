@@ -18,6 +18,9 @@ const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const isDay = (d: string) =>
     DAY.test(d) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
 
+// The file is JSON, so the type cannot hold a record to this.
+const saysWhy = (r: PriceRecord) => !r.otherOption || Boolean(r.note?.trim());
+
 function recordErrors(r: PriceRecord, i: number, today: string): string[] {
     const where = `data/prices/history.json #${i} (${r.actuatorId}@${r.date})`;
     const errors: string[] = [];
@@ -66,6 +69,9 @@ export function pricesLicenceErrors(
     const citations = [...pairs.values()];
     return [
         ...records.flatMap((r, i) => recordErrors(r, i, today)),
+        ...records
+            .filter((r) => !saysWhy(r))
+            .map((r) => `${pointKey(r)}: otherOption needs a note saying why`),
         ...dupes,
         ...licenceErrors({
             name: "prices",

@@ -119,7 +119,7 @@ export function sdkBody(): string {
         .join(", ");
     const brands = board.map((s) => brandSection(fn)(s.brand.id)).join("\n\n");
     const unscored = UNSCORED_BRANDS.map(
-        (b) => `- ${mdText(b.name)}: ${mdText(b.noneReason ?? "")}`,
+        (b) => `- ${mdText(b.name)}: ${mdText(b.noneReason)}`,
     ).join("\n");
     return `# ${TITLE}
 

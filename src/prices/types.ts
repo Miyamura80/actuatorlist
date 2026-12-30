@@ -23,7 +23,9 @@ export const METHOD_LABEL: Record<PriceMethod, string> = {
 };
 
 // One record in data/prices/history.json, as the snapshot scripts write it.
-export interface PriceRecord {
+export type PriceRecord = Reading & OptionPriced;
+
+interface Reading {
     actuatorId: string;
     // YYYY-MM-DD the page was read (the capture day for Wayback points).
     // Only curated /trends points (PricePoint) may be YYYY-MM.
@@ -41,13 +43,21 @@ export interface PriceRecord {
     // The page showed the item as out of stock. The listed price is kept but
     // flagged points are left out of comparisons and the index.
     outOfStock?: boolean;
-    // The price is, going by its amount, for another option of the product than
-    // the catalog describes (a motor without its driver board); note says why.
-    // Kept, but left out of comparisons, the index and the price shown.
-    otherOption?: boolean;
     // Variant title picked when the page lists several.
     variant?: string;
-    note?: string;
+}
+
+// Whether the price is for the option the catalog describes. One that is,
+// going by its amount, for another option (a motor without its driver board)
+// always says why. It is kept, but left out of comparisons, the index and the
+// price shown.
+type OptionPriced =
+    | { otherOption?: never; note?: string }
+    | { otherOption: true; note: string };
+
+// A listed price that counts: in stock, and for the option the catalog has.
+export function isPriced(p: Pick<PriceRecord, "outOfStock" | "otherOption">): boolean {
+    return !p.outOfStock && !p.otherOption;
 }
 
 // A record's identity in history.json: one point per actuator, day and
@@ -63,7 +73,7 @@ export interface HistoryFile {
 
 // A point as the page, API and twin read it: a record plus where it came
 // from and the torque of the unit priced.
-export interface PricePoint extends PriceRecord {
+export type PricePoint = PriceRecord & {
     // Source ids: keys of the /trends registry, "catalog:<id>" for the
     // catalog price, or "url:<url>" for a snapshot of a product page.
     sources: string[];
@@ -72,4 +82,4 @@ export interface PricePoint extends PriceRecord {
     usdPerNm: number | null;
     // Price range when the source gives one (low, high).
     range?: readonly [number, number];
-}
+};

@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import type { MeasureScope, MeasureStatus, MeasureType } from "../../../../../src/supply-chain/policy/types";
 import { ObjectTile } from "../../../components/glyphs/ObjectTile";
 
@@ -18,7 +19,7 @@ export const TYPE_COLOR: Record<MeasureType, string> = {
 
 export const SCOPE_SIZE: Record<MeasureScope, number> = { product: 14, sector: 17, economy: 21 };
 
-function Shape({ type }: { type: MeasureType }) {
+function Shape({ type }: { type: MeasureType }): ReactElement {
     switch (type) {
         case "export-control":
             return <>

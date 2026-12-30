@@ -1,5 +1,6 @@
 import "./happydom";
 import { expect, test } from "bun:test";
+import { rm } from "node:fs/promises";
 import { renderToString } from "react-dom/server";
 import { act } from "@testing-library/react";
 import { spyOn } from "bun:test";
@@ -10,8 +11,10 @@ import { ACTUATORS } from "../src/lib/data";
 
 // Exercise the same command Docker runs, not a test-only renderer.
 test("production frontend build emits the exact initial gallery tree without duplicate preload", async () => {
-    const file = Bun.file(`${import.meta.dir}/../dist/actuators.html`);
+    const dist = `${import.meta.dir}/../dist`;
+    const file = Bun.file(`${dist}/actuators.html`);
     await Bun.write(file, ""); // A previous build must not mask a missing build step.
+    await rm(`${dist}/actuator-pages`, { recursive: true, force: true });
     const build = Bun.spawn([process.execPath, "run", "build"], {
         cwd: `${import.meta.dir}/..`,
         stdout: "pipe",
@@ -27,6 +30,14 @@ test("production frontend build emits the exact initial gallery tree without dup
     expect(await file.exists()).toBe(true);
     const html = await file.text();
     expect(html).toContain('class="gallery-page"');
+    // Every part's page is built too, and styled before any script runs: its
+    // rules are in a stylesheet the shell links, not one a chunk brings later.
+    const pages = await Promise.all(ACTUATORS.map((a) => Bun.file(`${dist}/actuator-pages/${a.id}.html`).text()));
+    expect(pages.every((page) => page.includes('class="part-top"') && page.includes("<h1>"))).toBe(true);
+    const shell = await Bun.file(`${dist}/index.html`).text();
+    const sheets = [...shell.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="(\/assets\/[^"]+)"/g)];
+    const css = (await Promise.all(sheets.map((m) => Bun.file(`${dist}${m[1]}`).text()))).join("");
+    expect(css).toContain(".part-top{");
     const root = document.createElement("div");
     root.innerHTML = html;
     const cards = [...root.querySelectorAll<HTMLAnchorElement>("tr[data-id] .ac-part a")];

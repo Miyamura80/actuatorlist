@@ -1,7 +1,9 @@
 #!/usr/bin/env bun
+import { mapGrouped, siteOf } from "../parallel";
 import { type FxTable, fetchFx } from "./currency";
 import { readPage } from "./extract";
-import { PoliteFetcher, RateLimited, RobotsDenied, RobotsUnreachable } from "./fetch";
+import { failureOf } from "./failure";
+import { PoliteFetcher } from "./fetch";
 import {
     acceptedVariant,
     lastPrices,
@@ -9,9 +11,8 @@ import {
     readHistory,
     writeHistory,
 } from "./history-file";
-import { AddressRefused } from "./public-url";
-import { toOutcome } from "./record";
-import { type RunReport, renderReport } from "./report";
+import { type Outcome, toOutcome } from "./record";
+import { type RunReport, fileOutcome, renderReport } from "./report";
 import { NO_PRICE_PAGES, type Target, targets } from "./targets";
 
 // Weekly price snapshot (.github/workflows/price-snapshot.yaml): reads every
@@ -21,6 +22,10 @@ import { NO_PRICE_PAGES, type Target, targets } from "./targets";
 //
 //   bun run scripts/price-snapshot/snapshot.ts [--only=id,id] [--limit=N]
 //       [--dry-run] [--report=path]
+
+// Different sites are read at the same time, this many at once. Targets on one
+// site stay one after another, and PoliteFetcher keeps every per-site rule.
+const SITES_AT_ONCE = 4;
 
 export interface CliArgs {
     only?: string[];
@@ -51,17 +56,6 @@ export function parseArgs(argv: string[]): CliArgs {
     };
 }
 
-function failureReason(e: unknown): string {
-    if (
-        e instanceof RobotsUnreachable ||
-        e instanceof RateLimited ||
-        e instanceof AddressRefused
-    )
-        return e.message;
-    if (e instanceof RobotsDenied) return "robots.txt disallows the page";
-    return String(e);
-}
-
 async function readTarget(
     fetcher: PoliteFetcher,
     t: Target,
@@ -69,7 +63,7 @@ async function readTarget(
     date: string,
     reference: number | null,
     accepted?: string,
-) {
+): Promise<Outcome> {
     try {
         const read = await readPage(
             fetcher,
@@ -87,7 +81,7 @@ async function readTarget(
             acceptedVariant: accepted,
         });
     } catch (e) {
-        return { kind: "failure" as const, reason: failureReason(e) };
+        return failureOf(e);
     }
 }
 
@@ -109,28 +103,30 @@ export async function runSnapshot(
         failures: [],
         skipped: [],
     };
+    const read: Target[] = [];
     for (const t of targets(args.only).slice(0, args.limit)) {
         const skip = t.override.skip ?? NO_PRICE_PAGES[t.url];
-        if (skip) {
-            report.skipped.push({ actuatorId: t.actuatorId, reason: skip });
-            continue;
-        }
-        const out = await readTarget(
-            fetcher,
+        if (skip) report.skipped.push({ actuatorId: t.actuatorId, reason: skip });
+        else read.push(t);
+    }
+    const outcomes = await mapGrouped(
+        read,
+        (t) => siteOf(t.url),
+        SITES_AT_ONCE,
+        async (t) => ({
             t,
-            fx,
-            date,
-            refs.get(t.actuatorId) ?? t.catalogUsd,
-            acceptedVariant(history, t),
-        );
-        if (out.kind === "point") report.added.push(out.record);
-        else if (out.kind === "review") report.review.push(out);
-        else
-            report.failures.push({
-                actuatorId: t.actuatorId,
-                url: t.url,
-                reason: out.reason,
-            });
+            out: await readTarget(
+                fetcher,
+                t,
+                fx,
+                date,
+                refs.get(t.actuatorId) ?? t.catalogUsd,
+                acceptedVariant(history, t),
+            ),
+        }),
+    );
+    for (const { t, out } of outcomes) {
+        fileOutcome(report, t, out);
     }
     if (!args.dryRun) await writeHistory(mergePoints(history, report.added));
     return report;

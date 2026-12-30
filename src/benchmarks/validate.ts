@@ -148,12 +148,19 @@ export interface CatalogEntry {
     peak_torque_nm: number | null;
 }
 
-export interface Checked {
-    run?: BenchmarkRun;
-    errors: string[];
-}
+// A run.json that parses. Its fields may still not fit together, or fit its
+// origin; only a run that passes every check below is a BenchmarkRun.
+type RunDraft = z.infer<typeof runSchema>;
 
-function parseRun(folder: RunFolder): Checked {
+export type Checked =
+    | { run: BenchmarkRun; errors: readonly [] }
+    | { run?: never; errors: readonly [string, ...string[]] };
+
+const rejected = (first: string, ...rest: string[]): Checked => ({
+    errors: [first, ...rest],
+});
+
+function parseRun(folder: RunFolder): { draft: RunDraft } | { errors: string[] } {
     if (!folder.files.includes("run.json")) return { errors: ["missing run.json"] };
     let raw: unknown;
     try {
@@ -168,11 +175,26 @@ function parseRun(folder: RunFolder): Checked {
                 (i) => `run.json ${i.path.join(".") || "(root)"}: ${i.message}`,
             ),
         };
-    return { run: parsed.data as BenchmarkRun, errors: [] };
+    return { draft: parsed.data };
+}
+
+// The draft as a run, when it has what its origin asks for. originErrors says
+// what is missing when it does not.
+function withProvenance(draft: RunDraft): BenchmarkRun | null {
+    const { origin, source, sourceKind, submitter, dataMethod, ...record } = draft;
+    if (origin === "published")
+        return source && sourceKind && !submitter && dataMethod !== "raw"
+            ? { ...record, origin, source, sourceKind, dataMethod }
+            : null;
+    if (dataMethod !== "raw") return null;
+    const cited = { ...(source && { source }), ...(sourceKind && { sourceKind }) };
+    if (origin === "lab")
+        return submitter ? null : { ...record, ...cited, origin, dataMethod };
+    return submitter ? { ...record, ...cited, origin, submitter, dataMethod } : null;
 }
 
 // A claim must be set against a figure the run reports, once per metric.
-function claimErrors(run: BenchmarkRun): string[] {
+function claimErrors(run: RunDraft): string[] {
     const claims = run.claims ?? [];
     const reported: string[] = reportedMetrics(run);
     return claims.flatMap((c, i) => [
@@ -193,7 +215,7 @@ function dateErrors(date: string, today: string): string[] {
     return date.slice(0, 10) > today ? [`date ${date} is in the future`] : [];
 }
 
-function publishedErrors(run: BenchmarkRun): string[] {
+function publishedErrors(run: RunDraft): string[] {
     const errors: string[] = [];
     if (!run.source) errors.push("published runs need source {url, title}");
     else if (!sourceIdForUrl(run.source.url))
@@ -212,7 +234,7 @@ function publishedErrors(run: BenchmarkRun): string[] {
 
 // Lab and community runs follow the protocol in full: raw data, a described
 // rig and both core measurement groups with the minimum samples.
-function protocolErrors(run: BenchmarkRun): string[] {
+function protocolErrors(run: RunDraft): string[] {
     const checks: [boolean, string][] = [
         [
             run.origin === "community" && !run.submitter,
@@ -245,7 +267,7 @@ function protocolErrors(run: BenchmarkRun): string[] {
     return checks.filter(([bad]) => bad).map(([, message]) => message);
 }
 
-function originErrors(run: BenchmarkRun): string[] {
+function originErrors(run: RunDraft): string[] {
     const errors =
         run.origin === "published" ? publishedErrors(run) : protocolErrors(run);
     if (run.origin !== "community" && run.submitter)
@@ -257,7 +279,7 @@ function originErrors(run: BenchmarkRun): string[] {
 // own key, `efficiency` (a fraction): required for lab and community runs,
 // optional for a published run, whose methodNote must then say it is not
 // quantified.
-function uncertaintyErrors(run: BenchmarkRun): string[] {
+function uncertaintyErrors(run: RunDraft): string[] {
     const reported: string[] = reportedMetrics(run);
     const hasEfficiency = Boolean(
         run.torqueSpeed?.some((p) => p.efficiency !== undefined),
@@ -282,7 +304,7 @@ function uncertaintyErrors(run: BenchmarkRun): string[] {
 // T-N points by ascending rpm, torque never rising more than the stated
 // uncertainty above the lowest torque seen at a lower speed (a monotonic
 // envelope; comparing with the running minimum stops small steps adding up).
-function curveErrors(run: BenchmarkRun): string[] {
+function curveErrors(run: RunDraft): string[] {
     const errors: string[] = [];
     const tol = run.uncertainty.torqueSpeed ?? 0;
     const tn = run.torqueSpeed ?? [];
@@ -319,7 +341,7 @@ function curveErrors(run: BenchmarkRun): string[] {
     return errors;
 }
 
-function plausibilityErrors(run: BenchmarkRun, actuator: CatalogEntry): string[] {
+function plausibilityErrors(run: RunDraft, actuator: CatalogEntry): string[] {
     const peak = highestTorque(run);
     const sheet = actuator.peak_torque_nm;
     if (peak === undefined || !sheet || run.plausibilityNote) return [];
@@ -396,7 +418,7 @@ const nums = (rows: Row[], col: number) =>
 
 // Every T-N point in run.json needs CSV rows at its speed (within 0.5 rpm)
 // whose mean torque is within the stated torqueSpeed uncertainty.
-function tnAgreement(run: BenchmarkRun, rows: Row[]): string[] {
+function tnAgreement(run: RunDraft, rows: Row[]): string[] {
     const tol = run.uncertainty.torqueSpeed ?? 0;
     return (run.torqueSpeed ?? []).flatMap((p, i) => {
         const at = rows.filter((r) => Math.abs((r[0] ?? Number.NaN) - p.rpm) <= 0.5);
@@ -414,7 +436,7 @@ function tnAgreement(run: BenchmarkRun, rows: Row[]): string[] {
 // Every thermal point needs CSV rows at its torque (within the thermal
 // uncertainty); its time and winding rise must lie within those rows' range,
 // and a continuous point (null time) needs blank times.
-function thermalAgreement(run: BenchmarkRun, rows: Row[]): string[] {
+function thermalAgreement(run: RunDraft, rows: Row[]): string[] {
     const tol = run.uncertainty.thermal ?? 0;
     const within = (v: number, xs: number[]) =>
         xs.length > 0 && v >= Math.min(...xs) - 1e-9 && v <= Math.max(...xs) + 1e-9;
@@ -442,7 +464,7 @@ function thermalAgreement(run: BenchmarkRun, rows: Row[]): string[] {
     });
 }
 
-function rawFileErrors(run: BenchmarkRun, folder: RunFolder): string[] {
+function rawFileErrors(run: RunDraft, folder: RunFolder): string[] {
     if (run.origin === "published") return [];
     const errors: string[] = [];
     for (const [file, header, agree] of [
@@ -474,8 +496,11 @@ export function validateFolder(
     today: string,
 ): Checked {
     const parsed = parseRun(folder);
-    const run = parsed.run;
-    if (!run) return parsed;
+    if ("errors" in parsed) {
+        const [first = "run.json could not be read", ...rest] = parsed.errors;
+        return rejected(first, ...rest);
+    }
+    const run = parsed.draft;
     const errors: string[] = [];
     if (run.actuatorId !== folder.actuatorId)
         errors.push(
@@ -494,7 +519,12 @@ export function validateFolder(
     errors.push(...curveErrors(run));
     if (actuator) errors.push(...plausibilityErrors(run, actuator));
     errors.push(...rawFileErrors(run, folder));
-    return { run, errors };
+    const [first, ...rest] = errors;
+    if (first !== undefined) return rejected(first, ...rest);
+    const accepted = withProvenance(run);
+    return accepted
+        ? { run: accepted, errors: [] }
+        : rejected(`the fields do not fit a ${run.origin} run`);
 }
 
 export function benchmarkLicenceErrors(runs: readonly BenchmarkRun[]): string[] {

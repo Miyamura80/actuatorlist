@@ -1,5 +1,6 @@
 import { OPEN_ROBOTS } from "@/open-source";
 import type { RepoStat } from "@/open-source/types";
+import { mapLimit } from "./parallel";
 
 // Refresh the /open-source stars and last-commit snapshot from the GitHub API
 // and commit the result (src/open-source/repo-stats.json). Set GITHUB_TOKEN to
@@ -9,6 +10,8 @@ import type { RepoStat } from "@/open-source/types";
 //
 //   bun run scripts/open-robot-stats.ts
 
+// Repositories asked about at once; GitHub limits bursts as well as totals.
+const REPOS_AT_ONCE = 4;
 const FILE = "src/open-source/repo-stats.json";
 
 interface Snapshot {
@@ -56,10 +59,13 @@ async function fetchStat(repo: string, token?: string): Promise<RepoStat | null>
 
 const previous = (await Bun.file(FILE).json()) as Snapshot;
 const repos = [...new Set(OPEN_ROBOTS.flatMap((r) => (r.repo ? [r.repo] : [])))].sort();
+const stats = await mapLimit(repos, REPOS_AT_ONCE, (repo) =>
+    fetchStat(repo, process.env.GITHUB_TOKEN).catch(() => null),
+);
 const next: Record<string, RepoStat> = {};
 let fresh = 0;
-for (const repo of repos) {
-    const stat = await fetchStat(repo, process.env.GITHUB_TOKEN).catch(() => null);
+for (const [i, repo] of repos.entries()) {
+    const stat = stats[i];
     if (stat) fresh++;
     else console.log(`kept previous figures for ${repo}`);
     next[repo] = stat ?? previous.repos[repo] ?? { stars: null, lastCommit: null };

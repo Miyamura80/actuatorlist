@@ -20,7 +20,7 @@ import {
     piece,
     ring,
 } from "../make";
-import type { BomCase, BomNode } from "../types";
+import type { BomCase, BomMakerFacts, BomNode } from "../types";
 
 // Xiaomi CyberGear, the 7.75:1 planetary joint in CyberDog 2, also sold on
 // its own for small arms and legs. The best documented planetary joint we
@@ -57,7 +57,7 @@ const MASS: Sourced<number> = {
     note: "317 g plus or minus 3 g per the design team; the teardowns weighed 297 g and 315 g.",
 };
 
-const XIAOMI: Pick<BomNode, "makerIds" | "makerConfidence" | "makerNote"> = {
+const XIAOMI: BomMakerFacts = {
     makerIds: ["xiaomi"],
     makerConfidence: "reported",
     makerNote:
