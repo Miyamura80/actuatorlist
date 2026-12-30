@@ -1,7 +1,8 @@
 import type { PriceMethod, PriceRecord } from "../../src/prices/types";
 import { type FxTable, toUsd } from "./currency";
+import type { PageRead } from "./extract";
 import { optionTitle } from "./extract/cubemars";
-import type { Extraction } from "./extract/types";
+import { type Failure, failure } from "./failure";
 import type { Target } from "./targets";
 import { type PricedOffer, pickOffer } from "./variant";
 
@@ -21,13 +22,10 @@ export type Outcome =
           // Every variant on the page, when the pick among them is unclear.
           options?: { title: string; priceUsd: number }[];
       }
-    | { kind: "failure"; reason: string };
+    | Failure;
 
-export interface ReadInput {
+export type ReadInput = PageRead & {
     target: Target;
-    extraction: Extraction | null;
-    pageCurrency: string | null;
-    error?: string;
     fx: FxTable;
     date: string;
     url: string;
@@ -36,23 +34,23 @@ export interface ReadInput {
     referenceUsd: number | null;
     // Title of the variant last accepted into the history for this page.
     acceptedVariant?: string;
-}
+};
+type PricedPage = Extract<ReadInput, { extraction: object }>;
 
 // Every offer in US dollars, or why not. One offer without a currency or a
 // rate fails the page: picking among the rest could record the wrong
 // variant as a clear match.
-function priced(input: ReadInput): PricedOffer[] | string {
-    const offers = input.extraction?.offers ?? [];
+function priced(input: PricedPage): PricedOffer[] | Failure {
     const out: PricedOffer[] = [];
-    for (const o of offers) {
+    for (const o of input.extraction.offers) {
         const { currencyHint, ...offer } = o;
         const currency = o.currency ?? input.pageCurrency ?? currencyHint;
-        if (!currency) return "no currency on the page";
+        if (!currency) return failure("currency", "no currency on the page");
         const usd = toUsd(o.price, currency, input.fx);
-        if (!usd) return `no FX rate for ${currency}`;
+        if (!usd) return failure("currency", `no FX rate for ${currency}`);
         out.push({ ...offer, currency, priceUsd: usd.priceUsd });
     }
-    return out.length ? out : "no offers";
+    return out;
 }
 
 const unclear = (offers: PricedOffer[]): string =>
@@ -66,10 +64,9 @@ const variantOf = (o: PricedOffer, keep: boolean): { variant?: string } =>
     keep && o.title ? { variant: o.title } : {};
 
 export function toOutcome(input: ReadInput): Outcome {
-    if (!input.extraction)
-        return { kind: "failure", reason: input.error ?? "no price found" };
+    if (!input.extraction) return input.failure;
     const offers = priced(input);
-    if (typeof offers === "string") return { kind: "failure", reason: offers };
+    if ("kind" in offers) return offers;
     // A pinned option is matched by its whole title: "CAN" is not "CAN FD".
     const { option } = input.target.override;
     const accepted = option ? optionTitle(option) : input.acceptedVariant;
@@ -79,14 +76,14 @@ export function toOutcome(input: ReadInput): Outcome {
         variant: input.target.override.variant,
         accepted,
     });
-    if (!pick) return { kind: "failure", reason: "no offers" };
+    if (!pick) return failure("no-price", "no offers");
     const o = pick.offer;
-    const fxRate = toUsd(1, o.currency as string, input.fx)?.fxRate ?? 1;
+    const fxRate = toUsd(1, o.currency, input.fx)?.fxRate ?? 1;
     const record: PriceRecord = {
         actuatorId: input.target.actuatorId,
         date: input.date,
         priceUsd: o.priceUsd,
-        currency: o.currency as string,
+        currency: o.currency,
         originalPrice: o.price,
         fxRate,
         url: input.url,

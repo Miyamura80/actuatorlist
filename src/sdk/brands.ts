@@ -13,16 +13,29 @@ export interface SdkRepo {
     official: boolean;
 }
 
-export interface SdkBrand {
+interface BrandBase {
     id: string;
     name: string;
     catalogBrands: string[];
-    kind: "sdk" | "none";
-    noneReason?: string;
-    aliases: string[];
-    searchTerms: string[];
-    repos: SdkRepo[];
+    aliases: readonly string[];
+    searchTerms: readonly string[];
+    repos: readonly SdkRepo[];
 }
+
+export interface ScoredBrand extends BrandBase {
+    kind: "sdk";
+}
+
+// Nothing to score, so nothing to search for, and always a reason.
+export interface UnscoredBrand extends BrandBase {
+    kind: "none";
+    noneReason: string;
+    aliases: readonly [];
+    searchTerms: readonly [];
+    repos: readonly [];
+}
+
+export type SdkBrand = ScoredBrand | UnscoredBrand;
 
 const REDUCER = "Mechanical reducer: no electronics, so no SDK to score.";
 const FRAMELESS =
@@ -39,7 +52,7 @@ function brand(
     aliases: string[],
     searchTerms: string[],
     repos: SdkRepo[] = [],
-): SdkBrand {
+): ScoredBrand {
     return { id, name, catalogBrands, kind: "sdk", aliases, searchTerms, repos };
 }
 
@@ -48,7 +61,7 @@ function none(
     name: string,
     catalogBrands: string[],
     noneReason: string,
-): SdkBrand {
+): UnscoredBrand {
     return {
         id,
         name,

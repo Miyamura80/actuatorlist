@@ -9,6 +9,7 @@ import {
     METRIC_KEYS,
     type MetricGroup,
     type MetricKey,
+    type RunRecord,
     type ThermalPoint,
 } from "./types";
 
@@ -21,7 +22,7 @@ export const CONTINUOUS_S = 600;
 export const PLAUSIBLE_PEAK_RATIO = [0.3, 1.5] as const;
 
 // Metrics a run reports, in METRICS order.
-export function reportedMetrics(run: BenchmarkRun): MetricKey[] {
+export function reportedMetrics(run: RunRecord): MetricKey[] {
     return METRIC_KEYS.filter((k) => {
         const v = run[k];
         return Array.isArray(v) ? v.length > 0 : typeof v === "number";
@@ -34,7 +35,7 @@ export function groupsCovered(run: BenchmarkRun): MetricGroup[] {
 
 const max = (xs: number[]) => (xs.length > 0 ? Math.max(...xs) : undefined);
 
-const curveTorques = (run: BenchmarkRun) => [
+const curveTorques = (run: RunRecord) => [
     ...(run.torqueSpeed ?? []).map((p) => p.torqueNm),
     ...(run.thermal ?? []).map((p) => p.torqueNm),
 ];
@@ -47,7 +48,7 @@ export function measuredPeak(run: BenchmarkRun): number | undefined {
 // Highest torque anywhere in the run, stated peak and curves together. The
 // plausibility check uses it so a stated peak cannot hide a unit slip in a
 // curve.
-export function highestTorque(run: BenchmarkRun): number | undefined {
+export function highestTorque(run: RunRecord): number | undefined {
     return max([
         ...(run.peakTorqueNm === undefined ? [] : [run.peakTorqueNm]),
         ...curveTorques(run),

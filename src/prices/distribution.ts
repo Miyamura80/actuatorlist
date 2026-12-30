@@ -1,6 +1,7 @@
 import { getActuator } from "../catalog";
 import { canonicalBrand } from "../catalog/brands";
-import { PRICE_POINTS, isPriced } from "./history";
+import { PRICE_POINTS } from "./history";
+import { isPriced } from "./types";
 
 // $/N·m spread by country or brand in one calendar year. Each actuator counts
 // once per year (its last priced point that year), so a product snapshotted

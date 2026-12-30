@@ -6,7 +6,7 @@ import type { Page } from "./page-types";
 
 // Interactive engineering tools. Each is a React route ("spa"): the server
 // supplies the head, the method and FAQ Markdown (also the .md twin), and the
-// part of that Markdown from `persistentFrom` stays visible below the tool.
+// part of that Markdown from `persistent.from` stays visible below the tool.
 
 function content(file: string): string {
     return readFileSync(new URL(`./content/${file}`, import.meta.url), "utf8").trim();
@@ -26,10 +26,12 @@ function tool(
         title,
         description,
         body: () => body,
-        persistentFrom,
-        persistentLabel: "Method, examples and questions",
-        // Each method section is one closed row; its detail opens on tap.
-        persistentHtml: foldSections,
+        persistent: {
+            from: persistentFrom,
+            label: "Method, examples and questions",
+            // Each method section is one closed row; its detail opens on tap.
+            html: foldSections,
+        },
         jsonLd: () => [
             webPage("WebPage", path, title),
             webApplication(path, title, description),

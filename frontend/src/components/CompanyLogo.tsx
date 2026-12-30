@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import {
     type LogoTheme,
     brandInitials,
@@ -6,6 +6,7 @@ import {
     resolveBrand,
 } from "../../../src/brands";
 import { LOGO_TOKEN } from "../lib/logo-token";
+import { useImage } from "../lib/use-image";
 
 
 interface Props {
@@ -29,21 +30,20 @@ export function CompanyLogo({ name, size = 16, theme = "dark", standalone = fals
     const src = tooSmall
         ? null
         : (brand?.logo ?? (brand?.domain ? logoUrl(brand.domain, size, LOGO_TOKEN, light ? "light" : theme) : null));
-    // Remember which URL failed so a new src gets a fresh attempt.
-    const [failedSrc, setFailedSrc] = useState<string | null>(null);
-    const failed = src !== null && failedSrc === src;
+    const logo = useImage(src);
+    const onError = logo?.onError;
     // A prerendered <img> can fail before hydration attaches onError, so check
     // its state once it is attached.
     const img = useCallback(
         (el: HTMLImageElement | null) => {
-            if (src && el?.complete && el.naturalWidth === 0) setFailedSrc(src);
+            if (el?.complete && el.naturalWidth === 0) onError?.();
         },
-        [src],
+        [onError],
     );
 
     const box = { width: size, height: size };
     const cls = `company-logo${light ? " company-logo-light" : ""}${className ? ` ${className}` : ""}`;
-    if (!src || failed) {
+    if (!logo) {
         return (
             <span
                 className={`${cls} company-logo-mono`}
@@ -61,14 +61,13 @@ export function CompanyLogo({ name, size = 16, theme = "dark", standalone = fals
         <img
             ref={img}
             className={cls}
-            src={src}
+            {...logo}
             alt={standalone ? label : ""}
             title={standalone ? label : undefined}
             width={size}
             height={size}
             loading="lazy"
             decoding="async"
-            onError={() => setFailedSrc(src)}
         />
     );
 }

@@ -6,11 +6,14 @@
 // the hosted remote session's egress policy blocks manufacturer hosts.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { mapGrouped, siteOf } from "./parallel";
 
 const DATA = "frontend/src/data/actuators.json";
 const OVERRIDES = "scripts/image_overrides.json";
 const OUT_DIR = "frontend/public/actuator-images";
 const PUBLIC_PREFIX = "/actuator-images";
+// Manufacturer sites read at once; rows citing one site take turns.
+const SITES_AT_ONCE = 4;
 const MAX_BYTES = 2_000_000;
 const UA =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36";
@@ -177,9 +180,18 @@ async function main(): Promise<void> {
     const rows = JSON.parse(readFileSync(DATA, "utf8")) as Actuator[];
     const overrides = loadOverrides();
 
+    const photos = await mapGrouped(
+        rows,
+        (row) => {
+            const page = row.product_url ?? row.source_url;
+            return page ? siteOf(page) : row.id;
+        },
+        SITES_AT_ONCE,
+        (row) => resolveImage(row, overrides),
+    );
     let hit = 0;
-    for (const row of rows) {
-        const saved = await resolveImage(row, overrides);
+    for (const [i, row] of rows.entries()) {
+        const saved = photos[i] ?? null;
         row.image_url = saved;
         if (saved) hit++;
         console.log(`${saved ? "OK " : "-- "} ${row.id}${saved ? ` -> ${saved}` : ""}`);

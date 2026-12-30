@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { fxFromUsdRates } from "../../scripts/price-snapshot/currency";
 import { readPage } from "../../scripts/price-snapshot/extract";
+import { failure } from "../../scripts/price-snapshot/failure";
 import {
     PoliteFetcher,
     RobotsDenied,
@@ -106,7 +107,7 @@ describe("readPage", () => {
             "https://a.example.com/robots.txt": "User-agent: *\nDisallow: /private/\n",
         });
         const gone = await readPage(fetcher, "https://a.example.com/products/x");
-        expect(gone.error).toBe("product removed (HTTP 404)");
+        expect(gone.failure).toEqual(failure("dead", "product removed (HTTP 404)"));
         await expect(
             readPage(fetcher, "https://a.example.com/private/x"),
         ).rejects.toBeInstanceOf(RobotsDenied);
@@ -167,20 +168,12 @@ describe("toOutcome", () => {
         expect(toOutcome({ ...base, extraction: extraction(400, "USD") }).kind).toBe(
             "review",
         );
-        expect(toOutcome({ ...base, extraction: extraction(100, null) })).toEqual({
-            kind: "failure",
-            reason: "no currency on the page",
-        });
-        expect(
-            toOutcome({
-                ...base,
-                extraction: null,
-                error: "product removed (HTTP 404)",
-            }),
-        ).toEqual({
-            kind: "failure",
-            reason: "product removed (HTTP 404)",
-        });
+        expect(toOutcome({ ...base, extraction: extraction(100, null) })).toEqual(
+            failure("currency", "no currency on the page"),
+        );
+        const { pageCurrency: _, ...rest } = base;
+        const gone = failure("dead", "product removed (HTTP 404)");
+        expect(toOutcome({ ...rest, extraction: null, failure: gone })).toEqual(gone);
     });
 
     test("Wayback points keep the wayback method", () => {
@@ -197,7 +190,7 @@ describe("history file and report", () => {
     const rec = (
         date: string,
         priceUsd: number,
-        extra: Partial<PriceRecord> = {},
+        extra: Partial<Omit<PriceRecord, "otherOption">> = {},
     ): PriceRecord => ({
         actuatorId: "robstride-04",
         date,
@@ -244,6 +237,7 @@ describe("history file and report", () => {
                 {
                     actuatorId: "y",
                     url: "https://y.example.com",
+                    cause: "dead",
                     reason: "product removed (HTTP 404)",
                 },
             ],
@@ -255,6 +249,14 @@ describe("history file and report", () => {
         expect(md).toContain("### Needs review (not added)");
         expect(md).toContain("product removed (HTTP 404)");
         expect(md).toContain("| z | quote only |");
+    });
+
+    test("the audit rejects a point for another option that does not say why", () => {
+        // As JSON would give it: the type does not allow the record.
+        const silent = { ...rec("2026-11-09", 100), otherOption: true } as PriceRecord;
+        expect(pricesLicenceErrors("2026-11-10", [silent])).toEqual([
+            expect.stringContaining("otherOption needs a note"),
+        ]);
     });
 
     test("the audit rejects bad records", () => {
@@ -394,7 +396,7 @@ describe("review fixes", () => {
             url: SHOP,
             referenceUsd: 100,
         });
-        expect(out).toEqual({ kind: "failure", reason: "no currency on the page" });
+        expect(out).toEqual(failure("currency", "no currency on the page"));
     });
 
     test("lastPrices breaks a same-day tie by method, not by name", () => {
@@ -458,6 +460,36 @@ describe("review fixes", () => {
         const { fetcher } = fakeFetcher({ "https://web.archive.org/robots.txt": "" });
         const report = await runBackfill(["--only=robstride-04", "--dry-run"], fetcher);
         expect(report.failures[0]?.reason).toContain("HTTP 404");
+        // The archive's lookup failed; the product link may be fine.
+        expect(report.failures[0]?.cause).toBe("network");
+    });
+
+    test("back-fill: a missing capture is not a dead product link", async () => {
+        const cdx = [
+            ["timestamp", "original", "statuscode"],
+            ["20200115000000", "https://shop.example.com/p", "200"],
+        ];
+        const run = async (rows: string[][]) => {
+            const fetcher = new PoliteFetcher({
+                delayMs: 0,
+                resolve: async () => ["93.184.216.34"],
+                sleep: async () => {},
+                fetchImpl: async (url) => {
+                    if (url.endsWith("/robots.txt")) return new Response("");
+                    if (url.includes("/cdx/")) return Response.json(rows);
+                    return new Response("", { status: 404 });
+                },
+            });
+            return runBackfill(["--only=robstride-04", "--dry-run"], fetcher);
+        };
+        const none = await run(cdx.slice(0, 1));
+        expect(none.failures).toMatchObject([
+            { cause: "no-capture", reason: "no new monthly captures" },
+        ]);
+        const lost = await run(cdx);
+        expect(lost.failures).toMatchObject([
+            { cause: "no-capture", reason: "capture HTTP 404" },
+        ]);
     });
 
     test("the audit rejects impossible days and a missing url without throwing", () => {

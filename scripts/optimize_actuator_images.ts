@@ -11,8 +11,10 @@ import {
     unlinkSync,
     writeFileSync,
 } from "node:fs";
+import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
+import { mapGrouped } from "./parallel";
 
 const DATA = "frontend/src/data/actuators.json";
 const OUT_DIR = "frontend/public/actuator-images";
@@ -62,6 +64,30 @@ async function toWebp(file: string): Promise<string | null> {
     return target;
 }
 
+interface Converted {
+    file: string;
+    out: string;
+    before: number;
+    after: number;
+}
+
+// One file converted, with its size before and after; null when skipped.
+async function convert(file: string): Promise<Converted | null> {
+    const before = statSync(join(OUT_DIR, file)).size;
+    // Skip and log a single unprocessable image (corrupt download, lying
+    // content-type) rather than aborting and losing the whole batch's
+    // freshly fetched, valid images.
+    let out: string | null;
+    try {
+        out = await toWebp(file);
+    } catch (err) {
+        console.warn(`skip ${file}: ${(err as Error).message}`);
+        return null;
+    }
+    if (!out) return null;
+    return { file, out, before, after: statSync(join(OUT_DIR, out)).size };
+}
+
 async function main(): Promise<void> {
     const files = readdirSync(OUT_DIR).filter((f) => !f.startsWith("."));
     let before = 0;
@@ -69,23 +95,15 @@ async function main(): Promise<void> {
     // id -> new basename, so image_url can be rewritten even when the
     // extension changes (png/jpg -> webp).
     const byId = new Map<string, string>();
-    for (const file of files) {
-        const srcSize = statSync(join(OUT_DIR, file)).size;
-        // Skip and log a single unprocessable image (corrupt download, lying
-        // content-type) rather than aborting and losing the whole batch's
-        // freshly fetched, valid images.
-        let out: string | null;
-        try {
-            out = await toWebp(file);
-        } catch (err) {
-            console.warn(`skip ${file}: ${(err as Error).message}`);
-            continue;
-        }
-        if (!out) continue;
-        before += srcSize;
-        after += statSync(join(OUT_DIR, out)).size;
-        byId.set(baseOf(out), out);
-        console.log(`${file} -> ${out}`);
+    // One image per core. Files with one base name (a.png, a.webp) write the
+    // same target, so those take turns.
+    const converted = await mapGrouped(files, baseOf, availableParallelism(), convert);
+    for (const c of converted) {
+        if (!c) continue;
+        before += c.before;
+        after += c.after;
+        byId.set(baseOf(c.out), c.out);
+        console.log(`${c.file} -> ${c.out}`);
     }
 
     const rows = JSON.parse(readFileSync(DATA, "utf8")) as Actuator[];

@@ -28,7 +28,7 @@ export function leafCost(
     month: string,
     price: PriceFn = defaultPrice,
 ): number {
-    if (!node.material) return 0;
+    if (node.kind !== "material") return 0;
     const perKg = price(node.material.seriesId, month) ?? 0;
     return (node.material.massG.value / 1000) * perKg;
 }
@@ -40,7 +40,7 @@ export function rawContentCost(
     price: PriceFn = defaultPrice,
 ): number {
     if (node.kind === "material") return leafCost(node, month, price);
-    return (node.children ?? []).reduce(
+    return node.children.reduce(
         (s, c) => s + rawContentCost(c, month, price) * qtyOf(c),
         0,
     );
@@ -48,8 +48,8 @@ export function rawContentCost(
 
 // Modeled grams in one unit of a node: its material leaves times quantity.
 export function massOf(node: BomNode): number {
-    if (node.kind === "material") return node.material?.massG.value ?? 0;
-    return (node.children ?? []).reduce((s, c) => s + massOf(c) * qtyOf(c), 0);
+    if (node.kind === "material") return node.material.massG.value;
+    return node.children.reduce((s, c) => s + massOf(c) * qtyOf(c), 0);
 }
 
 // What the next tier pays for one unit: the cited cost, or for a material its

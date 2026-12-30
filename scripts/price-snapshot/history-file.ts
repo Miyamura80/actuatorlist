@@ -1,4 +1,9 @@
-import { type HistoryFile, type PriceMethod, pointKey } from "../../src/prices/types";
+import {
+    type HistoryFile,
+    type PriceMethod,
+    isPriced,
+    pointKey,
+} from "../../src/prices/types";
 
 // data/prices/history.json: read, merge new points (one per actuator, day and
 // method; a re-run on the same day replaces its own point), sort, write.
@@ -44,8 +49,7 @@ export function lastPrices(file: HistoryFile): Map<string, number> {
     const sorted = [...file.points].sort(
         (a, b) => a.date.localeCompare(b.date) || trust(a.method) - trust(b.method),
     );
-    for (const r of sorted)
-        if (!r.outOfStock && !r.otherOption) out.set(r.actuatorId, r.priceUsd);
+    for (const r of sorted) if (isPriced(r)) out.set(r.actuatorId, r.priceUsd);
     return out;
 }
 

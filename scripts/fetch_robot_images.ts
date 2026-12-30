@@ -8,10 +8,13 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
+import { mapGrouped, siteOf } from "./parallel";
 
 const DATA = "frontend/src/data/robots.json";
 const OUT_DIR = "frontend/public/robot-images";
 const PUBLIC_PREFIX = "/robot-images";
+// Sites downloaded from at once; robots sharing one take turns.
+const SITES_AT_ONCE = 4;
 const MAX_EDGE = 800;
 const QUALITY = 82;
 const MAX_BYTES = 8_000_000;
@@ -118,6 +121,15 @@ async function savePhoto(robot: Robot, buf: Buffer): Promise<boolean> {
     }
 }
 
+// Download and save one robot's photo. `src` is null when it names none.
+async function fetchPhoto(
+    robot: Robot,
+): Promise<{ robot: Robot; src: string | null; ok: boolean }> {
+    const src = await photoSource(robot);
+    const buf = src ? await download(src, robot.product_url) : null;
+    return { robot, src, ok: buf !== null && (await savePhoto(robot, buf)) };
+}
+
 async function main(): Promise<void> {
     // Rewrite URLs in the raw text rather than re-serialising, so the file's
     // hand-kept layout (one-line joint rows) survives.
@@ -126,16 +138,20 @@ async function main(): Promise<void> {
     mkdirSync(OUT_DIR, { recursive: true });
     let saved = 0;
     const failed: string[] = [];
-    for (const robot of data.robots) {
-        if (
-            robot.image_url !== undefined &&
-            !/^https?:\/\//.test(robot.image_url ?? "")
-        ) {
-            continue;
-        }
-        const src = await photoSource(robot);
-        const buf = src ? await download(src, robot.product_url) : null;
-        if (!src || !buf || !(await savePhoto(robot, buf))) {
+    const photos = await mapGrouped(
+        data.robots.filter(
+            (r) => r.image_url === undefined || /^https?:\/\//.test(r.image_url ?? ""),
+        ),
+        (r) => {
+            const url = r.image_url ?? r.product_url;
+            return url ? siteOf(url) : r.id;
+        },
+        SITES_AT_ONCE,
+        fetchPhoto,
+    );
+    // The rewrites run in dataset order, after every download.
+    for (const { robot, src, ok } of photos) {
+        if (!ok) {
             failed.push(`${robot.id}: ${src ?? "no image_url and no share image"}`);
             continue;
         }

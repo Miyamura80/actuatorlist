@@ -1,3 +1,4 @@
+import { siteOf } from "../parallel";
 import {
     AddressRefused,
     type Resolve,
@@ -40,10 +41,19 @@ export class RobotsUnreachable extends RobotsDenied {
     }
 }
 
+// Why a 429 ends the reading of a site. A bot challenge is a refusal, not a
+// limit that passes.
+interface Stop {
+    why: string;
+    challenge: boolean;
+}
+
 export class RateLimited extends Error {
-    constructor(why: string) {
-        super(`HTTP 429 (${why})`);
+    readonly challenge: boolean;
+    constructor(stop: Stop) {
+        super(`HTTP 429 (${stop.why})`);
         this.name = "RateLimited";
+        this.challenge = stop.challenge;
     }
 }
 
@@ -76,9 +86,6 @@ export function retryAfterMs(header: string | null, now = Date.now()): number | 
     return Number.isNaN(at) ? null : Math.max(0, at - now);
 }
 
-// www.example.com and example.com are one site for pacing.
-const siteOf = (url: string) => new URL(url).host.replace(/^www\./, "");
-
 const isRedirect = (res: Response) => res.status >= 300 && res.status < 400;
 
 export class PoliteFetcher {
@@ -87,7 +94,9 @@ export class PoliteFetcher {
     // Delay per site, where robots.txt asks for more than delayMs.
     private crawlDelay = new Map<string, number>();
     // Sites that kept answering 429, and why they are not asked again.
-    private limited = new Map<string, string>();
+    private limited = new Map<string, Stop>();
+    // The last request queued per site; settles when the site is free again.
+    private busy = new Map<string, Promise<unknown>>();
     private waitBudgetMs = WAIT_BUDGET_MS;
     private readonly delayMs: number;
     private readonly timeoutMs: number;
@@ -103,12 +112,26 @@ export class PoliteFetcher {
         this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
     }
 
-    // One request, with the 429 rules above. Throws RateLimited instead of
-    // returning a 429.
-    private async raw(url: string, accept: string): Promise<Response> {
+    // One request, after the ones already queued for its site. A site's turn
+    // includes its 429 waits: when two targets lead to one site (a redirect),
+    // the second does not ask while the first is backing off.
+    private raw(url: string, accept: string): Promise<Response> {
         const site = siteOf(url);
+        const ask = () => this.ask(site, url, accept);
+        const turn = (this.busy.get(site) ?? Promise.resolve()).then(ask, ask);
+        this.busy.set(site, turn);
+        return turn;
+    }
+
+    // The request itself, with the 429 rules above. Throws RateLimited instead
+    // of returning a 429.
+    private async ask(site: string, url: string, accept: string): Promise<Response> {
         const earlier = this.limited.get(site);
-        if (earlier) throw new RateLimited(`${earlier}; not asked again this run`);
+        if (earlier)
+            throw new RateLimited({
+                ...earlier,
+                why: `${earlier.why}; not asked again this run`,
+            });
         for (let retry = 0; ; retry++) {
             const res = await this.paced(url, accept);
             if (res.status !== 429) return res;
@@ -131,15 +154,19 @@ export class PoliteFetcher {
         retry: number,
         wait: number,
         asked: boolean,
-    ): string | null {
-        if (res.headers.get("cf-mitigated") === "challenge") return "bot challenge";
+    ): Stop | null {
+        if (res.headers.get("cf-mitigated") === "challenge")
+            return { why: "bot challenge", challenge: true };
+        const limited = (why: string): Stop => ({ why, challenge: false });
         const retries = `${retry} ${retry === 1 ? "retry" : "retries"}`;
         const seconds = Math.round(wait / 1000);
         const header = asked ? `Retry-After ${seconds} s` : "no Retry-After";
-        if (retry >= MAX_RETRIES) return `rate limited after ${retries}, ${header}`;
-        if (wait > MAX_WAIT_MS) return `rate limited, ${header} is too long to wait`;
+        if (retry >= MAX_RETRIES)
+            return limited(`rate limited after ${retries}, ${header}`);
+        if (wait > MAX_WAIT_MS)
+            return limited(`rate limited, ${header} is too long to wait`);
         if (wait > this.waitBudgetMs)
-            return `rate limited after ${retries}, run's wait budget used up`;
+            return limited(`rate limited after ${retries}, run's wait budget used up`);
         return null;
     }
 
