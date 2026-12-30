@@ -8,21 +8,13 @@ import {
 } from "@/engineering/arm-torque";
 import { HUMANOID_GUIDE_PATH, HUMANOID_USE_CASES, JOINTS } from "./humanoid-joints";
 import { rs01RatedPoint } from "./product-content";
+import { RATED_SPEED_RPM } from "./rated-speeds";
 
 // "Size a joint" on each actuator page: the three engineering tools, opened
 // at this part's own numbers. Each line states the number the link leads to,
 // so the section reads on its own and gives crawlers a reason to follow it.
 
 const MOTOR_TORQUE_PATH = "/tools/motor-torque-calculator";
-
-// Their makers give the speed at no load or as a maximum, apart from the rated
-// torque, so multiplying the two would overstate shaft power.
-const unpairedSpeedIds: ReadonlySet<string> = new Set([
-    "feetech-sts3215",
-    "feetech-sts3250",
-    "waveshare-st3215",
-    "steadywin-gim8115-36",
-]);
 
 function round(v: number): string {
     return String(Number(v.toPrecision(3)));
@@ -37,10 +29,10 @@ function motorLine(a: Actuator): string | null {
     const torque = a.rated_torque_nm ?? a.peak_torque_nm;
     if (torque == null) return null;
     const which = a.rated_torque_nm != null ? "rated" : "peak";
-    const rpm = a.max_speed_rpm;
-    // A peak (often stall) torque is not available at top speed, so the two
-    // never make a wattage.
-    if (rpm == null || a.rated_torque_nm == null || unpairedSpeedIds.has(a.id)) {
+    // Only a speed the maker pairs with rated torque makes a wattage: neither
+    // a peak torque nor a rated one is available at a no-load speed.
+    const rpm = a.rated_torque_nm != null ? RATED_SPEED_RPM[a.id] : undefined;
+    if (rpm === undefined) {
         return `- [Motor torque calculator](${MOTOR_TORQUE_PATH}?solve=power&t=${torque}): **${round(torque)} N·m** ${which}; add a speed for its shaft power.`;
     }
     const watts = (torque * rpm) / (60 / (2 * Math.PI));
