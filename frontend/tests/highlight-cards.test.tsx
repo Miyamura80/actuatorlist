@@ -25,7 +25,7 @@ const flagText = (root: HTMLElement) => [...root.querySelectorAll(".bar-flag")].
 test("every bar shows its maker's logo and no flag by default", () => {
     const { container, getAllByRole } = draw();
     const bars = container.querySelectorAll(".bar-g");
-    expect(bars.length).toBe(30);
+    expect(bars.length).toBe(40); // three actuator charts and the SDK chart
     for (const bar of bars) expect(bar.querySelectorAll("foreignObject .company-logo").length).toBe(1);
     expect(container.querySelectorAll(".bar-flag").length).toBe(0);
     // The maker is written out for screen readers and as the tooltip.
@@ -52,11 +52,12 @@ test("a rebadged actuator is credited to the OEM that made it", () => {
     const rebadged = ACTUATORS.filter((a) => a.brand === "Waveshare (Feetech OEM)" && isRankable(a));
     expect(rebadged.length).toBeGreaterThan(0);
     const node = <HighlightCards actuators={rebadged} onSelect={() => {}} />;
-    const html = renderToString(node);
+    // The actuator charts only: the SDK chart below them ranks Waveshare itself.
+    const html = renderToString(node).split("hi-linked")[0] ?? "";
     expect(html).toContain("/logos/brands/feetech.png");
     expect(html).not.toContain("/logos/brands/waveshare.png");
     const { container } = render(node);
-    for (const bar of container.querySelectorAll(".bar-g")) expect(bar.getAttribute("aria-label")).toEndWith(" by Feetech");
+    for (const bar of container.querySelectorAll(".hi-card:not(.hi-linked) .bar-g")) expect(bar.getAttribute("aria-label")).toEndWith(" by Feetech");
 });
 
 test("Show country, in a closed Advanced fold, adds flags beside the logos", () => {
@@ -72,7 +73,7 @@ test("Show country, in a closed Advanced fold, adds flags beside the logos", () 
     fireEvent.click(toggle);
     expect(container.querySelectorAll(".bar-flag").length).toBe(30);
     expect(flagText(container)).toContain("\u{1F1E8}\u{1F1F3}");
-    expect(container.querySelectorAll(".bar-g .company-logo").length).toBe(30);
+    expect(container.querySelectorAll(".bar-g .company-logo").length).toBe(40);
     expect(getAllByRole("link", { name: "RobStride 04 by RobStride, China" }).length).toBeGreaterThan(0);
 
     fireEvent.click(toggle);
