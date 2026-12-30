@@ -41,7 +41,7 @@ bun run scripts/serve_frontend.ts # Serve frontend/dist and agent routes
 - **src/** - Source code (server entrypoint: `scripts/serve_frontend.ts`, which starts `src/server/app.ts`)
 - **tests/** - Test files (bun test)
 - **frontend/** - Frontend app (Vite/React, separate dependency tree)
-- **src/server/** - Bun server for the site and its agent surfaces. Add a surface by adding a module to `src/server/routes/` (auto-discovered). Markdown, llms.txt, JSON-LD and `/.well-known` builders live in `src/server/agent/`.
+- **src/server/** - Bun server for the site and its agent surfaces. Add a surface by adding a module to `src/server/routes/` (auto-discovered). Markdown, llms.txt, JSON-LD and `/.well-known` builders live in `src/server/agent/`. Link-preview images are drawn on request in `src/server/og/`: every new page gets one, and `LOOKS` in `page-card.ts` picks its picture and figure.
 - **skills/actuatorlist/SKILL.md** - public agent skill, served at `/.well-known/agent-skills/actuatorlist/SKILL.md` (its digest is computed at runtime).
 
 ## Public agent surfaces

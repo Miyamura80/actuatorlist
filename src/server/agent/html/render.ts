@@ -1,4 +1,5 @@
 import { publicFooter } from "../../../public-navigation";
+import { cardUrl } from "../../og";
 import { DIST_DIR } from "../../static";
 import { graph } from "../jsonld";
 import { type Page, markdownPath } from "../pages";
@@ -52,7 +53,7 @@ function headMeta(page: Page, noindex = page.noindex ?? false): HeadMeta {
         description: page.description,
         markdownPath: markdownPath(page),
         ogType: page.ogType,
-        image: page.image,
+        image: page.image ?? cardUrl(page),
         jsonLd: graph(page.jsonLd()),
         noindex,
         canonicalWhenNoindex: noindex && !page.noindex,

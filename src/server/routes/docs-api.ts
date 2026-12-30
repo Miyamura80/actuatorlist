@@ -1,8 +1,13 @@
+import { DOCS_DESCRIPTION, DOCS_TITLE } from "@/api/docs/content";
 import { renderDocsHtml, renderDocsMarkdown } from "@/api/docs/render";
+import { previewTags } from "../agent/html/head";
+import { type CardPage, cardUrl } from "../og";
 import type { Route } from "../types";
 
 // Developer docs for the REST API: HTML at /docs/api, Markdown twin at
 // /docs/api.md, and the conventional /docs and /developers entry points.
+
+export const DOCS_PAGE: CardPage = { path: "/docs/api", title: DOCS_TITLE };
 
 let html: string | null = null;
 let markdown: string | null = null;
@@ -35,7 +40,13 @@ export const routes: Route[] = [
         path: "/docs/api",
         handler: (req) => {
             if (prefersMarkdown(req)) return markdownResponse();
-            html ??= renderDocsHtml();
+            html ??= renderDocsHtml(
+                previewTags({
+                    ...DOCS_PAGE,
+                    description: DOCS_DESCRIPTION,
+                    image: cardUrl(DOCS_PAGE),
+                }).join("\n"),
+            );
             return new Response(html, {
                 headers: {
                     "Content-Type": "text/html; charset=utf-8",
