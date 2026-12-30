@@ -41,6 +41,7 @@ const CAUSES: [RegExp, string][] = [
         /bot challenge|HTTP 40[13]\b|robots\.txt disallows/,
         "Refused by the site (do not work around)",
     ],
+    [/^pinned option/, "Pinned option not readable (check the page by hand)"],
     [/HTTP 429/, "Rate limited (may pass next week)"],
     [/HTTP 404|HTTP 410/, "Dead link (fix product_url)"],
     [/no price|no offers/, "Page read, no price found"],

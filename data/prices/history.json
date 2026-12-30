@@ -48,7 +48,9 @@
             "originalPrice": 698.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260115142226/https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $798.90)."
         },
         {
             "actuatorId": "cubemars-ak10-9",
@@ -58,7 +60,9 @@
             "originalPrice": 698.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260421132526/https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $798.90)."
         },
         {
             "actuatorId": "cubemars-ak10-9",
@@ -68,7 +72,9 @@
             "originalPrice": 698.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20261002203055/https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $798.90)."
         },
         {
             "actuatorId": "cubemars-ak10-9",
@@ -78,7 +84,9 @@
             "originalPrice": 698.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $798.90)."
         },
         {
             "actuatorId": "cubemars-ak10-9",
@@ -88,7 +96,9 @@
             "originalPrice": 698.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $798.90)."
         },
         {
             "actuatorId": "cubemars-ak10-9",
@@ -98,7 +108,9 @@
             "originalPrice": 698.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $798.90)."
         },
         {
             "actuatorId": "cubemars-ak10-9",
@@ -108,7 +120,9 @@
             "originalPrice": 698.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $798.90)."
         },
         {
             "actuatorId": "cubemars-ak10-9",
@@ -118,7 +132,9 @@
             "originalPrice": 698.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $798.90)."
         },
         {
             "actuatorId": "cubemars-ak10-9",
@@ -128,7 +144,20 @@
             "originalPrice": 698.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $798.90)."
+        },
+        {
+            "actuatorId": "cubemars-ak10-9",
+            "date": "2026-12-30",
+            "priceUsd": 798.9,
+            "currency": "USD",
+            "originalPrice": 798.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak10-9-v3-0-kv60-robotic-actuator.html",
+            "method": "selector",
+            "variant": "Driver Board: CAN FD"
         },
         {
             "actuatorId": "cubemars-ak60-6",
@@ -188,7 +217,9 @@
             "originalPrice": 229.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260119115645/https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $298.90)."
         },
         {
             "actuatorId": "cubemars-ak60-6",
@@ -198,7 +229,9 @@
             "originalPrice": 229.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260421140020/https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $298.90)."
         },
         {
             "actuatorId": "cubemars-ak60-6",
@@ -208,7 +241,9 @@
             "originalPrice": 229.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $298.90)."
         },
         {
             "actuatorId": "cubemars-ak60-6",
@@ -218,7 +253,9 @@
             "originalPrice": 229.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $298.90)."
         },
         {
             "actuatorId": "cubemars-ak60-6",
@@ -228,7 +265,9 @@
             "originalPrice": 229.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $298.90)."
         },
         {
             "actuatorId": "cubemars-ak60-6",
@@ -238,7 +277,9 @@
             "originalPrice": 229.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $298.90)."
         },
         {
             "actuatorId": "cubemars-ak60-6",
@@ -248,7 +289,9 @@
             "originalPrice": 229.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $298.90)."
         },
         {
             "actuatorId": "cubemars-ak60-6",
@@ -258,7 +301,20 @@
             "originalPrice": 229.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $298.90)."
+        },
+        {
+            "actuatorId": "cubemars-ak60-6",
+            "date": "2026-12-30",
+            "priceUsd": 298.9,
+            "currency": "USD",
+            "originalPrice": 298.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak60-6-v3-0-kv80-robotic-actuator.html",
+            "method": "selector",
+            "variant": "Driver Board: CAN"
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -268,7 +324,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20250715133549/https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -278,7 +336,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20251011103434/https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -288,7 +348,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20251103120910/https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -298,7 +360,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20251211192404/https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -308,7 +372,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260119112758/https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -318,7 +384,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260421134133/https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -328,7 +396,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20261011201604/https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -338,7 +408,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -348,7 +420,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -358,7 +432,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -368,7 +444,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -378,7 +456,9 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
         },
         {
             "actuatorId": "cubemars-ak70-10",
@@ -388,7 +468,20 @@
             "originalPrice": 398.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $498.90)."
+        },
+        {
+            "actuatorId": "cubemars-ak70-10",
+            "date": "2026-12-30",
+            "priceUsd": 498.9,
+            "currency": "USD",
+            "originalPrice": 498.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak70-10-kv100-robotic-actuator.html",
+            "method": "selector",
+            "variant": "Driver Board: CAN"
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -398,7 +491,9 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20250713141115/https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -408,7 +503,9 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20250811194928/https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -418,7 +515,9 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20251116183149/https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -428,7 +527,9 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20251217021913/https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -438,7 +539,9 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260421134202/https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -448,7 +551,9 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20261011042112/https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -458,7 +563,9 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -468,7 +575,9 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -478,7 +587,9 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -488,7 +599,9 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -498,7 +611,9 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
         },
         {
             "actuatorId": "cubemars-ak80-6",
@@ -508,7 +623,21 @@
             "originalPrice": 469.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 this was the price without a driver board (with: $569.90)."
+        },
+        {
+            "actuatorId": "cubemars-ak80-6",
+            "date": "2026-12-30",
+            "priceUsd": 569.9,
+            "currency": "USD",
+            "originalPrice": 569.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak80-6-kv100-robotic-actuator.html",
+            "method": "selector",
+            "outOfStock": true,
+            "variant": "Driver Board: CAN"
         },
         {
             "actuatorId": "cubemars-ak80-9",
@@ -558,7 +687,9 @@
             "originalPrice": 479.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260119112534/https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 no option had this price (with a driver board: $579.90); in October 2024 the maker's store asked it without one."
         },
         {
             "actuatorId": "cubemars-ak80-9",
@@ -568,7 +699,9 @@
             "originalPrice": 479.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260421141325/https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 no option had this price (with a driver board: $579.90); in October 2024 the maker's store asked it without one."
         },
         {
             "actuatorId": "cubemars-ak80-9",
@@ -578,7 +711,9 @@
             "originalPrice": 479.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260930083344/https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 no option had this price (with a driver board: $579.90); in October 2024 the maker's store asked it without one."
         },
         {
             "actuatorId": "cubemars-ak80-9",
@@ -588,7 +723,9 @@
             "originalPrice": 479.9,
             "fxRate": 1,
             "url": "https://web.archive.org/web/20261002203100/https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
-            "method": "wayback"
+            "method": "wayback",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 no option had this price (with a driver board: $579.90); in October 2024 the maker's store asked it without one."
         },
         {
             "actuatorId": "cubemars-ak80-9",
@@ -598,7 +735,9 @@
             "originalPrice": 479.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 no option had this price (with a driver board: $579.90); in October 2024 the maker's store asked it without one."
         },
         {
             "actuatorId": "cubemars-ak80-9",
@@ -608,7 +747,9 @@
             "originalPrice": 479.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 no option had this price (with a driver board: $579.90); in October 2024 the maker's store asked it without one."
         },
         {
             "actuatorId": "cubemars-ak80-9",
@@ -618,7 +759,9 @@
             "originalPrice": 479.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 no option had this price (with a driver board: $579.90); in October 2024 the maker's store asked it without one."
         },
         {
             "actuatorId": "cubemars-ak80-9",
@@ -628,7 +771,9 @@
             "originalPrice": 479.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 no option had this price (with a driver board: $579.90); in October 2024 the maker's store asked it without one."
         },
         {
             "actuatorId": "cubemars-ak80-9",
@@ -638,7 +783,9 @@
             "originalPrice": 479.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 no option had this price (with a driver board: $579.90); in October 2024 the maker's store asked it without one."
         },
         {
             "actuatorId": "cubemars-ak80-9",
@@ -648,7 +795,20 @@
             "originalPrice": 479.9,
             "fxRate": 1,
             "url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
-            "method": "jsonld"
+            "method": "jsonld",
+            "otherOption": true,
+            "note": "The page did not name the option. On 2026-12-30 no option had this price (with a driver board: $579.90); in October 2024 the maker's store asked it without one."
+        },
+        {
+            "actuatorId": "cubemars-ak80-9",
+            "date": "2026-12-30",
+            "priceUsd": 579.9,
+            "currency": "USD",
+            "originalPrice": 579.9,
+            "fxRate": 1,
+            "url": "https://www.cubemars.com/product/ak80-9-v3-0-robotic-actuator.html",
+            "method": "selector",
+            "variant": "Driver Board: CAN FD"
         },
         {
             "actuatorId": "cubemars-r60-kv115",
