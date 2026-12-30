@@ -6,6 +6,7 @@ import { BarChart } from "../BarChart";
 import type { BarItem } from "../BarChart";
 import { BrandGlyph } from "../BrandGlyph";
 import { Legend } from "../Legend";
+import { InfoTip } from "../ui/InfoTip";
 import { RobotPareto } from "./RobotPareto";
 
 interface BarSpec {
@@ -17,7 +18,7 @@ interface BarSpec {
 }
 
 // Bars for every robot the metric covers, sorted by value; the robots it
-// skips are named under the chart instead of silently dropped.
+// skips are named in a footnote by the chart title, not silently dropped.
 function bars(robots: readonly Robot[], { metric, fmt, dir, label = (r) => r.name }: BarSpec): { items: BarItem[]; skipped: Robot[] } {
     const rows = robots.map((r) => ({ r, v: metric(r) }));
     const items = rows
@@ -40,13 +41,13 @@ interface SkipGroup {
     has?: (r: Robot) => boolean;
 }
 
-// One "label: names." line per non-empty group of skipped robots.
-function skipNotes(groups: SkipGroup[], skipped: Robot[]): string[] {
+// The names in each non-empty group of skipped robots.
+function skipNotes(groups: SkipGroup[], skipped: Robot[]): { label: string; names: string }[] {
     let rest = skipped;
     return groups.flatMap(({ label, has }) => {
         const mine = has ? rest.filter(has) : rest;
         rest = has ? rest.filter((r) => !has(r)) : [];
-        return mine.length > 0 ? [`${label}: ${mine.map((r) => r.name).join(", ")}.`] : [];
+        return mine.length > 0 ? [{ label, names: mine.map((r) => r.name).join(", ") }] : [];
     });
 }
 
@@ -121,7 +122,18 @@ export function RobotCharts({ robots }: { robots: readonly Robot[] }) {
                         <div className="hi-head">
                             <BrandGlyph className="hi-tag" />
                             <div>
-                                <h3>{c.title}</h3>
+                                <div className="robot-chart-title">
+                                    <h3>{c.title}</h3>
+                                    {c.skipped.length > 0 && (
+                                        <InfoTip label={`Robots left out of the ${c.title} chart`} mark="asterisk">
+                                            {skipNotes(c.skip, c.skipped).map((n) => (
+                                                <span key={n.label}>
+                                                    <b>{n.label}:</b> {n.names}.
+                                                </span>
+                                            ))}
+                                        </InfoTip>
+                                    )}
+                                </div>
                                 <p>{c.sub}</p>
                             </div>
                         </div>
@@ -136,13 +148,6 @@ export function RobotCharts({ robots }: { robots: readonly Robot[] }) {
                                 <p className="robot-chart-empty">No robot here publishes this yet.</p>
                             )}
                         </div>
-                        {c.skipped.length > 0 && (
-                            <div className="robot-costs-note">
-                                {skipNotes(c.skip, c.skipped).map((note) => (
-                                    <p key={note}>{note}</p>
-                                ))}
-                            </div>
-                        )}
                     </section>
                 ))}
             </div>
