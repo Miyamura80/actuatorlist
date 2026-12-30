@@ -20,6 +20,7 @@ import {
     type CountryPage,
     LIVE_COUNTRY_PAGES,
     clusterSites,
+    countryAsOf,
     countryCompanies,
     countryLinks,
     countrySites,
@@ -122,7 +123,7 @@ export function countryView(p: CountryPage): z.input<typeof countryOut> {
         slug: p.slug,
         name: p.name,
         url: p.path,
-        as_of: COUNTRY_AS_OF,
+        as_of: countryAsOf(p),
         lede: p.lede,
         coverage: coverageView(p.code),
         stage_shares: p.stages.map((s) => {

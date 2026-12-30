@@ -11,6 +11,7 @@ export function Projection({ chart }: { chart: MarketChart }) {
             note={chart.note}
             series={chart.series}
             log={chart.log}
+            start={chart.start}
             format={usd ? formatUsd : formatCount}
             formatExact={usd ? exactUsd : exactCount}
             renderSources={(s) => <Refs ids={s.sources} />}

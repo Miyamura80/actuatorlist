@@ -59,6 +59,12 @@ with urlopen(base + "/actuator-images/nabtesco-rv-42n.webp", timeout=10) as resp
     assert response.status == 200 and response.headers.get_content_type() == "image/webp"
     assert response.read(), "Empty leading gallery photo"
 assert get("/actuators/cubemars-ak80-9")[0].find("Specifications") >= 0
+# Link-preview images are drawn by the server from its bundled fonts and photos.
+for page in ("/actuators/cubemars-ak80-9", "/japan"):
+    card = re.search(r'property="og:image" content="https://actuatorlist\.com(/og/[^"]+)"', get(page)[0]).group(1)
+    with urlopen(base + card, timeout=20) as response:
+        assert response.headers.get_content_type() == "image/jpeg", card
+        assert len(response.read()) > 20_000, f"Blank link-preview image: {card}"
 assert "actuatorlist.analytics.v1" in get("/measurement.js")[0]
 assert 'class="site-footer"' in home and 'class="site-header"' in home
 try:

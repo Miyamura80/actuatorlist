@@ -201,6 +201,23 @@ function humanoid(
 
 const later = Math.round(INSTALLS.later * COBOT_SHARE);
 
+const quadruped = (
+    units: number,
+    sources: readonly MarketSourceId[],
+    unitsNote: string,
+): RobotInput => ({
+    robot: "quadruped",
+    units,
+    joints: { planetary: QUADRUPED_JOINTS },
+    unitsNote,
+    jointsNote:
+        "Median joint count of the quadrupeds on /robots, whose figures come from search summaries. Low-ratio drives assumed for all.",
+    sources: [...sources, "own-robots"],
+    price: unpriced(
+        "twelve joints at catalog list prices would cost more than a whole Unitree Go2.",
+    ),
+});
+
 // Every robot type but humanoids, at its 2025 count.
 const OTHERS_2025: readonly RobotInput[] = [
     ...factory(INSTALLS.now, FACTS.cobots2025.value, "2025"),
@@ -213,18 +230,11 @@ const OTHERS_2025: readonly RobotInput[] = [
         sources: ["ifr-service-2026", "hkt-differential-drive"],
         price: unpriced("no wheel drive in our catalog has a price."),
     },
-    {
-        robot: "quadruped",
-        units: FACTS.quadrupeds2025.value,
-        joints: { planetary: QUADRUPED_JOINTS },
-        unitsNote: "Counterpoint; IDC counts about 58,000.",
-        jointsNote:
-            "Median joint count of the quadrupeds on /robots, whose figures come from search summaries. Low-ratio drives assumed for all.",
-        sources: ["36kr-quadrupeds", "own-robots"],
-        price: unpriced(
-            "twelve joints at catalog list prices would cost more than a whole Unitree Go2.",
-        ),
-    },
+    quadruped(
+        FACTS.quadrupeds2025.value,
+        FACTS.quadrupeds2025.sources,
+        "Counterpoint; IDC counts about 58,000.",
+    ),
 ];
 
 const TODAY: FlowView = {
@@ -237,7 +247,7 @@ const TODAY: FlowView = {
         ...OTHERS_2025,
         humanoid(
             unitsIn("omdia", 2025),
-            ["agibot-omdia-2025", ...FACTS.humanoidsFullSize2025.sources],
+            ["telecoms-omdia-2025", ...FACTS.humanoidsFullSize2025.sources],
             "Omdia; IFR counts almost 6,900 full-size ones.",
         ),
     ],
@@ -251,6 +261,11 @@ const forecast = (id: string, publisher: string, source: MarketSourceId): FlowVi
     title: `Robot joints shipped around 2030, ${publisher} forecast`,
     inputs: [
         ...factory(INSTALLS.later, later, "2029"),
+        quadruped(
+            FACTS.quadrupeds2030.value,
+            FACTS.quadrupeds2030.sources,
+            "Smart Analytics Global forecast for 2030, the same in every view.",
+        ),
         humanoid(unitsIn(id, 2030), [source], `${publisher} forecast for 2030.`),
     ],
 });
@@ -334,7 +349,7 @@ export const unpricedRobots = (view: FlowView): RobotType[] =>
 
 // What the estimate leaves out, and why.
 export const FLOW_GAPS: readonly string[] = [
-    "Quadrupeds and mobile robots in 2030: we found no unit forecast on a page we could open.",
+    "Mobile robots in 2030: we found no unit forecast on a page we could open.",
     "Surgical robots, exoskeletons and drones: no actuator count per unit with a source.",
     "Humanoid hands, grippers and consumer robots such as vacuums.",
 ];

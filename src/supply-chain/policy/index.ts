@@ -88,11 +88,26 @@ export function findMeasures(f: MeasureFilter = {}): PolicyMeasure[] {
     );
 }
 
-// The policy strip on a country page: that country's measures, newest first.
+// EU members among the registry's countries: EU measures apply there too.
+const EU_MEMBERS: ReadonlySet<CountryCode> = new Set<CountryCode>([
+    "AT",
+    "BE",
+    "DE",
+    "FI",
+    "FR",
+    "NL",
+    "SE",
+    "SI",
+]);
+
+// The policy strip on a country page: that country's measures, plus the EU's
+// for a member state, newest first.
 export function measuresForCountry(code: CountryCode): PolicyMeasure[] {
-    return POLICY_MEASURES.filter((m) => m.jurisdiction === code).sort((a, b) =>
-        lastChange(b).localeCompare(lastChange(a)),
-    );
+    return POLICY_MEASURES.filter(
+        (m) =>
+            m.jurisdiction === code ||
+            (m.jurisdiction === "EU" && EU_MEMBERS.has(code)),
+    ).sort((a, b) => lastChange(b).localeCompare(lastChange(a)));
 }
 
 // Every status change across the dataset, newest first: the feed.
