@@ -52,7 +52,15 @@ describe("geo assets", () => {
             for (const code of ["CN", "JP", "KR", "US", "AU", "FR", "NO"])
                 expect(isos.has(code)).toBe(true);
         }
-        const counts = { JP: 47, KR: 17, US: 51, DE: 16, CH: 26, GB: 12 } as const;
+        const counts = {
+            JP: 47,
+            KR: 17,
+            US: 51,
+            DE: 16,
+            CH: 26,
+            GB: 12,
+            TW: 21,
+        } as const;
         for (const code of ADMIN1_COUNTRIES) {
             const regions = features(admin1File(code));
             for (const r of regions)
