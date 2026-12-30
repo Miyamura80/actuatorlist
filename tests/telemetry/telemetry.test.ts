@@ -10,6 +10,7 @@ import {
     SimpleSpanProcessor,
     type SpanExporter,
 } from "@opentelemetry/sdk-trace";
+import { PoliteFetcher } from "../../scripts/price-snapshot/fetch";
 import { createHandler } from "../../src/server/app";
 import { loadRegistry } from "../../src/server/registry";
 import { batched, createBackend } from "../../src/telemetry/sdk";
@@ -257,6 +258,22 @@ describe("privacy", () => {
         install({ OTEL_PROPAGATORS: "tracecontext" });
         const joined = await traced("/healthz", { headers });
         expect(joined[0]?.spanContext().traceId).toBe(traceId);
+    });
+});
+
+describe("price collector", () => {
+    test("waits and page requests are separate spans, without the shop's address", async () => {
+        install();
+        const fetcher = new PoliteFetcher({
+            delayMs: 20,
+            resolve: async () => ["93.184.216.34"],
+            fetchImpl: async () => new Response(""),
+        });
+        await fetcher.get("https://leak-shop.example/p");
+        const list = spans.getFinishedSpans();
+        // robots.txt, then the page after the polite delay.
+        expect(names(list)).toEqual(["price.http", "price.polite_wait", "price.http"]);
+        expect(dump(list)).not.toContain("leak");
     });
 });
 

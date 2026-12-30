@@ -48,7 +48,7 @@ const API = [
 const MCP = [
     ["search_actuators", { limit: 5 }],
     ["get_actuator", { id: "cubemars-ak80-9" }],
-    ["recommend_actuators", { use_case: "quadruped" }],
+    ["recommend_actuators", { min_peak_torque_nm: 10, max_weight_g: 1000 }],
     ["list_robots", {}],
 ] as const;
 const MISSES = ["/no-such-page", "/assets/no-such-file.js"];
