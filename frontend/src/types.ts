@@ -1,3 +1,5 @@
+import type { ImageCredit } from "../../src/catalog/image-credit";
+
 export type CategorySlug =
     | "qdd_proprioceptive"
     | "integrated_joint"
@@ -157,6 +159,8 @@ export interface Robot {
     image_fallback?: "blank";
     // Build-time crop for the photo script; not used at runtime.
     image_crop?: [number, number, number, number];
+    // Who made the photo and on what terms, shown under it in the side panel.
+    image_credit?: ImageCredit;
     // Researched buying, power and openness facts. Optional so a robot can be
     // listed before it has been researched.
     power?: RobotPower;

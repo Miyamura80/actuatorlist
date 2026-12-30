@@ -1,5 +1,6 @@
 import type { Actuator, Robot } from "@/catalog";
 import { getActuator } from "@/catalog";
+import { IMAGE_LICENCES } from "@/catalog/image-credit";
 import { jointRows, robotsUsingActuator } from "@/catalog/query";
 import { priceHistoryApiPath } from "@/prices";
 import { sdkLookupView } from "@/sdk/views";
@@ -63,6 +64,13 @@ function robotBase(r: Robot) {
         top_speed_mps: r.top_speed_mps ?? null,
         notes: r.notes ?? null,
         image_url: r.image_url ?? null,
+        image_credit: r.image_credit
+            ? {
+                  ...r.image_credit,
+                  licence_url: IMAGE_LICENCES[r.image_credit.licence],
+                  cropped: Boolean(r.image_crop),
+              }
+            : null,
         ...robotRef(r),
     };
 }

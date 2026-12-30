@@ -2320,6 +2320,9 @@ foreignObject > .company-logo {
 .robot-panel .robot-thumb[data-fit="contain"] .robot-photo { mix-blend-mode: multiply; }
 /* A price range, at the size that fits its tile. */
 .robot-panel .drawer-headline b[data-long] { font-size: 17px; letter-spacing: -0.01em; }
+.photo-credit { margin: 6px 0 0; font: 11px/1.5 var(--mono); color: var(--muted); }
+.photo-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.photo-credit a:hover, .photo-credit a:focus-visible { color: var(--cyan); }
 .robot-panel .robot-summary { margin-top: 14px; }
 .robot-panel .robot-stat-note { margin-top: 4px; }
 .robot-panel .motor-unknown { margin-bottom: 14px; }

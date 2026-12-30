@@ -152,6 +152,16 @@ const robotFields = {
     price_max_usd: num("Upper price bound in USD, if a range."),
     product_url: str("Product page."),
     image_url: str("Image URL."),
+    image_credit: z
+        .object({
+            author: z.string(),
+            licence: z.string(),
+            licence_url: str("Licence text, when it has a page."),
+            source_url: z.string().describe("Page the original is on."),
+            cropped: z.boolean(),
+        })
+        .nullable()
+        .describe("Credit to show with the image. Null when none is recorded."),
     summary: z.string(),
     notes: str("Which figures are missing or edition-specific, and why."),
     sources: z.array(z.string()),

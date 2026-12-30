@@ -34,8 +34,9 @@ describe("robot kind filter", () => {
         const cards = container.querySelectorAll(".robot-card");
         expect(cards.length).toBe(quadrupeds.length);
         expect(container.querySelector(".robot-group-title")?.textContent).toContain("Quadrupeds");
-        // No quadruped has an in-repo photo yet, so each draws the render.
-        for (const c of cards) expect(c.querySelector(".robot-thumb")?.getAttribute("data-photo")).toBe("false");
+        // A photo where there is one, the render where there is not.
+        for (const r of quadrupeds)
+            expect(container.querySelector(`#robot-${r.id} .robot-thumb`)?.getAttribute("data-photo")).toBe(String(Boolean(r.image_url)));
     });
 
     test("clicking a tab filters, and All clears it", () => {
