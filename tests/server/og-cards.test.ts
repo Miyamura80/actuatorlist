@@ -37,13 +37,13 @@ describe.each(CARDS)("link-preview card og-$name", ({ name, page, stamp, live })
     });
 });
 
-test("the startups card counts every company and never sizes an undisclosed one", () => {
-    const { count, named, rest } = startupsCard();
-    expect(named.length + rest.count).toBe(count);
+// Apps keep a shared link's image, so nothing on these may go out of date.
+test("the startups and investors cards print no counts or amounts", () => {
+    const { named, restUsd } = startupsCard();
+    expect(named.length).toBeGreaterThan(0);
+    expect(restUsd).toBeGreaterThan(0);
+    for (const tile of named) expect(Object.keys(tile)).toEqual(["name", "raisedUsd"]);
+    expect(Object.keys(investorsCard())).toEqual(["tiers"]);
     const hidden = STARTUPS.map((s) => ({ ...s, raisedUsd: null }));
-    expect(startupsCard(hidden)).toMatchObject({
-        raised: "Undisclosed",
-        named: [],
-        rest: { count: STARTUPS.length, undisclosed: STARTUPS.length },
-    });
+    expect(startupsCard(hidden)).toEqual({ named: [], restUsd: 0 });
 });

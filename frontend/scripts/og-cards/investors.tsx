@@ -30,9 +30,9 @@ export function investors() {
             <style>{CSS}</style>
             <p className="kicker">Investors</p>
             <h1>
-                {card.out} of {card.total} top funds are
+                Who backs actuation,
                 <br />
-                <em>still on the sidelines</em> of actuation
+                <em>and who is on the sidelines</em>
             </h1>
             <div className="funds">
                 {card.tiers.flatMap(({ tier, funds }) =>

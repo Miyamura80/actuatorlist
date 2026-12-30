@@ -13,9 +13,9 @@ const LIGHT_TEXT_FROM = 5;
 type Card = ReturnType<typeof startupsCard>;
 
 function Startups({ card }: { card: Card }) {
-    const { named, rest } = card;
-    const all = named.reduce((sum, t) => sum + t.raisedUsd, rest.raisedUsd);
-    const restW = (W * rest.raisedUsd) / all;
+    const { named, restUsd } = card;
+    const all = named.reduce((sum, t) => sum + t.raisedUsd, restUsd);
+    const restW = (W * restUsd) / all;
     const tiles = squarify(
         named.map((t, rank) => ({ ...t, rank, area: (t.raisedUsd * W * H) / all })),
         0,
@@ -31,9 +31,7 @@ function Startups({ card }: { card: Card }) {
                     <p className="kicker">Startups</p>
                     <h1>Actuator startups</h1>
                 </div>
-                <p className="sum">
-                    <b>{card.count}</b> companies <i>/</i> <b>{card.raised}</b> raised
-                </p>
+                <p className="sum">Tile size: money raised</p>
             </div>
             <div className="map">
                 {tiles.map((t) => (
@@ -50,15 +48,11 @@ function Startups({ card }: { card: Card }) {
                         }}
                     >
                         <strong>{t.name}</strong>
-                        <span>{t.text}</span>
                     </div>
                 ))}
-                {rest.count > 0 && (
+                {restUsd > 0 && (
                     <div className="tile rest" style={{ left: W - restW, top: 0, width: restW, height: H - 3 }}>
-                        <strong>+{rest.count} more</strong>
-                        <span>{rest.text}</span>
-                        {rest.undisclosed > 0 && <small>{rest.undisclosed} undisclosed</small>}
-                        <small className="key">+ means some rounds undisclosed</small>
+                        <strong>And more</strong>
                     </div>
                 )}
             </div>
@@ -68,20 +62,12 @@ function Startups({ card }: { card: Card }) {
 
 const CSS = `
 .head { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; }
-.sum { margin: 0 0 8px; font: 500 24px/1 var(--mono); color: var(--muted); }
-.sum b { font-weight: 600; color: var(--cyan-dim); }
-.sum i { font-style: normal; color: var(--line-strong); }
+.sum { margin: 0 0 8px; font: 500 20px/1 var(--mono); color: var(--muted); }
 .map { position: relative; width: ${W}px; height: ${H}px; margin-top: 24px; }
 .tile { position: absolute; padding: 14px 14px 0; overflow: hidden; }
-.tile strong, .tile span, .tile small { display: block; }
-.tile span { white-space: nowrap; }
-.tile strong { font: 700 25px/1.2 var(--sans); letter-spacing: -0.02em; }
-.tile span { margin-top: 4px; font: 500 25px/1.2 var(--mono); letter-spacing: -0.03em; }
-.tile.big strong { font-size: 34px; }
-.tile.big span { font-size: 42px; }
+.tile strong { display: block; font: 700 28px/1.15 var(--sans); letter-spacing: -0.02em; }
+.tile.big strong { font-size: 46px; }
 .rest { background: var(--panel-2); border: 1px solid var(--line-strong); color: var(--text); }
-.rest small { margin-top: 10px; font: 500 16px/1.2 var(--mono); letter-spacing: -0.04em; color: var(--muted); }
-.rest .key { position: absolute; left: 14px; bottom: 12px; right: 10px; }
 `;
 
 export function startups() {
