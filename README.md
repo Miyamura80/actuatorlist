@@ -8,9 +8,9 @@ Independent analysis of robot actuators and their supply chains.
 
 [![Torque density vs. price, with the Pareto frontier highlighted](media/readme/pareto-frontier.webp)](https://actuatorlist.com/#scatter)
 
-### [Torque-density ranking](https://actuatorlist.com/#rankings) · peak N·m/kg
+### [Torque-density ranking](https://actuatorlist.com/#scatter) · peak N·m/kg
 
-[![Top 20 catalog entries by peak torque per kilogram](media/readme/torque-density-ranking.webp)](https://actuatorlist.com/#rankings)
+[![Top 20 catalog entries by peak torque per kilogram](media/readme/torque-density-ranking.webp)](https://actuatorlist.com/#scatter)
 
 ### [Actuator prices over time](https://actuatorlist.com/trends?chart=actuator-prices)
 
@@ -31,7 +31,7 @@ Independent analysis of robot actuators and their supply chains.
 
 | [🇯🇵 Japan](https://actuatorlist.com/japan) | [🇰🇷 South Korea](https://actuatorlist.com/korea) |
 | :---: | :---: |
-| [![Companies, plants and supply links in Japan](media/readme/japan-supply-chain.webp)](https://actuatorlist.com/japan) | [![Companies, plants and supply links in South Korea](media/readme/south-korea-supply-chain.webp)](https://actuatorlist.com/korea) |
+| [![Companies and plants in Japan](media/readme/japan-supply-chain.webp)](https://actuatorlist.com/japan) | [![Companies and plants in South Korea](media/readme/south-korea-supply-chain.webp)](https://actuatorlist.com/korea) |
 
 ### [Policy tracker · 🇺🇸 United States](https://actuatorlist.com/policy#measure=us-dod-mp-partnership-2025)
 

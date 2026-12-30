@@ -1,6 +1,7 @@
 import { SITE_NAME, absoluteUrl } from "../../site";
 import { toAbsolute } from "../jsonld";
 import { PATHS } from "../links";
+import defaultCardStamp from "../og-cards/image.json";
 
 // <head> tags shared by the enriched SPA shell and the server-rendered pages.
 
@@ -34,8 +35,10 @@ export function documentTitle(title: string): string {
 
 export function headTags(m: HeadMeta): string {
     const url = absoluteUrl(m.path);
-    // Bump the version to make link-preview scrapers refetch the default card.
-    const image = toAbsolute(m.image ?? `${PATHS.ogImage}?v=2`);
+    // The image's own hash, so link-preview scrapers refetch a new card.
+    const image = toAbsolute(
+        m.image ?? `${PATHS.ogImage}?v=${defaultCardStamp.version}`,
+    );
     const title = documentTitle(m.title);
     const tags = [
         `<link rel="describedby" type="text/plain" href="${PATHS.llms}" title="llms.txt">`,
