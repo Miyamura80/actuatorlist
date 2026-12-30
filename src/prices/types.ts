@@ -41,6 +41,10 @@ export interface PriceRecord {
     // The page showed the item as out of stock. The listed price is kept but
     // flagged points are left out of comparisons and the index.
     outOfStock?: boolean;
+    // The price is, going by its amount, for another option of the product than
+    // the catalog describes (a motor without its driver board); note says why.
+    // Kept, but left out of comparisons, the index and the price shown.
+    otherOption?: boolean;
     // Variant title picked when the page lists several.
     variant?: string;
     note?: string;

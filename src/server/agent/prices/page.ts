@@ -198,7 +198,7 @@ Methods: ${Object.entries(METHOD_LABEL)
         .map(([k, v]) => `${k} (${v.toLowerCase()})`)
         .join(
             ", ",
-        )}. Out-of-stock listings are kept with a flag and left out of every comparison.
+        )}. Out-of-stock listings, and prices for another option than the catalog describes (a motor without its driver board), are kept with a flag and left out of every comparison.
 
 Per actuator as JSON: ${mdLink("/api/v1/prices/{actuatorId}", absoluteUrl("/api/v1/prices/dynamixel-xm430-w350-t"))}, or MCP get_price_history. The curated sample also appears on ${mdLink("/trends", absoluteUrl("/trends"))}.
 

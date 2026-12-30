@@ -92,24 +92,63 @@ export interface Finding {
 }
 
 function verdictLead(v: Verdict): string {
-    const max = Math.max(v.same.length, v.up.length, v.down.length);
+    // One product says nothing about the rest of its list.
+    if (v.known === 1) return "Only one price can be compared so far.";
+    const [same, up, down] = [v.same.length, v.up.length, v.down.length];
+    const who = Math.max(same, up, down) === v.known ? "All" : "Most";
     // "Most" only for more than half.
-    if (max * 2 <= v.known) return "Prices moved both ways.";
-    const who = max === v.known ? "All" : "Most";
-    if (max === v.same.length) return `${who} prices have not moved.`;
-    return `${who} prices went ${max === v.up.length ? "up" : "down"}.`;
+    if (same === v.known) return "No price has moved.";
+    if (same * 2 > v.known) return "Most prices have not moved.";
+    if (same * 2 === v.known) return "Half of the prices have not moved.";
+    if (same > Math.max(up, down)) return "The largest group of prices has not moved.";
+    if (Math.max(up, down) * 2 <= v.known) return "Prices moved both ways.";
+    return `${who} prices went ${up > down ? "up" : "down"}.`;
+}
+
+// "eight cost the same, five cost more and three cost less"; empty groups are
+// left out.
+function groupWords(v: Verdict): string {
+    const makers = makersOf(v.up);
+    const from =
+        v.up.length > 1 && makers.length === 1 ? `, all from ${makers[0]}` : "";
+    const parts = [
+        { n: v.same.length, says: "cost the same" },
+        { n: v.up.length, says: `cost more${from}` },
+        { n: v.down.length, says: "cost less" },
+    ]
+        .filter((g) => g.n > 0)
+        .map((g) => `${g.n === v.known ? "all" : word(g.n)} ${g.says}`);
+    const last = parts.pop() ?? "";
+    if (!parts.length) return last;
+    return `${parts.join(", ")}${parts.length > 1 || from ? "," : ""} and ${last}`;
 }
 
 export function verdictText(v: Verdict): Finding {
     if (v.known === 0)
         return { lead: "Too early to say if prices are moving.", rest: "" };
-    const makers = makersOf(v.up);
-    const allOne =
-        v.up.length > 1 && makers.length === 1 ? `, all from ${makers[0]}` : "";
+    const lead = verdictLead(v);
+    if (v.known === 1) {
+        const by = v.up.length ? "more" : "less";
+        return {
+            lead,
+            rest: v.same.length
+                ? "It has not moved."
+                : `It costs ${by} than at its first price.`,
+        };
+    }
     return {
-        lead: verdictLead(v),
-        rest: `Of ${v.known} ${v.known === 1 ? "actuator" : "actuators"} with a year or more of prices, ${word(v.same.length)} cost the same, ${word(v.up.length)} cost more${allOne}, and ${word(v.down.length)} cost less.`,
+        lead,
+        rest: `Of ${v.known} actuators with a year or more of prices, ${groupWords(v)}.`,
     };
+}
+
+// "The GO-M8010-6 costs 26% less than in Oct 2023."
+function oneModel(name: string, c: PriceChange): string {
+    const by =
+        c.change === 0
+            ? "the same as"
+            : `${percent(c.change)} ${c.change > 0 ? "more" : "less"} than`;
+    return `The ${name} costs ${by} in ${monthYear(c.from.date)}.`;
 }
 
 // The finding for one type, over the models in its list.
@@ -118,6 +157,9 @@ export function typeFinding(t: TypeRow): Finding {
     const { lead, rest } = verdictText(v);
     if (v.known === 0)
         return { lead, rest: "No model here has a year of comparable prices yet." };
+    const only = t.rows.find((r) => r.all);
+    if (v.known === 1 && only?.all)
+        return { lead, rest: oneModel(only.name, only.all) };
     const start = t.index[0];
     if (t.change === null || !start) return { lead, rest };
     const by =
