@@ -117,7 +117,7 @@ export async function renderSpaPage(
             : null;
     const prerender = galleryHtml ?? visual ?? fallbackHtml;
     const persistent = part && content ? persistentSection(part, content) : "";
-    const chunkTags = await pageChunkTags(page.path);
+    const chunks = await pageChunkTags(page.path);
     const rewriter = new HTMLRewriter()
         .on("html", {
             element: (el) => {
@@ -137,7 +137,7 @@ export async function renderSpaPage(
         .on("head", {
             element: (el) => {
                 el.append(
-                    `${headTags(meta)}\n<style>${PAGE_CSS}</style>\n${chunkTags}`,
+                    `${headTags(meta)}\n<style>${PAGE_CSS}</style>\n${chunks.head}`,
                     {
                         html: true,
                     },
@@ -153,6 +153,11 @@ export async function renderSpaPage(
                     // the loaded page unchanged; canonical Markdown stays intact.
                 }
                 if (persistent) el.after(persistent, { html: true });
+            },
+        })
+        .on("body", {
+            element: (el) => {
+                el.append(chunks.bodyEnd, { html: true });
             },
         });
     return rewriter.transform(await loadShell());

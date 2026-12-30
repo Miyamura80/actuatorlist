@@ -1,7 +1,7 @@
 import { type PageKey, pageKeyOf } from "../../../page-routes";
 import { DIST_DIR } from "../../static";
 
-// Tags that start a page's own code with the document. The entry script would
+// Tags that start a page's own code before the entry script, which would
 // otherwise only ask for it once it had loaded and run. The file lists come
 // from the build (frontend/page-chunks.ts); without a build there are none.
 
@@ -16,15 +16,22 @@ async function pageFiles(): Promise<PageFiles> {
     return cache;
 }
 
+// `head` holds the page's own styles, which block painting like the shared
+// ones. `bodyEnd` starts its scripts. A browser runs an inline script only once
+// the stylesheets above it have arrived, so on a slow connection the scripts
+// never take bandwidth from the first paint (preload tags in the head delayed
+// it by about 0.5 s on a phone).
 export async function pageChunkTags(
     path: string,
     built = pageFiles(),
-): Promise<string> {
+): Promise<{ head: string; bodyEnd: string }> {
     const page = pageKeyOf(path);
     const files = page ? (await built)[page] : undefined;
-    if (!files) return "";
-    return [
-        ...files.css.map((f) => `<link rel="stylesheet" crossorigin href="${f}">`),
-        ...files.js.map((f) => `<link rel="modulepreload" crossorigin href="${f}">`),
-    ].join("");
+    if (!files) return { head: "", bodyEnd: "" };
+    return {
+        head: files.css
+            .map((f) => `<link rel="stylesheet" crossorigin href="${f}">`)
+            .join(""),
+        bodyEnd: `<script>for(const f of ${JSON.stringify(files.js)}){const l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=f;document.head.append(l)}</script>`,
+    };
 }
