@@ -7,7 +7,7 @@ import {
 } from "../../../../src/sdk";
 import { CompanyLogo } from "../../components/CompanyLogo";
 import { EVIDENCE_PANEL_ID } from "./Evidence";
-import { scoreText } from "./state";
+import { type Focus, scoreText } from "./state";
 
 // Below this score the cell shade is dark enough that white text reads better
 // than black; 57 keeps both sides at 4.5:1 or more (WCAG AA).
@@ -17,7 +17,7 @@ export const LIGHT_TEXT_BELOW = 57;
 // is a button that opens the checks and posts behind it.
 export function SdkHeatmap({ rows, open, onOpen }: {
     rows: BrandSummary[];
-    open: { brand: string | null; dim: SdkDimension | null };
+    open: Focus;
     onOpen: (brand: string, dim: SdkDimension) => void;
 }) {
     return <div className="sdk-heat-wrap">
@@ -33,7 +33,7 @@ export function SdkHeatmap({ rows, open, onOpen }: {
                     <th scope="row"><span className="with-logo"><CompanyLogo name={s.brand.name} />{s.brand.name}</span></th>
                     {SDK_DIMENSIONS.map((d) => {
                         const v = s.score.dimensions[d];
-                        const active = open.brand === s.brand.id && open.dim === d;
+                        const active = open?.brand === s.brand.id && open.dim === d;
                         return <td key={d}>
                             <button type="button" className={`sdk-cell${active ? " is-open" : ""}${v ? (v.score < LIGHT_TEXT_BELOW ? " is-low" : "") : " is-empty"}`}
                                 style={v ? { ["--s" as string]: String(v.score / 100) } : undefined}

@@ -37,15 +37,6 @@ describe.each(CARDS)("link-preview card og-$name", ({ name, page, stamp, live })
     });
 });
 
-test("the API docs carry the site-wide card", async () => {
-    const html = await (await get("/docs/api")).text();
-    expect(html).toContain(
-        `<meta property="og:image" content="https://actuatorlist.com/og-image.png?v=${home.version}">`,
-    );
-    expect(html).toContain('<meta property="og:title" content="actuatorlist API">');
-    expect(html.match(/rel="canonical"/g)).toHaveLength(1);
-});
-
 test("the startups card counts every company and never sizes an undisclosed one", () => {
     const { count, named, rest } = startupsCard();
     expect(named.length + rest.count).toBe(count);

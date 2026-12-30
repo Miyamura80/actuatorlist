@@ -9,6 +9,12 @@ export interface DrawerBack {
     onClick: () => void;
 }
 
+// A panel that replaces another does not slide in again. Coming back to a
+// panel, the link inside that was left by gets the focus.
+export interface Replaced {
+    focusHref: string | null;
+}
+
 interface Props {
     // What the panel shows; focus moves in again when it changes.
     id: string;
@@ -19,18 +25,17 @@ interface Props {
     path: string;
     onClose: () => void;
     back?: DrawerBack;
-    // Takes the place of another panel, so it does not slide in again.
-    still?: boolean;
-    // Address of the link inside to focus first, when coming back to it.
-    focusHref?: string;
+    // Set when this panel takes the place of another.
+    replaces?: Replaced;
     children: ReactNode;
 }
 
 // The side panel shell: slides in over a scrim, closes on Escape, the button or
 // a click outside, and hands focus back to whatever opened it.
-export function Drawer({ id, name, chip, maker, path, onClose, back, still, focusHref, children }: Props) {
+export function Drawer({ id, name, chip, maker, path, onClose, back, replaces, children }: Props) {
     const panelRef = useRef<HTMLElement>(null);
     const closeRef = useRef<HTMLButtonElement>(null);
+    const focusHref = replaces?.focusHref ?? null;
     const latest = useRef({ onClose, focusHref });
     useEffect(() => {
         latest.current = { onClose, focusHref };
@@ -39,7 +44,8 @@ export function Drawer({ id, name, chip, maker, path, onClose, back, still, focu
     useEffect(() => {
         const opener = document.activeElement;
         const links = [...(panelRef.current?.querySelectorAll("a") ?? [])];
-        const link = links.find((a) => a.getAttribute("href") === latest.current.focusHref);
+        const href = latest.current.focusHref;
+        const link = href === null ? undefined : links.find((a) => a.getAttribute("href") === href);
         if (link) link.focus();
         else closeRef.current?.focus({ preventScroll: true });
         const onKey = (e: KeyboardEvent) => {
@@ -55,7 +61,7 @@ export function Drawer({ id, name, chip, maker, path, onClose, back, still, focu
         };
     }, [id]);
     return (
-        <div className="drawer-scrim" data-still={still || undefined} onClick={onClose}>
+        <div className="drawer-scrim" data-still={replaces ? true : undefined} onClick={onClose}>
             <aside ref={panelRef} className="drawer" role="dialog" aria-modal="true" aria-label={`${name} details`} onClick={(e) => e.stopPropagation()}>
                 {back && (
                     <button type="button" className="drawer-back" onClick={back.onClick} aria-label={`Back to ${back.label}`}>

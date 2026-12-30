@@ -1,6 +1,6 @@
-import { PRICE_POINTS, historyFor, isPriced, yearFraction } from "./history";
+import { PRICE_POINTS, historyFor, yearFraction } from "./history";
 import { pageOf } from "./page-of";
-import type { PricePoint } from "./types";
+import { type PricePoint, isPriced } from "./types";
 
 // When a price has really changed. A change is claimed only between
 // comparable readings, so that a new shop, page, version or warehouse never

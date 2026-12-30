@@ -1,4 +1,7 @@
 import {
+    AI_ARMS_NOTE,
+    AI_ROBOTICS_DEFINITION,
+    AI_ROBOTS,
     BOTTOM_UP_FORMULA,
     CROSS_CHECK,
     FACTORY,
@@ -6,7 +9,9 @@ import {
     FACTS,
     FLOW_GAPS,
     FLOW_VIEWS,
+    GROWTH_NOTE,
     HUMANOID_DESIGNS,
+    HUMANOID_GROWTH,
     HUMANOID_JOINTS,
     HUMANOID_POINTS,
     MARKET_AS_OF,
@@ -16,10 +21,12 @@ import {
     MARKET_SPLITS,
     OVERTAKE,
     PRICE_CHECK,
+    QUADRUPED_YEAR_ON_YEAR,
     SIZE_CHECK,
     SOURCES,
     bottomUp,
     dollarTotal,
+    isAiRobot,
     jointFlows,
     jointLabel,
     jointTotal,
@@ -44,6 +51,36 @@ const projected = z
 const marketOut = z.object({
     as_of: z.string(),
     url: z.string(),
+    ai_robotics: z
+        .object({
+            definition: z.string(),
+            robots: z.array(z.string()),
+            arms_note: z.string(),
+        })
+        .describe(
+            "The robots this market view follows. Listed side by side, never summed.",
+        ),
+    robot_growth: z.object({
+        estimated_by_us: z.literal(true),
+        note: z.string(),
+        steps: z
+            .array(
+                z.object({
+                    robot: z.enum(["humanoid", "quadruped"]),
+                    publisher: z.string(),
+                    from: z.string(),
+                    to: z.string(),
+                    robots_before: z.number(),
+                    robots_after: z.number(),
+                    years: z.number().int(),
+                    times: z.number(),
+                    times_per_year: z.number(),
+                    projected,
+                    source_ids: sourceIds,
+                }),
+            )
+            .describe("Each step compares two figures from one publisher."),
+    }),
     sizes: z.array(
         z.object({
             id: z.string(),
@@ -150,6 +187,9 @@ const marketOut = z.object({
                 robots: z.array(
                     z.object({
                         robot: z.string(),
+                        ai_robotics: z
+                            .boolean()
+                            .describe("False for robots shown only for scale."),
                         units: z.number(),
                         joints: z.number(),
                         usd: z.number().nullable(),
@@ -219,6 +259,31 @@ export function marketView(): z.infer<typeof marketOut> {
     return {
         as_of: MARKET_AS_OF,
         url: absoluteUrl(MARKET_PATH),
+        ai_robotics: {
+            definition: AI_ROBOTICS_DEFINITION,
+            robots: AI_ROBOTS.map(robotLabel),
+            arms_note: AI_ARMS_NOTE,
+        },
+        robot_growth: {
+            estimated_by_us: true,
+            note: GROWTH_NOTE,
+            steps: [
+                ...HUMANOID_GROWTH.map((g) => ({ robot: "humanoid" as const, ...g })),
+                { robot: "quadruped" as const, ...QUADRUPED_YEAR_ON_YEAR },
+            ].map((g) => ({
+                robot: g.robot,
+                publisher: g.publisher,
+                from: g.from,
+                to: g.to,
+                robots_before: g.before,
+                robots_after: g.after,
+                years: g.years,
+                times: Number(g.times.toFixed(2)),
+                times_per_year: Number(g.timesPerYear.toFixed(2)),
+                projected: g.projected,
+                source_ids: [...g.sources],
+            })),
+        },
         sizes: MARKET_SCOPES.map((s) => ({
             id: s.id,
             label: s.label,
@@ -298,6 +363,7 @@ export function marketView(): z.infer<typeof marketOut> {
                 not_priced: unpricedRobots(v).map(robotLabel),
                 robots: v.inputs.map((i) => ({
                     robot: robotLabel(i.robot),
+                    ai_robotics: isAiRobot(i.robot),
                     units: i.units,
                     joints: jointTotal(v, i.robot),
                     usd: whole(dollarTotal(v, i.robot)),

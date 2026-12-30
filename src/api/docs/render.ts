@@ -1,5 +1,4 @@
 import { withRepoMarks } from "@/repo-link";
-import { documentTitle, headTags } from "@/server/agent/html/head";
 import { SITE_NAME, absoluteUrl } from "@/server/site";
 import {
     type Block,
@@ -95,16 +94,21 @@ tr:target{background:var(--code)}.meta{color:var(--muted);margin:0 0 24px}nav a{
 .gh-mark{display:inline-block;margin-right:.35em;vertical-align:-.125em}
 `;
 
-export function renderDocsHtml(): string {
+// `head` holds the caller's extra tags, e.g. the link preview.
+export function renderDocsHtml(head = ""): string {
+    const canonical = absoluteUrl("/docs/api");
     const body = withRepoMarks(docsBlocks().map(blockToHtml).join("\n"));
     return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${documentTitle(DOCS_TITLE)}</title>
+<title>${DOCS_TITLE} | ${SITE_NAME}</title>
 <meta name="description" content="${escapeHtml(DOCS_DESCRIPTION)}">
-${headTags({ path: "/docs/api", title: DOCS_TITLE, description: DOCS_DESCRIPTION, markdownPath: "/docs/api.md" })}
+<link rel="canonical" href="${canonical}">
+<link rel="alternate" type="text/markdown" href="${absoluteUrl("/docs/api.md")}">
+<link rel="service-desc" type="application/openapi+json" href="${absoluteUrl("/openapi.json")}">
+${head}
 <style>${STYLE}</style>
 </head>
 <body>

@@ -11,6 +11,7 @@ import { RobotCard } from "./robots/RobotCard";
 import { RobotCharts } from "./robots/RobotCharts";
 import { RobotPanel } from "./robots/RobotPanel";
 import { RobotTable } from "./robots/RobotTable";
+import type { Replaced } from "./ui/Drawer";
 import { SpecSwitch, Switch } from "./ui/Switch";
 
 // Section order and headings for the grouped grid.
@@ -109,15 +110,14 @@ export function RobotShowcase() {
     const [raw, setRaw] = useState(false);
     const cards = new URLSearchParams(window.location.search).get("view") === "cards";
     const { robot, motor } = panelParams();
-    // Set while one panel has replaced another: the motor to return focus to
-    // after going back, or "" when there is none.
-    const [swapped, setSwapped] = useState<string | null>(null);
+    // Set while one panel has replaced another.
+    const [swapped, setSwapped] = useState<Replaced | null>(null);
     const open = (sel: string) => {
         setSwapped(null);
         showPanel(sel);
     };
-    const swap = (sel: string, from = "") => {
-        setSwapped(from);
+    const swap = (sel: string, motorId?: string) => {
+        setSwapped({ focusHref: motorId === undefined ? null : actuatorHref(motorId) });
         showPanel(sel);
     };
     const close = () => showPanel(null);
@@ -191,7 +191,7 @@ export function RobotShowcase() {
                     raw={raw}
                     onRaw={setRaw}
                     back={robot ? { label: robot.name, onClick: () => swap(robot.id, motor.id) } : undefined}
-                    onRobot={swap}
+                    onRobot={(id) => swap(id)}
                 />
             ) : robot && (
                 <RobotPanel
@@ -200,8 +200,7 @@ export function RobotShowcase() {
                     raw={raw}
                     onRaw={setRaw}
                     onMotor={(id) => showPanel(robot.id, id)}
-                    still={swapped != null}
-                    focusHref={swapped ? actuatorHref(swapped) : undefined}
+                    replaces={swapped ?? undefined}
                 />
             )}
 

@@ -1,7 +1,7 @@
 import { BORON_FRACTION, GBD_DY, TOTAL_RE_FRACTION } from "../metals/grades";
 import type { Sourced } from "../sourced";
 import { MAGNET_SERIES, NDFEB_DENSITY, getCommodity } from "./commodities";
-import type { BomNode } from "./types";
+import type { BomExtra, BomNode, BomPartExtra } from "./types";
 
 // Builders shared by the case files: masses modeled from part geometry,
 // magnet rare-earth content from the /metals grade recipe, and component
@@ -101,7 +101,7 @@ export function material(
     label: string,
     seriesId: string,
     massG: Sourced<number>,
-    extra: Partial<BomNode> = {},
+    extra: BomExtra = {},
 ): BomNode {
     return {
         id,
@@ -120,7 +120,7 @@ export function weighed(
     seriesId: string,
     v: Volume,
     sources: string[],
-    extra: Partial<BomNode> = {},
+    extra: BomExtra = {},
 ): BomNode {
     return material(id, label, seriesId, gramsOf(seriesId, v, sources), extra);
 }
@@ -132,7 +132,7 @@ export function piece(
     label: string,
     leaf: { label: string; seriesId: string; v: Volume; suffix?: string },
     sources: string[],
-    extra: Partial<BomNode> = {},
+    extra: BomPartExtra = {},
 ): BomNode {
     const suffix =
         leaf.suffix ?? getCommodity(leaf.seriesId)?.id.split("-").pop() ?? "metal";
@@ -155,7 +155,7 @@ export function chip(
     label: string,
     dieMm2: number,
     sources: string[],
-    extra: Partial<BomNode> = {},
+    extra: BomPartExtra = {},
 ): BomNode {
     return piece(
         id,

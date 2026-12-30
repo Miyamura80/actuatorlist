@@ -9,6 +9,8 @@ export * from "./bottom-up";
 export * from "./charts";
 export { FACTS } from "./facts";
 export * from "./flows";
+export * from "./ai-robotics";
+export * from "./growth";
 export { SOURCES, sourceNumber } from "./sources";
 export { MARKET_SPLITS, type MarketSplit } from "./splits";
 export { FACTORY_PRICE, PRICE_CHECK, RV_NOTE, jointUsd } from "./prices";

@@ -1,5 +1,5 @@
-import { useState } from "react";
 import type { RobotKind } from "../lib/robot-art";
+import { useImage } from "../lib/use-image";
 
 // Shared chrome for the kit wrappers: poster, icons. No three.js here.
 
@@ -7,8 +7,8 @@ export const posterUrl = (id: string) => `/posters/${id}.webp`;
 export const robotPoster = (kind: RobotKind) => posterUrl(`robot-${kind === "robot_arm" ? "arm" : kind}`);
 
 export function Poster({ src, alt, eager }: { src: string; alt: string; eager?: boolean }) {
-    const [missing, setMissing] = useState(false);
-    if (missing) {
+    const image = useImage(src);
+    if (!image) {
         return (
             <svg className="x3-poster x3-poster-missing" viewBox="0 0 240 150" role="img" aria-label={alt}>
                 <title>{alt}</title>
@@ -19,7 +19,7 @@ export function Poster({ src, alt, eager }: { src: string; alt: string; eager?: 
             </svg>
         );
     }
-    return <img className="x3-poster" src={src} alt={alt} decoding="async" loading={eager ? "eager" : "lazy"} onError={() => setMissing(true)} />;
+    return <img className="x3-poster" {...image} alt={alt} decoding="async" loading={eager ? "eager" : "lazy"} />;
 }
 
 const svg = {

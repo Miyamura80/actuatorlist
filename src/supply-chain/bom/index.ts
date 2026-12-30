@@ -86,22 +86,13 @@ function nodeErrors(c: BomCase, n: BomNode): string[] {
                 `route step "${step}" is over ${MAX_ROUTE_STEP_WORDS} words`,
             ]),
         [n.sources.length === 0, "no sources"],
-        [n.kind === "material" && !n.material, "material node without a material"],
         [
-            n.kind === "material" && (n.children?.length ?? 0) > 0,
-            "material node with children",
-        ],
-        [
-            n.kind !== "material" && (n.children?.length ?? 0) === 0,
+            n.kind !== "material" && n.children.length === 0,
             "part or assembly with nothing below it",
         ],
         [
             !!n.material && !isMaterialSeries(n.material.seriesId),
             `unknown material series "${n.material?.seriesId}"`,
-        ],
-        [
-            (n.makerIds?.length ?? 0) > 0 && !n.makerConfidence,
-            "makers without a maker confidence",
         ],
         [
             n.qty !== undefined && (!Number.isInteger(n.qty) || n.qty < 1),

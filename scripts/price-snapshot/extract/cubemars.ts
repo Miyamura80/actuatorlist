@@ -1,4 +1,5 @@
 import { parsePrice } from "../currency";
+import { type Failure, failure } from "../failure";
 import type { PoliteFetcher } from "../fetch";
 import { extractJsonLd } from "./jsonld";
 import type { Extraction, Offer } from "./types";
@@ -83,15 +84,15 @@ function offerOf(body: string, title: string, currency: string | null): Offer | 
 }
 
 // Every choice of the pinned group with its own price, so that a renamed or
-// missing choice goes to review with the ones there are. A string says why
-// nothing could be read.
+// missing choice goes to review with the ones there are.
 export async function readOptions(
     fetcher: PoliteFetcher,
     url: string,
     html: string,
     want: PinnedOption,
-): Promise<Extraction | string> {
-    const failed = (why: string) => `pinned option "${optionTitle(want)}": ${why}`;
+): Promise<Extraction | Failure> {
+    const failed = (why: string) =>
+        failure("option", `pinned option "${optionTitle(want)}": ${why}`);
     const goods = /\bvar goodsId = (\d+);/.exec(html)?.[1];
     const groups = optionGroups(html);
     const matches = groups.filter((g) => g.name === want.group);
