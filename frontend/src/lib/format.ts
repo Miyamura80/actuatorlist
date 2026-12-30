@@ -4,17 +4,27 @@ export function dash(): string {
     return DASH;
 }
 
+// toLocaleString builds a new formatter on every call, which costs more than
+// the rest of a table row, so there is one per setting.
+const FORMATS = new Map<string, Intl.NumberFormat>();
+function format(v: number, min: number, max: number): string {
+    const key = `${min}-${max}`;
+    let f = FORMATS.get(key);
+    if (!f) {
+        f = new Intl.NumberFormat("en-US", { minimumFractionDigits: min, maximumFractionDigits: max });
+        FORMATS.set(key, f);
+    }
+    return f.format(v);
+}
+
 export function num(v: number | null | undefined, dp = 0): string {
     if (v == null || Number.isNaN(v)) return DASH;
-    return v.toLocaleString("en-US", {
-        minimumFractionDigits: dp,
-        maximumFractionDigits: dp,
-    });
+    return format(v, dp, dp);
 }
 
 // Like num, without padding zeros: 48 stays "48", 2.35 becomes "2.4".
 export function upTo(v: number | null | undefined, dp: number): string {
-    return v == null || Number.isNaN(v) ? DASH : v.toLocaleString("en-US", { maximumFractionDigits: dp });
+    return v == null || Number.isNaN(v) ? DASH : format(v, 0, dp);
 }
 
 export function price(v: number | null | undefined): string {
