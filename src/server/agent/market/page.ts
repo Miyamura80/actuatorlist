@@ -26,6 +26,7 @@ import {
     type MarketChart,
     OVERTAKE,
     PRICE_CHECK,
+    QUADRUPED_YEAR_ON_YEAR,
     RV_NOTE,
     SIZE_CHECK,
     SOURCES,
@@ -210,6 +211,7 @@ function growthSection(): string {
     return [
         "## Humanoid shipments, year on year",
         `${GROWTH_NOTE} ${COUNTS_2025}`,
+        `Quadrupeds grew ${formatTimes(QUADRUPED_YEAR_ON_YEAR.times)}x over the same half year, from ${exactCount(QUADRUPED_YEAR_ON_YEAR.before)} to ${exactCount(QUADRUPED_YEAR_ON_YEAR.after)} (Smart Analytics Global). ${refs(QUADRUPED_YEAR_ON_YEAR.sources)}`,
         mdTable(
             [
                 "From",

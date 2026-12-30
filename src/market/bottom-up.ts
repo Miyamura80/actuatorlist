@@ -77,17 +77,20 @@ export interface HumanoidPoint {
     sources: readonly MarketSourceId[];
 }
 
-// Every published yearly count of humanoids shipped, by year then size.
+// Every published yearly count of humanoids shipped since the 2025 view, by
+// year then size. Earlier years are history, not a what-if.
 export const HUMANOID_POINTS: readonly HumanoidPoint[] = HUMANOID_SHIPMENT_CHART.series
     .flatMap((s) =>
-        s.points.map((p) => ({
-            id: `${s.id}-${p.year}`,
-            publisher: s.label,
-            year: p.year,
-            humanoids: p.value,
-            projected: p.kind === "projection",
-            sources: s.sources,
-        })),
+        s.points
+            .filter((p) => p.year >= TODAY.year)
+            .map((p) => ({
+                id: `${s.id}-${p.year}`,
+                publisher: s.label,
+                year: p.year,
+                humanoids: p.value,
+                projected: p.kind === "projection",
+                sources: s.sources,
+            })),
     )
     .sort((a, b) => a.year - b.year || a.humanoids - b.humanoids);
 

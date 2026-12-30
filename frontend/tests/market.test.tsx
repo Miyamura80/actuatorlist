@@ -74,8 +74,8 @@ test("the slider drives the sum, the spoken value and the drive chart", () => {
     const props = Object.entries(slider).find(([k]) => k.startsWith("__reactProps"))?.[1] as { onChange: (e: unknown) => void };
     act(() => props.onChange({ currentTarget: { value: String(HUMANOID_STOPS.indexOf(1_000_000)) } }));
     check(1_000_000);
-    fireEvent.click(view.getByRole("button", { name: /^13k/ }));
-    check(13_000);
+    fireEvent.click(view.getByRole("button", { name: /^13\.3k/ }));
+    check(13_318);
 });
 
 test("one switch moves the drive chart and the maps from dollars to joints", () => {
@@ -144,7 +144,8 @@ test("humanoid shipments and their growth are open on the page, counted apart fr
         expect(steps[i]!.textContent).toContain(g.publisher);
         expect(steps[i]!.querySelector(".ma-refs a")).toBeTruthy();
     }
-    expect(section.textContent).toContain("No 2024 count checked at its source yet");
+    expect(section.querySelector(".ma-lead")?.textContent).toContain("Quadrupeds grew 1.8x, from 14.8k to 26k.");
+    expect(section.querySelector(".ma-growth")?.textContent).toContain("2.3k to 13.3k, Omdia");
 });
 
 test("a tile's area is the same per dollar, and per joint, on every map", () => {
@@ -193,7 +194,7 @@ test("the driver sum reads as a what-if, except at the count that shipped", () =
     const bars = () => [...section.querySelectorAll(".ma-chain-bar i")].map((i) => i.classList.contains("is-projected"));
     expect(bars()).toEqual([true, false]);
     for (const b of section.querySelectorAll(".ma-presets button")) expect(b.textContent?.includes("projected")).toBe(!b.textContent?.includes("2025"));
-    fireEvent.click(view.getByRole("button", { name: /^13k/ }));
+    fireEvent.click(view.getByRole("button", { name: /^13\.3k/ }));
     expect(bars()).toEqual([false, false]);
     expect(section.querySelector(".ma-drives")?.classList.contains("pj-zone")).toBe(false);
 });

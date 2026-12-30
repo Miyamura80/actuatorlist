@@ -91,6 +91,30 @@ export const SOURCES = {
         asOf: "2026-01",
         confidence: "medium",
     },
+    "telecoms-omdia-2025": {
+        publisher: "Telecoms.com, citing Omdia",
+        title: "Omdia's table of humanoids shipped in 2024 and 2025, by maker",
+        url: "https://www.telecoms.com/ai/humanoid-robot-production-goes-exponential-led-by-china",
+        reuse: "facts",
+        asOf: "2026-01",
+        confidence: "medium",
+    },
+    "idc-humanoid-2026": {
+        publisher: "IDC",
+        title: "Humanoid robots in 2026: shipments in 2025",
+        url: "https://www.idc.com/resource-center/blog/humanoid-robotics-commercialization-2026/",
+        reuse: "facts",
+        asOf: "2026-04",
+        confidence: "medium",
+    },
+    "sag-quadruped-2026": {
+        publisher: "Smart Analytics Global",
+        title: "Quadruped shipments: first halves of 2025 and 2026, 2030 forecast",
+        url: "https://smartanalyticsglobal.com/global-quadruped-robot-market-2026-unitree/",
+        reuse: "facts",
+        asOf: "2026-08",
+        confidence: "medium",
+    },
     "sag-humanoid-2026": {
         publisher: "Smart Analytics Global",
         title: "Humanoid shipments: first halves of 2025 and 2026, 2026 and 2030 forecasts",
@@ -99,12 +123,12 @@ export const SOURCES = {
         asOf: "2026-08",
         confidence: "medium",
     },
-    "pmc-counterpoint-humanoid": {
-        publisher: "Journal article on PubMed Central, citing Counterpoint",
-        title: "Humanoid Colleagues and the Rheumatology Workforce: humanoids installed in 2025",
-        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13525374/",
+    "counterpoint-humanoid-2025": {
+        publisher: "Counterpoint Research",
+        title: "Humanoids installed worldwide in 2025",
+        url: "https://counterpointresearch.com/default.htm/insights/Global-Humanoid-Robot-Installations-Reach-16,000-Units-in-2025-as-Mass-Production-Picks-Pace",
         reuse: "facts",
-        asOf: "2026-07",
+        asOf: "2026-01",
         confidence: "medium",
     },
     "goldman-humanoid-2026": {

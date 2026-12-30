@@ -21,6 +21,7 @@ import {
     MARKET_SPLITS,
     OVERTAKE,
     PRICE_CHECK,
+    QUADRUPED_YEAR_ON_YEAR,
     SIZE_CHECK,
     SOURCES,
     bottomUp,
@@ -59,17 +60,18 @@ const marketOut = z.object({
         .describe(
             "The robots this market view follows. Listed side by side, never summed.",
         ),
-    humanoid_growth: z.object({
+    robot_growth: z.object({
         estimated_by_us: z.literal(true),
         note: z.string(),
         steps: z
             .array(
                 z.object({
+                    robot: z.enum(["humanoid", "quadruped"]),
                     publisher: z.string(),
                     from: z.string(),
                     to: z.string(),
-                    humanoids_before: z.number(),
-                    humanoids_after: z.number(),
+                    robots_before: z.number(),
+                    robots_after: z.number(),
                     years: z.number().int(),
                     times: z.number(),
                     times_per_year: z.number(),
@@ -262,15 +264,19 @@ export function marketView(): z.infer<typeof marketOut> {
             robots: AI_ROBOTS.map(robotLabel),
             arms_note: AI_ARMS_NOTE,
         },
-        humanoid_growth: {
+        robot_growth: {
             estimated_by_us: true,
             note: GROWTH_NOTE,
-            steps: HUMANOID_GROWTH.map((g) => ({
+            steps: [
+                ...HUMANOID_GROWTH.map((g) => ({ robot: "humanoid" as const, ...g })),
+                { robot: "quadruped" as const, ...QUADRUPED_YEAR_ON_YEAR },
+            ].map((g) => ({
+                robot: g.robot,
                 publisher: g.publisher,
                 from: g.from,
                 to: g.to,
-                humanoids_before: g.before,
-                humanoids_after: g.after,
+                robots_before: g.before,
+                robots_after: g.after,
                 years: g.years,
                 times: Number(g.times.toFixed(2)),
                 times_per_year: Number(g.timesPerYear.toFixed(2)),

@@ -22,6 +22,7 @@ import {
     MARKET_CHARTS,
     MARKET_SPLITS,
     OVERTAKE,
+    QUADRUPED_YEAR_ON_YEAR,
     bottomUp,
     dollarTotal,
     exactCount,
@@ -35,6 +36,7 @@ import {
     missingRobots,
     roughUsd,
     scenario,
+    unitsIn,
     unpricedRobots,
 } from "@/market";
 import { marketCitations, marketLicenceErrors } from "@/market/licence";
@@ -67,7 +69,7 @@ describe("/market data", () => {
 });
 
 describe("/market humanoid growth", () => {
-    test("the one counted step is the same half of two years from one publisher", () => {
+    test("the newest counted step is the same half of two years from one publisher", () => {
         const g = HUMANOID_YEAR_ON_YEAR;
         expect([g.from, g.to, g.years, g.projected]).toEqual([
             "H1 2025",
@@ -78,7 +80,17 @@ describe("/market humanoid growth", () => {
         expect([g.before, g.after]).toEqual([5_100, 19_100]);
         expect(g.sources).toEqual(["sag-humanoid-2026"]);
         expect(formatTimes(g.times)).toBe("3.7");
-        expect(HUMANOID_GROWTH.filter((s) => !s.projected)).toEqual([g]);
+        expect(HUMANOID_GROWTH.filter((s) => !s.projected).map((s) => s.id)).toEqual([
+            g.id,
+            "omdia-2024-2025",
+        ]);
+        const dogs = QUADRUPED_YEAR_ON_YEAR;
+        expect([dogs.before, dogs.after, dogs.projected]).toEqual([
+            14_800,
+            26_000,
+            false,
+        ]);
+        expect(dogs.sources).toEqual(["sag-quadruped-2026"]);
     });
 
     test("every other step joins two points of one series, full year to full year", () => {
@@ -93,9 +105,11 @@ describe("/market humanoid growth", () => {
             expect(g.sources).toEqual(s?.sources ?? []);
             expect(g.timesPerYear ** g.years).toBeCloseTo(g.times);
         }
-        // Omdia, IDC and Bank of America have one point each: no growth.
+        // Bank of America has one point: no growth.
         expect([...new Set(HUMANOID_GROWTH.map((g) => g.publisher))]).toEqual([
             "Smart Analytics Global",
+            "Omdia",
+            "IDC",
             "Goldman Sachs",
         ]);
     });
@@ -278,7 +292,7 @@ describe("/market bottom-up sum", () => {
 
     test("at 2025's count the sum is the 2025 view", () => {
         const today = FLOW_VIEWS[0] as (typeof FLOW_VIEWS)[number];
-        expect(jointFlows(scenario(13_000))).toEqual(jointFlows(today));
+        expect(jointFlows(scenario(unitsIn("omdia", 2025)))).toEqual(jointFlows(today));
     });
 });
 
@@ -310,7 +324,7 @@ describe("/market dollars", () => {
             2,
         );
         for (const v of FLOW_VIEWS.slice(1))
-            expect(missingRobots(v)).toEqual(["mobile", "quadruped"]);
+            expect(missingRobots(v)).toEqual(["mobile"]);
     });
 });
 

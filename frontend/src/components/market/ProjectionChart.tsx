@@ -155,7 +155,7 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                             {pts.map(({ p, x: px, y: py }) => (
                                 <circle key={p.year} className={`pch-dot${p.kind === "projection" ? " is-projected" : ""}`} cx={px} cy={py} r={p.year === year ? 5.5 : 4} />
                             ))}
-                            <EndLabel text={format(end.value)} x={end.x} y={end.y} divider={divider} />
+                            <EndLabel text={format(end.value)} x={end.x} y={end.y} divider={divider} crowded={layout.series.some((o) => o.pts.some((p) => p.x === end.x && p.y < end.y && end.y - p.y < 26))} />
                         </g>
                     ))}
                 </svg>
@@ -244,9 +244,15 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
 }
 
 // The last value, right of its dot; above it when a counted figure would
-// otherwise run into the projected zone.
-function EndLabel({ text, x, y, divider }: { text: string; x: number; y: number; divider: number | null }) {
+// otherwise run into the projected zone, or below it when another dot is there.
+function EndLabel({ text, x, y, divider, crowded }: { text: string; x: number; y: number; divider: number | null; crowded: boolean }) {
     const above = divider !== null && x < divider && x + 10 + text.length * 7 > divider;
+    if (above && crowded)
+        return (
+            <text className="pch-end" x={x + 3} y={y + 18}>
+                {text}
+            </text>
+        );
     return (
         <text className="pch-end" x={above ? x : x + 10} y={above ? y - 10 : y + 4} textAnchor={above ? "middle" : undefined}>
             {text}

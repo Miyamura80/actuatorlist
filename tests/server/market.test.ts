@@ -59,7 +59,7 @@ describe("/market", () => {
         expect(md).toContain("| H1 2025 | H1 2026 | actual | 5,100 | 19,100 | 3.7 |");
         const json = MarketSchema.parse(await (await get("/api/v1/market")).json());
         expect(json.ai_robotics.robots).toEqual(["Humanoids", "Quadrupeds", "Cobots"]);
-        expect(json.humanoid_growth.steps[0]).toMatchObject({
+        expect(json.robot_growth.steps[0]).toMatchObject({
             times: 3.75,
             projected: false,
         });
@@ -85,7 +85,7 @@ describe("/market", () => {
         const ids = new Set(rest.sources.map((s) => s.id));
         const cited = [
             ...rest.sizes,
-            ...rest.humanoid_growth.steps,
+            ...rest.robot_growth.steps,
             ...rest.forecasts.flatMap((f) => f.series),
             ...rest.bottom_up.points,
             ...rest.joint_flows.views.flatMap((v) => v.robots),

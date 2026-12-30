@@ -1,9 +1,10 @@
 import { InfoTip } from "../../components/ui/InfoTip";
-import { COUNTS_2025, FACTS, GROWTH_NOTE, HUMANOID_GROWTH, HUMANOID_SHIPMENT_CHART, HUMANOID_YEAR_ON_YEAR, formatCount, formatTimes } from "../../../../src/market";
+import { COUNTS_2025, FACTS, GROWTH_NOTE, HUMANOID_GROWTH, HUMANOID_SHIPMENT_CHART, HUMANOID_YEAR_ON_YEAR, QUADRUPED_YEAR_ON_YEAR, formatCount, formatTimes } from "../../../../src/market";
 import { Projection } from "./Projection";
 import { Refs } from "./sources";
 
 const NOW = HUMANOID_YEAR_ON_YEAR;
+const DOGS = QUADRUPED_YEAR_ON_YEAR;
 const COUNT_SOURCES = [...FACTS.humanoidsInstalled2025.sources, ...FACTS.humanoidsFullSize2025.sources];
 const FASTEST = Math.max(...HUMANOID_GROWTH.map((g) => g.timesPerYear));
 
@@ -21,7 +22,8 @@ export function HumanoidShipments() {
             </div>
             <p className="ma-lead">
                 <b>{formatTimes(NOW.times)}x</b> in a year: {formatCount(NOW.before)} shipped in the first half of 2025, {formatCount(NOW.after)} in the first half of 2026.
-                <Refs ids={NOW.sources} />
+                <Refs ids={NOW.sources} /> Quadrupeds grew {formatTimes(DOGS.times)}x, from {formatCount(DOGS.before)} to {formatCount(DOGS.after)}.
+                <Refs ids={DOGS.sources} />
             </p>
             <div className="ma-ship">
                 <Projection chart={HUMANOID_SHIPMENT_CHART} />
@@ -46,7 +48,7 @@ export function HumanoidShipments() {
                         ))}
                     </ul>
                     <p className="ma-note">
-                        Other 2025 counts: {formatCount(FACTS.humanoidsInstalled2025.value)} installed (Counterpoint), {formatCount(FACTS.humanoidsFullSize2025.value)} over 140 cm (IFR). No 2024 count checked at its source yet.
+                        Other 2025 counts: {formatCount(FACTS.humanoidsInstalled2025.value)} installed (Counterpoint), {formatCount(FACTS.humanoidsFullSize2025.value)} over 140 cm (IFR).
                         <Refs ids={COUNT_SOURCES} />
                     </p>
                 </div>

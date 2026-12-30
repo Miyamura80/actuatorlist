@@ -57,7 +57,7 @@ export function AiRobots({ metric, setMetric }: { metric: Metric; setMetric: (m:
                     <span>{AI_ROBOTICS_DEFINITION}</span>
                     <span>{AI_ARMS_NOTE}</span>
                     <span>{CONTEXT_NOTE}</span>
-                    <span>Robots shipped times actuators each, at today's flat prices. The 2030 range runs across four humanoid forecasts; factory robots are IFR's 2029 forecast, with cobots at their 2025 share.</span>
+                    <span>Robots shipped times actuators each, at today's flat prices. The 2030 range runs across four humanoid forecasts; factory robots are IFR's 2029 forecast, with cobots at their 2025 share, and quadrupeds are Smart Analytics Global's 2030 forecast.</span>
                 </InfoTip>
                 <span className="mk-own">our estimate</span>
                 <Switch label="Show estimates in" options={METRICS} value={metric} onChange={setMetric} />
