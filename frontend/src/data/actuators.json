@@ -1517,7 +1517,7 @@
     "price_usd": 25,
     "availability": "in_production",
     "peak_torque_nm": 1.67,
-    "rated_torque_nm": 0.51,
+    "rated_torque_nm": null,
     "max_speed_rpm": 73,
     "gear_ratio": "275:1",
     "weight_g": 56,
@@ -1539,7 +1539,7 @@
     "encoder": "potentiometer, 10-bit (1024 steps over ~215 deg)",
     "integrated_driver": true,
     "ip_rating": null,
-    "notes": "Older Feetech SCS-series bus servo using a potentiometer (not a magnetic encoder), ~200 deg servo range. Stall torque quoted across voltages: 15 kg.cm (1.47 N.m) @6V, 16.5 kg.cm @7.4V, 17 kg.cm (1.67 N.m) @8.4V; speed up to 73 rpm @8.4V. Half-duplex TTL multi-drop bus. Feetech rates the current version (SCS15-C022) at 5.2 kg.cm = 0.51 N.m, at 7.4V. It gives no rating at 8.4V, the voltage of the peak figure here.",
+    "notes": "Older Feetech SCS-series bus servo using a potentiometer (not a magnetic encoder), ~200 deg servo range. Stall torque quoted across voltages: 15 kg.cm (1.47 N.m) @6V, 16.5 kg.cm @7.4V, 17 kg.cm (1.67 N.m) @8.4V; speed up to 73 rpm @8.4V. Half-duplex TTL multi-drop bus. Rated torque is left blank: Feetech publishes one only for the newer SCS15-C022 (58.2 g), 5.2 kg.cm = 0.51 N.m at 7.4V.",
     "sources": [
       "https://www.feetechrc.com/en/scs_ttl_Servo.html",
       "https://ecksteinimg.de/Datasheet/MO01016/SCS15.pdf",

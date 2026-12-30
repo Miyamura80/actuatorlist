@@ -44,6 +44,19 @@ const CANON: [string, string][] = [
     ["yahboom", "Yahboom"],
 ];
 
+// Catalog brand names since merged into another. Saved API and MCP brand
+// filters still use them.
+const RETIRED_BRANDS: Readonly<Record<string, string>> = {
+    "unitree robotics": "unitree",
+    "harmonic drive llc": "harmonic drive",
+    "harmonic drive (harmonic drive se / llc)": "harmonic drive",
+};
+
+export function brandFilterKey(brand: string): string {
+    const key = brand.trim().toLowerCase();
+    return RETIRED_BRANDS[key] ?? key;
+}
+
 export function canonicalBrand(brand: string): string {
     const b = brand.toLowerCase();
     for (const [needle, name] of CANON) if (b.includes(needle)) return name;
