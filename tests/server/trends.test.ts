@@ -41,7 +41,7 @@ describe("/trends", () => {
                 "https://epoch.ai/publications/the-plunging-price-of-thought",
             );
             expect(md).toContain("Too thin to read as a trend");
-            expect(md).toContain("issue #95");
+            expect(md).toContain("Weekly price snapshots");
             expect(md).toContain("CubeMars AK80-9: Earlier points");
             expect(md).not.toContain(String.fromCharCode(0x2014));
         }

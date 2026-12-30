@@ -32,21 +32,21 @@ export function MetalsView() {
     return (
         <section className="pr-view" aria-labelledby="pr-metals-title">
             <h2 id="pr-metals-title" className="pr-view-title">
-                Actuator prices vs NdPr oxide
+                Actuator prices and magnet metal
             </h2>
             <ul className="pr-key" aria-label="Series">
                 <li style={{ color: INDEX_COLOR }}>
                     <span className="tr-swatch" aria-hidden="true" />
-                    <span className="tr-legend-text">Actuator price index</span>
+                    <span className="tr-legend-text">Actuator prices</span>
                 </li>
                 <li style={{ color: METAL_COLOR }}>
                     <span className="tr-swatch" aria-hidden="true" />
-                    <span className="tr-legend-text">NdPr oxide, FOB China</span>
+                    <span className="tr-legend-text">Magnet metal (NdPr oxide, China)</span>
                 </li>
             </ul>
-            <p className="pr-unit">Index, {base?.year ?? ""} = 100</p>
+            <p className="pr-unit">{base?.year ?? "First year"} = 100. NdPr is the rare-earth metal in the strong magnets of most motors.</p>
             <div ref={ref} className="pr-chart">
-                <svg width={f.w} height={f.h} className="pr-svg" role="img" aria-label="Actuator price index and NdPr oxide price, both indexed">
+                <svg width={f.w} height={f.h} className="pr-svg" role="img" aria-label="Actuator prices and magnet metal prices, each set to 100 at the start">
                     <Axes f={f} />
                     <g style={{ color: INDEX_COLOR }}>
                         <polyline fill="none" stroke="currentColor" strokeWidth={1.8} points={line(idx)} />
@@ -67,11 +67,11 @@ export function MetalsView() {
                 </svg>
             </div>
             <table className="pr-lags">
-                <caption>Correlation of yearly changes</caption>
+                <caption>Do they move together?</caption>
                 <thead>
                     <tr>
-                        <th>NdPr leads by</th>
-                        <th>r</th>
+                        <th>Metal moves first by</th>
+                        <th>Match, -1 to 1 (r)</th>
                         <th>Years</th>
                     </tr>
                 </thead>

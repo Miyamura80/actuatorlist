@@ -8,7 +8,7 @@ import { useWidth } from "./chart";
 
 const ROW = 26;
 
-// $/N·m spread per country or brand in one year: a box (quartiles), the
+// Price per unit of torque per country or brand in one year: a box (quartiles), the
 // median, whiskers to the extremes and every actuator as a dot. Labels are
 // HTML beside each row, so they never clip on a narrow screen.
 export function CompareView() {
@@ -25,7 +25,7 @@ export function CompareView() {
     return (
         <section className="pr-view" aria-labelledby="pr-compare-title">
             <h2 id="pr-compare-title" className="pr-view-title">
-                $/N·m by {by} in {year}
+                Price per unit of torque by {by}, {year}
             </h2>
             <div className="pr-controls">
                 <div className="tr-toggle" role="group" aria-label="Group by">
@@ -43,7 +43,7 @@ export function CompareView() {
                     ))}
                 </div>
             </div>
-            <p className="pr-unit">US$ per N·m peak, log scale · one dot per actuator</p>
+            <p className="pr-unit">US dollars per N·m of peak torque, the turning force. One dot per actuator, a white line at the middle one. Log scale.</p>
             <div className="pr-box-grid">
                 {groups.map((g) => (
                     <div key={g.group} className="pr-box-row">

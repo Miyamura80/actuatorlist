@@ -86,5 +86,3 @@ export const money = (v: number): string => {
     const whole = Math.round(v);
     return v >= 100 ? `$${whole.toLocaleString("en-US")}` : `$${v.toFixed(2)}`;
 };
-
-export const pct = (v: number): string => `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1)}%`;

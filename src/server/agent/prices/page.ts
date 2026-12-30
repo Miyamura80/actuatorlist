@@ -1,22 +1,28 @@
 import { getActuator } from "@/catalog";
 import {
     CAUSATION_NOTE,
-    FIT_METHOD,
     INDEX_METHOD,
     METHOD_LABEL,
     PRICES_AS_OF,
     PRICES_PATH,
     PRICE_POINTS,
+    type PriceChange,
+    TYPE_NAME,
+    type TypeRow,
     actuatorsWithHistory,
-    classTrends,
+    dollars,
     groupStats,
     historyFor,
-    latestPoint,
     metalsOverlay,
+    monthOf,
+    monthYear,
+    percent,
+    priceBoard,
     priceHistoryApiPath,
     priceYears,
     seriesNote,
-    yearChange,
+    typeFinding,
+    verdictText,
 } from "@/prices";
 import { formatValue, isOwnSource, sourceOf } from "@/trends";
 import { DATA_LICENSE, absoluteUrl } from "../../site";
@@ -25,32 +31,91 @@ import { toAbsolute } from "../jsonld";
 import { bullets, mdLink, mdTable, mdText, usd } from "../md";
 import type { Page } from "../page-types";
 
-// Markdown twin and JSON-LD of /prices: class trends with their fit, latest
-// price and 1-year change per actuator, and the index against NdPr oxide.
+// Markdown twin and JSON-LD of /prices: the finding, a row per actuator type,
+// every model with its comparable changes, and the two folded charts.
 
 const TITLE = "Actuator prices";
 
-const pct = (v: number) => `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1)}%`;
+// The page's own words for a change: "up 35%", "same", "not yet".
+const moved = (c: PriceChange | null) => {
+    if (!c) return "not yet";
+    const what =
+        c.change === 0
+            ? "same"
+            : `${c.change > 0 ? "up" : "down"} ${percent(c.change)}`;
+    return `${what} since ${monthYear(c.from.date)}`;
+};
 
-function classSection(): string {
-    const rows = classTrends().map((t) => [
-        t.label,
-        String(t.points.length),
-        t.fit ? `${t.fit.n} (${t.fit.actuators})` : "0",
-        t.fit ? `${pct(t.fit.annualChange)}/yr` : "not enough data",
-        t.fit ? t.fit.r2.toFixed(2) : "n/a",
-    ]);
+function typeChange(t: TypeRow): string {
+    const start = t.index[0];
+    if (!start) return "too early to tell";
+    const since = `since ${monthOf(start.t)}`;
+    const n = t.compared.length;
+    if (t.change === null)
+        return t.moved.length
+            ? `mostly unchanged ${since} (${t.moved.length} of ${n} moved)`
+            : `unchanged ${since} (${n} compared)`;
+    return `${t.change > 0 ? "up" : "down"} ${percent(t.change)} ${since} (${n} compared)`;
+}
+
+function typeSection(): string {
     return [
-        "## $/N·m over time by class",
+        "## By actuator type",
         mdTable(
-            ["Class", "Points", "Fitted points (actuators)", "Fitted change", "R²"],
-            rows,
+            ["Type", "Models", "Typical price now", "Range", "Change"],
+            priceBoard().types.map((t) => [
+                TYPE_NAME[t.category],
+                String(t.rows.length),
+                dollars(t.median),
+                `${dollars(t.rows[0]?.now.priceUsd ?? 0)} to ${dollars(t.rows.at(-1)?.now.priceUsd ?? 0)}`,
+                typeChange(t),
+            ]),
         ),
-        `Fit: ${FIT_METHOD}`,
+        "The typical price is the middle one of each type. A type's change is the average move of the actuators we can compare, and needs two of them with a year or more of prices.",
     ].join("\n\n");
 }
 
-// $/N·m spread by country and by brand in the latest year with prices.
+function modelTable(t: TypeRow): string {
+    const f = typeFinding(t);
+    return [
+        `### ${TYPE_NAME[t.category]}`,
+        `${f.lead} ${f.rest}`,
+        mdTable(
+            [
+                "Model",
+                "Price now",
+                "Past year",
+                "Since first price",
+                "Price per N·m",
+                "History",
+            ],
+            t.rows.map((r) => [
+                mdLink(mdText(r.name), `/actuators/${r.id}`),
+                `${dollars(r.now.priceUsd)} (${r.now.date})`,
+                moved(r.year),
+                moved(r.all),
+                r.now.usdPerNm === null ? "n/a" : usd(r.now.usdPerNm),
+                mdLink("JSON", absoluteUrl(priceHistoryApiPath(r.id))),
+            ]),
+        ),
+    ].join("\n\n");
+}
+
+function modelSection(): string {
+    return [
+        "## Every model",
+        'A price is compared only with an older price of the same product, on the same shop page, at least a year apart, and each seen on two or more days. A new shop, version, warehouse or a one-week sale does not count; "not yet" means there is no such older price. The API field change_1y and the notes below are not filtered this way.',
+        ...priceBoard().types.map(modelTable),
+        bullets(
+            actuatorsWithHistory().flatMap((id) => {
+                const note = seriesNote(id);
+                return note ? [`${getActuator(id)?.name ?? id}: ${note}`] : [];
+            }),
+        ),
+    ].join("\n\n");
+}
+
+// Price per unit of torque by country and brand in the latest year with prices.
 function groupSection(): string {
     const year = priceYears().at(-1);
     if (year === undefined) return "";
@@ -66,53 +131,10 @@ function groupSection(): string {
             ]),
         );
     return [
-        `## $/N·m by country and brand (${year})`,
-        "Each actuator counts once: its last priced point that year. Cheapest median first.",
+        `## Price per unit of torque by country and brand (${year})`,
+        "US dollars per N·m of peak torque. Each actuator counts once: its last price that year. Cheapest median first.",
         table("country", "Country"),
         table("brand", "Brand"),
-    ].join("\n\n");
-}
-
-function actuatorSection(): string {
-    const rows = actuatorsWithHistory().map((id) => {
-        const a = getActuator(id);
-        const pts = historyFor(id);
-        const last = latestPoint(id);
-        const yc = yearChange(id);
-        const methods = [...new Set(pts.map((p) => p.method))].join(", ");
-        return [
-            mdLink(a?.name ?? id, `/actuators/${id}`),
-            String(pts.length),
-            pts[0]?.date ?? "",
-            last ? `${usd(last.priceUsd)} (${last.date})` : "n/a",
-            last?.usdPerNm != null ? formatValue(last.usdPerNm) : "n/a",
-            yc ? `${pct(yc.change)} since ${yc.from.date}` : "n/a",
-            methods,
-            mdLink("JSON", absoluteUrl(priceHistoryApiPath(id))),
-        ];
-    });
-    return [
-        "## Latest price per actuator",
-        "1-year change compares the latest price with the last price on or before the same day a year earlier.",
-        mdTable(
-            [
-                "Actuator",
-                "Points",
-                "First",
-                "Latest",
-                "$/N·m",
-                "1-year change",
-                "Methods",
-                "History",
-            ],
-            rows,
-        ),
-        bullets(
-            actuatorsWithHistory().flatMap((id) => {
-                const note = seriesNote(id);
-                return note ? [`${getActuator(id)?.name ?? id}: ${note}`] : [];
-            }),
-        ),
     ].join("\n\n");
 }
 
@@ -131,7 +153,7 @@ function metalsSection(): string {
         ];
     });
     return [
-        "## Price index vs NdPr oxide",
+        "## Actuator prices and magnet metal (NdPr oxide)",
         mdTable(["Year", "Actuator index", "Actuators", "NdPr oxide (US$/kg)"], rows),
         `Index: ${INDEX_METHOD} NdPr oxide is the FOB China series on ${mdLink("/metals", absoluteUrl("/metals"))}: for each year, the reading for June, or the latest earlier reading when June has none.`,
         bullets(
@@ -167,21 +189,24 @@ function pricesBody(): string {
     const multi = actuatorsWithHistory().filter(
         (id) => historyFor(id).length > 1,
     ).length;
-    return `Dated list prices for ${n} catalog actuators, ${PRICE_POINTS.length} points, as of ${PRICES_AS_OF}. ${multi} actuators have more than one dated price so far; the rest have only the current catalog price. A weekly workflow reads each product page (JSON-LD, Shopify or WooCommerce product data, then the page's price element), converts to US dollars with that day's ECB rate and opens a pull request; a Wayback Machine back-fill adds at most one past snapshot per month. Every point records its method, page URL and FX rate.
+    const v = verdictText(priceBoard().verdict);
+    return `Are robot actuators getting cheaper? ${v.lead} ${v.rest}
+
+Dated list prices for ${n} catalog actuators, ${PRICE_POINTS.length} points, as of ${PRICES_AS_OF}. ${multi} actuators have more than one dated price so far; the rest have only the current catalog price. A weekly workflow reads each product page (JSON-LD, Shopify or WooCommerce product data, then the page's price element), converts to US dollars with that day's ECB rate and opens a pull request; a Wayback Machine back-fill adds at most one past snapshot per month. Every point records its method, page URL and FX rate.
 
 Methods: ${Object.entries(METHOD_LABEL)
         .map(([k, v]) => `${k} (${v.toLowerCase()})`)
         .join(
             ", ",
-        )}. Out-of-stock listings are kept with a flag and left out of fits and the index.
+        )}. Out-of-stock listings are kept with a flag and left out of every comparison.
 
 Per actuator as JSON: ${mdLink("/api/v1/prices/{actuatorId}", absoluteUrl("/api/v1/prices/dynamixel-xm430-w350-t"))}, or MCP get_price_history. The curated sample also appears on ${mdLink("/trends", absoluteUrl("/trends"))}.
 
-${classSection()}
+${typeSection()}
+
+${modelSection()}
 
 ${groupSection()}
-
-${actuatorSection()}
 
 ${metalsSection()}
 
@@ -192,9 +217,9 @@ function pricesDataset(): Record<string, unknown> {
     const years = PRICE_POINTS.map((p) => Number(p.date.slice(0, 4)));
     return {
         "@type": "Dataset",
-        name: "actuatorlist price history: dated actuator list prices and $/N·m",
+        name: "actuatorlist price history: dated actuator list prices",
         description:
-            "Dated list prices per catalog actuator with method, page URL and FX rate, $/N·m by class with a fitted trend, and a price index against NdPr oxide.",
+            "Dated list prices per catalog actuator with method, page URL and FX rate, price changes per model and actuator type between comparable listings, and a price index against NdPr oxide.",
         url: absoluteUrl(PRICES_PATH),
         license: DATA_LICENSE.url,
         creditText: DATA_LICENSE.credit,
@@ -216,7 +241,7 @@ export const PRICES_PAGE: Page = {
     kind: "spa",
     title: TITLE,
     description:
-        "Actuator price history: $/N·m over time by class with a fitted trend, $/N·m by country and brand, per-actuator price charts and a price index against NdPr oxide.",
+        "What robot actuators cost now and before: typical price and change per actuator type, every model with its dated price history, and prices by country and brand.",
     body: pricesBody,
     jsonLd: () => [
         ld.webPage("CollectionPage", PRICES_PATH, TITLE),

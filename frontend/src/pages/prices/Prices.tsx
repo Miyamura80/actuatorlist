@@ -1,92 +1,147 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { CategorySlug } from "../../../../src/catalog";
+import { PRICES_AS_OF, PRICES_PATH, TYPE_NAME, type TypeRow, dollars, priceBoard, typeFinding, verdictText } from "../../../../src/prices";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
-import { getActuator } from "../../../../src/catalog";
-import { PRICES_AS_OF, PRICES_PATH, PRICE_POINTS, actuatorsWithHistory } from "../../../../src/prices";
-import { ActuatorView } from "./ActuatorView";
+import { isPlainClick } from "../../lib/click";
 import { CompareView } from "./CompareView";
+import { HistoryPanel } from "./HistoryPanel";
 import { MetalsView } from "./MetalsView";
-import { TrendView } from "./TrendView";
+import { ModelsView, typeRowOf } from "./ModelsView";
+import { TypesView } from "./TypesView";
+import { pricesHref, stepIn, stepOut, usePricesLocation } from "./location";
+import { ChangeTip, swatch } from "./parts";
 import "../tools.css";
 import "../trends/trends.css";
 import "./prices.css";
 
-export const PRICE_VIEWS = [
-    ["trend", "$/N·m trend"],
-    ["compare", "Country & brand"],
-    ["actuator", "One actuator"],
-    ["metals", "vs NdPr"],
-] as const;
-export type PriceView = (typeof PRICE_VIEWS)[number][0];
-
-const TITLE = "Actuator prices";
-
-function isView(v: string | null): v is PriceView {
-    return PRICE_VIEWS.some(([id]) => id === v);
+// A row whose content is built only once it is opened. An old link to its
+// chart opens it and brings it into view.
+function LazyFold({ title, linked, children }: { title: string; linked: boolean; children: ReactNode }) {
+    const [open, setOpen] = useState(linked);
+    const ref = useRef<HTMLDetailsElement>(null);
+    useEffect(() => {
+        if (!linked) return;
+        setOpen(true);
+        ref.current?.scrollIntoView?.({ block: "start" });
+    }, [linked]);
+    return (
+        <details ref={ref} className="fold" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+            <summary className="fold-summary">
+                <svg className="fold-chev" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                    <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+                <span className="fold-title">{title}</span>
+            </summary>
+            {open && <div className="fold-body">{children}</div>}
+        </details>
+    );
 }
 
-// ?actuator=<id> opens that actuator's history; ?view= picks a view.
-function readState(): { view: PriceView; actuator: string } {
-    const q = new URLSearchParams(window.location.search);
-    const id = q.get("actuator");
-    const actuator = id && getActuator(id) ? id : (actuatorsWithHistory()[0] ?? "");
-    const v = q.get("view");
-    const view: PriceView = id && getActuator(id) ? "actuator" : isView(v) ? v : "trend";
-    return { view, actuator };
+function AllTypesHead() {
+    const v = verdictText(priceBoard().verdict);
+    return (
+        <header className="pr-head">
+            <h1>Are robot actuators getting cheaper?</h1>
+            <div className="pr-answer">
+                <p>
+                    <b>{v.lead}</b> {v.rest}{" "}
+                    <ChangeTip>
+                        <span>The typical price is the middle one of each type. Its line averages the moves of the actuators we can compare.</span>
+                    </ChangeTip>
+                </p>
+            </div>
+        </header>
+    );
+}
+
+function TypeHead({ type }: { type: TypeRow }) {
+    const f = typeFinding(type);
+    const back = pricesHref(null);
+    return (
+        <header className="pr-head" style={swatch(type.category)}>
+            <a
+                className="pr-back"
+                href={back}
+                onClick={(e) => {
+                    if (!isPlainClick(e)) return;
+                    e.preventDefault();
+                    stepOut(back);
+                }}
+            >
+                <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                    <path d="M8 2L4 6l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+                All types
+            </a>
+            <h1 className="pr-type" tabIndex={-1}>
+                {TYPE_NAME[type.category]}
+            </h1>
+            <div className="pr-answer">
+                <p>
+                    <b>{f.lead}</b> {f.rest} Typical price now: {dollars(type.median)}.
+                </p>
+            </div>
+        </header>
+    );
+}
+
+// Focus follows the view: into a type's heading when its list opens, and back
+// to the row or model that was left, whether by link, Escape or the Back button.
+function useFocusFollows(type: CategorySlug | null, actuator: string | null) {
+    const main = useRef<HTMLElement>(null);
+    const last = useRef({ type, actuator });
+    useEffect(() => {
+        const from = last.current;
+        last.current = { type, actuator };
+        const focus = (selector: string) => main.current?.querySelector<HTMLElement>(selector)?.focus();
+        if (from.actuator && !actuator) focus(`[data-model="${CSS.escape(from.actuator)}"]`);
+        else if (type && from.type !== type) focus("h1");
+        else if (from.type && !type) focus(`[data-type="${from.type}"]`);
+    }, [type, actuator]);
+    return main;
 }
 
 export function Prices({ menuOpen = false }: { menuOpen?: boolean }) {
-    const [state, setState] = useState(readState);
+    const at = usePricesLocation();
+    const type = at.type ? typeRowOf(at.type) : undefined;
+    const category = type?.category ?? null;
+    const main = useFocusFollows(category, at.actuator);
+    const title = type ? `${TYPE_NAME[type.category]}: actuator prices` : "Actuator prices";
     useEffect(() => {
         const prev = document.title;
-        document.title = TITLE;
+        document.title = title;
         return () => {
             document.title = prev;
         };
-    }, []);
-    const update = (next: { view: PriceView; actuator: string }) => {
-        setState(next);
-        // Keep unrelated parameters (tracking and the like); set only ours.
-        const q = new URLSearchParams(window.location.search);
-        q.delete("actuator");
-        q.delete("view");
-        if (next.view === "actuator") q.set("actuator", next.actuator);
-        else if (next.view !== "trend") q.set("view", next.view);
-        const qs = q.toString();
-        window.history.replaceState(window.history.state, "", `${PRICES_PATH}${qs ? `?${qs}` : ""}`);
-    };
-    const n = actuatorsWithHistory().length;
+    }, [title]);
     return (
         <div className="tool-page tr-page pr-page">
             <PublicHeader path={PRICES_PATH} initialOpen={menuOpen} />
-            <main className="tool-main">
-                <header className="tr-head">
-                    <h1>How actuator prices move</h1>
-                    <p>
-                        {n} actuators · {PRICE_POINTS.length} dated prices · {PRICES_AS_OF}
-                    </p>
-                </header>
-                <div className="pr-tabs" role="group" aria-label="View">
-                    {PRICE_VIEWS.map(([id, label]) => (
-                        <button key={id} type="button" aria-pressed={state.view === id} onClick={() => update({ ...state, view: id })}>
-                            {label}
-                        </button>
-                    ))}
-                </div>
-                <p className="pr-status" aria-live="polite">
-                    {PRICE_VIEWS.find(([v]) => v === state.view)?.[1]}
-                    {state.view === "actuator" && state.actuator ? `: ${getActuator(state.actuator)?.name ?? state.actuator}` : ""}
-                </p>
-                <div className="pr-panel">
-                    {state.view === "trend" && <TrendView />}
-                    {state.view === "compare" && <CompareView />}
-                    {state.view === "actuator" && (
-                        <ActuatorView id={state.actuator} onPick={(id) => update({ view: "actuator", actuator: id })} />
-                    )}
-                    {state.view === "metals" && <MetalsView />}
-                </div>
+            <main className="tool-main" ref={main}>
+                {type ? (
+                    <>
+                        <TypeHead type={type} />
+                        <ModelsView key={type.category} type={type} onOpen={(id) => stepIn(pricesHref(type.category, id), true)} />
+                    </>
+                ) : (
+                    <>
+                        <AllTypesHead />
+                        <TypesView onPick={(c) => stepIn(pricesHref(c))} />
+                        <section className="pr-more" aria-label="More price charts">
+                            <LazyFold title="Prices by country and brand" linked={at.fold === "compare"}>
+                                <CompareView />
+                            </LazyFold>
+                            <LazyFold title="Actuator prices and magnet metal prices" linked={at.fold === "metals"}>
+                                <MetalsView />
+                            </LazyFold>
+                        </section>
+                    </>
+                )}
+                <p className="pr-asof">List prices in US dollars, {PRICES_AS_OF}</p>
             </main>
             <PublicFooter />
+            {at.actuator && <HistoryPanel key={at.actuator} id={at.actuator} onClose={() => stepOut(pricesHref(category))} />}
         </div>
     );
 }
