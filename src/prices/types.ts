@@ -52,7 +52,8 @@ export const pointKey = (r: Pick<PriceRecord, "actuatorId" | "date" | "method">)
     `${r.actuatorId}@${r.date}/${r.method}`;
 
 export interface HistoryFile {
-    // Written by scripts/price-snapshot; edit by hand only to remove a point.
+    // Written by scripts/price-snapshot; edit by hand only to remove a point
+    // or to add the reading a catalog price came from, as method "manual".
     points: PriceRecord[];
 }
 

@@ -15,6 +15,15 @@ import { rs01RatedPoint } from "./product-content";
 
 const MOTOR_TORQUE_PATH = "/tools/motor-torque-calculator";
 
+// Their makers give the speed at no load or as a maximum, apart from the rated
+// torque, so multiplying the two would overstate shaft power.
+const unpairedSpeedIds: ReadonlySet<string> = new Set([
+    "feetech-sts3215",
+    "feetech-sts3250",
+    "waveshare-st3215",
+    "steadywin-gim8115-36",
+]);
+
 function round(v: number): string {
     return String(Number(v.toPrecision(3)));
 }
@@ -31,7 +40,7 @@ function motorLine(a: Actuator): string | null {
     const rpm = a.max_speed_rpm;
     // A peak (often stall) torque is not available at top speed, so the two
     // never make a wattage.
-    if (rpm == null || a.rated_torque_nm == null) {
+    if (rpm == null || a.rated_torque_nm == null || unpairedSpeedIds.has(a.id)) {
         return `- [Motor torque calculator](${MOTOR_TORQUE_PATH}?solve=power&t=${torque}): **${round(torque)} N·m** ${which}; add a speed for its shaft power.`;
     }
     const watts = (torque * rpm) / (60 / (2 * Math.PI));

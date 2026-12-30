@@ -103,7 +103,7 @@ export const SDK_BRANDS: readonly SdkBrand[] = [
     brand(
         "steadywin",
         "Steadywin",
-        ["Steadywin", "SteadyWin"],
+        ["Steadywin"],
         [
             "steadywin",
             "steady win",
@@ -157,7 +157,7 @@ export const SDK_BRANDS: readonly SdkBrand[] = [
     brand(
         "unitree",
         "Unitree",
-        ["Unitree", "Unitree Robotics"],
+        ["Unitree"],
         ["unitree", "go-m8010", "go m8010", "a1 motor", "unitree motor"],
         ["unitree sdk", "unitree_actuator_sdk"],
         [official("unitreerobotics/unitree_actuator_sdk")],
@@ -173,7 +173,7 @@ export const SDK_BRANDS: readonly SdkBrand[] = [
     brand(
         "harmonic-drive",
         "Harmonic Drive",
-        ["Harmonic Drive LLC", "Harmonic Drive (Harmonic Drive SE / LLC)"],
+        ["Harmonic Drive"],
         ["harmonic drive llc", "hdl-ide", "harmonic drive actuator"],
         ["harmonic drive servo"],
     ),
