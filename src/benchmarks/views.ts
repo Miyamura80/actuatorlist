@@ -1,8 +1,8 @@
 import { z } from "zod";
+import { BENCHMARKS_PATH } from "../paths";
 import { absoluteUrl } from "../server/site";
 import {
     BENCHMARKS_AS_OF,
-    BENCHMARKS_PATH,
     BENCHMARK_INDEPENDENCE,
     BENCHMARK_ORIGINS,
     BENCHMARK_RUNS,

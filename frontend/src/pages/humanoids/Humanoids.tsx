@@ -1,3 +1,4 @@
+import { HUMANOIDS_PATH } from "../../../../src/paths";
 import { useEffect, useMemo, useState } from "react";
 import { PublicHeader } from "../../components/PublicHeader";
 import { PublicFooter } from "../../components/PublicFooter";
@@ -9,7 +10,6 @@ import {
     getHumanoid,
     HUMANOIDS,
     HUMANOIDS_AS_OF,
-    HUMANOIDS_PATH,
     parseJoint,
     type Humanoid,
     humanoidTotals,

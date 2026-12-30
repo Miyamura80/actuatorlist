@@ -1,26 +1,8 @@
+import { METALS_PATH, METAL_MARKET_PATH } from "../../../../../src/paths";
 import { type ReactNode, useEffect, useState } from "react";
 import type { MarketSeries } from "../../../../../src/market/types";
 import { formatValue, percent } from "../../../../../src/supply-chain/format";
-import { METALS_PATH } from "../../../../../src/supply-chain/metals";
-import {
-    ADAMAS_MAGNET_CAGR,
-    COBALT_VALUE_2024,
-    DEMAND_VIEWS,
-    type DemandView,
-    MAGNET_APPLICATIONS,
-    MARKET_DISAGREEMENTS,
-    MARKET_GAPS,
-    MARKET_SIZE,
-    METAL_DEMAND_RECORDS,
-    METAL_MARKET_AS_OF,
-    METAL_MARKET_PATH,
-    METAL_USES,
-    UNSPLIT_METALS,
-    USE_LABEL,
-    VALUE_BASIS,
-    chartSeries,
-    magnetMetalValue2024,
-} from "../../../../../src/supply-chain/metals/demand";
+import { ADAMAS_MAGNET_CAGR, COBALT_VALUE_2024, DEMAND_VIEWS, type DemandView, MAGNET_APPLICATIONS, MARKET_DISAGREEMENTS, MARKET_GAPS, MARKET_SIZE, METAL_DEMAND_RECORDS, METAL_MARKET_AS_OF, METAL_USES, UNSPLIT_METALS, USE_LABEL, VALUE_BASIS, chartSeries, magnetMetalValue2024 } from "../../../../../src/supply-chain/metals/demand";
 import { MAGNET_PRICE, MAGNET_USD_CUE, MAGNET_USD_NOTES, METAL_FLOWS, METAL_FLOW_NOTES, METAL_USD, type Metric, ROBOT_VALUES } from "../../../../../src/supply-chain/metals/demand-value";
 import { getMetal } from "../../../../../src/supply-chain/metals/elements";
 import { type Sourced, isSourced } from "../../../../../src/supply-chain/sourced";

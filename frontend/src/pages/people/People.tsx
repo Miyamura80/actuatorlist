@@ -1,3 +1,4 @@
+import { PEOPLE_PATH } from "../../../../src/paths";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
@@ -5,24 +6,8 @@ import { PersonCard } from "../../components/people/PersonCard";
 import { Fold } from "../../components/ui/Fold";
 import { WorldMap } from "../../components/maps/WorldMap";
 import { countryName } from "../../../../src/country-flag";
-import {
-    CRITERIA,
-    DIRECTORY,
-    DOMAIN_LABEL,
-    type DirectoryPerson,
-    EXCLUSIONS,
-    ORGS,
-    type OrgId,
-    PEOPLE_AS_OF,
-    PEOPLE_DOMAINS,
-    PEOPLE_PATH,
-    type PeopleDomain,
-    PHOTO_NOTE,
-    getDirectoryPerson,
-    initials,
-    orgOf,
-} from "../../../../src/people";
-import { getSource } from "../../../../src/supply-chain/sources";
+import { CRITERIA, DIRECTORY, DOMAIN_LABEL, type DirectoryPerson, EXCLUSIONS, ORGS, type OrgId, PEOPLE_AS_OF, PEOPLE_DOMAINS, type PeopleDomain, PHOTO_NOTE, getDirectoryPerson, initials, orgOf } from "../../../../src/people";
+import { personSource } from "../../../../src/people/sources";
 import { crossLinks, domainCounts, orgLogoOnLight, peopleAt, peopleByCountry } from "../../../../src/people/views";
 import { PeopleNetwork, type Selection, useOrgLogos } from "./Network";
 import "../tools.css";
@@ -85,7 +70,7 @@ function PersonDetail({ person, onOrg }: { person: DirectoryPerson; onOrg: (id: 
             <Fold title="Sources" count={person.sources.length} className="pp-more">
                 <ol>
                     {person.sources.map((id) => {
-                        const s = getSource(id);
+                        const s = personSource(id);
                         return <li key={id}><a href={s?.url} target="_blank" rel="noopener">{s?.title ?? id}</a> <span>{s?.publisher}</span></li>;
                     })}
                 </ol>

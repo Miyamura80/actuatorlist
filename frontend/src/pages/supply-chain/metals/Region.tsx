@@ -1,6 +1,7 @@
+import { METALS_PATH } from "../../../../../src/paths";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
-import { sitePins } from "../../../../../src/supply-chain/map";
-import { METALS_AS_OF, METALS_PATH } from "../../../../../src/supply-chain/metals";
+import { sitePins } from "../../../../../src/supply-chain/map-pins";
+import { METALS_AS_OF } from "../../../../../src/supply-chain/metals";
 import {
     REGION_SHADE_MAX,
     regionMapLabel,

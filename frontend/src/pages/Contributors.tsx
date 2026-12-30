@@ -1,9 +1,10 @@
+import { CONTRIBUTORS_PATH } from "../../../src/paths";
 import { useEffect } from "react";
 import { PublicHeader } from "../components/PublicHeader";
 import { PublicFooter } from "../components/PublicFooter";
 import { GitHubMark } from "../components/GitHubMark";
 import { PeopleGrid } from "../components/people/PeopleGrid";
-import { CONTRIBUTORS, CONTRIBUTORS_PATH } from "../../../src/people";
+import { CONTRIBUTORS } from "../../../src/people";
 import { REPO_URL } from "../../../src/repo-link";
 import "./tools.css";
 

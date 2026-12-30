@@ -1,37 +1,11 @@
+import { BENCHMARKS_PATH, HEAT_PATH } from "../../../../src/paths";
 import { Fragment, type ReactNode, useEffect, useMemo, useState } from "react";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
 import { ActuatorLogo } from "../../components/logos/ActuatorLogo";
 import { Fold } from "../../components/ui/Fold";
 import { IndependenceBadge, MAX_OVERLAY, OriginBadge, type Series, ThermalChart, TnChart } from "../../components/benchmarks/charts";
-import {
-    BENCHMARKS_AS_OF,
-    BENCHMARKS_PATH,
-    BENCHMARK_RUNS,
-    type BenchmarkIndependence,
-    type BenchmarkRun,
-    DELTA_METRICS,
-    GROUP_LABEL,
-    INDEPENDENCE_LABEL,
-    METRICS,
-    PROTOCOL_URL,
-    SUBMIT_URL,
-    benchmarkedIds,
-    continuousTorque,
-    curveFor,
-    curveRuns,
-    datasheetDeltas,
-    formatRatio,
-    groupsCovered,
-    isRanked,
-    measuredLeaderboard,
-    rankCaveat,
-    reportedMetrics,
-    runKey,
-    thermalRuns,
-    VERDICT_TONE,
-} from "../../../../src/benchmarks";
-import { HEAT_PATH } from "../../../../src/benchmarks/heat";
+import { BENCHMARKS_AS_OF, BENCHMARK_RUNS, type BenchmarkIndependence, type BenchmarkRun, DELTA_METRICS, GROUP_LABEL, INDEPENDENCE_LABEL, METRICS, PROTOCOL_URL, SUBMIT_URL, benchmarkedIds, continuousTorque, curveFor, curveRuns, datasheetDeltas, formatRatio, groupsCovered, isRanked, measuredLeaderboard, rankCaveat, reportedMetrics, runKey, thermalRuns, VERDICT_TONE } from "../../../../src/benchmarks";
 import { ACTUATORS } from "../../lib/data";
 import { readOpenRun, readPicks, writePicks } from "./url-state";
 import "../tools.css";

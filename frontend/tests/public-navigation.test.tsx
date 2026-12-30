@@ -21,9 +21,9 @@ test("homepage startup preserves a menu opened before JavaScript mounts", async 
     document.body.innerHTML = homeCapture.body;
     const root = document.getElementById("root")!;
     root.querySelector<HTMLDetailsElement>(".site-menu")!.open = true;
-    let mounted: ReturnType<typeof mountApp> | undefined;
+    let mounted: Awaited<ReturnType<typeof mountApp>> | undefined;
     try {
-        await act(async () => { mounted = mountApp(root); });
+        await act(async () => { mounted = await mountApp(root); });
         expect(root.querySelector<HTMLDetailsElement>(".site-menu")?.open).toBe(true);
         expect(document.querySelectorAll("footer.site-footer")).toHaveLength(1);
     } finally {

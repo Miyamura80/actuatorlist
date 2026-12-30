@@ -3,7 +3,11 @@ import { ACTUATORS } from "../catalog";
 import { HUMANOIDS } from "../humanoids";
 import { SUPPLY_CHAIN_PAGES_LIVE } from "../public-navigation";
 import { ALTS_PATH } from "../supply-chain/alts/path";
-import { getCountryPage } from "../supply-chain/country-pages";
+import {
+    COUNTRY_OF,
+    LIVE_COUNTRIES,
+    countryPath,
+} from "../supply-chain/country-pages/path";
 import { PEOPLE_DOMAINS, type PeopleDomain } from "./directory";
 import { DIRECTORY, type DirectoryPerson, ORGS, type OrgId } from "./index";
 import type { Org } from "./types";
@@ -59,8 +63,9 @@ export interface CrossLink {
 
 function orgLinks(org: Org): CrossLink[] {
     const out: CrossLink[] = [];
-    const page = org.country ? getCountryPage(org.country) : undefined;
-    if (page) out.push({ href: page.path, label: `${page.name} supply chain` });
+    const page = LIVE_COUNTRIES.find((c) => COUNTRY_OF[c.slug] === org.country);
+    if (page)
+        out.push({ href: countryPath(page.slug), label: `${page.name} supply chain` });
     const humanoid = HUMANOIDS.find((h) => h.id === org.humanoidId);
     if (humanoid)
         out.push({

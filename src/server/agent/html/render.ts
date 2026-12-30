@@ -15,6 +15,7 @@ import {
     withSectionIcons,
 } from "./body";
 import { type HeadMeta, documentTitle, esc, headTags } from "./head";
+import { pageChunkTags } from "./page-chunks";
 import { PAGE_CSS } from "./style";
 import { withToolCards } from "./tool-cards";
 
@@ -128,6 +129,7 @@ export async function renderSpaPage(
     const galleryHtml = page.path === "/actuators" ? built : null;
     const prerender = built ?? visual ?? fallbackHtml;
     const persistent = part && content ? persistentSection(part, content) : "";
+    const chunks = await pageChunkTags(page.path);
     const rewriter = new HTMLRewriter()
         .on("html", {
             element: (el) => {
@@ -146,9 +148,12 @@ export async function renderSpaPage(
         })
         .on("head", {
             element: (el) => {
-                el.append(`${headTags(meta)}\n<style>${PAGE_CSS}</style>\n`, {
-                    html: true,
-                });
+                el.append(
+                    `${headTags(meta)}\n<style>${PAGE_CSS}</style>\n${chunks.head}`,
+                    {
+                        html: true,
+                    },
+                );
             },
         })
         .on("div#root", {
@@ -160,6 +165,11 @@ export async function renderSpaPage(
                     // the loaded page unchanged; canonical Markdown stays intact.
                 }
                 if (persistent) el.after(persistent, { html: true });
+            },
+        })
+        .on("body", {
+            element: (el) => {
+                el.append(chunks.bodyEnd, { html: true });
             },
         });
     return rewriter.transform(await loadShell());

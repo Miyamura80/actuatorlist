@@ -8,8 +8,9 @@
 
 import { ACTUATORS } from "../catalog";
 import { candidateRows, shortlist } from "../catalog/shortlist";
+import { ARM_TORQUE_PATH } from "../paths";
 
-export const ARM_TORQUE_PATH = "/tools/robot-arm-torque-calculator";
+export { ARM_TORQUE_PATH };
 
 export const G = 9.80665;
 

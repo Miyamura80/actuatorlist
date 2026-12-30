@@ -8,7 +8,7 @@ import {
     isRepoHref,
 } from "./repo-link";
 import { SHORT_DOMAIN_TAIL } from "./short-domain";
-import { COUNTRY_OF, LIVE_COUNTRY_PATHS } from "./supply-chain/country-pages";
+import { COUNTRY_OF, LIVE_COUNTRY_PATHS } from "./supply-chain/country-pages/path";
 
 // Decorative 24 × 24 outline icons for the top-level navigation and the
 // Supply chain menu's Chain column.

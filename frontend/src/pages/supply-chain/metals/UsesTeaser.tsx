@@ -1,5 +1,7 @@
+import { METAL_MARKET_PATH } from "../../../../../src/paths";
 import { Suspense, lazy } from "react";
-import { METAL_MARKET_PATH, METAL_USES, UNSPLIT_METALS } from "../../../../../src/supply-chain/metals/demand";
+import { loadChunk } from "../../../lib/chunk-reload";
+import { METAL_USES, UNSPLIT_METALS } from "../../../../../src/supply-chain/metals/demand";
 import { METAL_FLOW_NOTES, METAL_USD } from "../../../../../src/supply-chain/metals/demand-value";
 import type { MetalId } from "../../../../../src/supply-chain/metals/elements";
 import { FootnoteRef } from "../../../components/supply-chain/SourcedValue";
@@ -8,7 +10,7 @@ import { InfoTip } from "../../../components/ui/InfoTip";
 // 6. What it goes into: the end-use Sankey from /metals/market, with the
 // element picked in section 01 lit. The chart loads in its own chunk.
 
-const MetalUseSankey = lazy(() => import("./MetalUseSankey"));
+const MetalUseSankey = lazy(() => loadChunk(() => import("./MetalUseSankey")));
 const HEIGHT = 340;
 const SOURCES = [...new Set([...METAL_USES.flatMap((m) => m.shares.flatMap((s) => s.share.sources)), ...Object.values(METAL_USD).flatMap((v) => v?.sources ?? [])])];
 

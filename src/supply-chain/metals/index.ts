@@ -2,7 +2,7 @@
 // much is left and how the price is set. Data only; zod wire shapes live in
 // ./views (server side).
 
-export const METALS_PATH = "/metals";
+export { METALS_PATH } from "../../paths";
 export const METALS_AS_OF = "October 2026";
 
 export * from "./builders";

@@ -1,8 +1,9 @@
 import type { CategorySlug } from "../catalog/types";
-import { HUMANOIDS, HUMANOIDS_PATH } from "../humanoids";
+import { HUMANOIDS } from "../humanoids";
 import type { CanonicalJoint } from "../humanoids/types";
 import { PATENTS_PATH } from "../patents/path";
 import { type TechnologyId, getTechnology } from "../patents/technologies";
+import { HUMANOIDS_PATH } from "../paths";
 
 // Links from one catalog actuator to the market-intelligence pages: the
 // humanoids that put it in a joint, and the patent technologies its design

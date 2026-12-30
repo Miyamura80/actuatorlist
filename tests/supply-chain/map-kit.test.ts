@@ -12,13 +12,11 @@ import {
     SEGMENT_SHORT,
     WORLD_FILE,
     admin1File,
-    arcsTouching,
     mixPhrase,
     segmentMix,
-    sitePins,
-    supplyArcs,
 } from "@/supply-chain/map";
 import { groupPoints, mixSize } from "@/supply-chain/map-groups";
+import { arcsTouching, sitePins, supplyArcs } from "@/supply-chain/map-pins";
 import { activeLinks, companyAnchor } from "@/supply-chain/registry";
 import { SITES } from "@/supply-chain/sites";
 import { feature } from "topojson-client";

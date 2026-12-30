@@ -21,7 +21,7 @@ export * from "./types";
 export { CATALOG_PRICE_DATE, perNm } from "./actuator-prices";
 export { SOURCES, isOwnSource, sourceOf, type Source } from "./sources";
 
-export const TRENDS_PATH = "/trends";
+export { TRENDS_PATH } from "../paths";
 // Month the registry was last checked.
 export const TRENDS_AS_OF = "November 2026";
 

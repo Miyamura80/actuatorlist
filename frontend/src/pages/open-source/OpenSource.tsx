@@ -1,20 +1,9 @@
+import { OPEN_SOURCE_PATH } from "../../../../src/paths";
 import { useEffect, useMemo, useState } from "react";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
 import { Fold } from "../../components/ui/Fold";
-import {
-    EXCLUDED_ROBOTS,
-    OPEN_ROBOTS,
-    OPEN_SOURCE_AS_OF,
-    OPEN_SOURCE_PATH,
-    type OpenRobotType,
-    ROBOT_TYPES,
-    ROBOT_TYPE_LABEL,
-    actuatorUsage,
-    brandUsage,
-    getOpenRobot,
-    isOpenRobotType,
-} from "../../../../src/open-source";
+import { EXCLUDED_ROBOTS, OPEN_ROBOTS, OPEN_SOURCE_AS_OF, type OpenRobotType, ROBOT_TYPES, ROBOT_TYPE_LABEL, actuatorUsage, brandUsage, getOpenRobot, isOpenRobotType } from "../../../../src/open-source";
 import { CostScatter } from "./CostScatter";
 import { FamilyTree } from "./FamilyTree";
 import { Gallery } from "./Gallery";

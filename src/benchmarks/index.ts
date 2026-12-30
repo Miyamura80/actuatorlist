@@ -18,7 +18,7 @@ export * from "./measures";
 export * from "./types";
 export * from "./verdicts";
 
-export const BENCHMARKS_PATH = "/benchmarks";
+export { BENCHMARKS_PATH } from "../paths";
 export const BENCHMARKS_AS_OF = "2026-11-03";
 export const PROTOCOL_URL = `${REPO_URL}/blob/main/docs/benchmarks/protocol.md`;
 export const SUBMIT_URL = `${REPO_URL}/blob/main/CONTRIBUTING.md#benchmark-submissions`;

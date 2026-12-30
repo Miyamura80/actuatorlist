@@ -8,7 +8,7 @@ import { runKey, thermalRuns } from "./index";
 import { isRanked } from "./measures";
 import type { BenchmarkRun, ThermalPoint } from "./types";
 
-export const HEAT_PATH = "/heat";
+export { HEAT_PATH } from "../paths";
 export const HEAT_TITLE = "Heat curves";
 
 const newestFirst = (a: BenchmarkRun, b: BenchmarkRun) => b.date.localeCompare(a.date);

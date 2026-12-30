@@ -1,17 +1,14 @@
+import { INVESTORS_PATH, METALS_PATH, METAL_STARTUPS_PATH } from "../../../../../src/paths";
 import { useEffect, useState } from "react";
-import { FUNDS, INVESTORS_PATH } from "../../../../../src/investors";
-import { METALS_AS_OF, METALS_PATH } from "../../../../../src/supply-chain/metals";
+import { FUNDS } from "../../../../../src/investors";
+import { METALS_AS_OF } from "../../../../../src/supply-chain/metals";
 import {
     dealStartup,
     INVESTOR_TYPE_LABEL,
     INVESTOR_TYPES,
     METAL_INVESTORS,
 } from "../../../../../src/supply-chain/metals/investors";
-import {
-    METAL_STARTUP_SEGMENTS,
-    METAL_STARTUPS_PATH,
-    type MetalStartupSegment,
-} from "../../../../../src/supply-chain/metals/startups";
+import { METAL_STARTUP_SEGMENTS, type MetalStartupSegment } from "../../../../../src/supply-chain/metals/startups";
 import { getSource } from "../../../../../src/supply-chain/sources";
 import { CompanyLogo } from "../../../components/CompanyLogo";
 import { PublicFooter } from "../../../components/PublicFooter";

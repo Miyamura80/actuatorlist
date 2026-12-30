@@ -2,6 +2,7 @@
 // bundle reuses this data for WebMCP and the /robots joint map.
 import { ACTUATORS } from "../../catalog";
 import { type Shortlist, candidateRows, shortlist } from "../../catalog/shortlist";
+import { HUMANOID_GUIDE_PATH } from "../../paths";
 
 // Static joint-torque estimates for a hypothetical 1.5 m, 50 kg humanoid
 // carrying 1 kg in one hand. Each one is mass × g × horizontal lever arm for
@@ -128,7 +129,7 @@ export function undocumentedHumanoidEntries() {
     );
 }
 
-export const HUMANOID_GUIDE_PATH = "/guides/humanoid-robot-actuators";
+export { HUMANOID_GUIDE_PATH };
 
 export const HUMANOID_ASSUMPTIONS =
     "Hypothetical humanoid: 1.5 m tall, 50 kg, carrying 1 kg in one hand. Each torque is a static estimate (mass × g × horizontal lever arm) for one stated pose; walking, stairs and impacts add dynamic torque, which is left out.";

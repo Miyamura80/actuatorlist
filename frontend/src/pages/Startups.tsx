@@ -1,3 +1,4 @@
+import { STARTUPS_PATH } from "../../../src/paths";
 import { useEffect, useState } from "react";
 import { PublicHeader } from "../components/PublicHeader";
 import { PublicFooter } from "../components/PublicFooter";
@@ -13,18 +14,7 @@ import {
 } from "../components/treemap/FundingTreemap";
 import { resolveBrand } from "../../../src/brands";
 import { countryFlag } from "../../../src/country-flag";
-import {
-    countryLabel,
-    formatMetric,
-    STARTUP_DRIVES,
-    STARTUP_METRICS,
-    STARTUP_SEGMENTS,
-    STARTUPS,
-    STARTUPS_PATH,
-    type Startup,
-    type StartupMetric,
-    type StartupSegment,
-} from "../../../src/startups";
+import { countryLabel, formatMetric, STARTUP_DRIVES, STARTUP_METRICS, STARTUP_SEGMENTS, STARTUPS, type Startup, type StartupMetric, type StartupSegment } from "../../../src/startups";
 import "./tools.css";
 import "./startups.css";
 

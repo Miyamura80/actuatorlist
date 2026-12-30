@@ -1,4 +1,6 @@
+import { LAB_PATH } from "../../../../src/paths";
 import { Suspense, lazy, useEffect } from "react";
+import { loadChunk } from "../../lib/chunk-reload";
 import { PublicHeader } from "../../components/PublicHeader";
 import { PublicFooter } from "../../components/PublicFooter";
 import { ConfidenceLegend } from "../../components/supply-chain/ConfidenceLegend";
@@ -11,7 +13,7 @@ import { WithoutLeader } from "../../components/supply-chain/WithoutLeader";
 import { UnitTranslation } from "../../components/supply-chain/UnitTranslation";
 import { WaffleGrid } from "../../components/supply-chain/WaffleGrid";
 import { COMPANIES, SEGMENTS, SEGMENT_LABEL } from "../../../../src/supply-chain/companies";
-import { LAB_MINING_HHI, LAB_PATH, LAB_STAGE_SHARES } from "../../../../src/supply-chain/lab-fixtures";
+import { LAB_MINING_HHI, LAB_STAGE_SHARES } from "../../../../src/supply-chain/lab-fixtures";
 import { marketOf } from "../../../../src/supply-chain/market-share";
 import {
     EVS_PER_YEAR,
@@ -35,7 +37,7 @@ import "./lab.css";
 const TITLE = "Supply-chain kit";
 
 // The 3D bench is its own chunk, so the shared page bundle stays as it was.
-const ExplodeKitDemo = lazy(() => import("./ExplodeKitDemo"));
+const ExplodeKitDemo = lazy(() => loadChunk(() => import("./ExplodeKitDemo")));
 
 function readouts(): { label: string; value: Sourced<number> }[] {
     const pick = (label: string, v: Sourced<number> | undefined) => (v ? [{ label, value: v }] : []);

@@ -1,5 +1,4 @@
 import type { SourceId } from "../sourced";
-import { METALS_PATH } from "./index";
 import { METAL_STARTUPS, type MetalStartup } from "./startups";
 
 // /metals/investors: who put money into the magnet metal startups on
@@ -7,9 +6,8 @@ import { METAL_STARTUPS, type MetalStartup } from "./startups";
 // that names the investor. Only investors a source names are listed; most
 // rounds have more backers than this.
 
-export const METAL_INVESTORS_PATH = `${METALS_PATH}/investors`;
+export { METAL_INVESTORS_PATH, METAL_INVESTORS_ALIAS } from "../../paths";
 // Singular form, redirected to the page above.
-export const METAL_INVESTORS_ALIAS = `${METALS_PATH}/investor`;
 
 // What kind of money it is: the question this page answers is who, beyond
 // venture funds, is paying for the chain.

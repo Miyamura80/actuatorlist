@@ -1,8 +1,6 @@
 import "./happydom";
 import { expect, spyOn, test } from "bun:test";
-import { act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import type { Root } from "react-dom/client";
 import { ACTUATORS } from "../src/lib/data";
 import { ActuatorPage } from "../src/pages/actuator/ActuatorPage";
 import { mountApp } from "../src/startup";
@@ -23,9 +21,23 @@ function layout(root: Element): string {
 
 // The server sends the built page with the catalog record below it. If React's
 // first commit drew anything else, such as a loading state, the record would
-// jump. One act() without awaiting shows that first commit.
+// jump. The observer runs right after that first commit, before any effect or
+// lazy part can finish the page.
+function firstCommit(container: Element): Promise<string> {
+    return new Promise((resolve) => {
+        const observer = new MutationObserver(() => {
+            observer.disconnect();
+            resolve(layout(container));
+        });
+        observer.observe(container, { childList: true });
+    });
+}
+
 test("mounting an actuator page keeps the layout the server sent, for every part", async () => {
     const errors = spyOn(console, "error");
+    const env = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
+    const act = env.IS_REACT_ACT_ENVIRONMENT;
+    env.IS_REACT_ACT_ENVIRONMENT = false;
     // happy-dom loads no images and calls each one failed; a browser is still loading them.
     const complete = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "complete");
     Object.defineProperty(HTMLImageElement.prototype, "complete", { configurable: true, value: false });
@@ -37,17 +49,19 @@ test("mounting an actuator page keeps the layout the server sent, for every part
             document.body.append(container);
             const sent = layout(container);
             expect(sent).toContain("part-top");
-            let mounted: Root | undefined;
-            act(() => {
-                mounted = mountApp(container);
-            });
-            expect(layout(container), id).toBe(sent);
-            await act(async () => mounted?.unmount());
+            const drawn = firstCommit(container);
+            const mounted = await mountApp(container);
+            expect(await drawn, id).toBe(sent);
+            mounted.unmount();
             container.remove();
         }
-        expect(errors).not.toHaveBeenCalled();
+        // A request another test file left open may be refused meanwhile, and
+        // happy-dom logs that here. Anything else is this page's.
+        const own = errors.mock.calls.filter(([e]) => (e as { code?: string } | undefined)?.code !== "ECONNREFUSED");
+        expect(own).toEqual([]);
     } finally {
         errors.mockRestore();
+        env.IS_REACT_ACT_ENVIRONMENT = act;
         if (complete) Object.defineProperty(HTMLImageElement.prototype, "complete", complete);
     }
 }, 60000);

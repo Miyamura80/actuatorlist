@@ -1,16 +1,5 @@
-import {
-    BENCHMARKS_PATH,
-    continuousTorque,
-    curveFor,
-    datasheetDelta,
-    formatRatio,
-    METRICS,
-    type MetricKey,
-    rankCaveat,
-    rankableRuns,
-    reportedMetrics,
-    runsFor,
-} from "../../../../src/benchmarks";
+import { BENCHMARKS_PATH } from "../../../../src/paths";
+import { continuousTorque, curveFor, datasheetDelta, formatRatio, METRICS, type MetricKey, rankCaveat, rankableRuns, reportedMetrics, runsFor } from "../../../../src/benchmarks";
 import { ACTUATORS } from "../../lib/data";
 import { IndependenceBadge, OriginBadge, TnChart, runHref } from "./charts";
 

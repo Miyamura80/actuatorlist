@@ -1,9 +1,5 @@
-import {
-    BENCHMARKS_PATH,
-    type BenchmarkRun,
-    INDEPENDENCE_LABEL,
-    ORIGIN_LABEL,
-} from "../../../../src/benchmarks";
+import { BENCHMARKS_PATH } from "../../../../src/paths";
+import { type BenchmarkRun, INDEPENDENCE_LABEL, ORIGIN_LABEL } from "../../../../src/benchmarks";
 import { ActuatorLogo } from "../logos/ActuatorLogo";
 import { Axes, type Pad, ticks } from "./axes";
 import { type Series, ThermalPlot, thermalLayout } from "./thermal-plot";

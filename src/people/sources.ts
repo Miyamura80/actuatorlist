@@ -610,3 +610,8 @@ export const PEOPLE_SOURCES: PeopleSource[] = [
         "academic",
     ),
 ];
+
+const byId = new Map(PEOPLE_SOURCES.map((source) => [source.id, source]));
+
+// A person's source, without the supply-chain registry that also holds them.
+export const personSource = (id: string): PeopleSource | undefined => byId.get(id);
