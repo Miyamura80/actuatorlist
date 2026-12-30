@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { SEGMENTS } from "@/supply-chain/companies";
 import { insideCountry } from "@/supply-chain/countries";
 import {
@@ -18,17 +19,26 @@ import {
 } from "@/supply-chain/country-pages";
 import { LIVE_COUNTRIES, LIVE_COUNTRY_PATHS } from "@/supply-chain/country-pages/path";
 import { linkKind } from "@/supply-chain/links";
+import { admin1File } from "@/supply-chain/map";
 import { getCompany } from "@/supply-chain/registry";
 
 describe("coverage gate", () => {
-    test("Japan, China, Korea and the US pass", () => {
-        expect(LIVE_COUNTRY_PATHS).toEqual(["/japan", "/china", "/korea", "/us"]);
+    test("Japan, China, Korea, the US, Germany, Switzerland and the UK pass", () => {
+        expect(LIVE_COUNTRY_PATHS).toEqual([
+            "/japan",
+            "/china",
+            "/korea",
+            "/us",
+            "/germany",
+            "/switzerland",
+            "/uk",
+        ]);
         // The list is written by hand so the header stays free of the registry.
         expect(LIVE_COUNTRY_PATHS).toEqual(LIVE_COUNTRY_PAGES.map((p) => p.path));
         expect(LIVE_COUNTRIES).toEqual(
             LIVE_COUNTRY_PAGES.map(({ slug, name }) => ({ slug, name })),
         );
-        // Korea clears its own lower gate (tested below).
+        // Korea and the European pages clear their own lower gates (tested below).
         for (const code of ["JP", "CN", "US"] as const) {
             const c = coverage(code);
             expect(c.companies).toBeGreaterThanOrEqual(COVERAGE_TARGET.companies);
@@ -41,6 +51,9 @@ describe("coverage gate", () => {
             "CN",
             "KR",
             "US",
+            "DE",
+            "CH",
+            "GB",
         ]);
     });
 
@@ -62,9 +75,10 @@ describe("coverage gate", () => {
             partnership: count("partnership"),
         }).toEqual({
             // JAKA's cobots to Toyota (from /china) and one /us link are among these.
-            supply: 22,
+            supply: 23,
             // THK's stake in Samick THK (from /korea) is one of these.
-            investment: 9,
+            // SoftBank's agreed purchase of ABB Robotics (from /switzerland) is another.
+            investment: 10,
             partnership: 8,
         });
         expect(coverage("JP").supplyLinks).toBeGreaterThanOrEqual(
@@ -287,6 +301,47 @@ describe("country filter", () => {
         expect(status("mp-northlake")).toBe("construction");
         expect(status("vulcan-benson")).toBe("announced");
         expect(status("lynas-seadrift")).toBe("announced");
+    });
+
+    test("Germany, Switzerland and the UK clear their own gates with sites in named regions", () => {
+        for (const slug of ["germany", "switzerland", "uk"]) {
+            const page = getCountryPage(slug);
+            if (!page?.gate) throw new Error(`${slug} has no page or gate`);
+            expect(passesGate(coverage(page.code), gateOf(page))).toBe(true);
+            const topo = JSON.parse(
+                readFileSync(`frontend/public/geo/${admin1File(page.code)}`, "utf8"),
+            ) as {
+                objects: {
+                    admin1: { geometries: { properties: { name: string } }[] };
+                };
+            };
+            const names = new Set(
+                topo.objects.admin1.geometries.map((g) => g.properties.name),
+            );
+            const sites = countrySites(page.code);
+            for (const s of sites) {
+                expect(insideCountry(page.code, s.lat, s.lon)).toBe(true);
+                expect(names.has(s.admin1 ?? ""), `${s.id}: ${s.admin1}`).toBe(true);
+            }
+            const ids = countryCompanies(page.code).map((c) => c.id);
+            expect(new Set(ids).size).toBe(ids.length);
+        }
+        const ids = (code: "DE" | "CH" | "GB") =>
+            countryCompanies(code).map((c) => c.id);
+        // Plants of foreign owners join the page of the country they stand in.
+        expect(ids("DE")).toContain("harmonic-drive-systems");
+        expect(ids("CH")).toContain("stmicroelectronics");
+        expect(ids("GB")).toContain("moog");
+        // Schaeffler both sells joints to humanoid makers and buys their robots.
+        const de = countryLinks("DE");
+        for (const buyer of ["neura-robotics", "humanoid", "hexagon"]) {
+            expect(de.some((l) => l.from === "schaeffler" && l.to === buyer)).toBe(
+                true,
+            );
+            expect(de.some((l) => l.from === buyer && l.to === "schaeffler")).toBe(
+                true,
+            );
+        }
     });
 
     test("every Japanese site has a precision and a source", () => {

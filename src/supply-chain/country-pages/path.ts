@@ -3,7 +3,15 @@ import type { Admin1Country } from "../map";
 // The country page routes, apart from the registry behind them, so the header
 // menu on every page does not bundle it.
 
-export const COUNTRY_SLUGS = ["japan", "china", "korea", "us"] as const;
+export const COUNTRY_SLUGS = [
+    "japan",
+    "china",
+    "korea",
+    "us",
+    "germany",
+    "switzerland",
+    "uk",
+] as const;
 export type CountrySlug = (typeof COUNTRY_SLUGS)[number];
 
 export const COUNTRY_OF: Record<CountrySlug, Admin1Country> = {
@@ -11,6 +19,9 @@ export const COUNTRY_OF: Record<CountrySlug, Admin1Country> = {
     china: "CN",
     korea: "KR",
     us: "US",
+    germany: "DE",
+    switzerland: "CH",
+    uk: "GB",
 };
 
 export const countryPath = (slug: CountrySlug) => `/${slug}`;
@@ -23,6 +34,9 @@ export const LIVE_COUNTRIES: readonly { slug: CountrySlug; name: string }[] = [
     { slug: "china", name: "China" },
     { slug: "korea", name: "South Korea" },
     { slug: "us", name: "United States" },
+    { slug: "germany", name: "Germany" },
+    { slug: "switzerland", name: "Switzerland" },
+    { slug: "uk", name: "United Kingdom" },
 ];
 
 export const LIVE_COUNTRY_PATHS: readonly string[] = LIVE_COUNTRIES.map((c) =>

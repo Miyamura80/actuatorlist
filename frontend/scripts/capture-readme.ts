@@ -22,6 +22,9 @@ interface Shot {
 const SHOTS: Shot[] = [
     { name: "pareto-frontier", path: "/", selector: "#scatter > .chart-scroll" },
     { name: "torque-density-ranking", path: "/", selector: "#scatter .fold[open] .chart-scroll", fold: "Top 20 by torque density" },
+    { name: "actuator-price-trends", path: "/trends?chart=actuator-prices", selector: ".tr-panel" },
+    { name: "humanoid-shipments", path: "/trends?chart=humanoid-share", selector: ".tr-panel" },
+    { name: "us-policy-tracker", path: "/policy#measure=us-dod-mp-partnership-2025", selector: ".pl-card" },
     { name: "japan-supply-chain", path: "/japan", selector: ".cp-mapwrap .mk-map" },
     { name: "south-korea-supply-chain", path: "/korea", selector: ".cp-mapwrap .mk-map" },
     { name: "people-map", path: "/people", selector: ".pp-map", width: 1100 },

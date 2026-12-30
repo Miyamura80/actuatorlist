@@ -7,10 +7,13 @@ import { activeLinks } from "../registry";
 import { SITES, type Site } from "../sites";
 import type { Sourced } from "../sourced";
 import { CHINA_PAGE } from "./china";
+import { GERMANY_PAGE } from "./germany";
 import { JAPAN_PAGE } from "./japan";
 import { KOREA_PAGE } from "./korea";
 import { COUNTRY_OF, COUNTRY_SLUGS, type CountrySlug, countryPath } from "./path";
+import { SWITZERLAND_PAGE } from "./switzerland";
 import type { CountryContent, CountryRegion, CountryStage } from "./types";
+import { UK_PAGE } from "./uk";
 import { US_PAGE } from "./us";
 
 // The country page template's data: one entry per planned country, the
@@ -36,6 +39,9 @@ const CONTENT: Partial<Record<CountrySlug, CountryContent>> = {
     korea: KOREA_PAGE,
     china: CHINA_PAGE,
     us: US_PAGE,
+    germany: GERMANY_PAGE,
+    switzerland: SWITZERLAND_PAGE,
+    uk: UK_PAGE,
 };
 
 // A country page ships once its dataset reaches these counts. `links` counts
@@ -50,6 +56,8 @@ export const COVERAGE_TARGET = {
 } as const;
 
 export const COUNTRY_AS_OF = "November 2026";
+
+export const countryAsOf = (page: CountryContent) => page.asOf ?? COUNTRY_AS_OF;
 
 // Companies headquartered in the country or with a site there.
 export function countryCompanies(code: Admin1Country): Company[] {

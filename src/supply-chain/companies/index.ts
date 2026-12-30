@@ -1,11 +1,14 @@
 import { ALT_COMPANIES } from "./alts";
 import { BOM_COMPANIES, BOM_MARGINS } from "./bom";
 import { CHINA_COMPANIES, UNITREE_REVENUE } from "./china";
+import { GERMANY_COMPANIES } from "./germany";
 import { JAPAN_COMPANIES, grossMargin, yenRevenue } from "./japan";
 import { KOREA_COMPANIES } from "./korea";
 import { LEGGED_COMPANIES } from "./legged";
 import { PRECISION_COMPANIES } from "./precision";
+import { SWITZERLAND_COMPANIES } from "./switzerland";
 import type { Company } from "./types";
+import { UK_COMPANIES } from "./uk";
 import { TIMKEN_REVENUE, US_COMPANIES } from "./us";
 
 // Companies along the actuator supply chain, ore to robot. Seed set: enough
@@ -337,4 +340,7 @@ export const COMPANIES: Company[] = [
     ...PRECISION_COMPANIES,
     ...US_COMPANIES,
     ...LEGGED_COMPANIES,
+    ...GERMANY_COMPANIES,
+    ...SWITZERLAND_COMPANIES,
+    ...UK_COMPANIES,
 ];
