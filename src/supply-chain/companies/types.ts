@@ -20,6 +20,14 @@ export const SEGMENT_LABEL: Record<Segment, string> = {
     "robot-actuator-oem": "Robot & actuator makers",
 };
 
+// A listed company has a ticker, a subsidiary has a parent (and a ticker when
+// it is listed itself), a private company has neither.
+export type Ownership =
+    | { kind: "listed"; ticker: string; parent?: string }
+    | { kind: "private"; ticker?: never; parent?: never }
+    | { kind: "state"; ticker?: string; parent?: string }
+    | { kind: "subsidiary"; ticker?: string; parent: string };
+
 export interface Company {
     id: string;
     name: string;
@@ -27,11 +35,7 @@ export interface Company {
     hqCountry: CountryCode;
     stages: Stage[];
     segment: Segment;
-    ownership?: {
-        kind: "listed" | "private" | "state" | "subsidiary";
-        ticker?: string;
-        parent?: string;
-    };
+    ownership?: Ownership;
     // USD, latest fiscal year
     revenue?: Sourced<number>;
     // fraction 0..1

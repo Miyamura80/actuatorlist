@@ -9,6 +9,8 @@ import { type Failure, failure } from "../../scripts/price-snapshot/failure";
 import type { Override } from "../../scripts/price-snapshot/targets";
 import type { PricedOffer } from "../../scripts/price-snapshot/variant";
 import type { PriceRecord } from "../../src/prices/types";
+import type { UnscoredBrand } from "../../src/sdk/brands";
+import type { Ownership } from "../../src/supply-chain/companies/types";
 
 // States the types must refuse. `make typecheck` covers this file: an expected
 // error that no longer happens is itself an error, so a type loosened by
@@ -94,5 +96,27 @@ describe("MCP client installs", () => {
         // @ts-expect-error a link client has no snippet to paste
         const hint = c && snippetHint(c);
         never(hint);
+    });
+});
+
+describe("supply chain records", () => {
+    test("ownership carries the facts its kind has", () => {
+        // @ts-expect-error a listed company without a ticker
+        const unlisted: Ownership = { kind: "listed" };
+        // @ts-expect-error a subsidiary of nobody
+        const orphan: Ownership = { kind: "subsidiary" };
+        // @ts-expect-error a private company has no ticker
+        const traded: Ownership = { kind: "private", ticker: "NYSE: X" };
+        never(unlisted, orphan, traded);
+    });
+});
+
+describe("SDK brands", () => {
+    test("a brand left out of the scores says why", () => {
+        const at = { id: "a", name: "A", catalogBrands: [] };
+        const none = { aliases: [], searchTerms: [], repos: [] } as const;
+        // @ts-expect-error no reason: the page would print an empty one
+        const silent: UnscoredBrand = { ...at, ...none, kind: "none" };
+        never(silent);
     });
 });
