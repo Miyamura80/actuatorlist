@@ -2,6 +2,7 @@ import "./happydom";
 import { expect, spyOn, test } from "bun:test";
 import { act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
+import actuators from "../src/data/actuators.json";
 import { ActuatorsPage } from "../src/pages/actuators/ActuatorsPage";
 import { CommandPalette } from "../src/components/CommandPalette";
 import { GalleryRoot } from "../src/GalleryRoot";
@@ -30,7 +31,7 @@ test("gallery startup reuses every initial card and photo instead of replacing t
     photos.forEach((image) =>
         Object.defineProperty(image, "complete", { value: false }),
     );
-    expect(cards).toHaveLength(100);
+    expect(cards).toHaveLength(actuators.length);
     const errors = spyOn(console, "error");
     let mounted: Root | undefined;
     try {

@@ -96,6 +96,12 @@ export function fieldCaveat(a: EvidenceRecord, field: string): string | undefine
     ) {
         return "Based on theoretical stall torque from a preliminary datasheet, far above the continuous rating. Size against rated torque.";
     }
+    if (
+        a.id === "genius-control-jm049-i12" &&
+        ["peak_torque_nm", "rated_torque_nm"].includes(field)
+    ) {
+        return "Read as output shaft torque from the motor size and current; the maker has not confirmed the measurement point.";
+    }
     if (a.id === "myactuator-rmd-x8-pro-v2") {
         const caveats: Record<string, string> = {
             rated_torque_nm:

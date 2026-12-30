@@ -173,6 +173,9 @@ export const KEPT_COMPARISONS: readonly (readonly [string, string])[] = [
     ["damiao-dm-j6248p-2ec", "robstride-04"],
     ["damiao-dm-j6248p-2ec", "steadywin-gim6010-36"],
     ["encos-ec-a4315-p2-36", "myactuator-rmd-x8-120"],
+    ["cubemars-r60-kv115", "cubemars-ri60-kv120"],
+    ["cubemars-r60-kv115", "mabuchi-ia-ib-a3bza"],
+    ["mabuchi-ia-ib-b4bza", "mabuchi-ia-ib-c5bza"],
     ["ipower-gm8112-80t", "leadshine-fm2-05014"],
     ["leadshine-fm2-05014", "mabuchi-ia-ib-a3bza"],
 ];

@@ -28,6 +28,8 @@ export const RATED_SPEED_RPM: Readonly<Record<string, number>> = {
     "encos-ec-a5013-h17-100": 33,
     "encos-ec-a6416-p2-25": 107,
     "fashion-star-rx18-u100h-m": 35,
+    "genius-control-jm049-i12": 200,
+    "genius-control-ls-s-ftm06016": 6300,
     "innfos-sca-qdd-lite-ne30-36": 30,
     "leadshine-fm2-05014": 3360,
     "mabuchi-ia-ib-a3bza": 4600,

@@ -249,6 +249,7 @@ export const SDK_BRANDS: readonly SdkBrand[] = [
         REDUCER,
     ),
     none("nidec", "Nidec", ["Nidec Drive Technology (Nidec-Shimpo)"], REDUCER),
+    none("genius-control", "Genius Control", ["Genius Control"], UNSCORED),
     none("mabuchi-motor", "Mabuchi Motor", ["Mabuchi Motor"], FRAMELESS),
     none("minebea-mitsumi", "MinebeaMitsumi", ["MinebeaMitsumi"], FRAMELESS),
     none("leadshine", "Leadshine", ["Leadshine"], FRAMELESS),

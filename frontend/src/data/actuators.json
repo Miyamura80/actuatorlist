@@ -5153,5 +5153,101 @@
     "source_url": "https://www.yahboom.store/products/yb-sd35m",
     "source_domain": "yahboom.store",
     "image_url": null
+  },
+  {
+    "id": "genius-control-jm049-i12",
+    "name": "JM049-i12",
+    "brand": "Genius Control",
+    "category": "integrated_joint",
+    "use_cases": [
+      "robot_arm",
+      "humanoid_joint"
+    ],
+    "product_url": "https://genicontrol.com/en/products/robot-joint-modules/jm049-i12/",
+    "datasheet_url": null,
+    "price_usd": null,
+    "availability": "unknown",
+    "peak_torque_nm": 9,
+    "rated_torque_nm": 3,
+    "max_speed_rpm": 416,
+    "gear_ratio": "12:1",
+    "weight_g": null,
+    "torque_density_nm_per_kg": null,
+    "backdrivable": null,
+    "backlash_arcmin": null,
+    "repeatability_arcmin": null,
+    "voltage_v": "39-54",
+    "peak_current_a": 7.5,
+    "power_w": null,
+    "kt_nm_per_a": null,
+    "comm": [
+      "CAN"
+    ],
+    "control_modes": [
+      "position",
+      "velocity",
+      "torque"
+    ],
+    "encoder": "dual encoders (motor and output); 16-bit absolute magnetic on the output",
+    "integrated_driver": true,
+    "ip_rating": null,
+    "notes": "Vendor-submitted figures, not independently tested. 49 mm OD x 42 mm single-stage planetary joint with integrated driver, 48 V rated. 3 N.m rated and 9 N.m peak. The maker does not say where torque is measured; we read it as the output shaft, because motor-side torque that high is not plausible at this size and current. The maker has not tested how long 9 N.m can be held. 200 rpm rated, 416 rpm no-load (+/-5%). Up to 2.5 A rated and 7.5 A peak phase current (RMS). Mass is published only as 250 g or less, so weight and torque density are left blank. Quoted per project; no list price.",
+    "sources": [
+      "https://genicontrol.com/en/products/robot-joint-modules/jm049-i12/",
+      "https://github.com/Miyamura80/actuatorlist/issues/207"
+    ],
+    "verified": false,
+    "price_per_nm": null,
+    "data_source": "web_search",
+    "country": "China",
+    "country_flag": "🇨🇳",
+    "source_url": "https://genicontrol.com/en/products/robot-joint-modules/jm049-i12/",
+    "source_domain": "genicontrol.com",
+    "image_url": null
+  },
+  {
+    "id": "genius-control-ls-s-ftm06016",
+    "name": "LS-S-FTM06016",
+    "brand": "Genius Control",
+    "category": "frameless_driver",
+    "use_cases": [
+      "robot_arm",
+      "humanoid_joint"
+    ],
+    "product_url": "https://genicontrol.com/en/products/frameless-torque-motors/ls-s-ftm06016/",
+    "datasheet_url": null,
+    "price_usd": null,
+    "availability": "unknown",
+    "peak_torque_nm": 2.5,
+    "rated_torque_nm": 0.85,
+    "max_speed_rpm": 7200,
+    "gear_ratio": "1:1",
+    "weight_g": 195,
+    "torque_density_nm_per_kg": 12.8,
+    "backdrivable": true,
+    "backlash_arcmin": null,
+    "repeatability_arcmin": null,
+    "voltage_v": "39-54",
+    "peak_current_a": 30,
+    "power_w": null,
+    "kt_nm_per_a": null,
+    "comm": [],
+    "control_modes": null,
+    "encoder": "None (stator and rotor kit; add your own sensor)",
+    "integrated_driver": false,
+    "ip_rating": null,
+    "notes": "Motor. Vendor-submitted figures, not independently tested. Frameless inrunner kit, stator 60 mm OD, rotor 38 mm bore, 15.5 mm stator length, 24 slots and 26 poles, 48 V rated. 0.85 N.m rated at 6300 rpm; 2.5 N.m peak for over 5 s. The cooling and mounting behind the rating are not published. 7200 rpm no-load (+/-5%). Up to 10 A rated and 30 A peak phase current (RMS). Mass 195 g (+/-10 g). Needs an external FOC driver, sensor, housing and bearings. Quoted per project; no list price.",
+    "sources": [
+      "https://genicontrol.com/en/products/frameless-torque-motors/ls-s-ftm06016/",
+      "https://github.com/Miyamura80/actuatorlist/issues/207"
+    ],
+    "verified": false,
+    "price_per_nm": null,
+    "data_source": "web_search",
+    "country": "China",
+    "country_flag": "🇨🇳",
+    "source_url": "https://genicontrol.com/en/products/frameless-torque-motors/ls-s-ftm06016/",
+    "source_domain": "genicontrol.com",
+    "image_url": null
   }
 ]
