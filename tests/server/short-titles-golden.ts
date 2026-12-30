@@ -4,7 +4,7 @@ import { ACTUATORS } from "@/catalog";
 import { actuatorPath } from "@/server/agent/catalog-md";
 import { CATALOG_UPDATED_DATE } from "@/server/agent/freshness";
 import { GENERATED_COMPARISON_PAGES } from "@/server/agent/generated-comparisons";
-import { markdownToHtml, pageBody } from "@/server/agent/html/body";
+import { foldSections, markdownToHtml, pageBody } from "@/server/agent/html/body";
 import { documentTitle } from "@/server/agent/html/head";
 import { withToolCards } from "@/server/agent/html/tool-cards";
 import { allPages, pageMarkdown } from "@/server/agent/pages";
@@ -72,7 +72,7 @@ async function expectCatalogPage(
             );
         expect(persistent).not.toBeNull();
         expect(persistent?.[1]).toBe(
-            `<div class="ga-main">${withToolCards(markdownToHtml(currentBody.slice(split)))}</div>`,
+            `<div class="ga-main">${foldSections(withToolCards(markdownToHtml(currentBody.slice(split))))}</div>`,
         );
     }
     expect(html).toContain(

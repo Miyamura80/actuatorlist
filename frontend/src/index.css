@@ -810,7 +810,6 @@ a:hover {
 
 /* ---- Compact engineering evidence (editorial surfaces only) ------------ */
 .engineering-evidence { min-width: 0; margin: 24px 0; }
-.exploded-page > .engineering-evidence { max-width: 1440px; margin: 24px auto; padding: 0 20px; }
 .engineering-evidence header h2, .engineering-evidence header h3 { margin: 0; font-size: 20px; font-weight: 700; }
 .engineering-evidence header p, .engineering-revision { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 8px 0 12px; }
 .engineering-revision { border-left: 2px solid var(--line-strong); padding-left: 10px; }
@@ -849,166 +848,6 @@ a:hover {
 }
 @media (max-width: 600px) {
     .engineering-grid { grid-template-columns: 1fr; }
-    .exploded-page > .engineering-evidence { padding: 0 12px; }
-}
-
-/* ---- Exploded 3D page -------------------------------------------------- */
-.exploded-page {
-    min-height: 100vh;
-}
-.xp-missing {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    padding: 120px 20px;
-    color: var(--muted);
-}
-.xp-scroll {
-    position: relative;
-    height: 560vh;
-}
-.xp-stage {
-    --p: 0;
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    overflow: hidden;
-}
-.xp-heading {
-    position: absolute;
-    top: clamp(80px, 12vh, 130px);
-    left: clamp(20px, 6vw, 80px);
-    z-index: 5;
-    max-width: 60vw;
-}
-.xp-eyebrow {
-    margin: 0 0 6px;
-    color: var(--muted);
-    font-family: var(--mono);
-    font-size: 13px;
-}
-.xp-heading h1 {
-    margin: 0;
-    font-size: clamp(28px, 5vw, 54px);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.02;
-    text-wrap: balance;
-}
-.xp-hint {
-    margin: 14px 0 0;
-    max-width: 34ch;
-    color: var(--cyan);
-    font-size: 13px;
-    font-family: var(--mono);
-    opacity: calc(1 - var(--p) * 5);
-}
-.xp-specs-jump {
-    display: inline-block;
-    margin-top: 12px;
-    color: var(--cyan);
-    font-size: 13px;
-    font-family: var(--mono);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-.xp-specs-jump:focus-visible {
-    outline: 2px solid var(--cyan);
-    outline-offset: 4px;
-}
-/* The scene sits between the heading, the callouts and the specs. */
-.xp-viewport {
-    position: absolute;
-    inset: 24vh min(30vw, 420px) 18vh clamp(20px, 22vw, 340px);
-}
-.x3.xp-scene {
-    position: absolute;
-    inset: 0;
-    border: 0;
-    /* Scrolling drives it; the pointer passes through to the page. */
-    pointer-events: none;
-    .x3-wake { pointer-events: auto; }
-    /* The studio floor fades into the page instead of ending at an edge. */
-    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(#000 76%, transparent);
-    mask-composite: intersect;
-}
-.xp-scene .x3-stage {
-    height: 100%;
-    aspect-ratio: auto;
-}
-.xp-callouts {
-    position: absolute;
-    top: 50%;
-    right: clamp(20px, 5vw, 72px);
-    transform: translateY(-50%);
-    z-index: 5;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: min(320px, 34vw);
-}
-.xp-callout {
-    display: flex;
-    gap: 12px;
-    padding-left: 12px;
-    border-left: 2px solid var(--line-strong);
-    opacity: clamp(0.18, calc((var(--p) - var(--s)) * 7 + 0.4), 1);
-}
-.xp-callout-idx {
-    color: var(--cyan);
-    font-family: var(--mono);
-    font-size: 12px;
-    font-weight: 600;
-    padding-top: 1px;
-}
-.xp-callout b {
-    display: block;
-    font-size: 14px;
-    letter-spacing: -0.01em;
-}
-.xp-callout span {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.4;
-}
-.xp-specs {
-    position: absolute;
-    left: 50%;
-    bottom: clamp(20px, 5vh, 46px);
-    transform: translateX(-50%)
-        translateY(calc((1 - clamp(0, (var(--p) - 0.72) * 4, 1)) * 18px));
-    z-index: 5;
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px;
-    width: min(920px, 92vw);
-    opacity: clamp(0, calc((var(--p) - 0.72) * 4), 1);
-}
-.xp-spec {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 9px 11px;
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    background: color-mix(in oklab, var(--panel) 80%, transparent);
-    backdrop-filter: blur(6px);
-}
-.xp-spec-label {
-    color: var(--muted);
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    font-family: var(--mono);
-}
-.xp-spec-value {
-    font-size: 13.5px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
 }
 
 /* ---- Responsive: new pages -------------------------------------------- */
@@ -1019,34 +858,11 @@ a:hover {
     .page-bar {
         padding: 12px 16px;
     }
-    .xp-callouts {
-        display: none;
-    }
-    .xp-heading {
-        max-width: 84vw;
-    }
-    .xp-viewport {
-        inset: 50vh 0 6vh;
-        /* The specs take this space at the end of the scroll. */
-        opacity: calc(1 - clamp(0, (var(--p) - 0.72) * 4, 0.85));
-    }
-    .xp-hint {
-        max-width: none;
-    }
-    .xp-specs-jump:not(:focus-visible) {
-        opacity: calc(1 - clamp(0, (var(--p) - 0.6) * 8, 1));
-    }
-    .xp-specs {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .all-cta {
         transition: none;
-    }
-    .xp-hint {
-        opacity: 1;
     }
 }
 

@@ -113,7 +113,18 @@ describe("folded persistent content", () => {
     });
 
     test("pages without folds ship no fold script", async () => {
-        const html = await (await get("/actuators/myactuator-rmd-x8-120")).text();
+        const html = await (await get("/about")).text();
         expect(html).not.toContain(FOLD_SCRIPT);
+    });
+
+    test("actuator pages fold their full record, all of it still served", async () => {
+        const html = await (await get("/actuators/myactuator-rmd-x8-120")).text();
+        const persistent = persistentOf(html);
+        expect(persistent).toContain(
+            '<details class="ga-fold" id="fold-specifications">',
+        );
+        expect(persistent).not.toMatch(/<details[^>]* open/);
+        expect(persistent).toContain("<table>");
+        expect(html).toContain(`<script>${FOLD_SCRIPT}</script>`);
     });
 });

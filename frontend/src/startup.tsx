@@ -4,7 +4,7 @@ import App from "./App.tsx";
 import { usePath } from "./lib/router";
 import { Home } from "./pages/Home";
 import { ActuatorsPage } from "./pages/actuators/ActuatorsPage";
-import { ExplodedView } from "./pages/ExplodedView";
+import { ActuatorPage } from "./pages/actuator/ActuatorPage";
 import { CommandPalette } from "./components/CommandPalette";
 import { Agents } from "./pages/Agents";
 import { GalleryRoot } from "./GalleryRoot";
@@ -199,7 +199,7 @@ function Page({ menuOpen }: { menuOpen: boolean }) {
             // Malformed percent-encoding: fall back to the raw value, which
             // routes to the missing-actuator state rather than crashing render.
         }
-        return <ExplodedView id={id} menuOpen={menuOpen} />;
+        return <ActuatorPage id={id} menuOpen={menuOpen} />;
     }
     return <App menuOpen={menuOpen} />;
 }
