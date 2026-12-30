@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { MarketSchema } from "@/api/market";
 import { HUMANOIDS } from "@/humanoids";
-import { BOTTOM_UP_FORMULA, MARKET_CHARTS, SOURCES } from "@/market";
+import {
+    AI_ARMS_NOTE,
+    AI_ROBOTICS_DEFINITION,
+    BOTTOM_UP_FORMULA,
+    MARKET_CHARTS,
+    SOURCES,
+} from "@/market";
 import { mdText } from "@/server/agent/md";
 import { get, getMarkdown } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
@@ -45,6 +51,25 @@ describe("/market", () => {
         for (const i of json.inputs) expect(inputs).toContain(`| ${i.id} |`);
     });
 
+    test("frames the market as AI robotics, with humanoid growth", async () => {
+        const md = await (await getMarkdown("/market")).text();
+        expect(md).toContain("The actuator market for AI robotics");
+        expect(md).toContain(AI_ROBOTICS_DEFINITION);
+        expect(md).toContain(AI_ARMS_NOTE);
+        expect(md).toContain("| H1 2025 | H1 2026 | actual | 5,100 | 19,100 | 3.7 |");
+        const json = MarketSchema.parse(await (await get("/api/v1/market")).json());
+        expect(json.ai_robotics.robots).toEqual(["Humanoids", "Quadrupeds", "Cobots"]);
+        expect(json.robot_growth.steps[0]).toMatchObject({
+            times: 3.75,
+            projected: false,
+        });
+        const today = json.joint_flows.views[0]?.robots ?? [];
+        expect(today.filter((r) => !r.ai_robotics).map((r) => r.robot)).toEqual([
+            "Industrial arms",
+            "Mobile robots",
+        ]);
+    });
+
     test("is in llms.txt, the sitemap and the navigation", async () => {
         expect(await (await get("/llms.txt")).text()).toContain("/market.md");
         expect(await (await get("/sitemap.xml")).text()).toContain("/market</loc>");
@@ -60,6 +85,7 @@ describe("/market", () => {
         const ids = new Set(rest.sources.map((s) => s.id));
         const cited = [
             ...rest.sizes,
+            ...rest.robot_growth.steps,
             ...rest.forecasts.flatMap((f) => f.series),
             ...rest.bottom_up.points,
             ...rest.joint_flows.views.flatMap((v) => v.robots),
