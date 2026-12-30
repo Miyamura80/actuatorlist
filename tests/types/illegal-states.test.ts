@@ -8,6 +8,8 @@ import type { PageRead } from "../../scripts/price-snapshot/extract";
 import { type Failure, failure } from "../../scripts/price-snapshot/failure";
 import type { Override } from "../../scripts/price-snapshot/targets";
 import type { PricedOffer } from "../../scripts/price-snapshot/variant";
+import type { BenchmarkRun, RunRecord } from "../../src/benchmarks/types";
+import type { Checked } from "../../src/benchmarks/validate";
 import type { PriceRecord } from "../../src/prices/types";
 import type { UnscoredBrand } from "../../src/sdk/brands";
 import type { Ownership } from "../../src/supply-chain/companies/types";
@@ -96,6 +98,32 @@ describe("MCP client installs", () => {
         // @ts-expect-error a link client has no snippet to paste
         const hint = c && snippetHint(c);
         never(hint);
+    });
+});
+
+describe("benchmark runs", () => {
+    const record = {} as RunRecord;
+    test("each origin brings what it needs", () => {
+        // @ts-expect-error a published run that cites nothing
+        const uncited: BenchmarkRun = {
+            ...record,
+            origin: "published",
+            dataMethod: "reported",
+        };
+        // @ts-expect-error a community run nobody submitted
+        const anonymous: BenchmarkRun = {
+            ...record,
+            origin: "community",
+            dataMethod: "raw",
+        };
+        never(uncited, anonymous);
+    });
+    test("a checked folder is a run or its errors", () => {
+        // @ts-expect-error a run that also has errors
+        const both: Checked = { run: {} as BenchmarkRun, errors: ["bad date"] };
+        // @ts-expect-error no run, and nothing said about why
+        const silent: Checked = { errors: [] };
+        never(both, silent);
     });
 });
 
