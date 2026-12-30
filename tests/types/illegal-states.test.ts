@@ -1,4 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import {
+    type AgentClient,
+    findClient,
+    snippetHint,
+} from "../../frontend/src/lib/agent-clients";
 import type { PageRead } from "../../scripts/price-snapshot/extract";
 import { type Failure, failure } from "../../scripts/price-snapshot/failure";
 import type { Override } from "../../scripts/price-snapshot/targets";
@@ -62,5 +67,32 @@ describe("price history", () => {
         // @ts-expect-error otherOption without a note
         const silent: PriceRecord = { ...base, otherOption: true };
         never(silent);
+    });
+});
+
+describe("MCP client installs", () => {
+    const base = { id: "a", name: "A", logo: "/a.svg", steps: null, note: null };
+    test("a link client has a link, a snippet client has a snippet", () => {
+        // @ts-expect-error a one-click install with nothing to click
+        const dead: AgentClient = {
+            ...base,
+            effort: "one-click",
+            installUrl: null,
+            snippet: null,
+        };
+        // @ts-expect-error a command and a link at once: only the link would show
+        const two: AgentClient = {
+            ...base,
+            effort: "command",
+            installUrl: "x",
+            snippet: "y",
+        };
+        never(dead, two);
+    });
+    test("only a snippet client has a hint on what to do with the snippet", () => {
+        const c = findClient("claude");
+        // @ts-expect-error a link client has no snippet to paste
+        const hint = c && snippetHint(c);
+        never(hint);
     });
 });

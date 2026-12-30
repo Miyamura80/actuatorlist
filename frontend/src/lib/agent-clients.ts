@@ -14,7 +14,9 @@ export const MCP_URL = "https://actuatorlist.com/mcp";
 // link opens the Plugins page and nothing more (no dialog, no prefill), so the
 // URL is copied to the clipboard on the way out and the promise stays
 // "shortcut", not "1-click".
-export type InstallEffort = "one-click" | "page-only" | "command" | "config" | "prompt";
+type LinkEffort = "one-click" | "page-only";
+type SnippetEffort = "command" | "config" | "prompt";
+export type InstallEffort = LinkEffort | SnippetEffort;
 
 export const EFFORT_BADGE: Record<InstallEffort, string> = {
     "one-click": "1-click",
@@ -24,19 +26,30 @@ export const EFFORT_BADGE: Record<InstallEffort, string> = {
     prompt: "prompt",
 };
 
-export interface AgentClient {
+interface ClientBase {
     id: string;
     name: string;
     logo: string;
-    effort: InstallEffort;
-    // Deep link (one-click and page-only clients); null otherwise.
-    installUrl: string | null;
-    // Text to copy: a shell command, a config file snippet, or a prompt.
-    snippet: string | null;
     // Fallback click-path, shown behind a disclosure.
     steps: string[] | null;
     note: string | null;
 }
+
+// Installed by following a deep link.
+export interface LinkClient extends ClientBase {
+    effort: LinkEffort;
+    installUrl: string;
+    snippet: null;
+}
+
+// Installed by copying text: a shell command, a config file snippet, or a prompt.
+export interface SnippetClient extends ClientBase {
+    effort: SnippetEffort;
+    installUrl: null;
+    snippet: string;
+}
+
+export type AgentClient = LinkClient | SnippetClient;
 
 // Base64 of an ASCII string. btoa exists in browsers and Bun; the config JSON
 // is plain ASCII, so no UTF-8 dance is needed.
@@ -248,10 +261,15 @@ export function findClient(id: string): AgentClient | undefined {
 }
 
 // One sentence on what to do with the snippet, per effort.
-export function snippetHint(c: AgentClient): string {
-    if (c.effort === "command") return "Run this in your terminal.";
-    if (c.effort === "config") return `Add this to ${c.name}'s MCP config.`;
-    return `Paste this into ${c.name}; it will add the server for you.`;
+export function snippetHint(c: SnippetClient): string {
+    switch (c.effort) {
+        case "command":
+            return "Run this in your terminal.";
+        case "config":
+            return `Add this to ${c.name}'s MCP config.`;
+        case "prompt":
+            return `Paste this into ${c.name}; it will add the server for you.`;
+    }
 }
 
 // Tools the MCP server exposes, for the "what agents can do" list.
