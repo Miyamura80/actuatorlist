@@ -455,6 +455,8 @@ const INVESTORS: Row[] = [
     ["shunwei", "Shunwei Capital", null],
     ["htgf", "HTGF", null, ["High-Tech Gründerfonds"]],
     ["aria", "ARIA", null, ["Advanced Research and Invention Agency"]],
+    ["eic", "European Innovation Council", null],
+    ["us-army", "US Army", null],
     ["hongshan", "HongShan", null, ["HongShan Seed"]],
     ["futureplay", "Futureplay", null],
     ["younick-mint", "YouNick Mint", null],

@@ -38,7 +38,7 @@ type Tile = TreemapItem & Rect;
 
 // Squarified treemap (Bruls, Huizing, van Wijk): lay rows along the short side,
 // adding items while the worst aspect ratio in the row keeps improving.
-function squarify<T extends { area: number }>(items: T[], x: number, y: number, w: number, h: number): (T & Rect)[] {
+export function squarify<T extends { area: number }>(items: T[], x: number, y: number, w: number, h: number): (T & Rect)[] {
     const out: (T & Rect)[] = [];
     let rest = [...items].sort((a, b) => b.area - a.area);
     while (rest.length) {

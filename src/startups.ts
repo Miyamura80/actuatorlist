@@ -71,6 +71,7 @@ export interface Startup {
     // Each amount is converted at roughly its own date's exchange rate.
     raisedIsFloor?: boolean;
     round: string | null;
+    // Who led `round`, or who gave it when it is a grant.
     leadInvestor: string | null;
     // Company-reported production rate, motors and actuators per month.
     unitsPerMonth: number | null;
@@ -431,7 +432,7 @@ export const STARTUPS: Startup[] = [
         raisedUsd: 9_100_000,
         raisedIsFloor: true,
         round: "EIC grant, €2.47M (May 2025)",
-        leadInvestor: "HTGF",
+        leadInvestor: "European Innovation Council",
         unitsPerMonth: null,
         volumeNote:
             "No volume disclosed. Makes naXture compact high-force linear actuators for automation and robotics.",
@@ -492,7 +493,7 @@ export const STARTUPS: Startup[] = [
         raisedUsd: 1_300_000,
         raisedIsFloor: true,
         round: "Army STTR Phase II, $1.15M (Jun 2022)",
-        leadInvestor: "ARIA",
+        leadInvestor: "US Army",
         unitsPerMonth: null,
         volumeNote: "No volume disclosed. Makes HASEL electrohydraulic soft actuators.",
         source: { label: "SBIR.gov", url: "https://www.sbir.gov/awards/198231" },
