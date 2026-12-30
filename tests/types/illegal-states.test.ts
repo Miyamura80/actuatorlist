@@ -12,6 +12,7 @@ import type { BenchmarkRun, RunRecord } from "../../src/benchmarks/types";
 import type { Checked } from "../../src/benchmarks/validate";
 import type { PriceRecord } from "../../src/prices/types";
 import type { UnscoredBrand } from "../../src/sdk/brands";
+import type { StaticPage } from "../../src/server/agent/page-types";
 import type { BomExtra, BomNode } from "../../src/supply-chain/bom/types";
 import type { Ownership } from "../../src/supply-chain/companies/types";
 
@@ -157,5 +158,15 @@ describe("SDK brands", () => {
         // @ts-expect-error no reason: the page would print an empty one
         const silent: UnscoredBrand = { ...at, ...none, kind: "none" };
         never(silent);
+    });
+});
+
+describe("server pages", () => {
+    test("only a React page has a part that stays after it mounts", () => {
+        const at = {} as Omit<StaticPage, "kind">;
+        const part = { from: "## A", label: "A" };
+        // @ts-expect-error a static page has nothing that mounts over it
+        const page: StaticPage = { ...at, kind: "static", persistent: part };
+        never(page);
     });
 });
