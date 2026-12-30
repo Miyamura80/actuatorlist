@@ -29,7 +29,7 @@ mock.module("../src/three/scene/ProcessLoopCanvas", () => ({
 
 const { ExplodeScene, ProcessLoop } = await import("../src/three");
 const { SceneFrame } = await import("../src/three/SceneFrame");
-const { setWebGLSupport, scrollProgress, liveKey } = await import("../src/three/support");
+const { setWebGLSupport, scrollProgress, liveKey, claimLive } = await import("../src/three/support");
 
 const realMatchMedia = window.matchMedia;
 const realIO = globalThis.IntersectionObserver;
@@ -203,4 +203,28 @@ test("scroll progress runs 0 below the fold to 1 in the upper third", () => {
     expect(scrollProgress(400, 800)).toBeCloseTo(400 / 544);
     expect(scrollProgress(100, 800)).toBe(1);
     expect(scrollProgress(0, 0)).toBe(0);
+});
+
+test("a scene that lost the live slot is not ready until its new canvas is", () => {
+    setWebGLSupport(true);
+    let ready = () => {};
+    const view = render(
+        <SceneFrame title="One" poster="/one.webp" wake="auto">
+            {({ onReady }) => {
+                ready = onReady;
+                return <i data-testid="scene" />;
+            }}
+        </SceneFrame>,
+    );
+    const fig = view.container.querySelector("figure.x3") as HTMLElement;
+    const own = liveKey() as string;
+    expect(fig.dataset.ready).toBe("false");
+    act(() => ready());
+    expect(fig.dataset.ready).toBe("true");
+    act(() => claimLive("another scene"));
+    expect([fig.dataset.mode, fig.dataset.ready]).toEqual(["poster", "false"]);
+    act(() => claimLive(own));
+    expect([fig.dataset.mode, fig.dataset.ready]).toEqual(["live", "false"]);
+    act(() => ready());
+    expect(fig.dataset.ready).toBe("true");
 });

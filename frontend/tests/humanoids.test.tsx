@@ -32,6 +32,17 @@ test("draws the canonical joint set and opens a joint's drill-down", () => {
     expect(panel.querySelector(".hm-conf.is-estimated")).not.toBeNull();
 });
 
+test("a joint the figure does not have is not opened", () => {
+    for (const joint of ["foo", "knee", "l-neck", ""]) {
+        setURL(`/humanoids?robot=kscale-kbot&joint=${joint}`);
+        const view = render(<Humanoids />);
+        // The list of joints, not an empty panel for a joint named "Foo".
+        expect(view.container.querySelector(".hm-list")).not.toBeNull();
+        expect(view.container.querySelector(".hm-panel h3")).toBeNull();
+        cleanup();
+    }
+});
+
 test("estimated types draw as rings, reported as filled dots", () => {
     setURL("/humanoids?robot=tesla-optimus");
     const view = render(<Humanoids />);

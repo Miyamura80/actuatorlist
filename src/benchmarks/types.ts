@@ -82,19 +82,13 @@ export interface ThermalPoint {
     windingRiseC?: number;
 }
 
-export interface BenchmarkRun {
+// The figures and circumstances every run has, whatever its origin.
+export interface RunRecord {
     actuatorId: string;
     runId: string;
     // When the run was done or published: YYYY, YYYY-MM or YYYY-MM-DD. An
     // undated web page is dated when it was read.
     date: string;
-    origin: BenchmarkOrigin;
-    // Required for published runs; its url must be in ./sources.ts.
-    source?: { url: string; title: string };
-    sourceKind?: BenchmarkSourceKind;
-    // GitHub handle, community runs only.
-    submitter?: string;
-    dataMethod: DataMethod;
     independence: BenchmarkIndependence;
     // The evidence for `independence`: who ran the test and any tie to the
     // maker or a seller.
@@ -134,6 +128,41 @@ export interface BenchmarkRun {
     plausibilityNote?: string;
     note?: string;
 }
+
+// Where a run's numbers come from decides what must come with them: a
+// published run cites its page and is read off it, a lab or community run is
+// raw data, and a community run names who sent it. `source` and `sourceKind`
+// are optional extras on a measured run.
+type Provenance =
+    | {
+          origin: "published";
+          // Its url must be in ./sources.ts.
+          source: RunSource;
+          sourceKind: BenchmarkSourceKind;
+          submitter?: never;
+          dataMethod: Exclude<DataMethod, "raw">;
+      }
+    | {
+          origin: "lab";
+          source?: RunSource;
+          sourceKind?: BenchmarkSourceKind;
+          submitter?: never;
+          dataMethod: "raw";
+      }
+    | {
+          origin: "community";
+          source?: RunSource;
+          sourceKind?: BenchmarkSourceKind;
+          // GitHub handle.
+          submitter: string;
+          dataMethod: "raw";
+      };
+interface RunSource {
+    url: string;
+    title: string;
+}
+
+export type BenchmarkRun = RunRecord & Provenance;
 
 // Every metric a run can report, with its unit and measurement group.
 export const METRIC_GROUPS = [

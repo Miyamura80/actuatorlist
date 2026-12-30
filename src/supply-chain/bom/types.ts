@@ -39,26 +39,48 @@ export interface BomReference {
     value: Sourced<number>;
 }
 
-export interface BomNode {
-    id: string;
-    label: string;
-    kind: BomKind;
-    children?: BomNode[];
-    // How many of this node sit in its parent; 1 when absent.
-    qty?: number;
+// A raw material is a leaf with a mass and a series price; anything else is
+// built from the nodes below it and may carry a price of its own.
+export type BomNode = BomShared & BomMakers & (BomMaterialPart | BomBuiltPart);
+
+interface BomMaterialPart {
+    kind: "material";
+    material: BomMaterial;
+    children?: never;
+    unitCost?: never;
+}
+
+interface BomBuiltPart {
+    kind: Exclude<BomKind, "material">;
+    children: BomNode[];
     // What the next tier pays for one unit, US$.
     unitCost?: Sourced<number>;
-    // Leaves only.
-    material?: BomMaterial;
-    // Registry companies that make this node, and others that could.
-    makerIds?: string[];
+    material?: never;
+}
+
+// Registry companies that make a node, always with how sure that is.
+//   reported   the maker or buyer says so (filing, own product page)
+//   estimated  an analyst or the press names it; unconfirmed
+//   modeled    a typical listed maker of this part stands in, because
+//              this actuator's supplier is not public
+type BomMakers =
+    | { makerIds?: never; makerConfidence?: never }
+    | { makerIds: string[]; makerConfidence: Confidence };
+
+export type BomMakerFacts = BomMakers &
+    Pick<BomShared, "makerNote" | "alternateMakerIds">;
+
+// What a case may add to a node made by the helpers in ./make.
+export type BomExtra = Partial<Omit<BomShared, "id" | "label">> & BomMakers;
+export type BomPartExtra = BomExtra & Pick<BomBuiltPart, "unitCost">;
+
+interface BomShared {
+    id: string;
+    label: string;
+    // How many of this node sit in its parent; 1 when absent.
+    qty?: number;
+    // Registry companies that could make this node too.
     alternateMakerIds?: string[];
-    // How sure the maker attribution is. Absent with no makerIds.
-    //   reported   the maker or buyer says so (filing, own product page)
-    //   estimated  an analyst or the press names it; unconfirmed
-    //   modeled    a typical listed maker of this part stands in, because
-    //              this actuator's supplier is not public
-    makerConfidence?: Confidence;
     // How the maker is known, or why none is named.
     makerNote?: string;
     // /manufacturing step ids that make this node.

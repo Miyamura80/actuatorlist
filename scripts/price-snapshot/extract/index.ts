@@ -1,3 +1,4 @@
+import { type Failure, failure, statusCause } from "../failure";
 import { type PoliteFetcher, RateLimited } from "../fetch";
 import { AddressRefused } from "../public-url";
 import { type PinnedOption, readOptions } from "./cubemars";
@@ -36,13 +37,17 @@ export function extractFromHtml(html: string, selector?: string): Extraction | n
     return null;
 }
 
-export interface PageRead {
-    extraction: Extraction | null;
-    // Currency the shop states for the page, for offers that give none.
-    pageCurrency: string | null;
-    // Why nothing was found, for the PR's failure list.
-    error?: string;
-}
+// Offers, or why there are none: never both and never neither.
+export type PageRead =
+    | {
+          extraction: Extraction;
+          // Currency the shop states for the page, for offers that give none.
+          pageCurrency: string | null;
+          failure?: never;
+      }
+    | { extraction: null; pageCurrency?: never; failure: Failure };
+
+export const unread = (f: Failure): PageRead => ({ extraction: null, failure: f });
 
 const MAX_VARIATIONS = 12;
 
@@ -103,20 +108,14 @@ export async function readPage(
 ): Promise<PageRead> {
     const res = await fetcher.get(url);
     if (res.status === 404 || res.status === 410)
-        return {
-            extraction: null,
-            pageCurrency: null,
-            error: `product removed (HTTP ${res.status})`,
-        };
+        return unread(failure("dead", `product removed (HTTP ${res.status})`));
     if (!res.ok)
-        return { extraction: null, pageCurrency: null, error: `HTTP ${res.status}` };
+        return unread(failure(statusCause(res.status, "dead"), `HTTP ${res.status}`));
     const html = await res.text();
     const pageCurrency = shopifyCurrency(html);
     if (option) {
         const e = await readOptions(fetcher, url, html, option);
-        return typeof e === "string"
-            ? { extraction: null, pageCurrency, error: e }
-            : { extraction: e, pageCurrency };
+        return "kind" in e ? unread(e) : { extraction: e, pageCurrency };
     }
     if (isShopifyPage(html)) {
         const e = await optional(() => shopify(fetcher, url, html));
@@ -129,5 +128,5 @@ export async function readPage(
     const e = extractFromHtml(html, selector);
     return e
         ? { extraction: e, pageCurrency }
-        : { extraction: null, pageCurrency, error: "no price found (page changed?)" };
+        : unread(failure("no-price", "no price found (page changed?)"));
 }

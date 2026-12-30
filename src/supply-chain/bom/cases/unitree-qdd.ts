@@ -21,7 +21,7 @@ import {
     piece,
     ring,
 } from "../make";
-import type { BomCase, BomNode } from "../types";
+import type { BomCase, BomMakerFacts, BomNode } from "../types";
 
 // Unitree GO-M8010-6, the Go1 joint motor Unitree sells on its own shop:
 // price, mass and the 6.33:1 reduction are published. Unitree publishes no
@@ -58,7 +58,7 @@ const MASS: Sourced<number> = {
     note: "About 530 g, per Unitree's motor page.",
 };
 
-const UNITREE: Pick<BomNode, "makerIds" | "makerConfidence" | "makerNote"> = {
+const UNITREE: BomMakerFacts = {
     makerIds: ["unitree"],
     makerConfidence: "reported",
     makerNote: "Unitree designs and builds its joint motors in house.",
