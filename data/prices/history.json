@@ -3547,6 +3547,18 @@
             "variant": "ENCOS EC-A6416-P2-25 Motor EC-A6416-P2-25 (CAN & Dual Encoder) / NOT Include"
         },
         {
+            "actuatorId": "feetech-sts3215",
+            "date": "2026-12-29",
+            "priceUsd": 26,
+            "currency": "USD",
+            "originalPrice": 26,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/feetech-sts3215-servo-motor",
+            "method": "manual",
+            "variant": "FEETECH STS3215 Servo Motor ST-3215-C018(12V30KG)",
+            "note": "The reading behind the catalog price."
+        },
+        {
             "actuatorId": "feetech-sts3215-c001",
             "date": "2025-06-13",
             "priceUsd": 20,
@@ -3615,6 +3627,18 @@
             "fxRate": 1,
             "url": "https://web.archive.org/web/20260911183035/https://www.seeedstudio.com/STS3215-19kg-cm-7-4V-Serial-Servo-p-6338.html",
             "method": "wayback"
+        },
+        {
+            "actuatorId": "feetech-sts3250",
+            "date": "2026-12-29",
+            "priceUsd": 88,
+            "currency": "USD",
+            "originalPrice": 88,
+            "fxRate": 1,
+            "url": "https://aifitlab.com/products/feetech-sts3250-servo-motor",
+            "method": "manual",
+            "variant": "FEETECH STS3250 Servo Motor ST-3250-C002 Motor (Without Bracket)",
+            "note": "The reading behind the catalog price."
         },
         {
             "actuatorId": "hiwonder-lx-16a",
