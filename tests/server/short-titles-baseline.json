@@ -75,14 +75,14 @@
         {
             "path": "/actuators/allied-motion-megaflux-mf0127",
             "title": "Allied Motion Megaflux MF0127 frameless specs",
-            "description": "Frameless + Driver actuator from Allied Motion / Allient (United States). Peak torque n/a, rated n/a, weight n/a, torque density n/a, price quote only.",
+            "description": "Frameless + Driver actuator from Allied Motion / Allient (United States). Price quote only.",
             "bodySha256": "c1ececed99364b5e46377f7aefc63751a55d6ed50b0b0667ffeef80736e9918d",
             "htmlContentSha256": "fcf42fa7357634360eeca05549b8482b9b25fe5adbd7aa161f318f19a1f9d1aa"
         },
         {
             "path": "/actuators/atar-arc-cycloidal-joint",
             "title": "ATAR Robot Arc Series Cycloidal Joint specs",
-            "description": "Cycloidal / Premium actuator from ATAR Robot (China). Peak torque 530 Nm, rated n/a, weight n/a, torque density n/a, price quote only.",
+            "description": "Cycloidal / Premium actuator from ATAR Robot (China). Peak torque 530 Nm, price quote only.",
             "bodySha256": "ed9a9b0019065a9fe8a7ec732ead280b8014617f64402e822d2aed37b8feec68",
             "htmlContentSha256": "ba7fb9635acc910a476c8cd4029be57444f25832f96e4b95dbe5a8693503a6cd"
         },
@@ -145,7 +145,7 @@
         {
             "path": "/actuators/damiao-dm-j10010-2ec",
             "title": "DAMIAO DM-J10010-2EC specs",
-            "description": "Cycloidal / Premium actuator from DAMIAO (DMBots) (China). Peak torque 150 Nm, rated 40 Nm, weight n/a, torque density n/a, price $357.",
+            "description": "Cycloidal / Premium actuator from DAMIAO (DMBots) (China). Peak torque 150 Nm, rated 40 Nm, price $357.",
             "bodySha256": "a4e956534d5856621377d9a9657c99ad3bcf45e5fdfa4eedfc6f953ce59d5597",
             "htmlContentSha256": "4be24297e93cdf5d4d0b911003a9aa64d94c2ab1e22721a736c23a91c67fd3db"
         },
@@ -159,84 +159,84 @@
         {
             "path": "/actuators/dynamixel-h54-200-s500-r",
             "title": "Dynamixel H54-200-S500-R PRO specs",
-            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 44.7 Nm, rated n/a, weight 855 g, torque density 52.3 Nm/kg, price quote only.",
+            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 44.7 Nm, weight 855 g, torque density 52.3 Nm/kg, price quote only.",
             "bodySha256": "cfd2551a09b1848a97e4b798c3dd13baa58dff7e635b11ffd7001204596f4b6e",
             "htmlContentSha256": "ef4f005300d59ff380a8098ca5d768af76105930a061dd7a302012db10d2ce97"
         },
         {
             "path": "/actuators/dynamixel-ph54-200-s500-r",
             "title": "Dynamixel PH54-200-S500-R Pro+ specs",
-            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque n/a, rated 44.7 Nm, weight 855 g, torque density n/a, price $3,542.",
+            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Rated 44.7 Nm, weight 855 g, price $3,542.",
             "bodySha256": "63e244092714383223b376064ca4d38b0ee1f8327d29949eb446f3f0d579aeb3",
             "htmlContentSha256": "b975c3e095ae32dc9dd4f5de83cf5f583da67602b60e34f843c528a4e7ee88c1"
         },
         {
             "path": "/actuators/dynamixel-pm54-060-s250-r",
             "title": "Dynamixel PM54-060-S250-R Pro+ specs",
-            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque n/a, rated 10.1 Nm, weight 855 g, torque density n/a, price $2,196.",
+            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Rated 10.1 Nm, weight 855 g, price $2,196.",
             "bodySha256": "2fa975107ca4f651f4dcf4a498c617e42a0a2f9f33364a2ca3c2e71e17013b4a",
             "htmlContentSha256": "78d3753fd76f7775763e107ed6f2d65417140bfdf10e70cc92bc058a0ed8c119"
         },
         {
             "path": "/actuators/dynamixel-xc430-w150-t",
             "title": "Dynamixel XC430-W150-T specs",
-            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 1.6 Nm, rated n/a, weight 65 g, torque density 24.6 Nm/kg, price $138.",
+            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 1.6 Nm, weight 65 g, torque density 24.6 Nm/kg, price $138.",
             "bodySha256": "ab56641dfda1796091dd4179c021881481f29a9f240fd6e06587f537cbefd0a1",
             "htmlContentSha256": "e251a1b8f6be6b34476ba3026b983f1f34427117f29b131fb344f77a41d2a83d"
         },
         {
             "path": "/actuators/dynamixel-xh540-w270-t",
             "title": "Dynamixel XH540-W270-T specs",
-            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 9.9 Nm, rated n/a, weight 165 g, torque density 60 Nm/kg, price $621.",
+            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 9.9 Nm, weight 165 g, torque density 60 Nm/kg, price $621.",
             "bodySha256": "59f9798f385b3bacd3a50af24aa91549f07778760e753646ca57ab732e9ffe2d",
             "htmlContentSha256": "6e52ca76df7e7c06d4176388beb116568a1b9083b9ff1a0e5d9f28ed7920a1e5"
         },
         {
             "path": "/actuators/dynamixel-xl330-m288-t",
             "title": "Dynamixel XL330-M288-T specs",
-            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 0.5 Nm, rated n/a, weight 18 g, torque density 28.9 Nm/kg, price $24.",
+            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 0.5 Nm, weight 18 g, torque density 28.9 Nm/kg, price $24.",
             "bodySha256": "08ad0dec1a1a69f9cfe72c952f0c0017673bb1aa96a518a0217fd14bb0e6494c",
             "htmlContentSha256": "3ddc8efa993e442870e5cdce996ede071f76259a1d0a5d07f30db251d30fd88f"
         },
         {
             "path": "/actuators/dynamixel-xl430-w250-t",
             "title": "Dynamixel XL430-W250-T specs",
-            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 1.5 Nm, rated n/a, weight 57 g, torque density 26.2 Nm/kg, price $50.",
+            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 1.5 Nm, weight 57 g, torque density 26.2 Nm/kg, price $50.",
             "bodySha256": "fa2d650489b2be7680346bc7ca6c66a85f535b73d91c1ac6b2fa5461cdb70812",
             "htmlContentSha256": "cfa7ba1098d8a89a435be6446d9c3cf202f4a75504f5f52e463a61dcec0d2c2b"
         },
         {
             "path": "/actuators/dynamixel-xm430-w350-t",
             "title": "Dynamixel XM430-W350-T specs",
-            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 4.1 Nm, rated n/a, weight 82 g, torque density 50 Nm/kg, price $290.",
+            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 4.1 Nm, weight 82 g, torque density 50 Nm/kg, price $290.",
             "bodySha256": "4d9b716150123e5a011152a6ea346c239859cc2b1a644ccccf9dfd4f7d36b25b",
             "htmlContentSha256": "d655718afe3748e44b77f2518c5111ce57ffa3cb4280c16df1fee7a5b4e215a0"
         },
         {
             "path": "/actuators/dynamixel-xm540-w270-t",
             "title": "Dynamixel XM540-W270-T specs",
-            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 10.6 Nm, rated n/a, weight 165 g, torque density 64.2 Nm/kg, price $483.",
+            "description": "Smart Servo actuator from Robotis (Dynamixel) (South Korea). Peak torque 10.6 Nm, weight 165 g, torque density 64.2 Nm/kg, price $483.",
             "bodySha256": "f07d64f9c23b80d10ba9c5c0f51101217da77b30db4966db3461cde413bd485d",
             "htmlContentSha256": "4aafe2a10f1a46439e0a53cad2e4ab0114a40c11f3d4198d561db16b90721700"
         },
         {
             "path": "/actuators/feetech-scs15",
             "title": "Feetech SCS15 specs",
-            "description": "Smart Servo actuator from Feetech (China). Peak torque 1.7 Nm, rated n/a, weight 56 g, torque density 29.8 Nm/kg, price $25.",
+            "description": "Smart Servo actuator from Feetech (China). Peak torque 1.7 Nm, weight 56 g, torque density 29.8 Nm/kg, price $25.",
             "bodySha256": "9e7b3c9ec7821bfedd962181df031933599c258deb554f78cb517ac0c6acba24",
             "htmlContentSha256": "4407f5565237cb3b0f75698046b3aa641357d4c3004f4da662dc0cadb7154b7e"
         },
         {
             "path": "/actuators/feetech-sts3215",
             "title": "Feetech STS3215 (12V) specs",
-            "description": "Smart Servo actuator from Feetech (China). Peak torque 2.9 Nm, rated n/a, weight 55 g, torque density 53.5 Nm/kg, price $16.",
+            "description": "Smart Servo actuator from Feetech (China). Peak torque 2.9 Nm, weight 55 g, torque density 53.5 Nm/kg, price $16.",
             "bodySha256": "59b79a11ced803ebcef1a5c1d6e295c0f0a341b8e9a0b253f9474cb973abf095",
             "htmlContentSha256": "4409730765fd5aa460fcc5e3b3e4d1e85a32d4b77c0a7048c9b91993697f1212"
         },
         {
             "path": "/actuators/feetech-sts3250",
             "title": "Feetech STS3250 (12V) specs",
-            "description": "Smart Servo actuator from Feetech (China). Peak torque 4.9 Nm, rated n/a, weight 75 g, torque density 65.8 Nm/kg, price $28.",
+            "description": "Smart Servo actuator from Feetech (China). Peak torque 4.9 Nm, weight 75 g, torque density 65.8 Nm/kg, price $28.",
             "bodySha256": "95b023f9ae2f2be73d246909f37649f874253bf2fd4507e666ffa26c9729a3e5",
             "htmlContentSha256": "2c09089433796ef75909344a2e031f6d227c668e5cac51017df70db93b1e41eb"
         },
@@ -264,14 +264,14 @@
         {
             "path": "/actuators/harmonic-drive-sha-cg",
             "title": "Harmonic Drive SHA-CG series specs",
-            "description": "Harmonic / Precision actuator from Harmonic Drive LLC (Japan). Peak torque n/a, rated n/a, weight n/a, torque density n/a, price quote only.",
+            "description": "Harmonic / Precision actuator from Harmonic Drive LLC (Japan). Price quote only.",
             "bodySha256": "3009a8768dfe1318bf5d39fb50048c686171daed97352a92490697d1a2e940cf",
             "htmlContentSha256": "a78f1bb6c9197221818bd5f9dc7d7fe8d57898ff633ddec2d695499d70a3a442"
         },
         {
             "path": "/actuators/hiwonder-lx-16a",
             "title": "Hiwonder LX-16A specs",
-            "description": "Smart Servo actuator from Hiwonder (LewanSoul) (China). Peak torque 1.9 Nm, rated n/a, weight 52 g, torque density 36.7 Nm/kg, price $19.",
+            "description": "Smart Servo actuator from Hiwonder (LewanSoul) (China). Peak torque 1.9 Nm, weight 52 g, torque density 36.7 Nm/kg, price $19.",
             "bodySha256": "e374bf9519f2b5f4acc1dfc5a04374b5fa7cbea1a717ea349bda9d01cc07d8f9",
             "htmlContentSha256": "6b0eeed039f4bb936e2a00af250f03ff4a1b8cbec612bfacaabbf004dc7f6c34"
         },
@@ -313,7 +313,7 @@
         {
             "path": "/actuators/lkmtech-mg5010e-i36-v3",
             "title": "LKMTech MG5010E-i36 V3 specs",
-            "description": "Integrated Joint actuator from LKMTech (LKTECH / Shanghai Lingkong) (China). Peak torque 25 Nm, rated 13 Nm, weight n/a, torque density n/a, price quote only.",
+            "description": "Integrated Joint actuator from LKMTech (LKTECH / Shanghai Lingkong) (China). Peak torque 25 Nm, rated 13 Nm, price quote only.",
             "bodySha256": "3027dd09f853d44cbef5927c5c2411f348336442b1e537132bcfc43f89a8968c",
             "htmlContentSha256": "0dfe5ba84d81b60646dc2d92887083b0bd709f68bf351a860e396c1c2cacdedd"
         },
@@ -327,14 +327,14 @@
         {
             "path": "/actuators/mjbots-moteus-c1",
             "title": "mjbots moteus c1 specs",
-            "description": "Frameless + Driver actuator from mjbots (United States). Peak torque n/a, rated n/a, weight 9 g, torque density n/a, price $69.",
+            "description": "Motor controller from mjbots (United States). It drives a separate motor, so it has no torque rating. Supply 10-51 V, peak current 20 A, CAN-FD, price $69.",
             "bodySha256": "02c156b4d07392c3a5785f61c8d7224dcce0f4d81e256133949e24e5c4ed9b72",
             "htmlContentSha256": "6a1bf8d04d278ba55188fa0c28b7e9c74e7d60f5b4429210376ba8ee1a449784"
         },
         {
             "path": "/actuators/mjbots-moteus-r4-11",
             "title": "mjbots moteus r4.11 specs",
-            "description": "Frameless + Driver actuator from mjbots (United States). Peak torque n/a, rated n/a, weight 14 g, torque density n/a, price $94.",
+            "description": "Motor controller from mjbots (United States). It drives a separate motor, so it has no torque rating. Supply 10-44 V, peak current 100 A, CAN-FD, price $94.",
             "bodySha256": "f1fe33f5e1d75b5666a8f681925658447534ca7d4c5762b0d161c3e51df404ac",
             "htmlContentSha256": "b2ed6750a9318bc5223037e822fc4bdafee1a44cb9e8d59ebbac4eac43bbab17"
         },
@@ -355,7 +355,7 @@
         {
             "path": "/actuators/myactuator-rmd-x10-s2-v3",
             "title": "MyActuator RMD-X10-S2 V3 (1:35) specs",
-            "description": "Integrated Joint actuator from MyActuator (China). Peak torque 100 Nm, rated 50 Nm, weight n/a, torque density n/a, price $625.",
+            "description": "Integrated Joint actuator from MyActuator (China). Peak torque 100 Nm, rated 50 Nm, price $625.",
             "bodySha256": "3730a7cb73d6d83aca43a43d8433a91d4c97095053cde642276413ad3b3ef0f8",
             "htmlContentSha256": "39960e42f0804d19c85a53cd80f4f4d65f8ec7393bb92d442b97c093f8f1a8a5"
         },
@@ -404,28 +404,28 @@
         {
             "path": "/actuators/odrive-pro",
             "title": "ODrive Pro specs",
-            "description": "Frameless + Driver actuator from ODrive Robotics (United States). Peak torque n/a, rated n/a, weight n/a, torque density n/a, price $229.",
+            "description": "Motor controller from ODrive Robotics (United States). It drives a separate motor, so it has no torque rating. Supply 12-56 V, peak current 120 A, CAN-FD, USB, UART, price $229.",
             "bodySha256": "1f229cc9244c3ab23a88986998e6d944ed868ac75ee18c88eba991a41ea2802c",
             "htmlContentSha256": "7cdbe004929fe1ba176920af656c6dd2d0fe44d11474df738ab0f9758602565f"
         },
         {
             "path": "/actuators/odrive-s1",
             "title": "ODrive S1 specs",
-            "description": "Frameless + Driver actuator from ODrive Robotics (United States). Peak torque n/a, rated n/a, weight n/a, torque density n/a, price $149.",
+            "description": "Motor controller from ODrive Robotics (United States). It drives a separate motor, so it has no torque rating. Supply 12-50 V, peak current 120 A, CAN-FD, CAN, USB, UART, price $149.",
             "bodySha256": "829b9ace00a2286b7ce1d0e985477537c5bc1b98ea255c2e6ba8074da8f6ae2e",
             "htmlContentSha256": "1b76954f8eb4ba760fb2c2464402de73c1a671ef2e31d97b5e7a518325645faf"
         },
         {
             "path": "/actuators/odrive-v36",
             "title": "ODrive v3.6 specs",
-            "description": "Frameless + Driver actuator from ODrive Robotics (United States). Peak torque n/a, rated n/a, weight n/a, torque density n/a, price $259.",
+            "description": "Motor controller from ODrive Robotics (United States). It drives a separate motor, so it has no torque rating. Supply 12-56 V, peak current 120 A, CAN, USB, UART, price $259.",
             "bodySha256": "a9031eb1c5ab69cb5d617457f81bd0c59d4548356f4afd7f2268fda2000ce62d",
             "htmlContentSha256": "9d04435d3bfaea2d84a0e97eb9b70517b5dbf7c83ead1f54e6ba6c7c9194db20"
         },
         {
             "path": "/actuators/robstride-00",
             "title": "RobStride 00 specs",
-            "description": "Integrated Joint actuator from RobStride (China). Peak torque 14 Nm, rated n/a, weight 310 g, torque density 45.2 Nm/kg, price $125.",
+            "description": "Integrated Joint actuator from RobStride (China). Peak torque 14 Nm, weight 310 g, torque density 45.2 Nm/kg, price $125.",
             "bodySha256": "8377fee8df4d6587493d2338db49d97b3509ddf01cb7d5ccd664e5f08e42d610",
             "htmlContentSha256": "7907ca102182c4cf323b7966db6b0038493ee4e0069d0f25a47a42f937c5d19e"
         },
@@ -460,7 +460,7 @@
         {
             "path": "/actuators/spinea-drivespin-ds110",
             "title": "Spinea DriveSpin DS110 specs",
-            "description": "Cycloidal / Premium actuator from Spinea (Cone Drive) (Slovakia). Peak torque 244 Nm, rated 122 Nm, weight n/a, torque density n/a, price quote only.",
+            "description": "Cycloidal / Premium actuator from Spinea (Cone Drive) (Slovakia). Peak torque 244 Nm, rated 122 Nm, price quote only.",
             "bodySha256": "9cbdc922765893a98aa431269847452bbbea35edf57438ac91b14f38a88c9cc1",
             "htmlContentSha256": "5e134b865f031f4e4ae993bd657c090bdc39c13732c486e633f3318501e3eb95"
         },
@@ -488,7 +488,7 @@
         {
             "path": "/actuators/steadywin-gim8115-36",
             "title": "SteadyWin GIM8115-36 specs",
-            "description": "Cycloidal / Premium actuator from SteadyWin (China). Peak torque 54 Nm, rated n/a, weight n/a, torque density n/a, price quote only.",
+            "description": "Cycloidal / Premium actuator from SteadyWin (China). Peak torque 54 Nm, price quote only.",
             "bodySha256": "91f56f2365ec79222731833f92b623c2ef81e4c47c143cc7105521bedc6e20ef",
             "htmlContentSha256": "1ac10a61299a0d093e90608aaff7d5c0eb352542f6db176b3f39c89d22febf62"
         },
@@ -502,42 +502,42 @@
         {
             "path": "/actuators/trampa-vesc-6-mkvi",
             "title": "Trampa VESC 6 MkVI specs",
-            "description": "Frameless + Driver actuator from Trampa / VESC Project (United Kingdom). Peak torque n/a, rated n/a, weight n/a, torque density n/a, price $255.",
+            "description": "Motor controller from Trampa / VESC Project (United Kingdom). It drives a separate motor, so it has no torque rating. Supply 11.1-50 V, peak current 120 A, CAN, USB, UART, SPI, price $255.",
             "bodySha256": "d44643c2503145d059d2c13f36120905954c0e9545f59f9a136251ff0238255e",
             "htmlContentSha256": "98da7801c77d5c93fe18cfe664c35bd24c6a6ebb1fea3ecda60fb793cb504759"
         },
         {
             "path": "/actuators/trinamic-tmc4671",
             "title": "Trinamic TMC4671 FOC controller specs",
-            "description": "Frameless + Driver actuator from Trinamic (Analog Devices) (Germany). Peak torque n/a, rated n/a, weight n/a, torque density n/a, price quote only.",
+            "description": "Motor controller from Trinamic (Analog Devices) (Germany). It drives a separate motor, so it has no torque rating. Supply 12-55 V, SPI, UART, PWM, price quote only.",
             "bodySha256": "a2f4376727378182be70201ddde8fe9477f773df85bcf58a2c3e200c9a79245c",
             "htmlContentSha256": "002b5c65018ec366643af779bb4d7cfdd091620c453f2ca9d2b0daeaf346d3a2"
         },
         {
             "path": "/actuators/unitree-go-m8010-6",
             "title": "Unitree GO-M8010-6 specs",
-            "description": "QDD / Proprioceptive actuator from Unitree (China). Peak torque 23.7 Nm, rated n/a, weight 530 g, torque density 44.7 Nm/kg, price $369.",
+            "description": "QDD / Proprioceptive actuator from Unitree (China). Peak torque 23.7 Nm, weight 530 g, torque density 44.7 Nm/kg, price $369.",
             "bodySha256": "6bd27e18be450bf1438aaa81daf885609be8c6ada645bd047a3b8383d1c7d0dc",
             "htmlContentSha256": "1c66c6831e826ceaa3634113a44ecba7961c66b31b2aa938c13b1c380c0d1600"
         },
         {
             "path": "/actuators/unitree-m107",
             "title": "Unitree M107 Joint Motor specs",
-            "description": "Cycloidal / Premium actuator from Unitree Robotics (China). Peak torque 360 Nm, rated n/a, weight 1900 g, torque density 189.5 Nm/kg, price quote only.",
+            "description": "Cycloidal / Premium actuator from Unitree Robotics (China). Peak torque 360 Nm, weight 1900 g, torque density 189.5 Nm/kg, price quote only.",
             "bodySha256": "c3ab807b819ef5768fdf0ca30ae0453d353ab8dadbbe06596208efd25b022ed8",
             "htmlContentSha256": "5de2f787f67abc6effb504fd481707243b2911bc829ed6fcf398b0495f4866a1"
         },
         {
             "path": "/actuators/waveshare-sc15",
             "title": "Waveshare SC15 specs",
-            "description": "Smart Servo actuator from Waveshare (Feetech OEM) (China). Peak torque 1.7 Nm, rated n/a, weight 70 g, torque density 23.9 Nm/kg, price quote only.",
+            "description": "Smart Servo actuator from Waveshare (Feetech OEM) (China). Peak torque 1.7 Nm, weight 70 g, torque density 23.9 Nm/kg, price quote only.",
             "bodySha256": "c63d5847c575769acc52fc9ff7e3fa682bf714ec21bcff80666a854594db7d29",
             "htmlContentSha256": "338a99da6ff722b6b623fa840bfb6944b080531fe85ea9f599dc3843dadb28ae"
         },
         {
             "path": "/actuators/waveshare-st3215",
             "title": "Waveshare ST3215 specs",
-            "description": "Smart Servo actuator from Waveshare (Feetech OEM) (China). Peak torque 2.9 Nm, rated n/a, weight 69 g, torque density 42.6 Nm/kg, price $17.",
+            "description": "Smart Servo actuator from Waveshare (Feetech OEM) (China). Peak torque 2.9 Nm, weight 69 g, torque density 42.6 Nm/kg, price $17.",
             "bodySha256": "de452ca3a1ab1cdde1968302327521473d0a06df743c38bf8cf4c6bc939dca90",
             "htmlContentSha256": "d6fbb558faece680e26315daca0123d651dba9e9345f1fd985572c2ce59cf482"
         },

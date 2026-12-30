@@ -30,8 +30,7 @@ import { type Footnotes, footnotes } from "./footnotes";
 // with a Product link when the actuator is in the catalog.
 
 const INDEX_TITLE = "Actuator bills of materials";
-const INDEX_DESCRIPTION =
-    "Three actuator teardowns (Tesla Optimus roller-screw linear actuator, Unitree quasi-direct-drive motor, strain-wave cobot joint): what is inside, who makes each part, cost against raw material (the idiot index) and who keeps the margin, every number cited.";
+const INDEX_DESCRIPTION = `${BOM_CASES.length} actuator teardowns (${BOM_CASES.map((c) => c.name).join(", ")}): what is inside, who makes each part, cost against raw material (the idiot index) and who keeps the margin, every number cited.`;
 
 const usd = (n: number) => formatValue(n, "USD");
 const cents = (n: number) => (n < 1 ? `$${n.toFixed(2)}` : usd(n));
