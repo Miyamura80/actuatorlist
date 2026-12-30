@@ -23,7 +23,7 @@ name or id ──> src/brands (resolveBrand) ──> local logo?  ──yes─�
   `/startups` rows join automatically from `src/startups.ts` (their `url` gives
   the domain and their `logo` under `frontend/public/logos/startups/` wins over
   the provider).
-- **Self-hosted logos:** `src/brands/self-hosted.json` lists 81 official marks
+- **Self-hosted logos:** `src/brands/self-hosted.json` lists 82 official marks
   under `frontend/public/logos/brands/`, each with the page it came from (the
   company's own site, its GitHub org avatar, Wikimedia Commons or simple-icons;
   never a logo API, whose terms forbid storing images). These win over the

@@ -132,6 +132,12 @@
         "source": "https://www.datocms-assets.com/199265/1790235967-genesis-favicon.png"
     },
     {
+        "id": "genius-control",
+        "logo": "/logos/brands/genius-control.png",
+        "tile": "light",
+        "source": "https://genicontrol.com/assets/logo.png (round mark)"
+    },
+    {
         "id": "greenoaks",
         "logo": "/logos/brands/greenoaks.svg",
         "source": "https://www.greenoaks.com/images/logo.svg"

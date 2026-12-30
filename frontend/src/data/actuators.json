@@ -5203,7 +5203,7 @@
     "country_flag": "🇨🇳",
     "source_url": "https://genicontrol.com/en/products/robot-joint-modules/jm049-i12/",
     "source_domain": "genicontrol.com",
-    "image_url": null
+    "image_url": "/actuator-images/genius-control-jm049-i12.webp"
   },
   {
     "id": "genius-control-ls-s-ftm06016",
@@ -5248,6 +5248,6 @@
     "country_flag": "🇨🇳",
     "source_url": "https://genicontrol.com/en/products/frameless-torque-motors/ls-s-ftm06016/",
     "source_domain": "genicontrol.com",
-    "image_url": null
+    "image_url": "/actuator-images/genius-control-ls-s-ftm06016.webp"
   }
 ]
