@@ -54,7 +54,7 @@ export {
     type BomSlice,
 } from "./bom";
 
-export const HUMANOIDS_PATH = "/humanoids";
+export { HUMANOIDS_PATH } from "../paths";
 
 export const HUMANOIDS: readonly Humanoid[] = [
     ...US_FLEET,

@@ -67,7 +67,7 @@ test("production frontend build emits the exact initial gallery tree without dup
     let mounted: Root | undefined;
     try {
         await act(async () => {
-            mounted = mountApp(root);
+            mounted = await mountApp(root);
         });
         const after = [...root.querySelectorAll("tr[data-id] .ac-part a")];
         expect(after.length).toBe(cards.length);

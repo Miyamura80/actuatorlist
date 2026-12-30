@@ -1,3 +1,4 @@
+import { METALS_PATH } from "../../paths";
 import { COMPANIES, type Company } from "../companies";
 import { ALT_COMPANIES } from "../companies/alts";
 import { normalizeShares } from "../concentration";
@@ -5,7 +6,6 @@ import { POLICY_MEASURES, type PolicyMeasure } from "../policy";
 import { SITES, type Site } from "../sites";
 import type { SourceId } from "../sourced";
 import type { MetalId } from "./elements";
-import { METALS_PATH } from "./index";
 import { RESERVES, type ReserveCommodity, type ReserveRow } from "./reserves";
 import {
     COBALT_REFINING_2023,

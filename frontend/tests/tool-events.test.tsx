@@ -3,9 +3,10 @@ import { afterEach, expect, test } from "bun:test";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { ARM_TORQUE_PATH } from "../../src/engineering/arm-torque";
 import { TOOL_QUANTITIES } from "../src/lib/tool-events";
-import type { WebMcpTool } from "../src/lib/webmcp";
+import type { WebMcpTool } from "../src/lib/webmcp-context";
 import { ArmTorqueCalculator } from "../src/pages/ArmTorqueCalculator";
-import { MOTOR_TORQUE_PATH, MotorTorqueCalculator } from "../src/pages/MotorTorqueCalculator";
+import { MotorTorqueCalculator } from "../src/pages/MotorTorqueCalculator";
+import { MOTOR_TORQUE_PATH } from "../../src/paths";
 
 let results: unknown[] = [];
 const record = (e: Event) => results.push((e as CustomEvent).detail);

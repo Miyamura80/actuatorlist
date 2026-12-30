@@ -5,7 +5,7 @@ import { concentration, normalizeShares } from "@/supply-chain/concentration";
 import { percent } from "@/supply-chain/format";
 import { LAB_MINING_HHI, LAB_STAGE_SHARES } from "@/supply-chain/lab-fixtures";
 import { labRobotFlow } from "@/supply-chain/lab-kit";
-import { sitePins, supplyArcs } from "@/supply-chain/map";
+import { sitePins, supplyArcs } from "@/supply-chain/map-pins";
 import { marketOf } from "@/supply-chain/market-share";
 import { getCompany } from "@/supply-chain/registry";
 import { DEMO_SCENES, MAGNET_PRESS_LOOP } from "@/supply-chain/scenes/demos";

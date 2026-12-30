@@ -3,7 +3,7 @@
 // funding announcements; a fund with no deals means none was found, not that
 // none exists (paid databases were not checked).
 
-export const INVESTORS_PATH = "/investors";
+export { INVESTORS_PATH } from "./paths";
 export const INVESTORS_AS_OF = "December 2026";
 
 // Ordered strongest bet first: an actuator maker outright, a robot maker that

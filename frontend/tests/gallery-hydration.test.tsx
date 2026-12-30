@@ -36,7 +36,7 @@ test("gallery startup reuses every initial card and photo instead of replacing t
     let mounted: Root | undefined;
     try {
         await act(async () => {
-            mounted = mountApp(root);
+            mounted = await mountApp(root);
         });
         const afterCards = [...root.querySelectorAll("tr[data-id] .ac-part a")];
         const afterPhotos = [...root.querySelectorAll(".ac-part img")];
@@ -105,7 +105,7 @@ test("a photo that failed before hydration falls back to its schematic", async (
     let mounted: Root | undefined;
     try {
         await act(async () => {
-            mounted = mountApp(container);
+            mounted = await mountApp(container);
         });
         expect(card.querySelector("img") === null).toBe(true);
         expect(card.querySelector('svg[role="img"]')).not.toBeNull();

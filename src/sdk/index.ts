@@ -1,4 +1,5 @@
 import { ACTUATORS } from "../catalog";
+import { SDK_PATH } from "../paths";
 import {
     SCORED_BRANDS,
     SDK_BRANDS,
@@ -29,7 +30,7 @@ export type { SdkCheck } from "./checks";
 // markdown twin, REST, MCP and the actuator pages' SDK badge. The evidence
 // items live in ./evidence so the badge does not ship them.
 
-export const SDK_PATH = "/sdk";
+export { SDK_PATH };
 
 // Deep link that opens one brand on /sdk.
 export const sdkBrandPath = (id: string) => `${SDK_PATH}#brand=${id}`;

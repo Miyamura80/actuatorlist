@@ -1,7 +1,8 @@
+import { TRENDS_PATH } from "../../../../src/paths";
 import { useEffect, useRef, useState } from "react";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
-import { TRENDS_AS_OF, TRENDS_PATH, TREND_CHARTS, TREND_SECTIONS, TREND_SECTION_LABEL, chartsIn, getTrendChart } from "../../../../src/trends";
+import { TRENDS_AS_OF, TREND_CHARTS, TREND_SECTIONS, TREND_SECTION_LABEL, chartsIn, getTrendChart } from "../../../../src/trends";
 import { Thumb } from "./Thumb";
 import { TrendFigure } from "./TrendFigure";
 import "../tools.css";

@@ -1,6 +1,6 @@
 import "./happydom";
 import { afterEach, expect, test } from "bun:test";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { PublicHeader } from "../src/components/PublicHeader";
 import { CommandPalette } from "../src/components/CommandPalette";
 import { MARKET_INTEL_GROUPS, SEARCH_LINK, publicHeader, supplyChainMenu } from "../../src/public-navigation";
@@ -71,6 +71,26 @@ test("search is a labelled header icon that opens the palette, and Cmd+K still w
     expect(document.querySelector('[role="dialog"]')).toBeNull();
     await act(async () => { fireEvent.keyDown(window, { key: "k", ctrlKey: true }); });
     expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+});
+
+test("the palette takes typing at once and lists matches when the catalog arrives", async () => {
+    const view = render(<CommandPalette />);
+    fireEvent.keyDown(window, { key: "k", metaKey: true });
+    const input = view.getByLabelText("Search query") as HTMLInputElement;
+    // happy-dom lacks `oninput` on document; React's polyfill reads on keyup.
+    const type = (value: string) => {
+        fireEvent.focusIn(input);
+        fireEvent.change(input, { target: { value } });
+        fireEvent.keyUp(input);
+    };
+    type("ak80-9");
+    // Never "No matches" before there is anything to match.
+    expect(view.queryByText(/No matches/)).toBeNull();
+    await waitFor(() => expect(view.container.querySelector(".cmdk-list")?.getAttribute("aria-busy")).toBe("false"));
+    expect(input.value).toBe("ak80-9");
+    expect(view.container.querySelector(".cmdk-item")?.textContent).toContain("AK80-9");
+    type("zzzz");
+    expect(view.getByText(/No matches/)).toBeTruthy();
 });
 
 test("without a mounted palette the search icon stays a plain link", () => {

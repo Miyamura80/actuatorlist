@@ -21,9 +21,9 @@ test("direct one-ID startup shows recovery and a remaining card without the dire
     setURL("/compare?compare=cubemars-ak80-9");
     const container = document.createElement("div");
     document.body.append(container);
-    let root: ReturnType<typeof mountApp> | undefined;
+    let root: Awaited<ReturnType<typeof mountApp>> | undefined;
     try {
-        await act(async () => { root = mountApp(container); });
+        await act(async () => { root = await mountApp(container); });
         expect(container.querySelector(".comparison-hub") === null).toBe(true);
         expect(container.querySelectorAll("button[aria-label^='Remove']")).toHaveLength(1);
         expect(container.querySelector("button[aria-label^='Remove']")?.getAttribute("aria-label")).toContain("AK80-9");

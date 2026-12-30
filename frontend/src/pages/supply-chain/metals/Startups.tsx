@@ -1,8 +1,9 @@
+import { METALS_PATH } from "../../../../../src/paths";
 import { useEffect, useState } from "react";
 import { resolveBrand } from "../../../../../src/brands";
 import { countryFlag } from "../../../../../src/country-flag";
 import { formatValue } from "../../../../../src/supply-chain/format";
-import { METALS_AS_OF, METALS_PATH, companyPageHref } from "../../../../../src/supply-chain/metals";
+import { METALS_AS_OF, companyPageHref } from "../../../../../src/supply-chain/metals";
 import {
     METAL_STARTUP_SEGMENTS,
     METAL_STARTUPS,

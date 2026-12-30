@@ -1,7 +1,7 @@
+import { METALS_PATH } from "../../../../../src/paths";
 import { geoPath } from "d3-geo";
 import { useMemo, useState } from "react";
 import { WORLD_FILE } from "../../../../../src/supply-chain/map";
-import { METALS_PATH } from "../../../../../src/supply-chain/metals";
 import { METAL_REGIONS, type MetalRegion, WORLD_EMOJI, metalRegionPath } from "../../../../../src/supply-chain/metals/regions";
 import { topoFeatures, useTopology } from "../../../components/maps/geo";
 import { worldView } from "../../../components/maps/projection";

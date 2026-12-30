@@ -1,22 +1,13 @@
+import { ARM_TORQUE_PATH } from "../../../src/paths";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PublicHeader } from "../components/PublicHeader";
 import { ArmDiagram } from "../components/ArmDiagram";
 import { RequirementShortlist, ShortlistResult } from "../components/RequirementShortlist";
 import { useToolResultEvent } from "../lib/tool-events";
-import {
-    ARM_TORQUE_PATH,
-    type Arm,
-    type Link,
-    MAX_LINKS,
-    PRESETS,
-    armFromQuery,
-    armToQuery,
-    jointLoads,
-    jointName,
-    validArm,
-} from "../../../src/engineering/arm-torque";
+import { type Arm, type Link, MAX_LINKS, PRESETS, armFromQuery, armToQuery, jointLoads, jointName, validArm } from "../../../src/engineering/arm-torque";
 import { fmt } from "../lib/motor-torque";
-import { ARM_INPUT_SCHEMA, armFromArgs, armResult, registerPageTools, result as toolResult } from "../lib/webmcp";
+import { ARM_INPUT_SCHEMA, armFromArgs, armResult } from "../lib/webmcp-arm";
+import { registerPageTools, result as toolResult } from "../lib/webmcp-context";
 import "./tools.css";
 
 

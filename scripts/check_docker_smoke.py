@@ -44,10 +44,13 @@ assert 'data-ga4-id' not in home, "Analytics must default off in smoke image"
 assert 'class="site-stage">beta</span>' in home, "Missing beta badge in the public header"
 assets = re.findall(r'src="(/assets/[^" ]+\.js)"', home)
 assert assets, "No production application bundle"
-for asset in assets:
-    bundle, _ = get(asset)
-    assert "site-stage" in bundle and "sidebar-source" in bundle, "Missing current header or sidebar UI"
-    assert "hero-content" in get(re.search(r'href="(/assets/[^" ]+\.css)"', home).group(1))[0]
+# The page's own code, which the server starts with an inline script
+# (src/server/agent/html/page-chunks.ts).
+page_scripts = re.search(r'<script>for\(const f of (\[[^\]]+\])', home)
+assert page_scripts, "Homepage does not start its own scripts"
+bundle = "".join(get(asset)[0] for asset in assets + json.loads(page_scripts.group(1)))
+assert "site-stage" in bundle and "sidebar-source" in bundle, "Missing current header or sidebar UI"
+assert "hero-content" in get(re.search(r'href="(/assets/[^" ]+\.css)"', home).group(1))[0]
 gallery, _ = get("/actuators")
 # These are raw HTTP bytes, before the application bundle can run.
 assert 'data-gallery-prerender="true"' in gallery, "Missing gallery hydration marker"

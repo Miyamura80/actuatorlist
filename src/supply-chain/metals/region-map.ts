@@ -1,4 +1,5 @@
-import { type MapPin, sitePins } from "../map";
+import type { MapPin } from "../map";
+import { sitePins } from "../map-pins";
 import { type MetalRegion, regionSites } from "./regions";
 
 // The map at the top of /metals/<region>: Mercator fitted to the region's

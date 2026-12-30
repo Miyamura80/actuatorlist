@@ -1,9 +1,10 @@
+import { METALS_PATH } from "../../../../../src/paths";
 import { type ReactNode, useEffect, useState } from "react";
 import { PublicFooter } from "../../../components/PublicFooter";
 import { PublicHeader } from "../../../components/PublicHeader";
 import { FootnotesProvider } from "../../../components/supply-chain/footnotes";
 import { SourcesSection } from "../../../components/supply-chain/SourcesSection";
-import { METALS_AS_OF, METALS_PATH } from "../../../../../src/supply-chain/metals";
+import { METALS_AS_OF } from "../../../../../src/supply-chain/metals";
 import type { ReserveCommodity } from "../../../../../src/supply-chain/metals/reserves";
 import { Market } from "./Market";
 import { PriceChart } from "./PriceChart";

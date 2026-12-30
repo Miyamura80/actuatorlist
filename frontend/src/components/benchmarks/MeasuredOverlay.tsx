@@ -1,4 +1,5 @@
-import { BENCHMARKS_PATH, curveFor } from "../../../../src/benchmarks";
+import { BENCHMARKS_PATH } from "../../../../src/paths";
+import { curveFor } from "../../../../src/benchmarks";
 import { ACTUATORS } from "../../lib/data";
 import { TnChart } from "./charts";
 

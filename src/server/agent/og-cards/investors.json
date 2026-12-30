@@ -1,8 +1,6 @@
 {
-    "version": "2cac81fb",
+    "version": "9c066fd5",
     "card": {
-        "out": 7,
-        "total": 29,
         "tiers": [
             {
                 "tier": "none",

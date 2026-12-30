@@ -18,49 +18,11 @@ import { ACTUATORS } from "./data";
 import { DEFAULT_FILTERS, applyFilters } from "./filter";
 import { navigate } from "./router";
 import { ROBOTS, ROBOT_MOTORS, motorCount } from "./robots";
-import { type Arm, MAX_LINKS, MIN_LINKS, armReport, validArm } from "../../../src/engineering/arm-torque";
 import { JOINTS, humanoidJointRequirements } from "../../../src/server/agent/humanoid-joints";
+import { ARM_INPUT_SCHEMA, armFromArgs, armResult } from "./webmcp-arm";
+import { SITE, type WebMcpTool, absoluteRows, getModelContext, numOrNull, result, str } from "./webmcp-context";
 
-type Args = Record<string, unknown>;
-
-interface ToolResult {
-    content: { type: "text"; text: string }[];
-    structuredContent?: unknown;
-    isError?: boolean;
-}
-
-export interface WebMcpTool {
-    name: string;
-    title?: string;
-    description: string;
-    inputSchema: Record<string, unknown>;
-    annotations?: { readOnlyHint?: boolean };
-    execute: (args: Args) => Promise<ToolResult>;
-}
-
-interface ModelContext {
-    registerTool?: (tool: WebMcpTool, options?: { signal?: AbortSignal }) => unknown;
-    provideContext?: (init: { tools: WebMcpTool[] }) => unknown;
-}
-
-const SITE = "https://actuatorlist.com";
 const MAX_LIMIT = 50;
-
-export function result(data: unknown, isError = false): ToolResult {
-    return {
-        content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
-        structuredContent: data,
-        ...(isError ? { isError } : {}),
-    };
-}
-
-function str(v: unknown): string {
-    return typeof v === "string" ? v.trim() : "";
-}
-
-function numOrNull(v: unknown): number | null {
-    return typeof v === "number" && Number.isFinite(v) ? v : null;
-}
 
 // Compact record for list results; get_actuator returns the full row.
 function summarize(a: Actuator) {
@@ -151,71 +113,6 @@ export function listRobots(query?: string, kind?: string) {
         url: `${SITE}/robots#${encodeURIComponent(r.id)}`,
     }));
 }
-
-// Arm model from untyped tool arguments, or an error message for the agent.
-export function armFromArgs(args: Args): Arm | string {
-    const links = Array.isArray(args.links) ? args.links : [];
-    if (links.length < MIN_LINKS || links.length > MAX_LINKS) return `links: ${MIN_LINKS} to ${MAX_LINKS} items`;
-    const arm: Arm = {
-        payload: numOrNull(args.payload_kg) ?? 0,
-        comFraction: numOrNull(args.com_fraction) ?? 0.5,
-        links: links.map((raw, i) => {
-            const l = (raw ?? {}) as Args;
-            return {
-                length: numOrNull(l.length_m) ?? 0,
-                mass: numOrNull(l.mass_kg) ?? 0,
-                actuatorMass: i === links.length - 1 ? 0 : (numOrNull(l.actuator_mass_kg) ?? 0),
-            };
-        }),
-    };
-    return validArm(arm) ? arm : "Lengths must be above 0, masses 0 or more, com_fraction 0 to 1";
-}
-
-// Shortlist rows carry site paths; tool results give absolute URLs.
-function absoluteRows<T extends { page_path: string }>(rows: T[]) {
-    return rows.map(({ page_path, ...c }) => ({ ...c, page_url: `${SITE}${page_path}` }));
-}
-
-// armReport with absolute URLs, as every other tool result here returns.
-export function armResult(arm: Arm) {
-    const report = armReport(arm);
-    return {
-        assumptions: report.assumptions,
-        joints: report.joints.map((j) => ({
-            ...j,
-            shortlist: absoluteRows(j.shortlist),
-        })),
-        calculator_url: `${SITE}${report.calculator_path}`,
-    };
-}
-
-export const ARM_INPUT_SCHEMA = {
-    type: "object",
-    properties: {
-        links: {
-            type: "array",
-            minItems: MIN_LINKS,
-            maxItems: MAX_LINKS,
-            description: "From the base outward",
-            items: {
-                type: "object",
-                properties: {
-                    length_m: { type: "number", exclusiveMinimum: 0 },
-                    mass_kg: { type: "number", minimum: 0 },
-                    actuator_mass_kg: {
-                        type: "number",
-                        minimum: 0,
-                        description: "Actuator at this link's far end; ignored on the last link",
-                    },
-                },
-                required: ["length_m", "mass_kg"],
-            },
-        },
-        payload_kg: { type: "number", minimum: 0, description: "Payload plus gripper at the tip" },
-        com_fraction: { type: "number", minimum: 0, maximum: 1, description: "Link mass position, default 0.5" },
-    },
-    required: ["links", "payload_kg"],
-};
 
 const CATEGORY_ENUM = CATEGORIES.map((c) => c.slug);
 const ID_SCHEMA = { type: "string", description: "Actuator id, as returned by search_actuators" };
@@ -376,29 +273,10 @@ export function buildTools(): WebMcpTool[] {
     ];
 }
 
-function getModelContext(): ModelContext | null {
-    const doc = (document as unknown as { modelContext?: ModelContext }).modelContext;
-    const nav = (navigator as unknown as { modelContext?: ModelContext }).modelContext;
-    return doc ?? nav ?? null;
-}
-
-// Tools that only make sense while one page is mounted (they drive its UI).
-// Returns a cleanup that unregisters them; needs registerTool's AbortSignal.
-export function registerPageTools(tools: WebMcpTool[]): () => void {
-    const mc = typeof document === "undefined" ? null : getModelContext();
-    if (!mc || typeof mc.registerTool !== "function") return () => {};
-    const controller = new AbortController();
-    try {
-        for (const t of tools) mc.registerTool(t, { signal: controller.signal });
-    } catch {
-        // Same policy as registerWebMcp: never break the page.
-    }
-    return () => controller.abort();
-}
-
 let registered = false;
 
-// Called once from main.tsx. Returns true when tools were handed to a browser.
+// Called once from main.tsx, which loads this module only for a browser with
+// the API. Returns true when tools were handed to a browser.
 export function registerWebMcp(): boolean {
     if (registered || typeof document === "undefined") return false;
     const mc = getModelContext();

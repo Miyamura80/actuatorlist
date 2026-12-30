@@ -1,7 +1,8 @@
-import "./index.css";
+import "./styles";
+import { getModelContext } from "./lib/webmcp-context";
 import { mountApp } from "./startup";
-import { registerWebMcp } from "./lib/webmcp";
 
-// Hands read-only catalog tools to in-browser agents; a no-op without WebMCP.
-registerWebMcp();
+// Hands read-only catalog tools to in-browser agents. They answer from the
+// catalog, so they load only where a browser has the API.
+if (getModelContext()) import("./lib/webmcp").then((m) => m.registerWebMcp()).catch(() => {});
 mountApp(document.getElementById("root") as HTMLElement);

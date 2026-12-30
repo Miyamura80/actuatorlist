@@ -1,5 +1,6 @@
 import { ROBOTS, getActuator, getRobot } from "../../catalog";
-import { HUMANOIDS, HUMANOIDS_PATH } from "../../humanoids";
+import { HUMANOIDS } from "../../humanoids";
+import { HUMANOIDS_PATH } from "../../paths";
 import type { BomCase, BomUseRelation, BomUseSpec } from "./types";
 
 // The robots and catalog actuators a /bom case links to, resolved from the

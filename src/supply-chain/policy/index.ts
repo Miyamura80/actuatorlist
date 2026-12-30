@@ -19,7 +19,7 @@ import {
 
 export * from "./types";
 
-export const POLICY_PATH = "/policy";
+export { POLICY_PATH } from "../../paths";
 export const POLICY_AS_OF = "2026-10-27";
 export const POLICY_FEED_PATH = "/policy/feed.xml";
 

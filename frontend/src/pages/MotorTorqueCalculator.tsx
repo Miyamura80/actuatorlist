@@ -17,8 +17,8 @@ import {
     stateToQuery,
 } from "../lib/motor-torque";
 import "./tools.css";
+import { MOTOR_TORQUE_PATH } from "../../../src/paths";
 
-export const MOTOR_TORQUE_PATH = "/tools/motor-torque-calculator";
 
 const LABEL: Record<Quantity, string> = { torque: "Torque", power: "Power", speed: "Speed" };
 const ORDER: readonly Quantity[] = ["torque", "power", "speed"];

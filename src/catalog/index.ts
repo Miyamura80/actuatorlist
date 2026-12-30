@@ -1,13 +1,5 @@
 import actuatorsRaw from "../../frontend/src/data/actuators.json";
-import robotsRaw from "../../frontend/src/data/robots.json";
-import type {
-    Actuator,
-    Category,
-    Robot,
-    RobotCredit,
-    RobotData,
-    RobotMotor,
-} from "./types";
+import type { Actuator, Category } from "./types";
 
 export type * from "./types";
 export { ROBOT_KINDS } from "./types";
@@ -17,12 +9,8 @@ export { ROBOT_KINDS } from "./types";
 // catalog: edit it directly. tests/data/actuators-integrity.test.ts keeps its
 // derived fields in step with their inputs.
 
-const robotData = robotsRaw as unknown as RobotData;
-
 export const ACTUATORS: readonly Actuator[] = actuatorsRaw as unknown as Actuator[];
-export const ROBOTS: readonly Robot[] = robotData.robots;
-export const ROBOT_MOTORS: Readonly<Record<string, RobotMotor>> = robotData.motors;
-export const ROBOT_CREDIT: RobotCredit = robotData.credit;
+export { ROBOTS, ROBOT_CREDIT, ROBOT_MOTORS, getRobot } from "./robots";
 
 export const CATEGORIES: readonly Category[] = [
     {
@@ -64,12 +52,7 @@ export const CATEGORIES: readonly Category[] = [
 ];
 
 const actuatorById = new Map(ACTUATORS.map((a) => [a.id, a]));
-const robotById = new Map(ROBOTS.map((r) => [r.id, r]));
 
 export function getActuator(id: string): Actuator | undefined {
     return actuatorById.get(id);
-}
-
-export function getRobot(id: string): Robot | undefined {
-    return robotById.get(id);
 }

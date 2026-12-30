@@ -1,19 +1,11 @@
+import { INVESTORS_PATH } from "../../../src/paths";
 import { useEffect, useState } from "react";
 import { PublicHeader } from "../components/PublicHeader";
 import { PublicFooter } from "../components/PublicFooter";
 import { FundLedger, TIER_COLOR } from "../components/FundLedger";
 import { CompanyLogo } from "../components/CompanyLogo";
 import { Fold } from "../components/ui/Fold";
-import {
-    companyOf,
-    FUNDS,
-    INVESTORS_AS_OF,
-    INVESTORS_PATH,
-    KIND_LABEL,
-    KINDS,
-    type Kind,
-    sidelineFunds,
-} from "../../../src/investors";
+import { companyOf, FUNDS, INVESTORS_AS_OF, KIND_LABEL, KINDS, type Kind, sidelineFunds } from "../../../src/investors";
 import "./tools.css";
 import "./investors.css";
 

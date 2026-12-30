@@ -15,10 +15,10 @@ test("the app routes /people to the people network", async () => {
     setUrl("http://localhost:1/people");
     document.body.innerHTML = '<div id="root"></div>';
     const root = document.getElementById("root")!;
-    let mounted: ReturnType<typeof mountApp> | undefined;
+    let mounted: Awaited<ReturnType<typeof mountApp>> | undefined;
     try {
         await act(async () => {
-            mounted = mountApp(root);
+            mounted = await mountApp(root);
         });
         expect(root.querySelector("h1")?.textContent).toBe("Who shapes actuators and the magnet supply chain");
     } finally {

@@ -1,7 +1,8 @@
+import { SC_PATH } from "../../../../../src/paths";
 import { PublicFooter } from "../../../components/PublicFooter";
 import { PublicHeader } from "../../../components/PublicHeader";
 import { countryFlag } from "../../../../../src/country-flag";
-import { HUB_COUNTRIES, HUB_STOPS, SC_LEDE, SC_PATH, SC_TITLE } from "../../../../../src/supply-chain/hub";
+import { HUB_COUNTRIES, HUB_STOPS, SC_LEDE, SC_TITLE } from "../../../../../src/supply-chain/hub";
 import { CountryThumb, StopThumb } from "./Thumbs";
 import "../../tools.css";
 import "./hub.css";

@@ -14,10 +14,10 @@ test("the app routes /contributors to the contributors page", async () => {
     (window as unknown as { happyDOM: { setURL: (url: string) => void } }).happyDOM.setURL("http://localhost:1/contributors");
     document.body.innerHTML = '<div id="root"></div>';
     const root = document.getElementById("root")!;
-    let mounted: ReturnType<typeof mountApp> | undefined;
+    let mounted: Awaited<ReturnType<typeof mountApp>> | undefined;
     try {
         await act(async () => {
-            mounted = mountApp(root);
+            mounted = await mountApp(root);
         });
         expect(root.querySelector("h1")?.textContent).toBe("Who builds actuatorlist");
     } finally {

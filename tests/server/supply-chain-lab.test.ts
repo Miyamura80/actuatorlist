@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { allPages } from "@/server/agent/pages";
-import { SEGMENT_PICTO, sitePins } from "@/supply-chain/map";
+import { SEGMENT_PICTO } from "@/supply-chain/map";
+import { sitePins } from "@/supply-chain/map-pins";
 import { get, getMarkdown } from "./agent-helpers";
 
 test("/lab/supply-chain is served, noindex and kept out of discovery", async () => {

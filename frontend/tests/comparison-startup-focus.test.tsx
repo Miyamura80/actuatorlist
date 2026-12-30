@@ -14,9 +14,9 @@ for (const mode of ["initial-hash", "focused-fragment", "focused-control", "unre
         const oldTarget = container.querySelector<HTMLElement>("#compare-smart_servo")!;
         if (mode === "focused-fragment") oldTarget.focus();
         if (mode === "focused-control") container.querySelector<HTMLElement>(".site-brand")!.focus();
-        let root: ReturnType<typeof mountApp> | undefined;
+        let root: Awaited<ReturnType<typeof mountApp>> | undefined;
         try {
-            await act(async () => { root = mountApp(container); });
+            await act(async () => { root = await mountApp(container); });
             const target = container.querySelector<HTMLElement>("#compare-smart_servo")!;
             expect(target === oldTarget).toBe(false);
             expect(document.activeElement === target).toBe(mode === "initial-hash" || mode === "focused-fragment");
