@@ -2,10 +2,10 @@ import { countryFlag, countryName } from "@/country-flag";
 import { SEGMENT_LABEL } from "@/supply-chain/companies";
 import { concentration } from "@/supply-chain/concentration";
 import {
-    COUNTRY_AS_OF,
     type CountryPage,
     LIVE_COUNTRY_PAGES,
     clusterSites,
+    countryAsOf,
     countryCompanies,
     countryLinks,
     countrySites,
@@ -61,7 +61,10 @@ function stageTable(p: CountryPage, fn: Footnotes): string {
 }
 
 function policyList(p: CountryPage): string {
-    return measuresForCountry(p.code)
+    const measures = measuresForCountry(p.code);
+    if (measures.length === 0)
+        return `No ${p.name} measure is on file yet. All measures: ${absoluteUrl("/policy")}.`;
+    return measures
         .map(
             (m) =>
                 `- [${mdText(m.title)}](${absoluteUrl(`/policy#measure=${m.id}`)}): ${MEASURE_TYPE_LABEL[m.type].toLowerCase()}, ${MEASURE_STATUS_LABEL[m.status].toLowerCase()}`,
@@ -112,6 +115,9 @@ const ADMIN1_WORD: Record<CountryPage["code"], string> = {
     CN: "Province",
     KR: "Province",
     US: "State",
+    DE: "State",
+    CH: "Canton",
+    GB: "Region",
 };
 const admin1Word = (p: CountryPage) => {
     const w = p.regions?.word;
@@ -180,7 +186,7 @@ export function countryBody(p: CountryPage): string {
     const links = countryLinks(p.code);
     return `# ${title(p)}
 
-${mdText(p.lede)} ${companies.length} companies, ${sites.length} sites and ${links.length} current links (${links.filter((l) => linkKind(l) === "supply").length} supply, the rest investment or partnership), as of ${COUNTRY_AS_OF}. Interactive map: ${absoluteUrl(p.path)}. JSON: ${absoluteUrl(`/api/v1/countries/${p.code}`)}. MCP: get_country("${p.code}").
+${mdText(p.lede)} ${companies.length} companies, ${sites.length} sites and ${links.length} current links (${links.filter((l) => linkKind(l) === "supply").length} supply, the rest investment or partnership), as of ${countryAsOf(p)}. Interactive map: ${absoluteUrl(p.path)}. JSON: ${absoluteUrl(`/api/v1/countries/${p.code}`)}. MCP: get_country("${p.code}").
 
 Companies are those headquartered in ${p.name} or with a site there; a foreign owner keeps its own country in the HQ column. Revenue is the latest fiscal year converted from local currency (estimate, "~"); gross margin is gross profit over net sales.
 

@@ -29,6 +29,12 @@
 }
 .cp-stage { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 12px 14px; }
 .cp-stage + .cp-stage { border-left: 1px solid var(--line); }
+/* Six stages: two rows of three, so none is left alone on a second row. */
+@media (min-width: 901px) {
+    .cp-stages:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cp-stages:has(> :nth-child(6):last-child) > :nth-child(3n + 1) { border-left: 0; }
+    .cp-stages:has(> :nth-child(6):last-child) > :nth-child(n + 4) { border-top: 1px solid var(--line); }
+}
 .cp-stage-name { font: 600 10px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .cp-stage-share { font-size: 22px; line-height: 1.1; }
 .cp-gap { font: 500 13px var(--mono); color: var(--muted); }

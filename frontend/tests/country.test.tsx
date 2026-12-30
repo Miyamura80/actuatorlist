@@ -49,9 +49,9 @@ test("?company= opens the company card; a plant expands its detail; close clears
     const facts = within(drawer).getAllByRole("term").map((t) => t.textContent);
     expect(facts).toEqual(expect.arrayContaining(["Revenue", "Gross margin", "Ownership", "Role", "Products"]));
     expect(drawer.querySelector(".fk-badge-margin")).not.toBeNull();
-    // Japanese plants first, then the US subsidiary.
+    // Japanese plants first, then the US and German subsidiaries.
     const sites = [...drawer.querySelectorAll(".sc-sites li button > span")].map((s) => s.textContent);
-    expect(sites.at(-1)).toBe("Harmonic Drive LLC, Beverly");
+    expect(sites.slice(-2)).toEqual(["Harmonic Drive LLC, Beverly", "Harmonic Drive SE, Limburg"]);
     act(() => { fireEvent.click(within(drawer).getByText("Ariake plant")); });
     expect(readCountryState(window.location.search).site).toBe("hds-ariake");
     expect(c.querySelector('.mk-drawer .sc-site[data-site="hds-ariake"]')).not.toBeNull();

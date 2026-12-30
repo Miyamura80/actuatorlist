@@ -1,6 +1,9 @@
 import { CHINA_LINKS } from "./country-pages/china-links";
+import { GERMANY_LINKS } from "./country-pages/germany-links";
 import { JAPAN_LINKS } from "./country-pages/japan-links";
 import { KOREA_LINKS } from "./country-pages/korea-links";
+import { SWITZERLAND_LINKS } from "./country-pages/switzerland-links";
+import { UK_LINKS } from "./country-pages/uk-links";
 import { US_LINKS } from "./country-pages/us-links";
 import type { Confidence, SourceId } from "./sourced";
 
@@ -100,4 +103,7 @@ export const SUPPLY_LINKS: SupplyLink[] = [
     ...KOREA_LINKS,
     ...CHINA_LINKS,
     ...US_LINKS,
+    ...GERMANY_LINKS,
+    ...SWITZERLAND_LINKS,
+    ...UK_LINKS,
 ];

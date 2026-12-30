@@ -23,6 +23,8 @@ export interface CountryCluster extends NamedCluster {
 
 export interface CountryContent {
     code: Admin1Country;
+    // When the dataset was built, when later than COUNTRY_AS_OF.
+    asOf?: string;
     // Page heading and title, e.g. "Japan".
     name: string;
     // One sentence under the heading.

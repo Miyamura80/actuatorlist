@@ -57,9 +57,17 @@ describe("/japan page and twin", () => {
     });
 
     test("every planned country passes the gate and is routed", async () => {
-        for (const path of ["/japan", "/china", "/korea", "/us"])
+        for (const path of [
+            "/japan",
+            "/china",
+            "/korea",
+            "/us",
+            "/germany",
+            "/switzerland",
+            "/uk",
+        ])
             expect((await get(path)).status).toBe(200);
-        expect((await get("/germany")).status).toBe(404);
+        expect((await get("/france")).status).toBe(404);
     });
 
     test("markdown twin: overview, policies, clusters, companies, sites, links, sources", async () => {
@@ -145,6 +153,57 @@ describe("/korea page and twin", () => {
         );
         expect(out.name).toBe("South Korea");
         expect(out.companies.length).toBeGreaterThanOrEqual(30);
+    });
+});
+
+describe("/germany, /switzerland and /uk pages and twins", () => {
+    const pages = [
+        ["germany", "DE", "Germany", "Schaeffler", "State"],
+        ["switzerland", "CH", "Switzerland", "maxon", "Canton"],
+        ["uk", "GB", "United Kingdom", "Renishaw", "Region"],
+    ] as const;
+    for (const [slug, code, name, company, region] of pages) {
+        test(`/${slug} is routed, linked and listed for agents`, async () => {
+            const html = await (await get(`/${slug}`)).text();
+            expect(html).toContain(`<title>${name}: actuator supply chain`);
+            expect(ldNodes(html)).toContain(`"name":"${company}"`);
+            expect(html).toContain(`<a href="/${slug}"`);
+            expect(await (await get("/sitemap.xml")).text()).toContain(`/${slug}`);
+            const llms = await (await get("/llms.txt")).text();
+            expect(llms).toContain(`/${slug}.md`);
+            expect(llms).toContain(`get_country("${code}")`);
+        });
+
+        test(`/${slug} twin, REST and MCP hold the same registry`, async () => {
+            const md = await (await get(`/${slug}.md`)).text();
+            for (const c of countryCompanies(code)) expect(md).toContain(`\`${c.id}\``);
+            expect(siteRows(md)).toHaveLength(countrySites(code).length);
+            expect(md).toContain(region);
+            expect(md).toContain("December 2026");
+            expect(md).not.toContain(String.fromCharCode(0x2014));
+            const body = CountrySchema.parse(
+                await (await get(`/api/v1/countries/${slug}`)).json(),
+            );
+            expect(body.code).toBe(code);
+            expect(body.links).toHaveLength(countryLinks(code).length);
+            const out = CountrySchema.parse(
+                (await callTool("get_country", { code })).structuredContent,
+            );
+            expect(out.name).toBe(name);
+        });
+    }
+
+    test("Germany lists the EU's measures; the UK and Switzerland say they have none", async () => {
+        expect(await (await get("/germany.md")).text()).toContain(
+            "/policy#measure=eu-",
+        );
+        for (const [slug, name] of [
+            ["uk", "United Kingdom"],
+            ["switzerland", "Switzerland"],
+        ])
+            expect(await (await get(`/${slug}.md`)).text()).toContain(
+                `No ${name} measure is on file yet`,
+            );
     });
 });
 
@@ -271,7 +330,15 @@ describe("REST /api/v1/countries", () => {
         const res = await get("/api/v1/countries");
         expect(res.status).toBe(200);
         const body = CountryListSchema.parse(await res.json());
-        expect(body.results.map((r) => r.code)).toEqual(["JP", "CN", "KR", "US"]);
+        expect(body.results.map((r) => r.code)).toEqual([
+            "JP",
+            "CN",
+            "KR",
+            "US",
+            "DE",
+            "CH",
+            "GB",
+        ]);
         const cov = body.results[0]?.coverage;
         expect(cov?.companies).toBeGreaterThanOrEqual(COVERAGE_TARGET.companies);
         expect(cov?.sites).toBeGreaterThanOrEqual(COVERAGE_TARGET.sites);
@@ -306,9 +373,9 @@ describe("REST /api/v1/countries", () => {
     });
 
     test("404s for a country that is not live, and is in the OpenAPI document", async () => {
-        const res = await get("/api/v1/countries/DE");
+        const res = await get("/api/v1/countries/FR");
         expect(res.status).toBe(404);
-        expect((await get("/api/v1/countries/DE.md")).status).toBe(404);
+        expect((await get("/api/v1/countries/FR.md")).status).toBe(404);
         expect(res.headers.get("content-type")).toContain("application/problem+json");
         const openapi = await (await get("/openapi.json")).json();
         expect(Object.keys(openapi.paths)).toContain("/api/v1/countries/{code}");

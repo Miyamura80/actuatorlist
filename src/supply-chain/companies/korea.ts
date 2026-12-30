@@ -250,12 +250,20 @@ export const KOREA_COMPANIES: Company[] = [
         id: "schaeffler",
         name: "Schaeffler",
         hqCountry: "DE",
-        stages: ["bearing", "actuator"],
+        stages: ["bearing", "gearing", "actuator"],
         segment: "gears-screws-bearings",
         ownership: { kind: "listed", ticker: "ETR: SHA0" },
-        products: ["Precision bearings", "Rotary and linear humanoid actuators"],
+        products: [
+            "Precision bearings",
+            "Rotary and linear humanoid actuators",
+            "Formed strain wave gears (volume planned from 2027)",
+        ],
         url: "https://www.schaeffler.com/",
-        sources: ["kedglobal-schaeffler-korea-2023", "schaeffler-humanoid-2026"],
+        sources: [
+            "kedglobal-schaeffler-korea-2023",
+            "schaeffler-humanoid-2026",
+            "robotreport-schaeffler-gearboxes-2026",
+        ],
     },
     // Robot and actuator makers
     {
