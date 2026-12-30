@@ -45,6 +45,27 @@ export const GERMANY_SOURCES: GermanySource[] = [
         "press",
     ),
     src(
+        "ran-schaeffler-gearboxes-2026",
+        "Robotics and Automation News",
+        "Schaeffler unveils formed strain wave gearboxes for humanoid robots",
+        "https://roboticsandautomationnews.com/2026/08/14/schaeffler-unveils-formed-strain-wave-gearboxes-for-humanoid-robots/104157/",
+        "press",
+    ),
+    src(
+        "computerautomation-schaeffler-neura-2025",
+        "Computer&Automation",
+        "Schaeffler and Neura Robotics jointly develop humanoids",
+        "https://www.computer-automation.de/robotics-en/schaeffler-and-neura-robotics-jointly-develop-humanoids.htm",
+        "press",
+    ),
+    src(
+        "schaeffler-tomorrow-humanoid-2026",
+        "Schaeffler",
+        "Schaeffler and Humanoid enter strategic technology partnership",
+        "https://schaeffler-tomorrow.de/en/article/schaeffler-and-humanoid-enter-strategic-technology-partnership",
+        "company-site",
+    ),
+    src(
         "robotreport-schaeffler-gearboxes-2026",
         "The Robot Report",
         "Schaeffler plans to mass-manufacture gearboxes for humanoids in 2027",
@@ -282,13 +303,6 @@ export const GERMANY_SOURCES: GermanySource[] = [
         "Computer & Automation",
         "Servo drive that can be integrated into the robot arm",
         "https://www.computer-automation.de/drives-en/can-be-integrated-into-the-robot-arm.htm?thema=sps--products-",
-        "press",
-    ),
-    src(
-        "robotreport-maxon-synapticon-2025",
-        "The Robot Report",
-        "maxon Group acquires minority stake in Synapticon",
-        "https://www.therobotreport.com/maxon-group-acquires-minority-stake-in-synapticon/",
         "press",
     ),
     src(

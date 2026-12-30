@@ -304,3 +304,18 @@ test("in a state, a company's links bundle per country into one chip each", () =
     // Eight Chinese suppliers to one Tesla site draw as one stroke.
     expect(c.querySelectorAll(".mk-arcs .mk-arc").length).toBeLessThan(8);
 });
+
+test("a page with few published shares shows them in one line and folds the other stages as notes", () => {
+    setURL("/uk");
+    const uk = getCountryPage("uk") as Page;
+    const GB = JSON.parse(readFileSync(new URL("../public/geo/gb-admin1.json", import.meta.url), "utf8")) as MapTopology;
+    const c = render(<CountryPage page={uk} topology={GB} />).container;
+    expect(c.querySelector(".cp-stages")).toBeNull();
+    expect(c.querySelector(".cp-strip")?.textContent).not.toContain("no split");
+    const shares = [...c.querySelectorAll(".cp-shares li")];
+    expect(shares).toHaveLength(uk.stages.filter((s) => s.share).length);
+    // The caption is written out in full.
+    expect(shares[0]?.textContent).toContain("of world rare earth mine output");
+    const notes = c.querySelector(".cp-notes") as HTMLElement;
+    for (const s of uk.stages) if (s.gap) expect(notes.textContent).toContain(s.gap.text);
+});

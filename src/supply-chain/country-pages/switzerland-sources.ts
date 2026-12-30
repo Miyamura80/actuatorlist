@@ -1,8 +1,8 @@
 import type { SourceReuse } from "../reuse";
 
 // Sources behind the /switzerland dataset: company sites for headquarters and plants,
-// trade press for deals and status. Every figure was read from search results,
-// so no source carries an `accessed` date (see SourceRef in ../sources). A
+// trade press for deals and status. Most were read from search results
+// only, so just the opened ones carry an `accessed` date (see SourceRef in ../sources). A
 // source used by two of the three European pages is listed once, in the file
 // of the country it says most about.
 
@@ -23,6 +23,7 @@ interface SwitzerlandSource {
     url: string;
     kind: Kind;
     reuse: SourceReuse;
+    accessed?: string;
 }
 
 function src(
@@ -35,6 +36,15 @@ function src(
 ): SwitzerlandSource {
     return { id, publisher, title, url, kind, reuse };
 }
+
+// Pages opened and read on the date below; the rest were seen only in search.
+const OPENED: ReadonlySet<string> = new Set([
+    "maxon-results-2026",
+    "maxon-anybotics-2020",
+    "maxon-driven-2025",
+    "maxon-shadow-robot",
+    "maxon-synapticon-2025",
+]);
 
 export const SWITZERLAND_SOURCES: SwitzerlandSource[] = [
     src(
@@ -70,6 +80,13 @@ export const SWITZERLAND_SOURCES: SwitzerlandSource[] = [
         "maxon",
         "driven magazine, issue 1/2025",
         "https://www.maxongroup.com/assets/public/caas/v1/media/286892/data/d9e3066261c9fc9c7949d573cd26b9d4/driven-0125-e.pdf",
+        "company-site",
+    ),
+    src(
+        "maxon-synapticon-2025",
+        "maxon",
+        "maxon acquires strategic minority stake in Synapticon",
+        "https://www.maxongroup.com/en/news-and-events/news/maxon-acquires-strategic-minority-stake-in-synapticon-285238",
         "company-site",
     ),
     src(
@@ -141,13 +158,6 @@ export const SWITZERLAND_SOURCES: SwitzerlandSource[] = [
         "Rollvis SA",
         "https://ch.kompass.com/c/rollvis-sa/ch036014/",
         "reference",
-    ),
-    src(
-        "humanoidguide-roller-screws",
-        "humanoid.guide",
-        "Planetary roller screw suppliers",
-        "https://humanoid.guide/?p=16316",
-        "press",
     ),
     src(
         "kompass-gsa",
@@ -312,4 +322,4 @@ export const SWITZERLAND_SOURCES: SwitzerlandSource[] = [
         "https://ifr.org/ifr-press-releases/news/robot-density-surges-in-europe-asia-and-americas",
         "industry-report",
     ),
-];
+].map((s) => (OPENED.has(s.id) ? { ...s, accessed: "2026-12-30" } : s));

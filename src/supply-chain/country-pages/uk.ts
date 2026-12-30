@@ -6,8 +6,9 @@ import type { CountryContent } from "./types";
 export const UK_PAGE: CountryContent = {
     code: "GB",
     asOf: "December 2026",
+    fewShares: true,
     name: "United Kingdom",
-    lede: "The UK turns rare earths into metal and old magnets into new ones, but has no mine and no commercial refinery, and NSK is closing its Peterlee bearing plants.",
+    lede: "The UK turns rare earths into metal and old magnets into new ones, but has no rare earth mine, only a demonstration separation plant, and NSK plans to close its Peterlee bearing plants.",
     // Set for depth of evidence, not size: the UK chain has real holes.
     gate: { companies: 18, sites: 24, links: 12, supplyLinks: 8 },
     stages: [
@@ -17,18 +18,22 @@ export const UK_PAGE: CountryContent = {
             share: {
                 value: 0,
                 unit: "fraction",
-                sources: ["usgs-mcs-2026-ree", "iuk-circular-ree"],
+                sources: ["usgs-mcs-2026-ree"],
                 asOf: "2025",
                 confidence: "modeled",
-                note: "USGS lists no rare earth mine production in the UK, and Innovate UK sees no viable domestic mining.",
+                note: "USGS lists no rare earth mine production in the UK.",
             },
         },
         {
             stage: "separation",
             of: "world rare earth separation",
             gap: {
-                text: "Pensana scrapped its Saltend refinery in October 2025. Ionic runs a 10 t a year demonstration plant in Belfast and has applied to build a 400 t one.",
-                sources: ["argus-saltend-2025", "miningtech-ionic-belfast-2026"],
+                text: "Only one demonstration plant was found. Pensana's chief executive said in October 2025 that its Saltend refinery was dropped. Ionic runs a 10 t a year demonstration plant in Belfast and has applied to build a 400 t one.",
+                sources: [
+                    "argus-saltend-2025",
+                    "spglobal-saltend-2025",
+                    "miningtech-ionic-belfast-2026",
+                ],
             },
         },
         {
@@ -43,15 +48,19 @@ export const UK_PAGE: CountryContent = {
             stage: "magnet",
             of: "world NdFeB magnet output",
             gap: {
-                text: "HyProMag's Birmingham plant opened in January 2026 and can recycle up to 300 t a year. No source gives the UK's share.",
-                sources: ["bham-hypromag-2026", "electrive-hypromag-2026"],
+                text: "HyProMag's Birmingham plant opened in January 2026, rated at about 100 t a year on one shift and up to 300 t on more. It was still ramping up in 2026. No source gives the UK's share.",
+                sources: [
+                    "bham-hypromag-2026",
+                    "electrive-hypromag-2026",
+                    "projectblue-hypromag-2026",
+                ],
             },
         },
         {
             stage: "bearing",
             of: "world rolling bearing output",
             gap: {
-                text: "NSK plans to close both Peterlee plants by March 2027 and has proposed closing Newark; no final outcome was found. No source gives the UK's share.",
+                text: "NSK opened talks on ending Peterlee production no later than March 2027 and has proposed closing Newark. No final outcome was found for either. No source gives the UK's share.",
                 sources: ["justauto-nsk-uk", "dsm-nsk-newark-2026"],
             },
         },
@@ -87,7 +96,7 @@ export const UK_PAGE: CountryContent = {
             id: "north-east",
             label: "North East",
             bbox: [54.7, -1.65, 55.0, -1.25],
-            blurb: "Rare-earth-free motors in Washington; NSK's bearing plants in Peterlee are closing.",
+            blurb: "Rare-earth-free motors in Washington; NSK plans to close its bearing plants in Peterlee.",
         },
         {
             id: "cambridge",

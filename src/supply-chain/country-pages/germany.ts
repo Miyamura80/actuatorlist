@@ -6,8 +6,9 @@ import type { CountryContent } from "./types";
 export const GERMANY_PAGE: CountryContent = {
     code: "DE",
     asOf: "December 2026",
+    fewShares: true,
     name: "Germany",
-    lede: "Germany has makers from magnets to gears and the grinders that cut them, but imports its rare earths. Schaeffler sells joints to humanoid makers and buys their robots back.",
+    lede: "Germany has makers from magnets to gears and the grinders that cut them, but imports its rare earths. Schaeffler has deals to supply actuators to humanoid makers and to use their robots in its plants.",
     // Below the shared target: one registry pass, only sourced sites and links.
     gate: { companies: 35, sites: 50, links: 28, supplyLinks: 15 },
     stages: [
@@ -38,7 +39,7 @@ export const GERMANY_PAGE: CountryContent = {
             stage: "magnet",
             of: "world NdFeB magnet output",
             gap: {
-                text: "VAC makes about 1,000 t a year at Hanau and may double that by the end of 2029. KfW puts China at about 90% of Germany's magnet imports. No source gives Germany's share.",
+                text: "VAC makes about 1,000 t a year at Hanau; a non-binding plan would double that by the end of 2029. KfW puts China at about 90% of Germany's magnet imports. No source gives Germany's share.",
                 sources: [
                     "finviz-vac-mou-2026",
                     "coloradobiz-vac-2026",
@@ -51,7 +52,10 @@ export const GERMANY_PAGE: CountryContent = {
             of: "world robot reducer market",
             gap: {
                 text: "Schaeffler plans to form strain wave gears in volume from 2027, starting in Germany. No source gives Germany's share.",
-                sources: ["robotreport-schaeffler-gearboxes-2026"],
+                sources: [
+                    "robotreport-schaeffler-gearboxes-2026",
+                    "ran-schaeffler-gearboxes-2026",
+                ],
             },
         },
         {

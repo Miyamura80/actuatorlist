@@ -2,8 +2,7 @@ import { type Site, hq } from "./types";
 
 // Headquarters of the precision chain makers added for
 // /manufacturing?chain=precision, pinned to their home city. Rollvis's and
-// GSA's towns are not confirmed by a cited source, so both are pinned to
-// Switzerland as a region.
+// GSA's towns come from trade press and a business directory.
 
 export const PRECISION_SITES: Site[] = [
     hq("rollvis-switzerland", {

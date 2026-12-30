@@ -1,8 +1,8 @@
 import type { SourceReuse } from "../reuse";
 
 // Sources behind the /uk dataset: company sites for headquarters and plants,
-// trade press for deals and status. Every figure was read from search results,
-// so no source carries an `accessed` date (see SourceRef in ../sources). A
+// trade press for deals and status. Most were read from search results
+// only, so just the opened ones carry an `accessed` date (see SourceRef in ../sources). A
 // source used by two of the three European pages is listed once, in the file
 // of the country it says most about.
 
@@ -23,6 +23,7 @@ interface UkSource {
     url: string;
     kind: Kind;
     reuse: SourceReuse;
+    accessed?: string;
 }
 
 function src(
@@ -35,6 +36,9 @@ function src(
 ): UkSource {
     return { id, publisher, title, url, kind, reuse };
 }
+
+// Pages opened and read on the date below; the rest were seen only in search.
+const OPENED: ReadonlySet<string> = new Set(["yasa-super-factory-2025", "yasa-about"]);
 
 export const UK_SOURCES: UkSource[] = [
     src(
@@ -101,11 +105,18 @@ export const UK_SOURCES: UkSource[] = [
         "press",
     ),
     src(
-        "iuk-circular-ree",
-        "Innovate UK Business Connect",
-        "Building a circular supply chain for rare earth elements",
-        "https://iuk-business-connect.org.uk/casestudy/building-a-circular-supply-chain-for-rare-earth-elements/",
-        "government",
+        "spglobal-saltend-2025",
+        "S&P Global",
+        "UK minerals group warns of investment flight after rare earth project scrapped",
+        "https://www.spglobal.com/energy/en/news-research/latest-news/metals/102025-uk-minerals-group-warns-of-investment-flight-after-rare-earth-project-scrapped",
+        "press",
+    ),
+    src(
+        "projectblue-hypromag-2026",
+        "Project Blue",
+        "Mkango, HyProMag and the University of Birmingham open the Tyseley plant",
+        "https://projectblue.com/blue/news-analysis/1403/mkango,-hypromag-and-the-university-of-birmingham-open-the-tyseley-rare-earth-magnet-recycling-plant",
+        "press",
     ),
     src(
         "wiki-renishaw",
@@ -150,6 +161,7 @@ export const UK_SOURCES: UkSource[] = [
         "https://yasa.com/news/yasa-uk-super-factory/",
         "company-site",
     ),
+    src("yasa-about", "YASA", "About YASA", "https://yasa.com/about/", "company-site"),
     src(
         "electrive-yasa-2025",
         "electrive",
@@ -277,4 +289,4 @@ export const UK_SOURCES: UkSource[] = [
         "https://www.arnoldmagnetics.com/about/",
         "company-site",
     ),
-];
+].map((s) => (OPENED.has(s.id) ? { ...s, accessed: "2026-12-30" } : s));

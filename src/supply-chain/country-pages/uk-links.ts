@@ -70,7 +70,7 @@ export const UK_LINKS: UkLink[] = [
         to: "yasa",
         what: "Ownership of YASA",
         kind: "investment",
-        sources: ["electrive-yasa-2025", "electrive-mercedes-berlin-2026"],
+        sources: ["yasa-about", "electrive-mercedes-berlin-2026"],
         confidence: "reported",
         note: "Bought in 2021; Mercedes now builds YASA-design motors in Berlin.",
     },

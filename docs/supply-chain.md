@@ -296,6 +296,8 @@ share one template, so a new country is data only:
    the header menu in `src/public-navigation.ts`, `ADMIN1_WORD` in
    `src/server/agent/supply-chain/country.ts` and the policy card's
    `COUNTRY_PAGE`. Sites must record `admin1` exactly as the outline names it.
+   When most stages have no published share, set `fewShares: true` in the content
+   file: the page then shows the known shares in one line and folds the gap notes.
 1. **Content.** Copy `src/supply-chain/country-pages/japan.ts` to
    `<country>.ts` and register it in `CONTENT` in
    `src/supply-chain/country-pages/index.ts`. Write a one-sentence `lede`,

@@ -1,7 +1,7 @@
 import type { Confidence } from "../sourced";
 
-// Supply links that touch Swiss companies: maxon drives into robots and hands, roller
-// screws, and who owns whom.
+// Supply links that touch Swiss companies: maxon drives into robots and hands, and
+// who owns whom.
 // Structural copy of SupplyLink: importing it from ../links would make an
 // import cycle, since ../links spreads this list.
 
@@ -44,26 +44,9 @@ export const SWITZERLAND_LINKS: SwitzerlandLink[] = [
         to: "synapticon",
         what: "Minority equity stake",
         kind: "investment",
-        sources: ["robotreport-maxon-synapticon-2025"],
+        sources: ["maxon-synapticon-2025"],
         confidence: "reported",
         note: "Announced July 2025; the size is not public.",
-    },
-    {
-        from: "gsa",
-        to: "tesla",
-        what: "Planetary roller screws for early Optimus actuators",
-        sources: ["humanoidguide-roller-screws"],
-        confidence: "estimated",
-        note: "Reported by one trade site; neither company has confirmed.",
-    },
-    {
-        from: "gsa",
-        to: "rollvis",
-        what: "Ownership of Rollvis",
-        kind: "investment",
-        sources: ["humanoidguide-roller-screws"],
-        confidence: "estimated",
-        note: "Reported by one trade site.",
     },
     {
         from: "heidenhain",

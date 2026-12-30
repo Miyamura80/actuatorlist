@@ -1,7 +1,7 @@
 import type { Confidence } from "../sourced";
 
-// Supply links that touch German companies: actuators sold to humanoid makers and the robots
-// bought back, motors, gears and encoders into robot joints, and tie-ups.
+// Supply links that touch German companies: actuator deals with humanoid makers and the
+// robots Schaeffler plans to use, motors, gears and encoders into robot joints, and tie-ups.
 // Structural copy of SupplyLink: importing it from ../links would make an
 // import cycle, since ../links spreads this list.
 
@@ -19,8 +19,11 @@ export const GERMANY_LINKS: GermanyLink[] = [
     {
         from: "schaeffler",
         to: "neura-robotics",
-        what: "Planetary gear actuators for NEURA robots",
-        sources: ["heise-schaeffler-neura-2025"],
+        what: "Actuators for NEURA humanoids",
+        sources: [
+            "heise-schaeffler-neura-2025",
+            "computerautomation-schaeffler-neura-2025",
+        ],
         confidence: "reported",
         note: "Announced November 2025.",
     },
@@ -28,15 +31,18 @@ export const GERMANY_LINKS: GermanyLink[] = [
         from: "neura-robotics",
         to: "schaeffler",
         what: "Humanoids for Schaeffler plants",
-        sources: ["heise-schaeffler-neura-2025"],
+        sources: [
+            "heise-schaeffler-neura-2025",
+            "computerautomation-schaeffler-neura-2025",
+        ],
         confidence: "reported",
-        note: "Plan: a mid four-digit number of robots by 2035.",
+        note: "A plan, not deliveries: a four-digit number of robots by 2035.",
     },
     {
         from: "schaeffler",
         to: "humanoid",
         what: "Joint actuators (preferred supplier through 2031)",
-        sources: ["ran-humanoid-schaeffler-2026"],
+        sources: ["ran-humanoid-schaeffler-2026", "schaeffler-tomorrow-humanoid-2026"],
         confidence: "reported",
         note: "Covers more than half of the joint actuators for the wheeled robots.",
     },

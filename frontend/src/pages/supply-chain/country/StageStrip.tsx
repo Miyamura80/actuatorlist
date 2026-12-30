@@ -13,23 +13,7 @@ const POLICY_CHIPS = 6;
 export function StageStrip({ page }: { page: CountryPage }) {
     const policies = measuresForCountry(page.code);
     return <div className="cp-strip">
-        <ol className="cp-stages" aria-label={`${page.name}'s share of each stage`}>
-            {page.stages.map((s) => {
-                const world = worldShares(s.stage);
-                return <li key={s.stage} className="cp-stage" data-stage={s.stage}>
-                    <span className="cp-stage-name"><StageIcon stage={s.stage} />{STAGE_LABEL[s.stage]}</span>
-                    <span className="cp-stage-share">
-                        {s.share ? <SourcedValue value={s.share} /> : <span className="cp-gap">no split<FootnoteRef sources={s.gap?.sources ?? []} asOf={SUPPLY_CHAIN_AS_OF} confidence="reported" note={s.gap?.text} /></span>}
-                    </span>
-                    <span className="cp-stage-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (s.share?.value ?? 0) * 100)}%` }} /></span>
-                    <details className="cp-stage-more">
-                        <summary aria-label={`About ${STAGE_LABEL[s.stage]}`}>of {s.of.split(" ").slice(0, 3).join(" ")}…</summary>
-                        <span className="cp-stage-of">of {s.of}</span>
-                        {world ? <span className="cp-stage-world">World leader <NodeBadge kind="concentration" shares={world} /></span> : null}
-                    </details>
-                </li>;
-            })}
-        </ol>
+        {page.fewShares ? <ShareLine page={page} /> : <StageCells page={page} />}
         {policies.length ? <details className="cp-policies">
             <summary><span className="cp-policies-label">Policy</span>{policies.length} measures</summary>
             <div className="cp-policies-list">
@@ -38,6 +22,48 @@ export function StageStrip({ page }: { page: CountryPage }) {
             </div>
         </details> : null}
     </div>;
+}
+
+function StageCells({ page }: { page: CountryPage }) {
+    return <ol className="cp-stages" aria-label={`${page.name}'s share of each stage`}>
+        {page.stages.map((s) => {
+            const world = worldShares(s.stage);
+            return <li key={s.stage} className="cp-stage" data-stage={s.stage}>
+                <span className="cp-stage-name"><StageIcon stage={s.stage} />{STAGE_LABEL[s.stage]}</span>
+                <span className="cp-stage-share">
+                    {s.share ? <SourcedValue value={s.share} /> : <span className="cp-gap">no split<FootnoteRef sources={s.gap?.sources ?? []} asOf={SUPPLY_CHAIN_AS_OF} confidence="reported" note={s.gap?.text} /></span>}
+                </span>
+                <span className="cp-stage-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (s.share?.value ?? 0) * 100)}%` }} /></span>
+                <details className="cp-stage-more">
+                    <summary aria-label={`About ${STAGE_LABEL[s.stage]}`}>of {s.of.split(" ").slice(0, 3).join(" ")}…</summary>
+                    <span className="cp-stage-of">of {s.of}</span>
+                    {world ? <span className="cp-stage-world">World leader <NodeBadge kind="concentration" shares={world} /></span> : null}
+                </details>
+            </li>;
+        })}
+    </ol>;
+}
+
+// For a page where few stages have a published share: those numbers in one
+// line, and what is known about the other stages in a fold.
+function ShareLine({ page }: { page: CountryPage }) {
+    const notes = page.stages.filter((s) => s.gap);
+    return <>
+        <ul className="cp-shares" aria-label={`${page.name}'s known shares`}>
+            {page.stages.map((s) => s.share ? <li key={s.stage} data-stage={s.stage}>
+                <span className="cp-share-value"><SourcedValue value={s.share} /></span>of {s.of}
+            </li> : null)}
+        </ul>
+        {notes.length ? <details className="cp-policies">
+            <summary><span className="cp-policies-label">Other stages</span>{notes.length} notes</summary>
+            <dl className="cp-notes">
+                {notes.map((s) => <div key={s.stage}>
+                    <dt>{STAGE_LABEL[s.stage]}</dt>
+                    <dd>{s.gap?.text}<FootnoteRef sources={s.gap?.sources ?? []} asOf={SUPPLY_CHAIN_AS_OF} confidence="reported" /></dd>
+                </div>)}
+            </dl>
+        </details> : null}
+    </>;
 }
 
 // One pictogram per stage, so the strip reads as a chain: ore, separation,

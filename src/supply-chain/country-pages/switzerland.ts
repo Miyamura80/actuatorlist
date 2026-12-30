@@ -6,8 +6,9 @@ import type { CountryContent } from "./types";
 export const SWITZERLAND_PAGE: CountryContent = {
     code: "CH",
     asOf: "December 2026",
+    fewShares: true,
     name: "Switzerland",
-    lede: "maxon's motors drive ANYmal, AEON and Shadow's hand, and roller screw maker GSA is reported to own its Swiss peer Rollvis.",
+    lede: "maxon drives move ANYbotics' ANYmal, Hexagon's AEON and Shadow's DEX-EE hand, and Swiss firms build the machines that cut and grind gears.",
     // A small country: the bar is set for depth of evidence, not size.
     gate: { companies: 18, sites: 23, links: 12, supplyLinks: 8 },
     stages: [
@@ -55,8 +56,8 @@ export const SWITZERLAND_PAGE: CountryContent = {
             stage: "screw",
             of: "world planetary roller screw output",
             gap: {
-                text: "One trade site gives GSA, its Rollvis unit and Sweden's Ewellix most of the precision market. No source splits out Switzerland.",
-                sources: ["humanoidguide-roller-screws"],
+                text: "GSA in Feldbrunnen and Rollvis in Plan-les-Ouates both make planetary roller screws. No source gives Switzerland's share.",
+                sources: ["ip-gsa-screws", "dw-rollvis"],
             },
         },
         {

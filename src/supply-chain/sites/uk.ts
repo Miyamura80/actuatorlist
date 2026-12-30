@@ -90,7 +90,7 @@ export const UK_SITES: Site[] = [
         capacity: {
             value: 25000,
             unit: "motors/yr",
-            sources: ["electrive-yasa-2025"],
+            sources: ["yasa-super-factory-2025"],
             asOf: "2025",
             confidence: "reported",
             note: "Design capacity, stated as more than 25,000 units a year.",
@@ -138,10 +138,10 @@ export const UK_SITES: Site[] = [
         capacity: {
             value: 300,
             unit: "t/yr",
-            sources: ["electrive-hypromag-2026"],
+            sources: ["electrive-hypromag-2026", "projectblue-hypromag-2026"],
             asOf: "2026",
             confidence: "reported",
-            note: "Stated as up to 300 t a year.",
+            note: "Up to 300 t a year on multiple shifts; about 100 t on one. Still ramping up in 2026.",
         },
         opened: {
             value: 2026,
@@ -237,7 +237,7 @@ export const UK_SITES: Site[] = [
     }),
     plant("nsk-peterlee", {
         companyId: "nsk",
-        name: "Peterlee bearing plants (closing by March 2027)",
+        name: "Peterlee bearing plants (closure planned by March 2027)",
         country: "GB",
         admin1: "North East",
         lat: 54.76,

@@ -6,7 +6,8 @@ import { colorForBrand } from "../lib/brands";
 import { BarChart } from "./BarChart";
 import type { BarItem } from "./BarChart";
 import { BrandGlyph } from "./BrandGlyph";
-import { HeatHighlight } from "./HeatHighlight";
+import { HeatHighlight } from "./highlights/HeatHighlight";
+import { SdkHighlight } from "./highlights/SdkHighlight";
 import { Fold } from "./ui/Fold";
 
 interface Props {
@@ -135,6 +136,7 @@ export function HighlightCards({ actuators, onSelect }: Props) {
                     </section>
                 ))}
                 <HeatHighlight />
+                <SdkHighlight />
             </div>
         </>
     );

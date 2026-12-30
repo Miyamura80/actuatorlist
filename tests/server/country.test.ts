@@ -7,6 +7,7 @@ import {
     countrySites,
     coverage,
 } from "@/supply-chain/country-pages";
+import { SUPPLY_LINKS } from "@/supply-chain/links";
 import { get, getMarkdown } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
 
@@ -192,6 +193,20 @@ describe("/germany, /switzerland and /uk pages and twins", () => {
             expect(out.name).toBe(name);
         });
     }
+
+    test("the withdrawn GSA claims are nowhere: not Rollvis's owner, not an Optimus supplier", async () => {
+        expect(SUPPLY_LINKS.some((l) => l.from === "gsa" || l.to === "gsa")).toBe(
+            false,
+        );
+        for (const path of ["/switzerland.md", "/api/v1/countries/CH", "/us.md"]) {
+            const text = await (await get(path)).text();
+            expect(text).not.toMatch(/ownership of rollvis|own[a-z]* [^.]*rollvis/i);
+            expect(text).not.toMatch(/early optimus/i);
+        }
+        const ids = countryCompanies("CH").map((c) => c.id);
+        expect(ids).toContain("gsa");
+        expect(ids).toContain("rollvis");
+    });
 
     test("Germany lists the EU's measures; the UK and Switzerland say they have none", async () => {
         expect(await (await get("/germany.md")).text()).toContain(

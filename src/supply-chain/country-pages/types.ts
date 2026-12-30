@@ -25,6 +25,9 @@ export interface CountryContent {
     code: Admin1Country;
     // When the dataset was built, when later than COUNTRY_AS_OF.
     asOf?: string;
+    // Few stages have a published share: show those in one line and fold the
+    // rest as notes, instead of a strip of mostly empty cells.
+    fewShares?: true;
     // Page heading and title, e.g. "Japan".
     name: string;
     // One sentence under the heading.

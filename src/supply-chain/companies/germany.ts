@@ -141,11 +141,7 @@ export const GERMANY_COMPANIES: Company[] = [
         ownership: { kind: "private" },
         products: ["SOMANET servo drives", "Circulo joint-integrated drives"],
         url: "https://www.synapticon.com/",
-        sources: [
-            "synapticon-about",
-            "ca-synapticon-circulo",
-            "robotreport-maxon-synapticon-2025",
-        ],
+        sources: ["synapticon-about", "ca-synapticon-circulo", "maxon-synapticon-2025"],
     },
     // Gears, screws, bearings and the machines that make them
     {
