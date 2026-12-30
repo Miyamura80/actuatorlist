@@ -20,6 +20,8 @@ export const RATED_SPEED_RPM: Readonly<Record<string, number>> = {
     "dynamixel-h54-200-s500-r": 29,
     "dynamixel-ph54-200-s500-r": 29,
     "dynamixel-pm54-060-s250-r": 28.3,
+    "elephant-mc17": 30,
+    "elephant-mc20": 28,
     "encos-ec-a3814-h14-107": 47,
     "encos-ec-a4310-p2-36": 75,
     "encos-ec-a4315-p2-36": 109,
@@ -30,14 +32,18 @@ export const RATED_SPEED_RPM: Readonly<Record<string, number>> = {
     "leadshine-fm2-05014": 3360,
     "mabuchi-ia-ib-a3bza": 4600,
     "mabuchi-ia-ib-b4bza": 5300,
-    "mabuchi-ia-ib-c5bza": 5000,
+    "mabuchi-ia-ib-c5bza": 4800, // the manual; the product page says 5000
     "mabuchi-ia-ib-d5bza": 2700,
     "myactuator-rmd-x10-s2-v3": 50,
     "myactuator-rmd-x6-8": 310,
     "myactuator-rmd-x8-120": 127,
     "myactuator-rmd-x8-pro-v2": 122,
     "robstride-00": 100,
+    "robstride-03": 100,
     "steadywin-gim6010-8": 120,
     "steadywin-gim8108-8": 110,
     "steadywin-gim8115-36": 31.6,
+    // Rated at 2,000 rpm input through 101:1.
+    "tc-drive-tchl-17x": 19.8,
+    "tc-drive-tchl-25x": 19.8,
 };
