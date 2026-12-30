@@ -16,3 +16,26 @@ Utility scripts for the actuatorlist project.
 - **check_docker_smoke.py** - Smokes a locally running production container
 - **check_hero_layout.py** - Optional real-Chromium hero layout regression
 - **sdk-signals/** - Seeding pipeline for `/sdk` (`make sdk_signals`): collects Reddit, Hacker News, ROS Discourse, maker forum and GitHub posts, matches brands, applies the committed post labels in `labels.json` (read by a reviewer, no model API; `--export` lists unlabelled posts), gates on the 150-post check set and writes `src/sdk/data/`
+
+## Page speed test
+
+Times page loads of a local build in Chromium, before and after a change. It contacts no other host.
+
+```bash
+bun run build
+make profile_pages ARGS="--json=old.json"      # before: all main pages, desktop and phone
+# make the change
+bun run build
+make profile_pages ARGS="--json=new.json"      # after
+make profile_pages ARGS="--compare old.json new.json"
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--pages=/,/robots` | 14 main pages | Paths to load |
+| `--device=phone` | `desktop,phone` | The phone has a 4x slower CPU and slow 4G |
+| `--runs=5` | 3 | Loads per page; the medians are kept |
+| `--json=file` | none | Saves the numbers |
+| `--block=Stage-` | none | Leaves out scripts whose URL contains the text |
+
+`CHROME_PATH` picks the Chromium binary. Run both sides on the same idle machine: other work changes the times, but not JS KB.

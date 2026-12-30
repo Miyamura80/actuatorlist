@@ -101,6 +101,9 @@ all: check_bun ## Install deps and serve the site
 dev: check_bun ## Serve the site in watch mode
 	@bun run dev
 
+profile_pages: check_bun ## Time page loads in Chromium (ARGS="--pages=/,/robots --json=old.json", needs a build)
+	@bun frontend/scripts/profile-pages.ts $(ARGS)
+
 ########################################################
 # Testing
 ########################################################
