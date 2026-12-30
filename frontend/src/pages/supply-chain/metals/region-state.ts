@@ -1,3 +1,4 @@
+import type { Site } from "../../../../../src/supply-chain/sites";
 import { METAL_STAGES, type MetalStage } from "../../../../../src/supply-chain/metals/stage-shares";
 
 // /metals/<region> keeps its view in the URL so it can be linked:
@@ -46,9 +47,15 @@ export function writeRegionState(search: string, s: RegionState): string {
 
 // The site statuses each filter keeps. A site with no status recorded is
 // counted as operating, as the site list shows it.
-export function statusMatches(filter: SiteStatusFilter, status: string | undefined): boolean {
-    if (filter === "any") return true;
-    if (filter === "operating") return (status ?? "operating") === "operating";
-    if (filter === "building") return status === "construction";
-    return status === "announced";
+export function statusMatches(filter: SiteStatusFilter, status: Site["status"]): boolean {
+    switch (filter) {
+        case "any":
+            return true;
+        case "operating":
+            return (status ?? "operating") === "operating";
+        case "building":
+            return status === "construction";
+        case "planned":
+            return status === "announced";
+    }
 }
