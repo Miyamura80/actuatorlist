@@ -1,3 +1,5 @@
+import type { ImageCredit } from "./image-credit";
+
 // Server-side view of the datasets the frontend build emits into
 // frontend/src/data/. Kept separate from frontend/src/types.ts so the server
 // never pulls React-side modules into its build.
@@ -129,6 +131,8 @@ export interface Robot {
     image_fallback?: "blank";
     // Build-time crop for the photo script; not used at runtime.
     image_crop?: [number, number, number, number];
+    // Who made the photo and on what terms, shown under it in the side panel.
+    image_credit?: ImageCredit;
     // Researched buying, power and openness facts. Optional so a robot can be
     // listed before it has been researched.
     power?: RobotPower;

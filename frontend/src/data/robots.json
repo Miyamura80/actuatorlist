@@ -1647,8 +1647,12 @@
         },
         {
             "id": "robot-com-r-noid",
-            "image_url": null,
-            "image_fallback": "blank",
+            "image_url": "/robot-images/robot-com-r-noid.webp",
+            "image_credit": {
+                "author": "Robot.com",
+                "licence": "Press kit",
+                "source_url": "https://www.robot.com/newsroom"
+            },
             "name": "R-noid",
             "brand": "Robot.com",
             "kind": "humanoid",
@@ -2296,7 +2300,14 @@
             "price_usd": 2700,
             "price_max_usd": 3500,
             "product_url": "https://www.unitree.com/go1",
-            "image_url": null,
+            "image_url": "/robot-images/unitree-go1.webp",
+            "image_crop": [0.09, 0.06, 0.5, 0.812],
+            "image_fit": "cover",
+            "image_credit": {
+                "author": "DGtal",
+                "licence": "CC BY 3.0",
+                "source_url": "https://commons.wikimedia.org/wiki/File:Robotic_Guide_Dog_prototype.jpg"
+            },
             "power": "battery",
             "runtime_h": null,
             "runtime_note": null,
@@ -2329,7 +2340,14 @@
             "price_usd": 1600,
             "price_max_usd": 2800,
             "product_url": "https://www.unitree.com/go2",
-            "image_url": null,
+            "image_url": "/robot-images/unitree-go2.webp",
+            "image_crop": [0.22, 0.315, 0.58, 0.32625],
+            "image_fit": "cover",
+            "image_credit": {
+                "author": "Huangdan2060",
+                "licence": "CC BY 4.0",
+                "source_url": "https://commons.wikimedia.org/wiki/File:Robotic_dog,_26th_Changsha_Intelligent_Manufacturing_Equipment_Expo_20250410A.jpg"
+            },
             "power": "battery",
             "runtime_h": 4,
             "runtime_note": "Optional 15,000 mAh pack, 2 to 4 h; the standard 8,000 mAh pack gives 1 to 2 h",
@@ -2395,7 +2413,14 @@
             "price_usd": 74500,
             "price_max_usd": null,
             "product_url": "https://bostondynamics.com/products/spot/",
-            "image_url": null,
+            "image_url": "/robot-images/boston-dynamics-spot.webp",
+            "image_crop": [0.13, 0.07, 0.8266, 0.93],
+            "image_fit": "cover",
+            "image_credit": {
+                "author": "Jonte",
+                "licence": "CC BY-SA 4.0",
+                "source_url": "https://commons.wikimedia.org/wiki/File:Spot_by_Boston_Dynamics.jpg"
+            },
             "power": "battery",
             "runtime_h": 1.5,
             "runtime_note": "About 90 minutes typical, varies with payload",
@@ -2430,7 +2455,14 @@
             "price_usd": null,
             "price_max_usd": null,
             "product_url": "https://www.anybotics.com/anymal",
-            "image_url": null,
+            "image_url": "/robot-images/anybotics-anymal-d.webp",
+            "image_crop": [0.29, 0.04, 0.65, 0.73125],
+            "image_fit": "cover",
+            "image_credit": {
+                "author": "Cvoellmy",
+                "licence": "CC BY-SA 4.0",
+                "source_url": "https://commons.wikimedia.org/wiki/File:Anymal-robot-inspection-power-grid.jpg"
+            },
             "power": "battery",
             "runtime_h": 2,
             "runtime_note": "90 to 120 min per charge",
@@ -2462,7 +2494,14 @@
             "price_usd": null,
             "price_max_usd": null,
             "product_url": "https://www.ghostrobotics.io/vision-60",
-            "image_url": null,
+            "image_url": "/robot-images/ghost-robotics-vision-60.webp",
+            "image_crop": [0.38, 0, 0.62, 0.6975],
+            "image_fit": "cover",
+            "image_credit": {
+                "author": "Airman Rhea Beil, U.S. Air Force",
+                "licence": "Public domain",
+                "source_url": "https://commons.wikimedia.org/wiki/File:Vision_60_robot_dog_%22Chappie%22.jpg"
+            },
             "power": "battery",
             "runtime_h": 3,
             "runtime_note": "About 3 h, roughly 10 km",

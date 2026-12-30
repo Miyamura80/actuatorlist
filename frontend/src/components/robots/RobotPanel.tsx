@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { IMAGE_LICENCES } from "../../../../src/catalog/image-credit";
 import { num } from "../../lib/format";
 import { KIND_HUE, KIND_NAME, liftRatio, motorCount, payloadNote, robotPanelHref, totalPeakTorque } from "../../lib/robots";
 import type { Robot } from "../../types";
@@ -74,6 +75,21 @@ interface Props {
     focusHref?: string;
 }
 
+// Author, licence and original, for photos that ask for a credit.
+function PhotoCredit({ robot: r }: { robot: Robot }) {
+    const c = r.image_credit;
+    if (!r.image_url || !c) return null;
+    const licenceUrl = IMAGE_LICENCES[c.licence];
+    return (
+        <p className="photo-credit">
+            <a href={c.source_url} target="_blank" rel="noopener noreferrer">Photo: {c.author}</a>
+            {" · "}
+            {licenceUrl ? <a href={licenceUrl} target="_blank" rel="noopener noreferrer">{c.licence}</a> : c.licence}
+            {r.image_crop && ", cropped"}
+        </p>
+    );
+}
+
 // One robot in the side panel: its photo, four big numbers, then its motors.
 export function RobotPanel({ robot: r, onClose, raw, onRaw, onMotor, still, focusHref }: Props) {
     const rest = specs(r);
@@ -91,6 +107,7 @@ export function RobotPanel({ robot: r, onClose, raw, onRaw, onMotor, still, focu
             {/* Keyed, so nothing uncovered or failed for one robot carries to the next. */}
             <div className="robot-panel" key={r.id}>
                 <div className="drawer-photo"><RobotThumb robot={r} /></div>
+                <PhotoCredit robot={r} />
                 <p className="robot-summary">{r.summary}</p>
 
                 <SpecSwitch raw={raw} onRaw={onRaw} />

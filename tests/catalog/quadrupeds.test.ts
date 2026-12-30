@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { existsSync } from "node:fs";
 import { ROBOTS, ROBOT_KINDS, getActuator } from "@/catalog";
+import { IMAGE_LICENCES } from "@/catalog/image-credit";
 import { robotsUsingActuator } from "@/catalog/query";
 import { robotLicenceErrors } from "@/catalog/robot-licence";
 import { ROBOT_SOURCES } from "@/catalog/robot-sources";
@@ -37,7 +39,12 @@ describe("quadrupeds in the robots catalog", () => {
         for (const r of QUADRUPEDS) {
             expect(r.payload_basis).toBe("whole_body");
             expect(r.reach_mm).toBeNull();
-            expect(r.image_url ?? null).toBeNull();
+            if (!r.image_url) continue;
+            expect(r.image_url).toStartWith("/robot-images/");
+            expect(existsSync(`frontend/public${r.image_url}`)).toBe(true);
+            // None of these came from the maker's product page.
+            expect(IMAGE_LICENCES).toHaveProperty([r.image_credit?.licence ?? ""]);
+            expect(r.image_credit?.author).toBeTruthy();
         }
     });
 

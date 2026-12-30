@@ -85,6 +85,16 @@ describe("robot side panel", () => {
         }
     });
 
+    test("a photo's credit links its author and licence", () => {
+        const { dialog } = open("/robots?sel=unitree-go1");
+        const credit = dialog()?.querySelector(".photo-credit");
+        expect(credit?.textContent).toBe("Photo: DGtal · CC BY 3.0, cropped");
+        expect([...(credit?.querySelectorAll("a") ?? [])].map((x) => new URL((x as HTMLAnchorElement).href).host))
+            .toEqual(["commons.wikimedia.org", "creativecommons.org"]);
+        cleanup();
+        expect(open(`/robots?sel=${YAM}`).dialog()?.querySelector(".photo-credit")).toBeNull();
+    });
+
     test("figures show as levels until Numbers is chosen", () => {
         const { panel, dialog } = open(`/robots?sel=${YAM}`);
         expect(dialog()?.querySelectorAll(".drawer-headline .tier")).toHaveLength(4);

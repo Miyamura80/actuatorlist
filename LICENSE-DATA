@@ -50,6 +50,9 @@ What this does not cover
 - Photos of metals in frontend/public/metal-photos keep their own open
   licence and credit, recorded per image in
   src/supply-chain/metals/photos.json.
+- Robot photos with an image_credit in frontend/src/data/robots.json keep the
+  licence and credit recorded there. Cropped copies of CC BY-SA photos are
+  under the same CC BY-SA licence.
 - Product names, company names and trademarks belong to their owners.
 - Figures sourced from third parties (manufacturer datasheets, retailer
   listings, USGS, market reports, news and similar) keep their original
