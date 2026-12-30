@@ -117,3 +117,35 @@
     .ac-panel-body { padding: 6px 14px; }
     .ac-hero .ac-tile { border-width: 1.5px; }
 }
+
+/* ---- Shortlists by robot type ------------------------------------------ */
+.rs-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.rs-card { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 16px; border: 1px solid var(--line); background: var(--panel); }
+.rs-card table { width: 100%; border-collapse: collapse; }
+.rs-card caption { padding-bottom: 10px; text-align: left; }
+.rs-card h3 { margin: 0 0 2px; font-size: 17px; font-weight: 600; }
+.rs-card caption span { color: var(--muted); font-size: 13px; }
+.rs-card caption b { color: var(--text); font-family: var(--mono); font-weight: 600; }
+.rs-card thead th { padding: 6px 0 6px 10px; color: var(--muted); font: 11px var(--mono); text-align: right; white-space: nowrap; }
+.rs-card thead th:first-child { padding-left: 0; text-align: left; }
+.rs-card tbody th, .rs-card td { padding: 0; border-top: 1px solid var(--line); }
+.rs-card tbody th { font-weight: 600; text-align: left; }
+.rs-card td { padding-left: 10px; font: 13px var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.rs-card sup { display: inline-block; width: 0; color: var(--cyan); font-size: 11px; }
+.rs-card tbody a { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 0; color: var(--text); font-size: 13.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.rs-card tbody a:hover { color: var(--cyan); }
+.rs-card small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+.rs-card > a { display: flex; align-items: center; min-height: 44px; margin-bottom: -10px; font-size: 13.5px; }
+.rs-folds { display: flex; flex-wrap: wrap; gap: 0 28px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+.rs-folds details[open] { flex-basis: 100%; }
+.rs-folds summary { min-height: 44px; line-height: 44px; cursor: pointer; }
+.rs-folds summary:hover { color: var(--text); }
+.rs-folds p { max-width: 80ch; margin: 0 0 10px; }
+.rs-folds ul { max-width: 100ch; margin: 0 0 12px; padding-left: 18px; }
+.rs-folds li { margin-bottom: 6px; }
+.ac-heading { margin: 34px 0 8px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+
+@media (max-width: 1000px) {
+    .rs-cards { grid-template-columns: repeat(3, min(86%, 380px)); overflow-x: auto; scroll-snap-type: x mandatory; }
+    .rs-card { scroll-snap-align: start; }
+}

@@ -14,6 +14,7 @@ import {
 import { breadcrumbs } from "./jsonld";
 import { mdLink, num } from "./md";
 import type { Page } from "./page-types";
+import { kneeWorkedExample } from "./robot-types/knee";
 
 // Joint-by-joint humanoid actuator guide. The prose is Markdown; each joint's
 // estimate and catalog screen are generated from the catalog so the HTML, the
@@ -75,6 +76,7 @@ function unknownsNote(): string {
 export function humanoidGuideBody(): string {
     let body = template;
     for (const j of JOINTS) body = body.replace(`{{joint:${j.id}}}`, jointBlock(j));
+    body = body.replace("{{knee-example}}", kneeWorkedExample());
     return body.replace("\n\n## Next steps", `${unknownsNote()}\n\n## Next steps`);
 }
 
@@ -116,7 +118,7 @@ function guideHtml(html: string): string {
 const TITLE = "Humanoid robot actuators: joint-by-joint guide";
 const DESCRIPTION =
     "Humanoid robot actuators by joint: static torque estimates for hip, knee, ankle, shoulder, elbow and wrist, with catalog shortlists and open unknowns.";
-const UPDATED = "2026-10-04";
+const UPDATED = "2026-12-30";
 
 export const HUMANOID_GUIDE: Page = {
     path: HUMANOID_GUIDE_PATH,

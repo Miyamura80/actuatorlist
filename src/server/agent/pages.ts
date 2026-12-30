@@ -38,6 +38,7 @@ import {
 import { PATENTS_PAGE } from "./patents/page";
 import { PEOPLE_PAGE } from "./people/page";
 import { PRICES_PAGE } from "./prices/page";
+import { QDD_GUIDE } from "./robot-types/qdd-guide";
 import { SDK_PAGE } from "./sdk";
 import { actuatorSeoTitle } from "./seo-titles";
 import { siteIndexBody, siteIndexHtml } from "./site-index/render";
@@ -116,6 +117,7 @@ const STATIC_PAGES: Page[] = [
     ...EDITORIAL_PAGES,
     ...GENERATED_COMPARISON_PAGES,
     HUMANOID_GUIDE,
+    QDD_GUIDE,
     ...TOOL_PAGES,
     {
         path: "/",
@@ -138,8 +140,8 @@ const STATIC_PAGES: Page[] = [
     sub(
         "/actuators",
         "spa",
-        "All robot actuators",
-        `Every actuator in the catalog (${ACTUATORS.length}) on one chart and in one sortable table: peak torque, weight, torque density and price.`,
+        "Robot actuators compared by torque, mass and price",
+        `Compare ${ACTUATORS.length} robot actuators across brands: shortlists for quadruped legs, humanoid joints and robot arms with rated torque, mass and price.`,
         actuatorsBody,
     ),
     sub(
