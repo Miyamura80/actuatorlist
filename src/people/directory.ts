@@ -27,7 +27,7 @@ export const DOMAIN_LABEL: Record<PeopleDomain, string> = {
 export const CRITERIA = {
     invented:
         "Invented or co-invented an actuator or magnet technology that is in use or under serious development (a highly cited paper, patent family or product).",
-    leads: "Leads (CEO, CTO, founder or head of actuators) an organisation in the supply-chain registry, the catalog or the humanoid map, or one building actuator, magnet or rare-earth capacity.",
+    leads: "Leads (CEO, CTO, founder or head of actuators) an organisation in the supply-chain registry, the catalog or the humanoid map, or one building actuator, magnet or rare-earth capacity, or the AI software that runs robots.",
     cited: "Is widely cited as an expert on rare earth or magnet supply by reputable press or government.",
     programme: "Leads a government programme on critical minerals or robot actuation.",
 } as const;

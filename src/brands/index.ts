@@ -465,6 +465,7 @@ const INVESTORS: Row[] = [
 // that registry; the Association of China Rare Earth Industry has no verified
 // site of its own, so it stays a monogram.
 const PEOPLE_ORGS: Row[] = [
+    ["sereact", "Sereact", "sereact.ai"],
     ["mit", "MIT", "mit.edu", ["Massachusetts Institute of Technology"]],
     ["notre-dame", "University of Notre Dame", "nd.edu"],
     ["mpi-is", "Max Planck Institute for Intelligent Systems", "is.mpg.de"],

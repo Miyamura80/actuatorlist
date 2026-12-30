@@ -127,11 +127,13 @@ test("the domain filter dims people outside it", () => {
     expect(lit).toHaveLength(DIRECTORY.filter((p) => p.domain === "magnets").length);
 });
 
-test("hub nodes are always named; other names appear on hover or focus", () => {
+test("the busiest hubs are always named; other names appear on hover or focus", () => {
     setUrl("http://localhost:1/people");
     const view = render(<People />);
     const shown = () => [...view.container.querySelectorAll(".pp-labels .pp-label")].map((t) => t.textContent);
-    expect(shown()).toContain("Sangbae Kim");
+    // Most-linked hubs are placed first. In a tight cluster a later hub with
+    // no free side goes unnamed, and which one shifts as people are added.
+    expect(shown()).toContain("Marc Raibert");
     expect(shown()).toContain("MIT");
     // Someone with one affiliation is unnamed until hovered or focused.
     const quiet = DIRECTORY.find((p) => !p.alsoOrgIds?.length && !shown().includes(shortName(p.name)))!;

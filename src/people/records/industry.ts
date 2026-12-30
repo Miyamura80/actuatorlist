@@ -343,4 +343,45 @@ export const INDUSTRY: DirectoryRecord[] = [
             x: "yeokch",
         }),
     },
+    {
+        id: "marc-tuscher",
+        name: "Marc Tuscher",
+        role: "Co-founder and CTO, Sereact",
+        orgId: "sereact",
+        domain: "industry",
+        criterion: "leads",
+        whyTheyMatter:
+            "Co-founded Sereact, whose Cortex AI runs other makers' robot arms in warehouses; earlier a machine learning engineer at Festo.",
+        keyWorks: [
+            {
+                title: "Sereact, AI software for robots (co-founder)",
+                year: 2021,
+                url: "https://sereact.ai/",
+                kind: "company",
+            },
+            {
+                title: "Cortex 2.0 robot AI model",
+                year: 2026,
+                url: "https://sereact.ai/cortex",
+                kind: "product",
+            },
+            {
+                title: "Deep 6-DoF tracking for reactive grasping (co-author)",
+                year: 2021,
+                url: "https://arxiv.org/abs/2103.05401",
+                kind: "paper",
+            },
+        ],
+        sources: src(
+            "linkedin-marc-tuscher",
+            "stuttgart-sereact-alumni",
+            "sereact-teradyne",
+            "sereact-cortex",
+            "arxiv-reactive-grasping-2021",
+        ),
+        links: web("https://marctuscher.com/", {
+            linkedin: "marc-tuscher-3b4048149",
+            x: "TuscherMarc",
+        }),
+    },
 ];
