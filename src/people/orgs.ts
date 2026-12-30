@@ -189,6 +189,12 @@ export const DIRECTORY_ORGS = {
         country: "US",
         brandId: "caldera",
     },
+    sereact: {
+        name: "Sereact",
+        url: "https://sereact.ai/",
+        country: "DE",
+        brandId: "sereact",
+    },
     ubtech: {
         name: "UBTech Robotics",
         url: "https://www.ubtrobot.com/",
