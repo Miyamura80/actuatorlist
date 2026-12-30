@@ -26,7 +26,7 @@ python compose.py frames audio film.mp4
 python scene.py . joint_explode --blend joint.blend
 ```
 
-Rendering takes about four hours on 4 CPU cores. Finished frames are skipped, so it can be stopped and resumed. `compose.py --beat NAME` writes a still of any shot.
+Rendering takes about six hours on 4 CPU cores. A few frames of moving polished steel (`robot` 118 to 150, `sma_explode` 4 to 44) need `--samples 48` to stay free of speckles. Finished frames are skipped, so it can be stopped and resumed. `compose.py --beat NAME` writes a still of any shot.
 
 ## Is the list on /alts complete?
 

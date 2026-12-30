@@ -171,10 +171,11 @@ def subtitles(path):
     out = []
     for cue in CUES.values():
         for a, b, words in cue["lines"]:
-            # Split long lines at a word near the middle, in time with their length.
-            tokens, rows = words.split(), [[]]
+            # Split long lines into pieces of even length, so no word is left alone.
+            tokens, parts, rows = words.split(), -(-len(words) // 84), [[]]
             for token in tokens:
-                if len(" ".join([*rows[-1], token])) > 84:
+                done = sum(len(" ".join(row)) + 1 for row in rows)
+                if rows[-1] and done >= len(words) * len(rows) / parts - len(token) / 2:
                     rows.append([])
                 rows[-1].append(token)
             total, seen = len(words), 0
