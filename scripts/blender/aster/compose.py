@@ -484,9 +484,10 @@ def draw_coating(c, t, p):
 def draw_tooling(c, t, p):
     s, e = cue("tooling", 1), cue("tooling", 2)
     foot(c, p["spool_foot"], "Spool of wire", "winds many motors", ease(t, s, s + 0.4), COPPER)
-    swap = ease(t, e + 0.6, e + 1)
+    # The new set rises through this spot, so leave it empty while that happens.
+    swap = ease(t, e - 0.2, e + 0.1)
     foot(c, p["kit_foot"], "Plate set", "fits one motor", ease(t, s + 2.4, s + 2.8) * (1 - swap), ALUMINIUM)
-    foot(c, p["kit_foot"], "Fewer turns", "a new plate set", swap, ALUMINIUM)
+    foot(c, p["kit_foot"], "Fewer turns", "a new plate set", ease(t, e + 1.4, e + 1.8), ALUMINIUM)
 
 
 def draw_layout(c, t, p):

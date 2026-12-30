@@ -23,7 +23,7 @@ python narrate.py kokoro-v1.0.int8.onnx voices-v1.0.bin audio
 python compose.py frames audio film.mp4
 ```
 
-Rendering takes about two hours on 4 CPU cores. Finished frames are skipped, so it can be stopped and resumed.
+Rendering takes about two and a half hours on 4 CPU cores. Finished frames are skipped, so it can be stopped and resumed.
 
 ## Where each claim comes from
 
