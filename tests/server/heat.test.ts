@@ -2,24 +2,24 @@ import { expect, test } from "bun:test";
 import { heatLeftOut, heatRuns, heldFor } from "@/benchmarks/heat";
 import { get as getShared } from "./agent-helpers";
 
-const KEY = { "x-forwarded-for": "heat-curves-test" };
+const KEY = { "x-forwarded-for": "heat-test" };
 const get = (path: string, headers = {}) => getShared(path, { ...KEY, ...headers });
 
-test("/heat-curves is served, described and linked site-wide", async () => {
-    const res = await get("/heat-curves");
+test("/heat is served, described and linked site-wide", async () => {
+    const res = await get("/heat");
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain("<title>Robot actuator heat curves");
     expect(html).toContain('"@type":"Dataset"');
-    expect(html).toContain('<a href="/heat-curves"');
-    expect(await (await get("/sitemap.xml")).text()).toContain("/heat-curves");
-    expect(await (await get("/llms.txt")).text()).toContain("/heat-curves.md");
+    expect(html).toContain('<a href="/heat"');
+    expect(await (await get("/sitemap.xml")).text()).toContain("/heat");
+    expect(await (await get("/llms.txt")).text()).toContain("/heat.md");
 });
 
 test("the markdown twin has every point, the conditions and the caveats", async () => {
     for (const res of [
-        await get("/heat-curves.md"),
-        await get("/heat-curves", { accept: "text/markdown" }),
+        await get("/heat.md"),
+        await get("/heat", { accept: "text/markdown" }),
     ]) {
         expect(res.status).toBe(200);
         const md = await res.text();

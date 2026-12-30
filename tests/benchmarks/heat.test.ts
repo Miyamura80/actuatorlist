@@ -4,7 +4,6 @@ import {
     HEAT_CONDITIONS,
     allMakerTests,
     conditionsOf,
-    heatHighlight,
     heatLeftOut,
     heatRuns,
     heldFor,
@@ -83,23 +82,5 @@ describe("heat curves", () => {
         if (!mj || !first || !second) throw new Error("no qdd100 curve");
         expect(heldFor(mj, first)).toBe("for under 1 s");
         expect(heldFor(mj, second)).toBe("for 1 min");
-    });
-
-    test("the home page example is read from the data", () => {
-        const best = heatHighlight();
-        if (!best) throw new Error("no highlight");
-        const points = best.run.thermal ?? [];
-        expect(heatRuns()).toContain(best.run);
-        expect(points.length).toBe(
-            Math.max(...heatRuns().map((r) => r.thermal?.length ?? 0)),
-        );
-        const held = points.find((p) => p.tToLimitS === null);
-        expect(best.top).toBe(
-            `${points[0]?.torqueNm} N·m for ${holdTime(points[0]?.tToLimitS ?? 0)}`,
-        );
-        expect(best.held).toBe(`${held?.torqueNm} N·m without reaching its heat limit`);
-        expect(heatHighlight([])).toBeUndefined();
-        const cut = { ...best.run, thermal: points.filter((p) => p !== held) };
-        expect(heatHighlight([cut])).toBeUndefined();
     });
 });

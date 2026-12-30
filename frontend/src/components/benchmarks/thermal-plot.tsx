@@ -5,7 +5,7 @@ import { Axes, type Frame, ticks } from "./axes";
 
 // Torque against the time it was held before the thermal limit (log). Points
 // held without reaching the limit are open and sit on the right edge, off the
-// time scale. Used small on /benchmarks and large on /heat-curves.
+// time scale. Used small on /benchmarks and large on /heat.
 
 export interface Series {
     label: string;

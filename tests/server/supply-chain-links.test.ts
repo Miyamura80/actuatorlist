@@ -34,7 +34,7 @@ const PAGES = [
     ...BOM_SLUGS.map(bomCasePath),
     "/humanoids",
     "/benchmarks",
-    "/heat-curves",
+    "/heat",
     "/trends",
     "/market",
     "/prices",

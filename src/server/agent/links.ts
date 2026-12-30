@@ -145,7 +145,7 @@ export const DATA_SURFACES: readonly DataSurface[] = [
     },
     {
         label: "Actuator heat curves",
-        page: "/heat-curves",
+        page: "/heat",
         mcp: "get_benchmarks",
         rest: "/api/v1/benchmarks",
     },

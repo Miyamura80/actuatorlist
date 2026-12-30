@@ -1,4 +1,4 @@
-// Heat curves (/heat-curves, its markdown twin, the home page highlight): how
+// Heat curves (/heat, its markdown twin, the home page highlight): how
 // long each torque was held before the thermal limit, read from the `thermal`
 // points of the measured runs. Overload times, not temperature readings, and
 // nothing here is fitted or filled in. Relative imports only: the browser
@@ -8,7 +8,7 @@ import { runKey, thermalRuns } from "./index";
 import { isRanked } from "./measures";
 import type { BenchmarkRun, ThermalPoint } from "./types";
 
-export const HEAT_PATH = "/heat-curves";
+export const HEAT_PATH = "/heat";
 export const HEAT_TITLE = "Heat curves";
 
 const newestFirst = (a: BenchmarkRun, b: BenchmarkRun) => b.date.localeCompare(a.date);
@@ -145,27 +145,4 @@ export function heldFor(run: BenchmarkRun, p: ThermalPoint): string {
     if (p.tToLimitS === null) return "without reaching its heat limit";
     const under = conditionsOf(run).underNm?.includes(p.torqueNm) ? "under " : "";
     return `for ${under}${holdTime(p.tToLimitS)}`;
-}
-
-export interface HeatHighlight {
-    run: BenchmarkRun;
-    // "120 N·m for 3 s" and "40 N·m without reaching its heat limit".
-    top: string;
-    held: string;
-}
-
-// The home page example: the charted run with the most points, so it is picked
-// for its detail and not for its result. Undefined unless its top torque hit
-// the limit and its lowest never did.
-export function heatHighlight(
-    runs: readonly BenchmarkRun[] = heatRuns(),
-): HeatHighlight | undefined {
-    const run = [...runs].sort(
-        (a, b) => (b.thermal?.length ?? 0) - (a.thermal?.length ?? 0),
-    )[0];
-    const top = run?.thermal?.[0];
-    const held = run?.thermal?.find((p) => p.tToLimitS === null);
-    if (!run || !top || !held || top.tToLimitS === null) return undefined;
-    const text = (p: ThermalPoint) => `${p.torqueNm} N·m ${heldFor(run, p)}`;
-    return { run, top: text(top), held: text(held) };
 }

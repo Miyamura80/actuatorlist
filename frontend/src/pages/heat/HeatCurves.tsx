@@ -11,8 +11,6 @@ import { InfoTip } from "../../components/ui/InfoTip";
 import { Switch } from "../../components/ui/Switch";
 import { HeatChart, nameOf } from "./HeatChart";
 import "../tools.css";
-import "../../components/benchmarks/benchmarks.css";
-import "./heat-curves.css";
 
 function Actuator({ run }: { run: BenchmarkRun }) {
     return <a className="with-logo" href={`/actuators/${run.actuatorId}`}><ActuatorLogo id={run.actuatorId} />{nameOf(run.actuatorId)}</a>;
@@ -45,7 +43,7 @@ function LeftOut() {
     </ul>;
 }
 
-// /heat-curves: how long each actuator held each torque before its heat limit.
+// /heat: how long each actuator held each torque before its heat limit.
 export function HeatCurves({ menuOpen = false }: { menuOpen?: boolean }) {
     const [unit, setUnit] = useState<TorqueUnit>("nm");
     useEffect(() => {

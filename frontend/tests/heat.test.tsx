@@ -1,10 +1,10 @@
 import "./happydom";
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, fireEvent, render } from "@testing-library/react";
-import { heatHighlight, heatLeftOut, heatRuns, heldFor } from "../../src/benchmarks/heat";
+import { heatLeftOut, heatRuns, heldFor } from "../../src/benchmarks/heat";
 import { HighlightCards } from "../src/components/HighlightCards";
 import { ACTUATORS } from "../src/lib/data";
-import { HeatCurves } from "../src/pages/heat-curves/HeatCurves";
+import { HeatCurves } from "../src/pages/heat/HeatCurves";
 
 afterEach(cleanup);
 
@@ -76,15 +76,14 @@ test("conditions, sources and the runs left out sit in closed folds", () => {
     expect(c.querySelector('.hc-chart [data-series="robstride-01"]')).toBeNull();
 });
 
-test("the home page highlights carry one heat curve, linked and read from the data", () => {
+test("the home page highlights chart every curve, under a link to the page", () => {
     const { container: c } = render(<HighlightCards actuators={ACTUATORS} onSelect={() => {}} />);
-    const cards = c.querySelectorAll<HTMLAnchorElement>(".hi-heat");
-    expect(cards).toHaveLength(1);
-    expect(cards[0]?.getAttribute("href")).toBe("/heat-curves");
     // After the three charts, which stay where they were.
     expect([...c.querySelectorAll(".highlights h3")].map((h) => h.textContent)).toEqual(["Torque density", "Peak torque", "Value", "Heat curves"]);
-    const best = heatHighlight();
-    const name = ACTUATORS.find((a) => a.id === best?.run.actuatorId)?.name;
-    expect(c.querySelector(".hi-heat-claim")?.textContent).toBe(`${name} holds ${best?.top}, ${best?.held}`);
-    expect(cards[0]?.textContent).toContain("Maker's own test");
+    const card = c.querySelector(".hi-heat");
+    expect(card?.querySelector("a.hi-head")?.getAttribute("href")).toBe("/heat");
+    expect([...(card?.querySelectorAll(".hc-label") ?? [])].map((a) => a.getAttribute("href"))).toEqual(heatRuns().map((r) => `/actuators/${r.actuatorId}`));
+    expect(card?.querySelectorAll(".bm-dot")).toHaveLength(pointCount);
+    expect(card?.textContent).toContain("Makers' own tests");
+    expect(card?.textContent).toContain("not a ranking");
 });

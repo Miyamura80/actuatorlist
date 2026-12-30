@@ -90,7 +90,7 @@ export function TnChart({ series, title }: { series: Series[]; title: string }) 
 }
 
 // Torque as % of the run's peak against time to the thermal limit (log);
-// points held without reaching the limit sit on the right edge. /heat-curves
+// points held without reaching the limit sit on the right edge. /heat
 // draws the same plot larger, with a reading per point.
 export function ThermalChart({ series, title }: { series: Series[]; title: string }) {
     const shown = series.filter((s) => s.run.thermal?.length).slice(0, MAX_OVERLAY).map((s, i) => ({ ...s, ...(SERIES[i] ?? SERIES[0]) }));

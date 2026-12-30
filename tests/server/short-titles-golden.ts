@@ -124,7 +124,7 @@ test("the full catalog has distinct reviewed metadata", async () => {
         "/policy",
         "/open-source",
         "/benchmarks",
-        "/heat-curves",
+        "/heat",
         "/manufacturing",
         "/alts",
         "/bom",

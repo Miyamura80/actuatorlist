@@ -49,7 +49,7 @@ import { OPEN_SOURCE_PATH } from "../../src/open-source";
 import { Benchmarks } from "./pages/benchmarks/Benchmarks";
 import { BENCHMARKS_PATH } from "../../src/benchmarks";
 import { HEAT_PATH } from "../../src/benchmarks/heat";
-import { HeatCurves } from "./pages/heat-curves/HeatCurves";
+import { HeatCurves } from "./pages/heat/HeatCurves";
 import { MANUFACTURING_PATH } from "../../src/supply-chain/processes/path";
 import { ALTS_PATH } from "../../src/supply-chain/alts/path";
 import { BOM_PATH } from "../../src/supply-chain/bom/path";

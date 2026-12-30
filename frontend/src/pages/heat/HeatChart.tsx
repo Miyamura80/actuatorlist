@@ -6,6 +6,8 @@ import { ACTUATORS } from "../../lib/data";
 import { spreadLabels } from "../patents/label-layout";
 import { useWidth } from "../prices/chart";
 import { colorAt } from "../trends/scale";
+import "../../components/benchmarks/benchmarks.css";
+import "./heat.css";
 
 export const nameOf = (id: string) => ACTUATORS.find((a) => a.id === id)?.name ?? id;
 
@@ -34,7 +36,7 @@ function Tip({ s, p, also, width }: { s: ThermalSeries; p: PlotPoint; also: stri
 
 // Every curve on one time axis. Hover, tap or the arrow keys read a point;
 // each curve's name, at its open point, links to the actuator.
-export function HeatChart({ unit }: { unit: TorqueUnit }) {
+export function HeatChart({ unit, height }: { unit: TorqueUnit; height?: number }) {
     const [ref, width] = useWidth(1072);
     // A point reached by tap or keyboard stays until left; hover passes over it.
     const [pin, setPin] = useState<PointAt | null>(null);
@@ -44,8 +46,8 @@ export function HeatChart({ unit }: { unit: TorqueUnit }) {
     const phone = width < PHONE;
     const layout = useMemo(() => {
         const pad = phone ? { l: 48, r: 88, t: 16, b: 44 } : { l: 56, r: 190, t: 16, b: 44 };
-        return thermalLayout(SERIES, { w: width, h: phone ? 420 : 480, pad, unit });
-    }, [width, phone, unit]);
+        return thermalLayout(SERIES, { w: width, h: height ?? (phone ? 420 : 480), pad, unit });
+    }, [width, height, phone, unit]);
     const { frame, series, end } = layout;
     const bottom = frame.h - frame.pad.b;
     const bandX = frame.w - frame.pad.r - 24;

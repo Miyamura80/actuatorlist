@@ -134,7 +134,7 @@ export function HighlightCards({ actuators, onSelect }: Props) {
                         </div>
                     </section>
                 ))}
-                <HeatHighlight actuators={actuators} />
+                <HeatHighlight />
             </div>
         </>
     );

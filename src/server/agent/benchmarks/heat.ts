@@ -20,7 +20,7 @@ import { mdLink, mdTable, mdText } from "../md";
 import type { Page } from "../page-types";
 import { actuatorLink, runLink, sourceCell } from "./markdown";
 
-// Markdown twin of /heat-curves (every point of every curve, the test
+// Markdown twin of /heat (every point of every curve, the test
 // conditions and the runs left off the chart) and its Dataset JSON-LD.
 
 const TITLE = "Robot actuator heat curves";
