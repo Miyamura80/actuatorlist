@@ -79,7 +79,7 @@ test("conditions, sources and the runs left out sit in closed folds", () => {
 test("the home page highlights chart every curve, under a link to the page", () => {
     const { container: c } = render(<HighlightCards actuators={ACTUATORS} onSelect={() => {}} />);
     // After the three charts, which stay where they were.
-    expect([...c.querySelectorAll(".highlights h3")].map((h) => h.textContent)).toEqual(["Torque density", "Peak torque", "Value", "Heat curves"]);
+    expect([...c.querySelectorAll(".highlights h3")].map((h) => h.textContent)).toEqual(["Torque density", "Peak torque", "Value", "Heat curves", "Best SDKs"]);
     const card = c.querySelector(".hi-heat");
     expect(card?.querySelector("a.hi-head")?.getAttribute("href")).toBe("/heat");
     expect([...(card?.querySelectorAll(".hc-label") ?? [])].map((a) => a.getAttribute("href"))).toEqual(heatRuns().map((r) => `/actuators/${r.actuatorId}`));
