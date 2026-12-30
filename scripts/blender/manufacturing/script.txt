@@ -1,0 +1,434 @@
+# The spoken script. Everything in braces is drawn, on the word that follows it:
+#   {L:mark:Title:note}   label on a tracked point      {K1}           key number of the step
+#   {C:value:title:src}   number card                   {P:Title:use}  "use it when" card
+#   {B:name}              side chart from charts.py     {>clip}        change picture
+#   {F:big:small}         one big number
+# "== id | clip | chapter" starts a beat. Step beats use the step's own id.
+
+== intro | robot | THE ROBOT
+This is a humanoid robot. It walks, lifts and reaches because of the parts we have {L:knee:Joint actuators:shown in cyan}lit in cyan.
+Each one is an actuator. It takes in electricity, and it gives out movement.
+There is one in every joint that carries a load. In this film we follow how they are made, from the rock in the ground to the finished joint.
+The robot is the Unitree G1, from its public model. The cyan drives inside it are our own drawing, because the maker does not publish that layout.
+
+== arm | arm | THE ROBOT ARM
+The same part runs a robot arm. This one is the YAM, from I2RT.
+{L:shoulder:Shoulder:holds the whole arm}Here at the shoulder, one actuator holds up the entire arm. {L:elbow:Elbow:holds the rest}At the elbow, another holds the rest.
+They have to be strong, light and exact, all at once. That is why they are hard to make.
+
+== takeapart | takeapart | FINDING THE ACTUATOR
+Take the robot apart, and set each link aside. The feet, the legs, the arms and the body all go.
+What remains is one joint, at the left knee.
+Unitree does not publish what is inside its own. So from here on we use {L:joint:Our own joint:a typical strain-wave layout}a typical robot joint that we drew ourselves, about nine centimetres across.
+
+== explode | explode | EXPLODED VIEW
+Now open it along its own axis.
+{L:cover:Rear cover:closes the back}The rear cover closes the back. Behind it is the {L:board:Driver board:switches the current}driver board, which switches current into the motor.
+Next is the {L:encoder:Encoder:measures the angle}encoder. It tells the board where the shaft is. The {L:brake:Brake:holds with power off}brake holds the joint when the power is off.
+The {L:housing:Housing:holds and cools}housing holds everything in line and carries the heat away.
+Then the motor. The {L:stator:Stator:steel and copper}stator is steel and copper, and it stays still. The {L:rotor:Rotor:ring of magnets}rotor carries a ring of magnets, and it spins.
+After the motor comes the gear. An {L:wave:Wave generator:oval cam}oval cam called the wave generator turns inside a {L:cup:Flexspline:thin steel cup}thin steel cup, and the cup meshes with a {L:ring:Circular spline:fixed toothed ring}fixed toothed ring.
+Last, the {L:bearing:Crossed-roller bearing:takes every load}output bearing carries the load, and the {L:flange:Output flange:moves the next link}flange moves the next part of the robot.
+
+== versus | versus | THE KEY COMPONENT
+The motor spins fast, but it is weak. A joint needs the opposite. So the key component is the gear.
+On the left is a {L:planetary:Planetary gear:conventional}conventional planetary gear. A small {L:sun:Sun gear:driven by the motor}sun gear drives three {L:planet:Planet gear:one of three}planets inside a ring.
+On the right is a {L:strain:Strain-wave gear:one thin cup that bends}strain-wave gear. It has no planets. It has one thin cup that bends.
+Both inputs are turning at the same speed. Watch how slowly the cup on the right moves.
+
+== cut | cut | CUT IN HALF
+Now cut both of them in half, along the same line.
+The planetary set is solid gears and pins, all the way through. The strain-wave set is mostly empty.
+The {L:wall:Cup wall:thin enough to flex}cup wall is thin, and there is room through the middle for cables and a shaft.
+
+== why | mesh-close | WHY IT IS DIFFERENT
+Here is the reason robots use it. The {L:oval:Oval cam:turns with the motor}oval cam pushes the {L:cup:Cup teeth:100}cup out into the {L:ring:Ring teeth:102}ring at two places only.
+The cup has one hundred teeth. The ring has one hundred and two.
+Each time the oval goes round once, the cup slips back by those two teeth.
+{F:50 : 1:one stage, from the tooth counts drawn here}So it takes fifty turns of the motor to make one turn of the joint. The planetary set we drew gives four to one.
+The speed drops by fifty, and the torque goes up by nearly the same amount, less what is lost to friction.
+
+== roadmap | @roadmap | HOW IT IS MADE
+The Actuator List manufacturing page splits the work into fifty one steps.
+Twenty of them make the magnet. Nine make the strain-wave gear. Seven make a roller screw, which is the part that turns a motor into a straight push.
+Eight make the bearing, and seven make the encoder.
+We will go through all of them, in order. Along the way we add the steps that finish the motor, and at the end we put the joint together.
+
+== open-pit-mining | open-pit-mining | MAGNETS
+The magnet starts in a mine. Rare earth ore is blasted out of an open pit, cut down in {L:bench:Benches:steps for the trucks}steps called benches.
+{L:truck:Ore truck:rare earth share in cyan}Trucks carry the broken rock out.
+Most of what they carry is waste. At Mountain Pass, in California, about {K1}seven percent of the ore is rare earth oxide. That counts as a rich deposit.
+The whole world mined about {K2}three hundred and ninety thousand tonnes in 2025, counted as oxide.
+
+== ionic-clay-leaching | ionic-clay-leaching | MAGNETS
+Some of the rarest metals come from a different place. In southern China and nearby, they sit loosely on the surface of weathered {L:clay:Weathered clay:rare earths cling to it}clay.
+There is no need to crush anything. A salt solution goes in through {L:well:Injection pipes:ammonium sulfate}pipes, washes the metals off the clay, and runs out {L:pail:Leach liquor:collected at the foot}at the bottom.
+The clay is very poor, at most {K1}a third of one percent. But it holds the heavy rare earths, dysprosium and terbium, and hot magnets need those.
+
+== beneficiation | beneficiation | MAGNETS
+Back at the hard rock mine, the ore is ground to powder and stirred into water.
+Air is blown in through a {L:rotor:Rotor:stirs in the air}spinning rotor. A chemical makes the rare earth grains stick to the {L:bubble:Air bubble:carries the mineral}bubbles, while plain rock sinks.
+The bubbles float up, and the {L:froth:Froth:skimmed off}froth is skimmed off the top.
+What was seven percent becomes about {K1}sixty percent. The price is loss. Only about {K2}two thirds of the rare earth is recovered.
+
+== cracking | cracking | MAGNETS
+The concentrate is still a mineral, and it does not dissolve in water. So it is cracked.
+It is mixed with sulfuric acid and roasted in a long {L:kiln:Rotary kiln:acid roast}rotating kiln. The heat and the acid break the crystal.
+What comes out drops into {L:bath:Water leach:metals dissolve}water, and now the rare earths dissolve. About {K1}ninety percent of China's mixed concentrate is treated this way.
+
+== solvent-extraction | solvent-extraction | MAGNETS
+Now comes the hard part. All the rare earths are in one liquid, and chemically they are almost twins.
+Two liquids that do not mix are stirred together, then left to settle. One is {L:water:Water layer:holds the metals}water. The other is an {L:organic:Organic layer:picks some out}oily solvent that likes one metal slightly more than its neighbour.
+For neodymium and praseodymium, the preference is only {K2}one point seven to one. One pass does very little.
+So the pass is repeated, box after box. In one modelled design, splitting those two takes {K1}sixty two stages. That is how many boxes we have drawn here.
+
+== heavy-separation | heavy-separation | MAGNETS
+The heavy fraction goes to its own set of tanks.
+One published circuit used {K2}thirty nine stages for dysprosium, and {K1}thirty seven for terbium. The two rows here have the same count.
+What leaves the end is two small piles of oxide. This is the narrowest point in the whole chain. China does about {C:95%:China, heavy separation:Estimated: NUS East Asian Institute, 2025}ninety five percent of this work.
+
+== precipitation | precipitation | MAGNETS
+The metal is still in solution, so it has to be made solid.
+Oxalic acid is added, and the rare earth falls out as {L:flakes:Oxalate:falls as white flakes}white flakes.
+The flakes are filtered, then baked in a {L:kiln:Kiln:drives off the carbon}kiln. At {K1}nine hundred degrees for {K2}two hours, they turn into {L:oxide:Oxide powder:ready for the metal works}oxide powder.
+Oxide is what most mines and refineries sell. A magnet maker needs metal.
+
+== electrolysis | electrolysis | MAGNETS
+Oxygen holds on to neodymium very tightly. Electricity pulls it away.
+The oxide is fed into a bath of {L:salt:Molten fluoride:dissolves the oxide}molten fluoride salt, at about {K1}one thousand and fifty degrees.
+Current runs from the {L:anode:Graphite anode:takes the oxygen}graphite blocks to a {L:cathode:Cathode:metal forms here}metal rod in the middle. Liquid neodymium drips off the rod into a {L:pool:Metal pool:tapped by hand or siphon}pool below.
+It takes roughly {K2}eight kilowatt hours for each kilogram. The industry runs this in many small cells, and between a fifth and a third of the current is still wasted.
+
+== calciothermic-reduction | calciothermic-reduction | MAGNETS
+Dysprosium and terbium melt too hot for that bath, so they are made another way.
+Their fluoride is packed with calcium in a crucible, inside an {L:coil:Induction coil:heats the charge}induction coil.
+At about {K1}fourteen hundred and fifty degrees, the calcium takes the fluorine. The heavy {L:metal:Heavy metal:sinks}metal sinks, and the {L:slag:Slag:floats, broken off later}slag floats on top.
+In one study, {K2}eighty six percent of the metal was recovered.
+
+== strip-casting | strip-casting | MAGNETS
+Now the recipe comes together. Neodymium, iron and a little boron are melted, and poured onto a cold {L:wheel:Copper wheel:water cooled}copper wheel.
+The {L:melt:Molten alloy:poured as a thin film}melt freezes almost at once, at something like {K1}ten thousand degrees every second.
+Speed matters. If it cooled slowly, soft iron would form inside, and that would ruin the magnet.
+It comes off as {L:flakes:Alloy flakes:brittle and thin}flakes, about {K2}a third of a millimetre thick.
+
+== hydrogen-decrepitation | hydrogen-decrepitation | MAGNETS
+The flakes have to become powder. Hydrogen does the first part for free.
+Under a little pressure, {L:gas:Hydrogen:soaks in}hydrogen soaks into the {L:flake:Alloy flake:crystals and boundaries}flake, mainly along the boundaries between crystals.
+Those boundaries swell, and the flake cracks itself to pieces.
+Then the powder is heated to {K2}three or four hundred degrees to drive most of the gas back out.
+
+== jet-milling | jet-milling | MAGNETS
+Next, a jet mill. {L:nozzle:Nitrogen jet:no oxygen allowed}Jets of nitrogen throw the grains {L:clash:Collision:grain against grain}against each other until they break.
+Nothing touches them except other grains, so nothing contaminates them. A {L:wheel:Classifier wheel:only fine grains pass}spinning wheel lets only the fine ones out.
+The target is {K1}two to five microns. At that size, each grain is close to a single crystal, and that is what the next step needs.
+Powder this fine can catch fire in air, which is why it stays under nitrogen.
+
+== field-pressing | field-pressing | MAGNETS
+Each {L:grain:Magnet grain:one direction is strongest}grain has one direction in which it magnetises best. In loose powder, those directions are random.
+So the powder sits between two {L:coil:Field coil:lines up the grains}coils. The field turns every grain the same way, and then a {L:punch:Punch:locks them in place}punch presses them together while they are lined up.
+This is the moment the magnet gets its direction for good.
+The block that comes out is weak, like chalk. It is still only {K1}fifty to seventy percent solid.
+
+== sintering | sintering | MAGNETS
+Then it goes into a vacuum furnace. At about {K1}a thousand to eleven hundred degrees, a thin film between the grains melts and pulls them together.
+The {L:block:Magnet block:shrinks as it densifies}block shrinks as the gaps close. We have drawn it eleven percent smaller each way, which is what it takes to go from seventy percent solid to fully solid.
+After that it is held at a lower temperature, around {K2}four to six hundred degrees. That tidies the boundaries between the grains, and makes the magnet harder to demagnetise.
+
+== grain-boundary-diffusion | grain-boundary-diffusion | MAGNETS
+A motor gets hot, and hot magnets can lose their magnetism. Dysprosium and terbium prevent that, but they are scarce.
+The old way was to mix them through the whole block. The newer way is to {L:coat:Dy or Tb coat:on the surface only}coat the surface, and heat it to about {K1}nine hundred degrees.
+The metal creeps in along the {L:path:Grain boundary:the fast way in}boundaries and leaves the middle of each {L:grain:Grain core:stays unchanged}grain alone. It protects exactly where the damage would start.
+{B:dysprosium}One magnet maker's figures show the dysprosium falling from about four percent to about two, for the same grade.
+
+== machining | machining | MAGNETS
+The block is far too hard to mill, and it chips easily. So it is sawn.
+A web of {L:wire:Diamond wire:runs without stopping}diamond wire runs through the {L:block:Sintered block:sliced to thin segments}block and slices it into segments.
+Every cut turns good magnet into {L:dust:Swarf:good magnet, now dust}dust. For thin parts, between {K1}fifty five and seventy five percent of the block ends up as product.
+
+== coating | coating | MAGNETS
+Bare {L:bare:Bare magnet:rusts in damp air}neodymium magnet rusts, and then it crumbles. So it is sealed.
+The usual coat is three layers. {L:ni:Nickel:grips the magnet}Nickel, then {L:cu:Copper:fills the pores}copper, then {L:ni2:Nickel:hard outer skin}nickel again.
+Together they are about {K1}ten to twenty microns thick. That is thinner than most human hair. We have drawn the layers much thicker, so you can see them.
+
+== magnetising | magnetising | MAGNETS
+Up to here, it is not a magnet at all. That is on purpose. A magnetised block would pull itself out of every tool in the factory.
+Now the finished {L:part:Magnet segment:still not magnetic}segment goes into a {L:coil:Pulse coil:fires once}coil. A bank of capacitors is charged to as much as {K2}three thousand volts, and released.
+The pulse lasts a moment. When it is over, the segment is a magnet, and it will stay one.
+
+== inspection | inspection | MAGNETS
+Every segment is checked. {L:laser:Size check:light gate}Light measures the size. {L:flux:Flux check:pickup coil}Coils measure the strength.
+Magnets in one rotor have to match. If one is weak, the motor pulls unevenly, and the joint shakes.
+
+== scrap-recycling | scrap-recycling | MAGNETS
+A magnet plant rejects a lot. By one estimate, {K1}twenty to thirty percent of its magnets are scrapped.
+The {L:scrap:Dust and rejects:rich in rare earths}dust and the broken parts are far richer than any ore, so they can go back into {L:bath:Acid bath:back to separation}acid and start again.
+But that estimate, from 2015, put the share recycled at only about {K2}one percent. The rest was lost.
+That is the end of the magnet. Twenty steps, from rock to rotor.
+
+== lamination-stamping | lamination-stamping | THE MOTOR
+The magnets are half of the motor. The other half is steel and copper. These next five steps are not on the manufacturing page. They come from the site's parts pages and from patents.
+Start with the steel. A {L:strip:Electrical steel:coated on both sides}thin strip runs through a press, and each stroke punches out one {L:sheet:Lamination:one per stroke}ring with teeth.
+The sheets are between {C:0.2 to 0.65 mm:Sheet thickness:Reported: Materials (MDPI), 2020}zero point two and zero point six five millimetres thick, and they are {L:stack:Stator stack:sheets kept apart}stacked with an insulating coat between them.
+A solid block would work like a heater. The changing field would drive currents round inside it. Thin sheets cut those currents short.
+
+== winding | winding | THE MOTOR
+Then copper wire is wound around each {L:tooth:Stator tooth:carries the field}tooth. A {L:needle:Winding needle:lays the wire}hollow needle lays it down, turn by turn, back and forth.
+The more copper fits in the slot, the more torque the motor makes for the same heat.
+But the needle needs room to move. A Nidec patent puts the limit at about {C:65%:Slot fill, full round stator:Reported: US 8,704,422 B2, Nidec Motor}sixty five percent for a full ring.
+Splitting the stator into separate {L:coil:Finished coil:one per tooth}pieces lets the wire pack tighter. Then the ring has to be put together afterwards, and it must still be round.
+
+== impregnation | impregnation | THE MOTOR
+A loose winding hums, rubs and traps heat. So it is filled with resin.
+The {L:stator:Wound stator:goes in dry}stator goes into a tank, and a {L:vacuum:Vacuum lid:the air is pulled out}pump takes the air out. Then {L:resin:Resin:replaces the air}resin floods in and fills every gap the air has left.
+One General Electric patent cures it at {C:220 °C:Resin cure:Reported: US 10,370,569 B2, General Electric}two hundred and twenty degrees for two hours. After that, the winding is one solid piece.
+
+== housing-casting | housing-casting | THE MOTOR
+The housing is usually aluminium. For large numbers it is die cast. Molten metal is shot into a steel {L:die:Steel die:two cooled halves}die, freezes, and comes out as a {L:part:Housing:fins shed the heat}finished shape with its fins.
+One study of a common casting alloy worked at {C:660 to 680 °C:Melt temperature:Reported: Applied Sciences 12(9), 2022}six hundred and sixty to six hundred and eighty degrees.
+The seats for the bearing and the gear are then machined, because a casting alone is not accurate enough.
+
+== board-assembly | board-assembly | THE MOTOR
+The last part of the motor is its driver. Machines place each chip on wet solder paste, and an oven melts the paste.
+The {L:power:Power switches:one pair per phase}power switches feed the three phases of the motor. The {L:brain:Controller:runs the control loop}controller reads the encoder and decides how much current to send, many thousands of times a second.
+The board is round because it has to fit behind the motor, with a hole in the middle for the shaft.
+
+== flexspline-forging | flexspline-forging | THE STRAIN-WAVE GEAR
+Now the gear. The part that matters most is the flexspline, the cup that bends.
+It begins as a hot {L:blank:Steel blank:alloy steel}slug of alloy steel. A {L:punch:Punch:pushes metal up the wall}punch drives it into a die, and the metal flows up into a thick cup.
+Forging makes the grain of the steel follow the shape. A cup cut from plain bar would have the grain running out through the wall, and it would crack there first.
+
+== flexspline-forming | flexspline-forming | THE STRAIN-WAVE GEAR
+Then a lathe takes most of it away. The {L:wall:Cup wall:under 1 mm}wall is turned down to less than {K1}one millimetre.
+This is the wall that has to flex. If it is too thick, it will not bend. If it is uneven, the teeth will not meet properly.
+In one patented design, the wall is {K2}zero point six percent of the gear's diameter. The {L:tool:Turning tool:light cuts only}tool has to cut lightly, or the wall simply moves away from it.
+
+== flexspline-hardening | flexspline-hardening | THE STRAIN-WAVE GEAR
+Next, heat treatment. The {L:cup:Flexspline:heated evenly}cup is heated until it glows, quenched in {L:oil:Oil bath:cools it fast}oil, and then tempered.
+The target is in the middle, {K1}thirty eight to forty two on the Rockwell scale. Harder steel would wear better, but it would snap when it flexed.
+There is a second reason. The teeth are cut after this step, and the tool has to be able to cut them.
+
+== flexspline-hobbing | flexspline-hobbing | THE STRAIN-WAVE GEAR
+The teeth are cut with a {L:hob:Hob:cuts as it rolls}hob. It is shaped like a worm with cutting edges, and it rolls round the cup as if the two were already in mesh.
+The {L:teeth:Outer teeth:100 drawn here}teeth are tiny. One machine maker quotes {K2}one hundred to four hundred of them on a cup.
+Their shape is not a normal gear tooth. It is corrected, because the cup is oval while it works, and round while it is cut.
+
+== flexspline-shot-peening | flexspline-shot-peening | THE STRAIN-WAVE GEAR
+A flexspline bends twice for every turn of the motor. Over its life that is many millions of times, so the enemy is fatigue.
+Some makers blast the {L:teeth:Tooth root:where cracks begin}teeth with {L:shot:Fine shot:tiny hard beads}fine beads. Each hit squeezes the surface a little.
+In one study this left about {K1}four hundred and seventy megapascals of pressure in the skin. A crack cannot open easily while the metal around it is being pushed shut.
+
+== circular-spline-cutting | circular-spline-cutting | THE STRAIN-WAVE GEAR
+The outer ring has its teeth on the inside, where a hob cannot reach. So a small {L:cutter:Shaping cutter:moves up and down}gear with cutting edges moves up and down while both parts turn.
+The {L:teeth:Inner teeth:102 drawn here}ring gets exactly {K1}two more teeth than the cup.
+Those two teeth are the whole trick. They set the ratio, and they are why the cup creeps round so slowly.
+
+== wave-generator-grinding | wave-generator-grinding | THE STRAIN-WAVE GEAR
+The third part is the {L:cam:Oval cam:drawn with its true shape}cam. It looks round, but it is not. The cyan line marks its long axis.
+A hard {L:wheel:Grinding wheel:follows the oval}grinding wheel follows the oval, moving in and out as the cam turns. It holds the shape to about {K1}three microns.
+Then a thin ball bearing is pressed on. Its rings are so slim that they bend to the shape of the cam.
+
+== strain-wave-assembly | strain-wave-assembly | THE STRAIN-WAVE GEAR
+Now the three parts meet. The {L:wave:Wave generator:goes in last}cam slides into the {L:cup:Flexspline:pushed into an oval}cup and pushes it out of round, and the {L:ring:Circular spline:held still}ring closes over the teeth.
+They are paired as a set. Small errors in one part are matched with small errors in another.
+One stage gives ratios from {K1}fifty to one hundred and sixty. Tooth sizes change, but the size of the gear hardly does.
+
+== strain-wave-testing | strain-wave-testing | THE STRAIN-WAVE GEAR
+Then it is tested. The {L:lock:Input locked:cannot turn}input is locked, and the {L:arm:Test arm:twisted both ways}output is twisted one way, then the other.
+A normal gear would show a gap in the middle, where the teeth change sides. This one should show almost none.
+The maker of one line claims accuracy better than {K1}one arc minute. That is one sixtieth of a degree.
+That is the ninth step, and the gear is done.
+
+== roller-screw-turning | roller-screw-turning | THE ROLLER SCREW
+Some joints do not turn. They push. Knees, elbows and ankles on several humanoids use a linear actuator, and at its heart is a planetary roller screw.
+It starts as three simple turned parts. A {L:screw:Screw:the long shaft}long screw, a set of {L:rollers:Rollers:the planets}small rollers, and a {L:nuts:Nut:goes round the outside}nut.
+One Swiss maker sells them from {K1}three and a half millimetres across to more than twenty centimetres.
+
+== screw-hardening | screw-hardening | THE ROLLER SCREW
+A roller screw carries its load on very small contact patches, so the surface must be hard.
+A {L:coil:Induction coil:heats a narrow band}coil moves along the shaft and heats only the skin. {L:quench:Water quench:follows right behind}Water follows straight behind it.
+The surface comes out at {K1}fifty six Rockwell or more, while the core stays tough. The rollers and the nut are small, so they are hardened right through.
+
+== screw-thread-grinding | screw-thread-grinding | THE ROLLER SCREW
+Hardened steel cannot be cut like soft steel, so the thread is {L:wheel:Profiled wheel:carries the thread shape}ground.
+The {L:screw:Multi-start thread:five starts drawn here}screw has several threads running side by side. Each one must match its neighbours, or a single thread would take all the load.
+A machine maker says the error from one turn to the next stays under {K1}two microns.
+Grinding takes time. This step is a large part of why these screws cost what they do.
+
+== roller-thread-grinding | roller-thread-grinding | THE ROLLER SCREW
+The {L:roller:Roller:one single thread}rollers get their own thread, ground by another {L:wheel:Grinding wheel:fine and slow}wheel.
+A nut holds between {K1}seven and fourteen of them, and they share the load. We have drawn ten.
+Sharing only works if they are the same size. So rollers are ground in batches, measured, and sold in matched sets.
+
+== nut-thread-grinding | nut-thread-grinding | THE ROLLER SCREW
+The nut is the hardest of the three. Its {L:thread:Inner thread:ground from inside}thread is on the inside, and it is deep.
+The {L:wheel:Small wheel:wears quickly}grinding wheel has to be small enough to go in, on a {L:quill:Quill:long and slender}long thin arm that wants to bend.
+One Chinese maker works to {K1}three microns here. It learned to do that by making screws for car seats.
+
+== roller-screw-assembly | roller-screw-assembly | THE ROLLER SCREW
+Now it goes together. The {L:roller:Rollers:planets round the screw}rollers sit round the {L:screw:Screw:turned by the motor}screw like planets, and the {L:nut:Nut:cut open to show inside}nut closes over them.
+As the screw turns, the rollers roll. They do not slide, and that is why it wastes little power and wears slowly.
+Prices are far apart. One Chinese maker reports {K1}four hundred and ninety nine yuan. Swiss screws for early robots were put at {K2}thirteen hundred to twenty seven hundred dollars.
+
+== lead-accuracy-test | lead-accuracy-test | THE ROLLER SCREW
+The last check is simple. Turn the screw, and see whether the {L:nut:Nut:should move evenly}nut goes exactly as far as it should.
+A {L:laser:Laser line:measures the travel}laser measures it the whole way.
+The top grade allows {K1}six microns of error in thirty centimetres. The usual industrial grade allows {K2}twenty three.
+Seven steps, and the screw is ready.
+
+== bearing-steel-refining | bearing-steel-refining | THE BEARING
+Next, the bearing at the output. It begins with very clean steel.
+Oxygen in steel makes tiny hard specks, and cracks start at those specks. So the {L:melt:Bearing steel:high carbon, chromium}melt is drawn up into a {L:vacuum:Vacuum chamber:pulls the gas out}vacuum chamber, where the dissolved {L:gas:Gas bubbles:leave the melt}gas escapes.
+In a Japanese study from 1985, the oxygen came down to {K1}about six parts per million. The bearings lasted {K2}two to three times as long.
+
+== ring-forging | ring-forging | THE BEARING
+The rings are not cut from solid bar. A hot blank is squeezed between two {L:roll:Drive roll:turns the ring}rolls. The {L:ring:Hot ring:thinner and wider}wall gets thinner, and the ring grows.
+{B:waste}It saves a great deal of steel. Turning rings from bar threw away thirty five percent of the metal. Forging and rolling brought that down to seven.
+
+== ring-hardening | ring-hardening | THE BEARING
+The rings pass through a {L:furnace:Furnace:soaks them evenly}furnace, and drop into {L:oil:Quench oil:hardens them through}oil.
+These are hardened all the way through, to between {K1}fifty eight and sixty five Rockwell. That is harder than the gear, because a bearing ring does not have to flex.
+Hardening also bends them slightly. The next two steps put that right.
+
+== raceway-grinding | raceway-grinding | THE BEARING
+The {L:race:Raceway:a V-shaped track}raceway is the track that the rollers run on. In this bearing it is a groove shaped like a V.
+A {L:wheel:Shaped wheel:plunges straight in}shaped wheel goes straight in, and grinds both sides of the V at once.
+It leaves a surface of about {K1}zero point three microns. By most standards that is smooth. For a bearing, it is still rough.
+
+== raceway-superfinishing | raceway-superfinishing | THE BEARING
+So a fine {L:stone:Fine stone:shakes from side to side}stone is pressed on the {L:race:Raceway:close to a mirror}track. It shakes from side to side while the ring spins.
+It takes the tops off the marks that the wheel left behind. {B:rough}The surface goes from zero point three microns to about zero point zero three. That is ten times smoother.
+In one test, a stone did this in about {K3}six seconds.
+
+== rolling-element-sorting | rolling-element-sorting | THE BEARING
+The rollers are made separately, and even good ones differ slightly. So they are sorted.
+One way is to let them roll along two {L:rail:Sorting rails:the gap widens slowly}rails that slowly spread apart. Each one falls through where the gap matches its size, into its own {L:bin:Size bin:one size only}bin. The size steps are exaggerated here.
+For the best grade of ball, the diameter may vary by only {K1}zero point zero eight microns. One bearing takes its rollers from one bin.
+
+== bearing-assembly | bearing-assembly | THE BEARING
+Now the clever part. Each {L:roller:Crossed rollers:each one turned 90 degrees}roller is set at a right angle to the next. One leans left, the next leans right.
+So a single row takes load from above, from below, from the side, and from tipping. Normally that would need two bearings.
+The {L:outer:Split outer ring:lets the rollers in}outer ring comes in two halves, so the rollers can go in. The {L:inner:Inner ring:turns with the joint}inner ring turns with the joint.
+One maker allows {K1}four microns of wobble in a precision grade. In its best grade, it is {K2}two and a half.
+
+== bearing-noise-test | bearing-noise-test | THE BEARING
+A good bearing is quiet. So the test is to listen.
+The {L:inner:Inner ring:spun by the tester}inner ring spins at {K1}eighteen hundred turns a minute, while a {L:pickup:Vibration pickup:rests on the outer ring}pickup rests on the outer ring.
+A low hum means that the ring is out of round. A high hiss means a rough surface, or dirt. We show a simple roller bearing here so you can see inside.
+Eight steps, and the bearing is done.
+
+== scale-substrate | scale-substrate | THE ENCODER
+The last part is the encoder. It measures the angle of the joint, and everything the robot knows about its own pose comes from here.
+It needs a flat, stable disc. {L:glass:Glass blanks:hardly grow with heat}Glass is common, because it hardly changes size as it warms. {L:steel:Steel blank:tougher}Steel is tougher.
+The blanks ride in carriers over a {L:plate:Lapping plate:with fine grit}flat plate, with grit between them, until both faces are true.
+
+== grating-lithography | grating-lithography | THE ENCODER
+The lines are printed the same way as a computer chip.
+The disc is coated with chrome and a light-sensitive film. Light shines through a {L:mask:Photomask:the pattern in black}mask, and the pattern lands on the {L:disc:Coated disc:takes the pattern}disc. Then the unwanted chrome is etched away.
+On one maker's glass scales, the pattern repeats every {K1}ten microns. A real disc has thousands of lines. We have drawn one hundred and eighty.
+
+== magnetic-pole-writing | magnetic-pole-writing | THE ENCODER
+There is another way, and it is tougher. Instead of lines of chrome, use {L:poles:Magnetic poles:north and south in turn}magnetic poles.
+A {L:head:Write head:one pole per pulse}write head pulses once for each pole, as the ring turns past. A {L:ref:Reference sensor:times each pulse}reference sensor makes sure that every pole lands in the right place.
+The poles are about {K1}two millimetres long, much coarser than ten microns. The error is around {K2}a sixth of a degree. But oil and dust do not hide a magnet.
+
+== readhead-assembly | readhead-assembly | THE ENCODER
+Now something has to read the disc. In an optical encoder, an {L:led:LED:the light source}LED shines through a {L:lens:Lens:makes the rays parallel}lens and the {L:scale:Glass scale:lines block the light}lines onto {L:diode:Photodiodes:see bright and dark}light sensors.
+As the disc turns, the light goes bright and dark. Four sensors side by side can tell which way it is moving.
+The hard part is alignment. The gap and the tilt have to be set to a few hundredths of a millimetre, and then glued so that they never move.
+
+== interpolation-asic | interpolation-asic | THE ENCODER
+The lines alone are not fine enough. But the light does not switch on and off. It fades smoothly from one line to the next.
+A {L:die:Interpolation chip:reads the slope}chip measures how far along that fade it is, and divides each line into thousands of smaller steps. {L:wire:Bond wires:finer than hair}Fine gold wires connect it to the board.
+One such chip offers {K1}sixteen bits. That is over sixty five thousand steps, inside a single line.
+
+== encoder-calibration | encoder-calibration | THE ENCODER
+No disc sits perfectly on its shaft. So the finished encoder is compared with a better one.
+The {L:test:Encoder under test:its errors are recorded}new encoder and a {L:reference:Reference encoder:much finer}reference turn together on one shaft. Every difference is written into a table, and the chip subtracts it from then on.
+One large ring reaches {K1}one point nine arc seconds when installed. A small one, the size of a robot joint, is several times worse, because the same mounting error counts for more.
+
+== encoder-sealing | encoder-sealing | THE ENCODER
+One fingerprint on the glass can block a line. So the unit is closed.
+A {L:oring:O-ring:squeezed as the lid closes}rubber ring sits in the groove, and the {L:lid:Lid:screwed down evenly}lid presses it flat.
+One sealed read head is rated {C:IP64:Sealing:Reported: Renishaw, 2026}IP sixty four, which means dust tight and safe against splashing water.
+That was step fifty one. Now all the parts exist, and we can build the joint.
+
+== fit-motor | fit-motor | BUILDING THE JOINT
+The site does not list the final assembly. This is the order we would use for the joint in our drawing, with the housing cut open.
+First, the stator goes in. The housing is warmed so that it grows, and the stator slides home. When the housing cools, it grips.
+Then the rotor follows, with its magnets. It does not want to go in straight. The magnets pull hard towards the steel, so a guide has to hold it in the centre.
+
+== fit-gear | fit-gear | BUILDING THE JOINT
+Next comes the gear. The toothed ring is bolted to the housing. The oval cam goes onto the motor shaft.
+Then the cup is pushed in, and it has to find its teeth. If it goes in one tooth off on one side, the gear will still turn, but it will wear out early.
+The bearing follows, then the output flange. From here on, the front of the joint is closed.
+
+== fit-back | fit-back | BUILDING THE JOINT
+Then the joint is turned round, and the back is filled.
+The brake goes on first, then the encoder ring, then the driver board. The board has to sit close to the encoder without touching it.
+The cover closes it. The first time it is powered, the board learns where the magnets are, compared with the encoder. Without that step, the motor would not know which coil to fire.
+
+== joint-test | joint-test | BUILDING THE JOINT
+The last step is to make it work. The {L:joint:Finished joint:on a test stand}joint swings a {L:weight:Known weight:on a known arm}known weight on a known arm, back and forth, while the tester records torque, heat, noise and position.
+A bad magnet, a tight bearing or a mismatched gear will show up here.
+If it passes, it goes to the robot.
+
+== heat | @heat | PERFORMANCE
+What limits it in the end is heat. Current makes torque, and current also warms the magnets.
+{H:1}This chart shows how much strength a magnet keeps as it gets hotter. At room temperature it is one hundred percent.
+{H:2}For a grade called N forty two S H, the maker lists a loss of zero point one two percent for each degree.
+{H:3}So at one hundred degrees, about ninety percent is left. At one hundred and fifty, it is about eighty four.
+{H:4}That part comes back when it cools. Beyond the rated limit, some of the loss is permanent.
+That is why makers pay for dysprosium. It does not make the magnet stronger. It moves that limit further away.
+
+== trade-motion | strain-wave-testing | TRADE-OFFS
+There is more than one right way to build a joint. First choice. Turn, or push?
+A strain-wave joint is short, exact and almost free of play. {P:Strain-wave joint:arms, wrists, hips}It suits arms, wrists and hips.
+{>roller-screw-assembly}A roller screw is long and thin, and it takes very high loads and shocks. {P:Roller screw:knees, ankles, heavy pushes}It suits knees and ankles, where the space is long and the forces are high.
+
+== trade-gear | versus | TRADE-OFFS
+Second choice. Which gear?
+The strain-wave gear gives a high ratio with almost no gap between the teeth. {P:Strain-wave:when position matters most}Use it when position matters most.
+A planetary gear is cheaper, and it can be pushed backwards easily, so it survives a hard landing better. {P:Planetary:legs, impact, low cost}Many walking robots use it in the legs for that reason.
+
+== trade-encoder | readhead-assembly | TRADE-OFFS
+Third choice. How to measure?
+Optical encoders are the most exact, but they need to be clean. {P:Optical:when accuracy comes first}Use one when accuracy comes first.
+{>magnetic-pole-writing}Magnetic encoders are coarser, but they do not mind oil, dust or knocks. {P:Magnetic:oil, dust and shock}Many low cost robot joints use them.
+
+== trade-magnet | grain-boundary-diffusion | TRADE-OFFS
+Fourth choice. How much heat should the magnet survive?
+A grade with more dysprosium stands more heat, but it costs more, and it depends on one narrow supply. {P:High-heat grade:sealed, hard-working joints}Use it in sealed joints that work hard.
+{>magnetising}A plain grade is a little stronger when cool, and cheaper. {P:Plain grade:cool or light-duty joints}Use it if the joint can stay cool.
+
+== catch-supply | @shares | THE CATCH
+So what's the catch? There are several. The first is where all of this happens.
+{H:1}China mined about sixty nine percent of the world's rare earths in 2025.
+{H:2}It refined about ninety one percent. {H:3}It separated about ninety five percent of the heavy ones.
+{H:4}It made about ninety percent of the metal, {H:5}and about ninety four percent of the sintered magnets.
+Those are estimates, but they come from different sources, and they all point the same way.
+
+== catch-waste | machining | THE CATCH
+The second is waste. {L:dust:Lost as dust:25 to 45% of the block}Between a quarter and nearly half of a magnet block can be lost in cutting alone.
+Add the rejects, and a lot of hard-won metal never reaches a motor. By that 2015 estimate, almost none of it was recycled.
+
+== catch-wear | flexspline-shot-peening | THE CATCH
+The third is wear. A strain-wave gear works by bending steel, and steel that bends will tire.
+One maker rates its lines at {C:7,000 to 10,000 h:Rated life:Reported: TQG, by product line}seven to ten thousand hours. If a robot worked day and night, that would be about a year.
+A sudden shock can also make the teeth jump, and that can ruin the gear at once.
+
+== catch-price | roller-thread-grinding | THE CATCH
+The fourth is cost. The gear alone is about {C:36%:Strain-wave gear, share of actuator cost:Reported: HONPINE, 2025}thirty six percent of the cost of one rotary actuator, according to one supplier.
+Most of that is time on slow grinding machines. A new factory cannot simply buy its way past that. It has to learn it.
+
+== verdict | @fit | THE CATCH
+So when is this kind of actuator worth it?
+{H:1}It is a good fit when you need exact motion in a small space, with cables through the middle, and when the joint moves many times a day.
+{H:2}It is a weaker fit when the joint takes hard knocks, when the price has to be very low, or when it must run without a stop for years.
+
+== close | explode~ | BACK TOGETHER
+So here is the whole joint once more. Rock, salt, hydrogen and heat made the magnets. Steel, oil and grinding wheels made the gear and the bearing. Light and glass made the encoder.
+Fifty one steps on the page, and a few more to put it together.
+{>joint-turn}What comes out is about the size of a fist, and it can move a robot's leg.
+
+== sources | @sources | SOURCES
+Every figure in this film has a source. The full list, with links, is at actuatorlist dot com, slash manufacturing.

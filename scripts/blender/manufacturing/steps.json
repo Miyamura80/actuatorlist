@@ -1,0 +1,1641 @@
+{
+    "steps": {
+        "open-pit-mining": {
+            "chain": "magnet",
+            "cluster": "mining",
+            "label": "Open-pit mining",
+            "keys": [
+                {
+                    "label": "Ore grade",
+                    "value": "7.06 % REO",
+                    "status": "Reported",
+                    "year": "2020",
+                    "by": "Wikipedia"
+                },
+                {
+                    "label": "World output",
+                    "value": "390,000 t",
+                    "status": "Estimated",
+                    "year": "2025",
+                    "by": "USGS"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "wikipedia-mountain-pass",
+                    "publisher": "Wikipedia",
+                    "title": "Mountain Pass Rare Earth Mine",
+                    "url": "https://en.wikipedia.org/wiki/Mountain_Pass_Rare_Earth_Mine"
+                },
+                {
+                    "id": "usgs-mcs-2026-ree",
+                    "publisher": "USGS",
+                    "title": "Mineral Commodity Summaries 2026: Rare Earths",
+                    "url": "https://pubs.usgs.gov/periodicals/mcs2026/mcs2026-rare-earths.pdf"
+                }
+            ]
+        },
+        "ionic-clay-leaching": {
+            "chain": "magnet",
+            "cluster": "mining",
+            "label": "Ionic clay leaching",
+            "keys": [
+                {
+                    "label": "Clay grade",
+                    "value": "0.05 to 0.3 wt%",
+                    "status": "Reported",
+                    "year": "2019",
+                    "by": "University of Cape Town"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "uct-ion-adsorption-clay",
+                    "publisher": "University of Cape Town",
+                    "title": "Mineralogical and ion-exchange leaching study of a rare earth element (REE) bearing ion-adsorption clay deposit",
+                    "url": "https://open.uct.ac.za/handle/11427/30161"
+                },
+                {
+                    "id": "borst-ion-adsorption-2020",
+                    "publisher": "Nature Communications",
+                    "title": "Adsorption of rare earth elements in regolith-hosted clay deposits (Borst et al., 2020)",
+                    "url": "https://nora.nerc.ac.uk/id/eprint/529134/1/s41467-020-17801-5.pdf"
+                }
+            ]
+        },
+        "beneficiation": {
+            "chain": "magnet",
+            "cluster": "mining",
+            "label": "Flotation",
+            "keys": [
+                {
+                    "label": "Concentrate",
+                    "value": "60 % REO",
+                    "status": "Reported",
+                    "year": "2017",
+                    "by": "911 Metallurgist"
+                },
+                {
+                    "label": "Recovery",
+                    "value": "65 to 70%",
+                    "status": "Reported",
+                    "year": "2017",
+                    "by": "911 Metallurgist"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "metallurgist-bastnasite-flotation",
+                    "publisher": "911 Metallurgist",
+                    "title": "Flotation of rare earths from bastnasite ore",
+                    "url": "https://www.911metallurgist.com/blog/flotation-rare-earths-bastnasite-ore/"
+                }
+            ]
+        },
+        "cracking": {
+            "chain": "magnet",
+            "cluster": "separation",
+            "label": "Acid cracking",
+            "keys": [
+                {
+                    "label": "Acid-roasted",
+                    "value": "90%",
+                    "status": "Reported",
+                    "year": "2024",
+                    "by": "MDPI Minerals"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "mdpi-minerals-sulfuric-acid-2024",
+                    "publisher": "MDPI Minerals",
+                    "title": "An environmentally friendly sulfuric acid decomposition strategy for mixed rare earth concentrate",
+                    "url": "https://www.mdpi.com/2075-163X/14/2/185"
+                }
+            ]
+        },
+        "solvent-extraction": {
+            "chain": "magnet",
+            "cluster": "separation",
+            "label": "Solvent extraction",
+            "keys": [
+                {
+                    "label": "Pr/Nd stages",
+                    "value": "62 stages",
+                    "status": "Modeled",
+                    "year": "2026",
+                    "by": "International Islamic University Malaysia"
+                },
+                {
+                    "label": "Pr/Nd factor",
+                    "value": "1.7",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "International Islamic University Malaysia"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "iium-prnd-flowsheet-2026",
+                    "publisher": "International Islamic University Malaysia",
+                    "title": "Flowsheet design and modelling for high purity praseodymium and neodymium by solvent extraction",
+                    "url": "https://irep.iium.edu.my/129144/"
+                }
+            ]
+        },
+        "heavy-separation": {
+            "chain": "magnet",
+            "cluster": "separation",
+            "label": "Heavy REE separation",
+            "keys": [
+                {
+                    "label": "Tb circuit",
+                    "value": "37 stages",
+                    "status": "Reported",
+                    "year": "2014",
+                    "by": "OneMine"
+                },
+                {
+                    "label": "Dy circuit",
+                    "value": "39 stages",
+                    "status": "Reported",
+                    "year": "2014",
+                    "by": "OneMine"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "onemine-tb-dy-separation-2014",
+                    "publisher": "OneMine",
+                    "title": "Study of separation of terbium and dysprosium from other REE by solvent extraction",
+                    "url": "https://onemine.org/documents/study-of-separation-of-terbium-and-dysprosium-from-other-ree-by-solvent-extraction"
+                }
+            ]
+        },
+        "precipitation": {
+            "chain": "magnet",
+            "cluster": "separation",
+            "label": "Precipitate and calcine",
+            "keys": [
+                {
+                    "label": "Calcining",
+                    "value": "900 °C",
+                    "status": "Reported",
+                    "year": "2020",
+                    "by": "USPTO"
+                },
+                {
+                    "label": "Kiln time",
+                    "value": "2 h",
+                    "status": "Reported",
+                    "year": "2020",
+                    "by": "USPTO"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "uspto-us10865463-oxalate",
+                    "publisher": "USPTO",
+                    "title": "US 10,865,463: Useful method for separating light rare earth elements and heavy rare earth elements",
+                    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10865463"
+                }
+            ]
+        },
+        "electrolysis": {
+            "chain": "magnet",
+            "cluster": "metal-alloy",
+            "label": "Molten-salt electrolysis",
+            "keys": [
+                {
+                    "label": "Bath",
+                    "value": "1,050 °C",
+                    "status": "Reported",
+                    "year": "2025",
+                    "by": "Case Western Reserve University"
+                },
+                {
+                    "label": "Energy",
+                    "value": "8 kWh/kg",
+                    "status": "Estimated",
+                    "year": "2025",
+                    "by": "Case Western Reserve University"
+                },
+                {
+                    "label": "Current eff.",
+                    "value": "65 to 78%",
+                    "status": "Reported",
+                    "year": "2015",
+                    "by": "RWTH Aachen IME"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "holcombe-ree-electrolysis-2025",
+                    "publisher": "Case Western Reserve University",
+                    "title": "Molten salt electrolysis for rare earth metals (Holcombe et al., 2025)",
+                    "url": "https://engineering.case.edu/sites/default/files/2025-10_Holcombe_MSE%20for%20REE.pdf"
+                },
+                {
+                    "id": "rwth-nd-electrolysis-2015",
+                    "publisher": "RWTH Aachen IME",
+                    "title": "Development and research trends of the neodymium electrolysis: a literature review (Vogel and Friedrich, EMC 2015)",
+                    "url": "https://test.greenmetallurgy.rwth-aachen.de/wp-content/uploads/2025/08/emc_2015_vogel_id_2892.pdf"
+                }
+            ]
+        },
+        "calciothermic-reduction": {
+            "chain": "magnet",
+            "cluster": "metal-alloy",
+            "label": "Dy/Tb metal reduction",
+            "keys": [
+                {
+                    "label": "Reduction",
+                    "value": "1,450 to 1,460 °C",
+                    "status": "Reported",
+                    "year": "2024",
+                    "by": "Vietnam Journal of Science, Technology and Engineering"
+                },
+                {
+                    "label": "Yield",
+                    "value": "85.7%",
+                    "status": "Reported",
+                    "year": "2024",
+                    "by": "Vietnam Journal of Science, Technology and Engineering"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "vjste-dy-calciothermic-2024",
+                    "publisher": "Vietnam Journal of Science, Technology and Engineering",
+                    "title": "Optimisation of calcinothermic reduction for metallic dysprosium preparation",
+                    "url": "https://vietnamscience.vjst.vn/index.php/vjste/article/view/1220"
+                }
+            ]
+        },
+        "strip-casting": {
+            "chain": "magnet",
+            "cluster": "metal-alloy",
+            "label": "Strip casting",
+            "keys": [
+                {
+                    "label": "Cooling rate",
+                    "value": "10,000 K/s",
+                    "status": "Estimated",
+                    "year": "2015",
+                    "by": "University of Birmingham"
+                },
+                {
+                    "label": "Flake",
+                    "value": "0.3 mm",
+                    "status": "Reported",
+                    "year": "2022",
+                    "by": "USPTO"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "bham-strip-casting-thesis",
+                    "publisher": "University of Birmingham",
+                    "title": "Development of a pilot scale strip casting system to produce optimised alloys for neodymium-iron-boron magnets",
+                    "url": "https://etheses.bham.ac.uk/6791"
+                },
+                {
+                    "id": "uspto-us11270840-magnet",
+                    "publisher": "USPTO",
+                    "title": "US 11,270,840: Magnet production",
+                    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11270840"
+                }
+            ]
+        },
+        "hydrogen-decrepitation": {
+            "chain": "magnet",
+            "cluster": "magnet",
+            "label": "Hydrogen decrepitation",
+            "keys": [
+                {
+                    "label": "H2 pressure",
+                    "value": "0.1 to 0.25 MPa",
+                    "status": "Reported",
+                    "year": "2023",
+                    "by": "USPTO"
+                },
+                {
+                    "label": "Degassing",
+                    "value": "300 to 400 °C",
+                    "status": "Reported",
+                    "year": "2023",
+                    "by": "USPTO"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "uspto-us11569012-hd",
+                    "publisher": "USPTO",
+                    "title": "US 11,569,012: Method for improving performance of sintered NdFeB magnets",
+                    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11569012"
+                }
+            ]
+        },
+        "jet-milling": {
+            "chain": "magnet",
+            "cluster": "magnet",
+            "label": "Jet milling",
+            "keys": [
+                {
+                    "label": "Particle size",
+                    "value": "2 to 5 µm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Advanced Magnets"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "advancedmagnets-sintered-flow",
+                    "publisher": "Advanced Magnets",
+                    "title": "Sintered NdFeB magnets manufacturing process flow",
+                    "url": "https://www.advancedmagnets.com/?p=47"
+                }
+            ]
+        },
+        "field-pressing": {
+            "chain": "magnet",
+            "cluster": "magnet",
+            "label": "Pressing in field",
+            "keys": [
+                {
+                    "label": "Green density",
+                    "value": "50 to 70%",
+                    "status": "Reported",
+                    "year": "2005",
+                    "by": "PatSnap (CNIPA patent CN1702785A)"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "cnipa-cn1702785a-pressing",
+                    "publisher": "PatSnap (CNIPA patent CN1702785A)",
+                    "title": "CN1702785A: sintered NdFeB magnet pressing and sintering method",
+                    "url": "https://eureka.patsnap.com/patent-CN1702785A"
+                },
+                {
+                    "id": "advancedmagnets-sintered-flow",
+                    "publisher": "Advanced Magnets",
+                    "title": "Sintered NdFeB magnets manufacturing process flow",
+                    "url": "https://www.advancedmagnets.com/?p=47"
+                }
+            ]
+        },
+        "sintering": {
+            "chain": "magnet",
+            "cluster": "magnet",
+            "label": "Sintering and annealing",
+            "keys": [
+                {
+                    "label": "Sintering",
+                    "value": "1,000 to 1,100 °C",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Advanced Magnets"
+                },
+                {
+                    "label": "Anneal",
+                    "value": "400 to 600 °C",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Advanced Magnets"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "advancedmagnets-sintered-flow",
+                    "publisher": "Advanced Magnets",
+                    "title": "Sintered NdFeB magnets manufacturing process flow",
+                    "url": "https://www.advancedmagnets.com/?p=47"
+                }
+            ]
+        },
+        "grain-boundary-diffusion": {
+            "chain": "magnet",
+            "cluster": "magnet",
+            "label": "Grain boundary diffusion",
+            "keys": [
+                {
+                    "label": "Diffusion",
+                    "value": "900 °C",
+                    "status": "Reported",
+                    "year": "2016",
+                    "by": "TU Darmstadt"
+                },
+                {
+                    "label": "Coercivity gain",
+                    "value": "350 kA/m",
+                    "status": "Reported",
+                    "year": "2016",
+                    "by": "TU Darmstadt"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "tuda-loewe-gbd-2016",
+                    "publisher": "TU Darmstadt",
+                    "title": "Grain boundary engineering in sintered Nd-Fe-B permanent magnets for efficient utilization of heavy rare earth elements (Löwe, 2016)",
+                    "url": "https://tuprints.ulb.tu-darmstadt.de/5872"
+                }
+            ]
+        },
+        "machining": {
+            "chain": "magnet",
+            "cluster": "magnet",
+            "label": "Machining and slicing",
+            "keys": [
+                {
+                    "label": "Material yield",
+                    "value": "55 to 75%",
+                    "status": "Reported",
+                    "year": "2022",
+                    "by": "USPTO"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "uspto-us11373802-machining",
+                    "publisher": "USPTO",
+                    "title": "US 11,373,802: Magnet manufacturing by additive manufacturing using slurry",
+                    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11373802"
+                },
+                {
+                    "id": "radialmagnet-machining",
+                    "publisher": "Radial Magnets",
+                    "title": "Magnet machining and finishing",
+                    "url": "https://radialmagnet.com/magnet-machining-and-finishing/"
+                }
+            ]
+        },
+        "coating": {
+            "chain": "magnet",
+            "cluster": "magnet",
+            "label": "Surface coating",
+            "keys": [
+                {
+                    "label": "Ni-Cu-Ni",
+                    "value": "10 to 20 µm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Radial Magnets"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "radialmagnet-n35sh-block",
+                    "publisher": "Radial Magnets",
+                    "title": "Neodymium magnet block N35SH, 1 x 1 x 1 inch (Ni-Cu-Ni plating)",
+                    "url": "https://radialmagnet.com/our-magnets/neodymium-magnet-block-n35sh-1-x-1-x-1"
+                }
+            ]
+        },
+        "magnetising": {
+            "chain": "magnet",
+            "cluster": "magnet",
+            "label": "Magnetising",
+            "keys": [
+                {
+                    "label": "Field",
+                    "value": "1,600 to 4,000 kA/m",
+                    "status": "Reported",
+                    "year": "2008",
+                    "by": "USPTO"
+                },
+                {
+                    "label": "Pulse voltage",
+                    "value": "450 to 3,000 V",
+                    "status": "Reported",
+                    "year": "2016",
+                    "by": "MDPI Sensors"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "uspto-us7324320-magnetizing",
+                    "publisher": "USPTO",
+                    "title": "US 7,324,320: Device and a method for magnetizing a magnet system",
+                    "url": "https://patents.google.com/patent/US7324320"
+                },
+                {
+                    "id": "sensors-impulse-magnetization-2016",
+                    "publisher": "MDPI Sensors",
+                    "title": "Impulse magnetization of Nd-Fe-B sintered magnets for sensors",
+                    "url": "https://www.mdpi.com/1424-8220/16/4/569"
+                }
+            ]
+        },
+        "inspection": {
+            "chain": "magnet",
+            "cluster": "magnet",
+            "label": "Inspection",
+            "keys": [],
+            "sources": [
+                {
+                    "id": "sensors-impulse-magnetization-2016",
+                    "publisher": "MDPI Sensors",
+                    "title": "Impulse magnetization of Nd-Fe-B sintered magnets for sensors",
+                    "url": "https://www.mdpi.com/1424-8220/16/4/569"
+                }
+            ]
+        },
+        "scrap-recycling": {
+            "chain": "magnet",
+            "cluster": "magnet",
+            "label": "Scrap recycling",
+            "keys": [
+                {
+                    "label": "Plant scrap",
+                    "value": "20 to 30%",
+                    "status": "Reported",
+                    "year": "2015",
+                    "by": "Critical Materials Institute (Idaho National Laboratory)"
+                },
+                {
+                    "label": "Recycled",
+                    "value": "1%",
+                    "status": "Estimated",
+                    "year": "2015",
+                    "by": "Critical Materials Institute (Idaho National Laboratory)"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "cmi-ndfeb-recycling",
+                    "publisher": "Critical Materials Institute (Idaho National Laboratory)",
+                    "title": "Recycling of NdFeB magnets (research poster)",
+                    "url": "https://am.inl.gov/SiteAssets/Research%20Posters/CMI%20Recycling%20of%20NdFeB%20Magnets%20final%20(1).pdf"
+                }
+            ]
+        },
+        "flexspline-forging": {
+            "chain": "precision",
+            "cluster": "strain-wave",
+            "label": "Flexspline forging",
+            "keys": [],
+            "sources": [
+                {
+                    "id": "cnipa-cn118143592a-flexspline",
+                    "publisher": "CNIPA (via Google Patents)",
+                    "title": "CN118143592A: Manufacturing method of harmonic reducer flexspline",
+                    "url": "https://patents.google.com/patent/CN118143592A/en"
+                }
+            ]
+        },
+        "flexspline-forming": {
+            "chain": "precision",
+            "cluster": "strain-wave",
+            "label": "Thin-wall turning",
+            "keys": [
+                {
+                    "label": "Max wall",
+                    "value": "1 mm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "EMAG"
+                },
+                {
+                    "label": "Wall share",
+                    "value": "0.6%",
+                    "status": "Reported",
+                    "year": "1990",
+                    "by": "USPTO"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "emag-flexspline",
+                    "publisher": "EMAG",
+                    "title": "Flexspline machining for harmonic reducers",
+                    "url": "https://www.emag.com/industries-solutions/workpieces/flexspline/"
+                },
+                {
+                    "id": "uspto-us4934212-flexspline",
+                    "publisher": "USPTO",
+                    "title": "US 4,934,212: Harmonic drive flexspline manufacture",
+                    "url": "https://patents.google.com/patent/US4934212"
+                }
+            ]
+        },
+        "flexspline-hardening": {
+            "chain": "precision",
+            "cluster": "strain-wave",
+            "label": "Hardening and tempering",
+            "keys": [
+                {
+                    "label": "Hardness",
+                    "value": "38 to 42 HRC",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "EMAG"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "emag-flexspline",
+                    "publisher": "EMAG",
+                    "title": "Flexspline machining for harmonic reducers",
+                    "url": "https://www.emag.com/industries-solutions/workpieces/flexspline/"
+                }
+            ]
+        },
+        "flexspline-hobbing": {
+            "chain": "precision",
+            "cluster": "strain-wave",
+            "label": "Tooth hobbing",
+            "keys": [
+                {
+                    "label": "Module",
+                    "value": "0.15 to 1.5 mm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "EMAG"
+                },
+                {
+                    "label": "Teeth",
+                    "value": "100 to 400",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "EMAG"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "emag-flexspline",
+                    "publisher": "EMAG",
+                    "title": "Flexspline machining for harmonic reducers",
+                    "url": "https://www.emag.com/industries-solutions/workpieces/flexspline/"
+                }
+            ]
+        },
+        "flexspline-shot-peening": {
+            "chain": "precision",
+            "cluster": "strain-wave",
+            "label": "Shot peening",
+            "keys": [
+                {
+                    "label": "Residual stress",
+                    "value": "470 MPa",
+                    "status": "Estimated",
+                    "year": "2022",
+                    "by": "Surface and Coatings Technology"
+                },
+                {
+                    "label": "Roughness Sa",
+                    "value": "0.5 µm",
+                    "status": "Reported",
+                    "year": "2022",
+                    "by": "Surface and Coatings Technology"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "liu-flexspline-peening-2022",
+                    "publisher": "Surface and Coatings Technology",
+                    "title": "Effect of fine particle peening on surface integrity of flexspline in harmonic drive (Liu et al., 2022)",
+                    "url": "https://search.napstic.cn/literature/periodical/1cd46be1e652131a7b8d0181f30b4a57"
+                },
+                {
+                    "id": "cnipa-cn118143592a-flexspline",
+                    "publisher": "CNIPA (via Google Patents)",
+                    "title": "CN118143592A: Manufacturing method of harmonic reducer flexspline",
+                    "url": "https://patents.google.com/patent/CN118143592A/en"
+                }
+            ]
+        },
+        "circular-spline-cutting": {
+            "chain": "precision",
+            "cluster": "strain-wave",
+            "label": "Circular spline teeth",
+            "keys": [
+                {
+                    "label": "Extra teeth",
+                    "value": "2 teeth",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Harmonic Drive LLC"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "hd-csf-csg-catalog",
+                    "publisher": "Harmonic Drive LLC",
+                    "title": "CSF and CSG component sets and gear units catalogue",
+                    "url": "https://www.harmonicdrive.net/_hd/content/documents/csf-csg.pdf"
+                },
+                {
+                    "id": "uspto-us6227775-internal-gears",
+                    "publisher": "USPTO",
+                    "title": "US 6,227,775: Internal gears and splines and milling method and apparatus for manufacturing same",
+                    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6227775"
+                }
+            ]
+        },
+        "wave-generator-grinding": {
+            "chain": "precision",
+            "cluster": "strain-wave",
+            "label": "Wave generator grinding",
+            "keys": [
+                {
+                    "label": "Tolerance",
+                    "value": "3 µm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "EMAG"
+                },
+                {
+                    "label": "Time saved",
+                    "value": "30 to 40%",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "EMAG"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "emag-wave-generator",
+                    "publisher": "EMAG",
+                    "title": "Machining of wave generator components on the VLC 350 GT",
+                    "url": "https://www.emag.com/industries-solutions/workpieces/wave-generator/"
+                }
+            ]
+        },
+        "strain-wave-assembly": {
+            "chain": "precision",
+            "cluster": "strain-wave",
+            "label": "Matched set assembly",
+            "keys": [
+                {
+                    "label": "Ratio to 1",
+                    "value": "50 to 160",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Harmonic Drive LLC"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "hd-csg-gh",
+                    "publisher": "Harmonic Drive LLC",
+                    "title": "CSG-GH servo gearhead",
+                    "url": "https://www.harmonicdrive.net/products/servo-mount-gearheads/harmonic-drive/csg-gh"
+                },
+                {
+                    "id": "hd-csf-csg-catalog",
+                    "publisher": "Harmonic Drive LLC",
+                    "title": "CSF and CSG component sets and gear units catalogue",
+                    "url": "https://www.harmonicdrive.net/_hd/content/documents/csf-csg.pdf"
+                }
+            ]
+        },
+        "strain-wave-testing": {
+            "chain": "precision",
+            "cluster": "strain-wave",
+            "label": "Stiffness and backlash test",
+            "keys": [
+                {
+                    "label": "Accuracy",
+                    "value": "1 arc-min",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Harmonic Drive LLC"
+                },
+                {
+                    "label": "Repeatability",
+                    "value": "4 to 10 arc-sec",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Harmonic Drive LLC"
+                },
+                {
+                    "label": "Lost motion",
+                    "value": "1 arc-min",
+                    "status": "Reported",
+                    "year": "1993",
+                    "by": "SAC (via Chinese Standard)"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "hd-csg-gh",
+                    "publisher": "Harmonic Drive LLC",
+                    "title": "CSG-GH servo gearhead",
+                    "url": "https://www.harmonicdrive.net/products/servo-mount-gearheads/harmonic-drive/csg-gh"
+                },
+                {
+                    "id": "gbt-14118-1993",
+                    "publisher": "SAC (via Chinese Standard)",
+                    "title": "GB/T 14118-1993: Harmonic gear drive reducers",
+                    "url": "https://www.chinesestandard.net/Related.aspx/GBT14118-1993"
+                }
+            ]
+        },
+        "roller-screw-turning": {
+            "chain": "precision",
+            "cluster": "roller-screw",
+            "label": "Blank turning",
+            "keys": [
+                {
+                    "label": "Screw diameter",
+                    "value": "3.5 to 210 mm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Med-Tech News"
+                },
+                {
+                    "label": "Lead",
+                    "value": "1 to 50 mm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Med-Tech News"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "med-technews-rollvis",
+                    "publisher": "Med-Tech News",
+                    "title": "Swiss Roll: Rollvis satellite roller screws on display at MED",
+                    "url": "https://med-technews.com/swiss-roll-rollvis-satellite-roller-screws-on-display-at-med"
+                },
+                {
+                    "id": "nook-roller-screw",
+                    "publisher": "Nook Industries",
+                    "title": "Planetary roller screw assembly (product configurator)",
+                    "url": "https://www.nookindustries.com/ProductDetail/ProductConfig/?id=105732"
+                }
+            ]
+        },
+        "screw-hardening": {
+            "chain": "precision",
+            "cluster": "roller-screw",
+            "label": "Induction hardening",
+            "keys": [
+                {
+                    "label": "Surface",
+                    "value": "56 HRC",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Nook Industries"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "nook-roller-screw",
+                    "publisher": "Nook Industries",
+                    "title": "Planetary roller screw assembly (product configurator)",
+                    "url": "https://www.nookindustries.com/ProductDetail/ProductConfig/?id=105732"
+                }
+            ]
+        },
+        "screw-thread-grinding": {
+            "chain": "precision",
+            "cluster": "roller-screw",
+            "label": "Screw thread grinding",
+            "keys": [
+                {
+                    "label": "Max pitch error",
+                    "value": "2 µm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "EMAG"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "emag-roller-screw-threads",
+                    "publisher": "EMAG",
+                    "title": "High-precision machining of internal threads in nuts and shafts of planetary roller screws",
+                    "url": "https://www.emag.com/industries-solutions/workpieces/robotics/nuts-for-planetary-roller-screws/"
+                }
+            ]
+        },
+        "roller-thread-grinding": {
+            "chain": "precision",
+            "cluster": "roller-screw",
+            "label": "Roller thread grinding",
+            "keys": [
+                {
+                    "label": "Rollers",
+                    "value": "7 to 14 per nut",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "doc.surf (Wikipedia mirror)"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "docsurf-roller-screw",
+                    "publisher": "doc.surf (Wikipedia mirror)",
+                    "title": "Roller screw",
+                    "url": "https://www.doc.surf/wiki/roller-screw"
+                },
+                {
+                    "id": "uspto-us10267394-roller-sets",
+                    "publisher": "USPTO",
+                    "title": "US 10,267,394: Method for producing a planetary screw drive and kit for carrying out the method",
+                    "url": "https://patents.google.com/patent/US10267394"
+                }
+            ]
+        },
+        "nut-thread-grinding": {
+            "chain": "precision",
+            "cluster": "roller-screw",
+            "label": "Nut thread grinding",
+            "keys": [
+                {
+                    "label": "Thread tolerance",
+                    "value": "3 µm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "China Daily (Ningbo)"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "emag-roller-screw-threads",
+                    "publisher": "EMAG",
+                    "title": "High-precision machining of internal threads in nuts and shafts of planetary roller screws",
+                    "url": "https://www.emag.com/industries-solutions/workpieces/robotics/nuts-for-planetary-roller-screws/"
+                },
+                {
+                    "id": "chinadaily-shuanglin-roller-screw-2026",
+                    "publisher": "China Daily (Ningbo)",
+                    "title": "Ningbo maker starts mass production of planetary roller screws",
+                    "url": "https://ningbo.chinadaily.com.cn/2026-01/27/c_1157428.htm"
+                }
+            ]
+        },
+        "roller-screw-assembly": {
+            "chain": "precision",
+            "cluster": "roller-screw",
+            "label": "Assembly and preload",
+            "keys": [
+                {
+                    "label": "China price",
+                    "value": "499 CNY",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "China Daily (Ningbo)"
+                },
+                {
+                    "label": "Swiss price",
+                    "value": "1,350 to 2,700 USD",
+                    "status": "Estimated",
+                    "year": "2026",
+                    "by": "Humanoid.guide"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "uspto-us10267394-roller-sets",
+                    "publisher": "USPTO",
+                    "title": "US 10,267,394: Method for producing a planetary screw drive and kit for carrying out the method",
+                    "url": "https://patents.google.com/patent/US10267394"
+                },
+                {
+                    "id": "humanoid-guide-actuator-suppliers",
+                    "publisher": "Humanoid.guide",
+                    "title": "Who builds the joints? The humanoid actuator supplier landscape in 2026",
+                    "url": "https://humanoid.guide/humanoid-actuator-supplier-landscape/"
+                },
+                {
+                    "id": "chinadaily-shuanglin-roller-screw-2026",
+                    "publisher": "China Daily (Ningbo)",
+                    "title": "Ningbo maker starts mass production of planetary roller screws",
+                    "url": "https://ningbo.chinadaily.com.cn/2026-01/27/c_1157428.htm"
+                }
+            ]
+        },
+        "lead-accuracy-test": {
+            "chain": "precision",
+            "cluster": "roller-screw",
+            "label": "Lead accuracy test",
+            "keys": [
+                {
+                    "label": "G1 grade",
+                    "value": "6 µm/300 mm",
+                    "status": "Reported",
+                    "year": "2024",
+                    "by": "KIM Co., Ltd."
+                },
+                {
+                    "label": "G5 grade",
+                    "value": "23 µm/300 mm",
+                    "status": "Reported",
+                    "year": "2024",
+                    "by": "KIM Co., Ltd."
+                },
+                {
+                    "label": "Laser residual",
+                    "value": "0.48 µm",
+                    "status": "Reported",
+                    "year": "2010",
+                    "by": "Chinese Optics"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "kim-roller-screw-2024",
+                    "publisher": "KIM Co., Ltd.",
+                    "title": "Roller screw catalogue 2024",
+                    "url": "https://www.targikielce.pl/storage/file/core_files/2025/7/28/78a0aad485dac78ff8a4cc5656bff7dc/2024-Roller-Screw-KIM-Co-Ltd.pdf"
+                },
+                {
+                    "id": "chineseoptics-lead-interferometer-2010",
+                    "publisher": "Chinese Optics",
+                    "title": "Real-time Abbe error correction in laser interferometer measurement of lead screws",
+                    "url": "https://chineseoptics.net.cn/en/article/id/8486"
+                }
+            ]
+        },
+        "bearing-steel-refining": {
+            "chain": "precision",
+            "cluster": "bearing",
+            "label": "Clean bearing steel",
+            "keys": [
+                {
+                    "label": "Oxygen",
+                    "value": "5.8 ppm",
+                    "status": "Reported",
+                    "year": "1985",
+                    "by": "Tetsu-to-Hagane (ISIJ)"
+                },
+                {
+                    "label": "Life gain",
+                    "value": "2 to 3 x",
+                    "status": "Reported",
+                    "year": "1985",
+                    "by": "Tetsu-to-Hagane (ISIJ)"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "jstage-bearing-steel-oxygen-1985",
+                    "publisher": "Tetsu-to-Hagane (ISIJ)",
+                    "title": "Production of high-cleanliness bearing steel by EF-LF-RH and continuous casting (Tetsu-to-Hagane 71(14), 1985)",
+                    "url": "https://www.jstage.jst.go.jp/article/tetsutohagane1955/71/14/71_14_1631/_article"
+                },
+                {
+                    "id": "nsk-ti-0004",
+                    "publisher": "NSK Europe",
+                    "title": "Technical insight: bearing steel cleanliness and fatigue life",
+                    "url": "https://nsk.com/content/dam/nsk/eu/en_gb/documents/P_TI-0004_EN.pdf"
+                }
+            ]
+        },
+        "ring-forging": {
+            "chain": "precision",
+            "cluster": "bearing",
+            "label": "Ring forging and rolling",
+            "keys": [
+                {
+                    "label": "Waste, turned",
+                    "value": "35%",
+                    "status": "Reported",
+                    "year": "2011",
+                    "by": "National Central University (Taiwan)"
+                },
+                {
+                    "label": "Waste, forged",
+                    "value": "7%",
+                    "status": "Reported",
+                    "year": "2011",
+                    "by": "National Central University (Taiwan)"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "ncu-bearing-ring-forging-2011",
+                    "publisher": "National Central University (Taiwan)",
+                    "title": "Master's thesis on multi-stage forging and cold rolling of bearing rings",
+                    "url": "https://ir.lib.ncu.edu.tw/handle/987654321/66930"
+                }
+            ]
+        },
+        "ring-hardening": {
+            "chain": "precision",
+            "cluster": "bearing",
+            "label": "Through hardening",
+            "keys": [
+                {
+                    "label": "Raceway",
+                    "value": "58 to 65 HRC",
+                    "status": "Reported",
+                    "year": "2017",
+                    "by": "USPTO"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "uspto-us9540705-bearing-ring",
+                    "publisher": "USPTO",
+                    "title": "US 9,540,705: Method of manufacturing a bearing ring",
+                    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9540705"
+                }
+            ]
+        },
+        "raceway-grinding": {
+            "chain": "precision",
+            "cluster": "bearing",
+            "label": "Raceway grinding",
+            "keys": [
+                {
+                    "label": "Ground finish",
+                    "value": "0.3 µm Ra",
+                    "status": "Reported",
+                    "year": "2023",
+                    "by": "Cranfield University"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "cranfield-raceway-finishing",
+                    "publisher": "Cranfield University",
+                    "title": "Enhanced surface finishing of bearing raceways (Knight, PhD thesis)",
+                    "url": "https://dspace.lib.cranfield.ac.uk/handle/1826/19427"
+                }
+            ]
+        },
+        "raceway-superfinishing": {
+            "chain": "precision",
+            "cluster": "bearing",
+            "label": "Raceway superfinishing",
+            "keys": [
+                {
+                    "label": "Finish",
+                    "value": "0.03 µm Ra",
+                    "status": "Reported",
+                    "year": "2014",
+                    "by": "USPTO"
+                },
+                {
+                    "label": "P4 limit",
+                    "value": "63 nm",
+                    "status": "Reported",
+                    "year": "2017",
+                    "by": "Machinery & Electronics (via NAPSTIC)"
+                },
+                {
+                    "label": "Cycle",
+                    "value": "6 s",
+                    "status": "Reported",
+                    "year": "2023",
+                    "by": "Cranfield University"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "uspto-us8757886-rolling-bearing",
+                    "publisher": "USPTO",
+                    "title": "US 8,757,886: Rolling bearing",
+                    "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/8757886"
+                },
+                {
+                    "id": "napstic-si3n4-superfinishing-2017",
+                    "publisher": "Machinery & Electronics (via NAPSTIC)",
+                    "title": "Superfinishing parameters for P4-grade raceway roughness of Si3N4 bearing rings (2017)",
+                    "url": "https://opaj.napstic.cn/periodicalArticle/0120170400593583"
+                },
+                {
+                    "id": "cranfield-raceway-finishing",
+                    "publisher": "Cranfield University",
+                    "title": "Enhanced surface finishing of bearing raceways (Knight, PhD thesis)",
+                    "url": "https://dspace.lib.cranfield.ac.uk/handle/1826/19427"
+                }
+            ]
+        },
+        "rolling-element-sorting": {
+            "chain": "precision",
+            "cluster": "bearing",
+            "label": "Ball and roller sorting",
+            "keys": [
+                {
+                    "label": "G3 variation",
+                    "value": "0.08 µm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Kugel Pompel"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "din-5401-balls",
+                    "publisher": "Kugel Pompel",
+                    "title": "Data sheet: dimensional and form accuracy and roughness of balls to DIN 5401",
+                    "url": "https://www.kugelpompel.at/img/cms/Downloads/Datenbl%C3%A4tter%20Normen/Data%20sheet%20Dimensional%20shape%20accuracy%20and%20roughness%20DIN%205401%20V1-03.pdf"
+                }
+            ]
+        },
+        "bearing-assembly": {
+            "chain": "precision",
+            "cluster": "bearing",
+            "label": "Cage fit and preload",
+            "keys": [
+                {
+                    "label": "Runout P5",
+                    "value": "4 µm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "THK (distributor copy)"
+                },
+                {
+                    "label": "Runout P2",
+                    "value": "2.5 µm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "THK (distributor copy)"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "thk-cross-roller-ring-catalog",
+                    "publisher": "THK (distributor copy)",
+                    "title": "Cross-Roller Ring catalogue",
+                    "url": "https://cdn.shopify.com/s/files/1/1148/4670/files/Cross_Roller_Ring_-_Catalog.pdf"
+                }
+            ]
+        },
+        "bearing-noise-test": {
+            "chain": "precision",
+            "cluster": "bearing",
+            "label": "Noise and vibration test",
+            "keys": [
+                {
+                    "label": "Test speed",
+                    "value": "1,800 rpm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Sugawara Laboratories"
+                },
+                {
+                    "label": "Bands",
+                    "value": "50 to 10,000 Hz",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Sugawara Laboratories"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "sugawara-bearing-inspection",
+                    "publisher": "Sugawara Laboratories",
+                    "title": "Bearing inspection systems",
+                    "url": "https://www.sugawara-labs.co.jp/sites/default/files/pdf/bearing_inspection_system_en.pdf"
+                }
+            ]
+        },
+        "scale-substrate": {
+            "chain": "precision",
+            "cluster": "encoder",
+            "label": "Scale substrate",
+            "keys": [],
+            "sources": [
+                {
+                    "id": "heidenhain-general-catalog",
+                    "publisher": "HEIDENHAIN",
+                    "title": "General catalog: linear, angle and rotary encoders",
+                    "url": "https://www.heidenhain.com/fileadmin/pdf/en/01_Products/Prospekte/PR_General_Catalog_ID350457_en.pdf"
+                },
+                {
+                    "id": "renishaw-resa30",
+                    "publisher": "Renishaw",
+                    "title": "RESOLUTE absolute encoder with RESA30 rotary (angle) ring",
+                    "url": "https://www.renishaw.com/en/resolute-rotary-angle-absolute-encoder-options--10939"
+                }
+            ]
+        },
+        "grating-lithography": {
+            "chain": "precision",
+            "cluster": "encoder",
+            "label": "Grating lithography",
+            "keys": [
+                {
+                    "label": "Grating period",
+                    "value": "10 µm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "HEIDENHAIN"
+                },
+                {
+                    "label": "Resolution",
+                    "value": "500 to 600 lp/mm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Max Levy Autograph"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "heidenhain-general-catalog",
+                    "publisher": "HEIDENHAIN",
+                    "title": "General catalog: linear, angle and rotary encoders",
+                    "url": "https://www.heidenhain.com/fileadmin/pdf/en/01_Products/Prospekte/PR_General_Catalog_ID350457_en.pdf"
+                },
+                {
+                    "id": "maxlevy-encoder-disks",
+                    "publisher": "Max Levy Autograph",
+                    "title": "Encoder disks, scales and reticles (capabilities brochure)",
+                    "url": "https://static.elitesecurity.org/uploads/3/2/3220517/maxlevy.pdf"
+                }
+            ]
+        },
+        "magnetic-pole-writing": {
+            "chain": "precision",
+            "cluster": "encoder",
+            "label": "Magnetic pole writing",
+            "keys": [
+                {
+                    "label": "Pole length",
+                    "value": "2 mm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "RLS"
+                },
+                {
+                    "label": "Ring error",
+                    "value": "0.16°",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "RLS"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "rls-magnetic-ring-accuracy",
+                    "publisher": "RLS",
+                    "title": "Accuracy of magnetic rings (FAQ note)",
+                    "url": "https://www.rls.si/media/wysiwyg/RLS/FAQ/Accuracy_Magnetic_rings.pdf"
+                },
+                {
+                    "id": "rls-aksim-2",
+                    "publisher": "RLS",
+                    "title": "AksIM-2 off-axis rotary absolute encoder",
+                    "url": "https://www.rls.si/eng/aksim-2"
+                }
+            ]
+        },
+        "readhead-assembly": {
+            "chain": "precision",
+            "cluster": "encoder",
+            "label": "Read head optics",
+            "keys": [
+                {
+                    "label": "Scale pitch",
+                    "value": "30 µm",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Renishaw"
+                },
+                {
+                    "label": "Max jitter",
+                    "value": "10 nm RMS",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Renishaw"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "renishaw-resa30",
+                    "publisher": "Renishaw",
+                    "title": "RESOLUTE absolute encoder with RESA30 rotary (angle) ring",
+                    "url": "https://www.renishaw.com/en/resolute-rotary-angle-absolute-encoder-options--10939"
+                },
+                {
+                    "id": "renishaw-resolute-datasheet",
+                    "publisher": "Renishaw",
+                    "title": "Data sheet: RESOLUTE absolute optical encoder system",
+                    "url": "https://www.renishaw.com/resourcecentre/en/download/data-sheet-resolute-absolute-optical-encoder-system--146358"
+                }
+            ]
+        },
+        "interpolation-asic": {
+            "chain": "precision",
+            "cluster": "encoder",
+            "label": "Interpolation ASIC",
+            "keys": [
+                {
+                    "label": "Resolution",
+                    "value": "16 bit",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "iC-Haus (via dtsheet)"
+                },
+                {
+                    "label": "Input",
+                    "value": "125 kHz",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "iC-Haus (via dtsheet)"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "ichaus-tw8",
+                    "publisher": "iC-Haus (via dtsheet)",
+                    "title": "iC-TW8: 16-bit sin/cos interpolator with auto-calibration",
+                    "url": "https://dtsheet.com/model/2006800"
+                }
+            ]
+        },
+        "encoder-calibration": {
+            "chain": "precision",
+            "cluster": "encoder",
+            "label": "Calibration",
+            "keys": [
+                {
+                    "label": "Installed",
+                    "value": "1.9 arc-sec",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Renishaw"
+                },
+                {
+                    "label": "Self-calibrated",
+                    "value": "0.04 arc-sec",
+                    "status": "Reported",
+                    "year": "2008",
+                    "by": "University of British Columbia"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "renishaw-resa30",
+                    "publisher": "Renishaw",
+                    "title": "RESOLUTE absolute encoder with RESA30 rotary (angle) ring",
+                    "url": "https://www.renishaw.com/en/resolute-rotary-angle-absolute-encoder-options--10939"
+                },
+                {
+                    "id": "ubc-encoder-self-calibration",
+                    "publisher": "University of British Columbia",
+                    "title": "Ultra-precise on-axis encoder self-calibration for fast rotary platforms (thesis)",
+                    "url": "https://circle.ubc.ca/handle/2429/7573"
+                }
+            ]
+        },
+        "encoder-sealing": {
+            "chain": "precision",
+            "cluster": "encoder",
+            "label": "Sealing",
+            "keys": [
+                {
+                    "label": "IP rating",
+                    "value": "64",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Renishaw"
+                },
+                {
+                    "label": "Max temp",
+                    "value": "80 °C",
+                    "status": "Reported",
+                    "year": "2026",
+                    "by": "Renishaw"
+                }
+            ],
+            "sources": [
+                {
+                    "id": "renishaw-resolute-datasheet",
+                    "publisher": "Renishaw",
+                    "title": "Data sheet: RESOLUTE absolute optical encoder system",
+                    "url": "https://www.renishaw.com/resourcecentre/en/download/data-sheet-resolute-absolute-optical-encoder-system--146358"
+                }
+            ]
+        }
+    },
+    "shares": {
+        "ree-mining": {
+            "value": {
+                "CN": 270000,
+                "US": 51000,
+                "AU": 29000,
+                "MM": 22000,
+                "TH": 4800,
+                "other": 13200
+            },
+            "unit": "t",
+            "sources": ["usgs-mcs-2026-ree"],
+            "asOf": "2025",
+            "confidence": "estimated",
+            "note": "Mine production, t REO, all rare earths together. Other is the world total (390,000 t) less named countries.",
+            "status": "Estimated",
+            "by": ["USGS"]
+        },
+        "ree-separation": {
+            "value": {
+                "CN": 0.91,
+                "other": 0.09
+            },
+            "unit": "fraction",
+            "sources": ["iea-rare-earths-2025"],
+            "asOf": "2024",
+            "confidence": "estimated",
+            "note": "Share of refined rare earth output.",
+            "status": "Estimated",
+            "by": ["IEA"]
+        },
+        "hree-separation": {
+            "value": {
+                "CN": 0.95,
+                "other": 0.05
+            },
+            "unit": "fraction",
+            "sources": ["nus-eai-rare-earths-2025"],
+            "asOf": "2025",
+            "confidence": "estimated",
+            "note": "Heavy rare earth separation, China 95 to 98%; the low end is drawn.",
+            "status": "Estimated",
+            "by": ["NUS East Asian Institute"]
+        },
+        "metal-alloy": {
+            "value": {
+                "CN": 0.9,
+                "other": 0.1
+            },
+            "unit": "fraction",
+            "sources": ["reuters-goldman-ndpr-2023"],
+            "asOf": "2023",
+            "confidence": "estimated",
+            "note": "Goldman Sachs: China holds over 90% of the downstream metal and magnet segment; 90% is drawn, a floor.",
+            "status": "Estimated",
+            "by": ["Reuters via Investing.com"]
+        },
+        "ndfeb-magnets": {
+            "value": {
+                "CN": 0.94,
+                "other": 0.06
+            },
+            "unit": "fraction",
+            "sources": ["iea-rare-earths-2025"],
+            "asOf": "2024",
+            "confidence": "estimated",
+            "note": "Share of sintered permanent magnet output.",
+            "status": "Estimated",
+            "by": ["IEA"]
+        },
+        "strain-wave-gears": {
+            "value": {
+                "JP": 0.78,
+                "CN": 0.15,
+                "other": 0.07
+            },
+            "unit": "fraction",
+            "sources": ["gir-harmonic-drive-2024", "gasgoo-leaderdrive-ipo-2026"],
+            "asOf": "2024",
+            "confidence": "modeled",
+            "note": "Modeled: the top three makers' ~93% of revenue less Leaderdrive's own ~15% claim is given to Japan (Harmonic Drive Systems, Nidec-Shimpo). Another report credits the top two with only ~63%, so Japan may be as low as ~48%.",
+            "status": "Modeled",
+            "by": ["GlobalInfoResearch (via MarketResearch.com)", "Gasgoo"]
+        },
+        "roller-screws": {
+            "value": {
+                "DE": 0.23,
+                "CH": 0.23,
+                "US": 0.12,
+                "other": 0.42
+            },
+            "unit": "fraction",
+            "sources": ["qyr-roller-screws-2025"],
+            "asOf": "2024",
+            "confidence": "modeled",
+            "note": "Modeled: the top five's ~57.7% of revenue split evenly across the first five makers the report names (two German, two Swiss, one US). Chinese makers entering in 2025 and 2026 are in other.",
+            "status": "Modeled",
+            "by": ["QYResearch (via GII)"]
+        },
+        "rolling-bearings": {
+            "value": {
+                "JP": 0.3,
+                "SE": 0.1,
+                "DE": 0.1,
+                "US": 0.1,
+                "other": 0.4
+            },
+            "unit": "fraction",
+            "sources": ["morningstar-skf-profile"],
+            "asOf": "2025",
+            "confidence": "modeled",
+            "note": "Modeled: the six largest ball bearing makers' ~60% split evenly by headquarters. All ball bearings, not only precision grades; robot-grade crossed-roller and thin-section bearings lean further to Japan.",
+            "status": "Modeled",
+            "by": ["Morningstar"]
+        },
+        "encoders": {
+            "value": {
+                "CN": 0.4,
+                "JP": 0.3,
+                "DE": 0.15,
+                "other": 0.15
+            },
+            "unit": "fraction",
+            "sources": ["mckinsey-humanoid-edge-2025"],
+            "asOf": "2025",
+            "confidence": "estimated",
+            "note": "Share of production capacity for encoders and position sensors, from one chart; not sales.",
+            "status": "Estimated",
+            "by": ["McKinsey & Company"]
+        }
+    }
+}
