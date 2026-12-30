@@ -18,7 +18,7 @@ export const WORLD_FILE = {
 export type WorldResolution = keyof typeof WORLD_FILE;
 
 // Countries with an admin-1 (state / prefecture / province) outline file.
-export const ADMIN1_COUNTRIES = ["JP", "CN", "KR", "US"] as const;
+export const ADMIN1_COUNTRIES = ["JP", "CN", "KR", "US", "DE", "CH", "GB"] as const;
 export type Admin1Country = (typeof ADMIN1_COUNTRIES)[number];
 
 export function admin1File(code: Admin1Country): string {
@@ -35,6 +35,9 @@ export const COUNTRY_PAGE: Partial<Record<CountryCode, string>> = {
     CN: "/china",
     KR: "/korea",
     US: "/us",
+    DE: "/germany",
+    CH: "/switzerland",
+    GB: "/uk",
 };
 
 export interface LonLat {
@@ -160,6 +163,25 @@ export const REFERENCE_CITIES: Record<Admin1Country, readonly RefCity[]> = {
         { name: "Los Angeles", lat: 34.0522, lon: -118.2437 },
         { name: "Chicago", lat: 41.8781, lon: -87.6298 },
         { name: "Houston", lat: 29.7604, lon: -95.3698 },
+    ],
+    DE: [
+        { name: "Berlin", lat: 52.52, lon: 13.405, capital: true },
+        { name: "Hamburg", lat: 53.5511, lon: 9.9937 },
+        { name: "Munich", lat: 48.1351, lon: 11.582 },
+        { name: "Cologne", lat: 50.9375, lon: 6.9603 },
+        { name: "Stuttgart", lat: 48.7758, lon: 9.1829 },
+    ],
+    CH: [
+        { name: "Bern", lat: 46.948, lon: 7.4474, capital: true },
+        { name: "Zurich", lat: 47.3769, lon: 8.5417 },
+        { name: "Geneva", lat: 46.2044, lon: 6.1432 },
+        { name: "Basel", lat: 47.5596, lon: 7.5886 },
+    ],
+    GB: [
+        { name: "London", lat: 51.5074, lon: -0.1278, capital: true },
+        { name: "Birmingham", lat: 52.4862, lon: -1.8904 },
+        { name: "Glasgow", lat: 55.8642, lon: -4.2518 },
+        { name: "Belfast", lat: 54.5973, lon: -5.9301 },
     ],
 };
 

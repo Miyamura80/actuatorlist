@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SEGMENTS, SEGMENT_LABEL } from "../../../../../src/supply-chain/companies";
 import {
-    COUNTRY_AS_OF,
+    countryAsOf,
     type CountryPage as CountryPageData,
     clusterSites,
     countryCompanies,
@@ -188,7 +188,7 @@ export function CountryPage({ page, menuOpen = false, topology }: {
         <FootnotesProvider>
             <main className="tool-main">
                 <header className="tool-head cp-head">
-                    <p className="tool-kicker">Supply chain · as of {COUNTRY_AS_OF}</p>
+                    <p className="tool-kicker">Supply chain · as of {countryAsOf(page)}</p>
                     <h1>{title}</h1>
                     <p className="tool-lede">{page.lede}</p>
                     <a className="cp-cta" href={`/api/v1/countries/${page.code}`}>Get the data</a>

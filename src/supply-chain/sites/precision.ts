@@ -2,36 +2,27 @@ import { type Site, hq } from "./types";
 
 // Headquarters of the precision chain makers added for
 // /manufacturing?chain=precision, pinned to their home city. Rollvis's and
-// GSA's towns are not confirmed by a cited source, so both are pinned to
-// Switzerland as a region.
+// GSA's towns come from trade press and a business directory.
 
 export const PRECISION_SITES: Site[] = [
-    {
-        id: "rollvis-switzerland",
+    hq("rollvis-switzerland", {
         companyId: "rollvis",
-        kind: "hq",
-        name: "Rollvis headquarters",
+        name: "Rollvis headquarters, Plan-les-Ouates",
         country: "CH",
-        lat: 46.8,
-        lon: 8.2,
-        precision: "region",
-        stages: [],
-        status: "operating",
-        sources: ["med-technews-rollvis"],
-    },
-    {
-        id: "gsa-switzerland",
+        admin1: "Geneva",
+        lat: 46.168,
+        lon: 6.112,
+        sources: ["dw-rollvis", "kompass-rollvis"],
+    }),
+    hq("gsa-switzerland", {
         companyId: "gsa",
-        kind: "hq",
-        name: "GSA headquarters",
+        name: "GSA headquarters, Feldbrunnen",
         country: "CH",
-        lat: 46.8,
-        lon: 8.2,
-        precision: "region",
-        stages: [],
-        status: "operating",
-        sources: ["gsa-roller-screw-catalog"],
-    },
+        admin1: "Solothurn",
+        lat: 47.222,
+        lon: 7.556,
+        sources: ["kompass-gsa", "ip-gsa-screws"],
+    }),
     hq("ewellix-gothenburg", {
         companyId: "ewellix",
         name: "Ewellix headquarters",
@@ -54,7 +45,7 @@ export const PRECISION_SITES: Site[] = [
         companyId: "renishaw",
         name: "Renishaw headquarters",
         country: "GB",
-        admin1: "Gloucestershire",
+        admin1: "South West",
         lat: 51.64,
         lon: -2.35,
         sources: ["renishaw-resa30"],

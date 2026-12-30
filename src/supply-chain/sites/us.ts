@@ -357,9 +357,15 @@ export const US_PARTNER_SITES: Site[] = [
     abroad("magna", "Magna International", "CA", "Ontario", 44.007, -79.45, [
         "cbinsights-allison-magna",
     ]),
-    abroad("less-common-metals", "Less Common Metals", "GB", "Cheshire", 53.28, -2.9, [
-        "companies-house-lcm",
-    ]),
+    abroad(
+        "less-common-metals",
+        "Less Common Metals",
+        "GB",
+        "North West",
+        53.28,
+        -2.9,
+        ["companies-house-lcm"],
+    ),
     abroad("solvay", "Solvay", "BE", "Brussels", 50.85, 4.35, ["solvay-hq-brussels"]),
     abroad("maaden", "Maaden", "SA", "Riyadh", 24.71, 46.68, ["wikipedia-maaden"]),
     abroad(
@@ -390,7 +396,7 @@ export const US_PARTNER_SITES: Site[] = [
         "mercedes-benz",
         "Mercedes-Benz Group",
         "DE",
-        "Baden-Wurttemberg",
+        "Baden-Württemberg",
         48.78,
         9.18,
         ["komo-mercedes-benz"],

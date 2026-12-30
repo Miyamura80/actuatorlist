@@ -75,7 +75,15 @@ describe("folded persistent content", () => {
     });
 
     test("country pages: one outer summary line, one fold per section", async () => {
-        for (const path of ["/japan", "/china", "/korea", "/us"]) {
+        for (const path of [
+            "/japan",
+            "/china",
+            "/korea",
+            "/us",
+            "/germany",
+            "/switzerland",
+            "/uk",
+        ]) {
             const html = await (await get(path)).text();
             const persistent = persistentOf(html);
             expect(persistent).toMatch(

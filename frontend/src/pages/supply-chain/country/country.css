@@ -230,3 +230,15 @@
 
 /* The server adds its own footer after the catalog details: keep one. */
 body:has(#catalog-content) .cp-page > .site-footer { display: none; }
+
+/* Few published shares: the numbers in one line, the other stages as folded notes */
+.cp-shares { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; padding: 0; list-style: none; }
+.cp-shares li { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.cp-share-value { flex: none; font-size: 20px; color: var(--text); }
+.cp-notes { display: grid; gap: 8px; max-width: 760px; margin: 10px 0 0; }
+.cp-notes div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; }
+.cp-notes dt { font: 600 10px/1.9 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.cp-notes dd { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text); }
+@media (max-width: 600px) {
+    .cp-notes div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
