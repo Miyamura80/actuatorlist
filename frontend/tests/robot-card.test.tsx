@@ -1,10 +1,11 @@
 // Robot cards on /robots: levels instead of figures, motors folded away, and
 // catalog motors opening in the side panel.
 import "./happydom";
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { RobotShowcase } from "../src/components/RobotShowcase";
 
+beforeEach(() => window.history.replaceState({}, "", "/robots?view=cards"));
 afterEach(() => {
     cleanup();
     window.history.replaceState({}, "", "/robots");

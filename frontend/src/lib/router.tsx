@@ -38,8 +38,8 @@ export function useLocationKey(): string {
 }
 
 // `keepScroll` is for in-page state such as a selected map pin, where the
-// view should stay put.
-export function navigate(to: string, { keepScroll = false }: { keepScroll?: boolean } = {}): void {
+// view should stay put; `replace` adds no step to the Back button.
+export function navigate(to: string, { keepScroll = false, replace = false }: { keepScroll?: boolean; replace?: boolean } = {}): void {
     const target = new URL(to, window.location.href);
     // Indexable route changes are document navigations: the server owns both
     // the head (including JSON-LD) and the persistent catalog/FAQ content.
@@ -56,7 +56,8 @@ export function navigate(to: string, { keepScroll = false }: { keepScroll?: bool
         if (!hasHash) window.scrollTo({ top: 0 });
         return;
     }
-    window.history.pushState({}, "", to);
+    if (replace) window.history.replaceState(window.history.state, "", to);
+    else window.history.pushState({}, "", to);
     if (!hasHash) window.scrollTo({ top: 0 });
     window.dispatchEvent(new Event(NAV_EVENT));
 }

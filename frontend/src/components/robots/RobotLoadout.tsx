@@ -1,10 +1,10 @@
-import type { MouseEvent } from "react";
 import { makerOf } from "../../../../src/brands";
 import { num } from "../../lib/format";
-import { ROBOT_MOTORS, motorCount } from "../../lib/robots";
+import { actuatorHref, ROBOT_MOTORS, motorCount } from "../../lib/robots";
 import type { Robot } from "../../types";
 import { CompanyLogo } from "../CompanyLogo";
 import { Fold } from "../ui/Fold";
+import { PanelLink } from "../ui/PanelLink";
 
 // Whole N·m for joint motors, but keep two places for hobby servos under 1 N·m,
 // which would otherwise round to 0 or 1.
@@ -19,16 +19,14 @@ function headline(robot: Robot): string {
     return `${total} ${total === 1 ? "motor" : "motors"}, ${types === 0 ? "not named" : `${types} ${types === 1 ? "type" : "types"}`}`;
 }
 
-// A plain click opens the side panel; a modified one follows the link.
-const plain = (e: MouseEvent) => e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
-
 interface Props {
     robot: Robot;
+    defaultOpen?: boolean;
     onOpen: (actuatorId: string) => void;
 }
 
 // Which motor drives each joint.
-export function MotorList({ robot, onOpen }: Props) {
+function MotorList({ robot, onOpen }: Omit<Props, "defaultOpen">) {
     if (robot.joints.length === 0) return <p className="motor-unknown">Per-joint motor list not published yet.</p>;
     const joints = robot.joints.map((j) => ({ ...j, motor: j.motor ? ROBOT_MOTORS[j.motor] : undefined }));
     return (
@@ -46,18 +44,9 @@ export function MotorList({ robot, onOpen }: Props) {
                                     {j.count}× motor not named
                                 </span>
                             ) : id ? (
-                                <a
-                                    className="motor-name"
-                                    data-catalog="true"
-                                    href={`/actuators/${encodeURIComponent(id)}`}
-                                    onClick={(e) => {
-                                        if (!plain(e)) return;
-                                        e.preventDefault();
-                                        onOpen(id);
-                                    }}
-                                >
+                                <PanelLink className="motor-name" data-catalog="true" href={actuatorHref(id)} onOpen={() => onOpen(id)}>
                                     {j.count}× {j.motor.name}
-                                </a>
+                                </PanelLink>
                             ) : (
                                 <a
                                     className="motor-name"
@@ -84,11 +73,11 @@ export function MotorList({ robot, onOpen }: Props) {
 }
 
 // The same list, folded behind its count.
-export function RobotLoadout(props: Props) {
-    if (props.robot.joints.length === 0) return <MotorList {...props} />;
+export function RobotLoadout({ robot, onOpen, defaultOpen }: Props) {
+    if (robot.joints.length === 0) return <MotorList robot={robot} onOpen={onOpen} />;
     return (
-        <Fold className="robot-loadout" title={headline(props.robot)}>
-            <MotorList {...props} />
+        <Fold className="robot-loadout" title={headline(robot)} defaultOpen={defaultOpen}>
+            <MotorList robot={robot} onOpen={onOpen} />
         </Fold>
     );
 }

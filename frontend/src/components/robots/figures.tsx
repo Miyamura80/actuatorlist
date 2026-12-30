@@ -27,6 +27,7 @@ export function runtimeLabel(r: Robot): string {
 export const PRICE_CUTS = [3000, 6000, 20000];
 export const WEIGHT_CUTS = [10, 30, 60];
 export const TORQUE_CUTS = [100, 300, 1000];
+export const PAYLOAD_CUTS = [3, 5, 15];
 interface LevelProps {
     icon: TierIcon;
     value: number | null;
