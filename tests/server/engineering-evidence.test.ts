@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { ACTUATORS } from "@/catalog";
 import { actuatorBody, actuatorSummary } from "@/server/agent/catalog-md";
-import { markdownToHtml } from "@/server/agent/html/body";
+import { foldSections, markdownToHtml } from "@/server/agent/html/body";
 import approved from "../catalog/engineering-approved.json";
 import { get } from "./agent-helpers";
 
@@ -28,7 +28,7 @@ test("product engineering evidence is persistent HTML and Markdown without metad
         );
         expect(section).toBe(approved[id as keyof typeof approved].section);
         const html = await (await get(`/actuators/${id}`)).text();
-        expect(html).toContain(markdownToHtml(section));
+        expect(html).toContain(foldSections(markdownToHtml(section)).trimEnd());
         expect(await (await get(`/actuators/${id}.md`)).text()).toContain(body);
     }
 });

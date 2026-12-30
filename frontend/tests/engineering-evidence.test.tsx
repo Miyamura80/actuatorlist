@@ -3,7 +3,7 @@ import { afterEach, expect, test } from "bun:test";
 import { cleanup, render } from "@testing-library/react";
 import { Compare } from "../src/pages/Compare";
 import { readFileSync } from "node:fs";
-import { ExplodedView } from "../src/pages/ExplodedView";
+import { ActuatorPage } from "../src/pages/actuator/ActuatorPage";
 import { EngineeringEvidencePanel } from "../src/components/EngineeringEvidencePanel";
 
 import { DetailPanel } from "../src/components/DetailPanel";
@@ -132,6 +132,6 @@ test("comparison evidence regions have distinct actual model names", () => {
 });
 
 test("selected researched product mounts a compact engineering overview", () => {
-    const view = render(<ExplodedView id="cubemars-ak80-9" />);
+    const view = render(<ActuatorPage id="cubemars-ak80-9" />);
     expect(view.queryByRole("region", { name: `Engineering evidence for ${ACTUATORS.find(a => a.id === "cubemars-ak80-9")!.name}` }) !== null).toBe(true);
 });
