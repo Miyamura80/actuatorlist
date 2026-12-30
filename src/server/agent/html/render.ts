@@ -1,4 +1,5 @@
 import { publicFooter } from "../../../public-navigation";
+import { span } from "../../../telemetry/span";
 import { DIST_DIR } from "../../static";
 import { graph } from "../jsonld";
 import { type Page, markdownPath } from "../pages";
@@ -53,7 +54,7 @@ function headMeta(page: Page, noindex = page.noindex ?? false): HeadMeta {
         markdownPath: markdownPath(page),
         ogType: page.ogType,
         image: page.image,
-        jsonLd: graph(page.jsonLd()),
+        jsonLd: span("jsonld.build", () => graph(page.jsonLd())),
         noindex,
         canonicalWhenNoindex: noindex && !page.noindex,
     };
@@ -104,14 +105,16 @@ export async function renderSpaPage(
     noindex = page.noindex ?? false,
 ): Promise<string> {
     const meta = headMeta(page, noindex);
-    const body = page.body();
+    const body = span("html.page_markdown", () => page.body());
     const marker =
         page.persistentFrom ??
         (page.ogType === "product" ? "\n\n## Specifications" : null);
     const split = marker === null ? -1 : body.indexOf(marker);
     const fallback = split < 0 ? body : body.slice(0, split);
     const content = split < 0 ? "" : body.slice(split);
-    const fallbackBody = pageBody(fallback, false, undefined, page.path, !content);
+    const fallbackBody = span("html.markdown_to_html", () =>
+        pageBody(fallback, false, undefined, page.path, !content),
+    );
     const fallbackHtml = `<div class="ga-page">${withPicture(page, fallbackBody)}</div>`;
     // Built with the frontend's own React tree; no React dependency at runtime.
     // Bare/backend-only checkouts keep the existing catalog fallback.
@@ -121,7 +124,9 @@ export async function renderSpaPage(
             ? await galleryFile.text()
             : null;
     const prerender = galleryHtml ?? visual ?? fallbackHtml;
-    const persistent = persistentSection(page, content);
+    const persistent = span("html.markdown_to_html", () =>
+        persistentSection(page, content),
+    );
     const rewriter = new HTMLRewriter()
         .on("html", {
             element: (el) => {
@@ -156,7 +161,8 @@ export async function renderSpaPage(
                 if (persistent) el.after(persistent, { html: true });
             },
         });
-    return rewriter.transform(await loadShell());
+    const shell = await loadShell();
+    return span("html.rewrite", () => rewriter.transform(shell));
 }
 
 export interface StandaloneDoc {
@@ -187,7 +193,7 @@ export function renderStandalone({
     <style>${PAGE_CSS}</style>
   </head>
   <body class="ga-page${editorial ? " ga-editorial" : ""}">
-${pageBody(markdown, editorial, visual, meta.path)}
+${span("html.markdown_to_html", () => pageBody(markdown, editorial, visual, meta.path))}
   </body>
 </html>
 `;
@@ -196,7 +202,7 @@ ${pageBody(markdown, editorial, visual, meta.path)}
 export function renderStaticPage(page: Page): string {
     return renderStandalone({
         meta: headMeta(page),
-        markdown: page.body(),
+        markdown: span("html.page_markdown", () => page.body()),
         editorial: page.layout === "editorial",
         visual: page.visual?.(),
     });

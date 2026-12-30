@@ -101,6 +101,13 @@ all: check_bun ## Install deps and serve the site
 dev: check_bun ## Serve the site in watch mode
 	@bun run dev
 
+.PHONY: profile profile_pages
+profile: check_bun ## Profile the built server by component (local only, needs `bun run build`)
+	@bun run scripts/profile/run.ts $(ARGS)
+
+profile_pages: check_bun ## Profile page loads in Chromium (CHROME_PATH=..., needs `bun run build`)
+	@bun frontend/scripts/profile-pages.ts $(ARGS)
+
 ########################################################
 # Testing
 ########################################################

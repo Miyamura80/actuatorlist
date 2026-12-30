@@ -1,3 +1,4 @@
+import { span } from "@/telemetry/span";
 import {
     type McpServer,
     WebStandardStreamableHTTPServerTransport,
@@ -58,7 +59,8 @@ function normalizeAccept(req: Request): Request {
 
 export type McpEndpoint = (req: Request) => Promise<Response>;
 
-export function createMcpEndpoint(factory: () => McpServer): McpEndpoint {
+export function createMcpEndpoint(build: () => McpServer): McpEndpoint {
+    const factory = () => span("mcp.build_server", build);
     const modern = createMcpHandler(factory, { legacy: "reject" });
 
     const legacy = async (req: Request): Promise<Response> => {

@@ -4,6 +4,7 @@ import {
     comparisonDirectory,
 } from "@/catalog/comparison-registry";
 import { LIVE_COUNTRY_PATHS } from "@/supply-chain/country-pages";
+import { span } from "@/telemetry/span";
 import { compareBody, compareVisual } from "../agent/compare";
 import { renderSpaPage, renderStaticPage } from "../agent/html/render";
 import { PATHS } from "../agent/links";
@@ -49,7 +50,7 @@ function comparisonRobots(response: Response, path: string, url: URL): Response 
 // Markdown twin of a page; a noindex page keeps noindex on its twin too,
 // since the HTML robots meta tag does not reach markdown readers.
 function twinResponse(p: Parameters<typeof pageMarkdown>[0]): Response {
-    const res = markdownResponse(pageMarkdown(p));
+    const res = markdownResponse(span("markdown.render", () => pageMarkdown(p)));
     if (p.noindex) res.headers.set("x-robots-tag", "noindex");
     return res;
 }
@@ -78,17 +79,22 @@ const page: Handler = async (req) => {
             : found;
     if (wantsMarkdown(req))
         return comparisonRobots(twinResponse(selected), found.path, url);
-    const html =
-        found.kind === "spa"
-            ? await renderSpaPage(
-                  selected,
-                  found.path === "/compare" ? compareVisual(url.search) : undefined,
-                  (found.noindex ?? false) ||
-                      (found.path === "/compare" && url.searchParams.has("compare")),
-              )
-            : renderStaticPage(found);
+    const html = await span(
+        "html.render",
+        () =>
+            found.kind === "spa"
+                ? renderSpaPage(
+                      selected,
+                      found.path === "/compare" ? compareVisual(url.search) : undefined,
+                      (found.noindex ?? false) ||
+                          (found.path === "/compare" &&
+                              url.searchParams.has("compare")),
+                  )
+                : renderStaticPage(found),
+        { attributes: { "app.page.kind": found.kind } },
+    );
     return comparisonRobots(
-        htmlResponse(measurementHtml(html, found.path)),
+        htmlResponse(span("html.measurement", () => measurementHtml(html, found.path))),
         found.path,
         url,
     );

@@ -36,6 +36,12 @@
     "dependencies": {
         "@clack/prompts": "^1.0.1",
         "@modelcontextprotocol/server": "^2.1.0",
+        "@opentelemetry/api": "^1.10.0",
+        "@opentelemetry/exporter-metrics-otlp-proto": "^0.303.0",
+        "@opentelemetry/exporter-trace-otlp-proto": "^0.303.0",
+        "@opentelemetry/resources": "^3.2.0",
+        "@opentelemetry/sdk-metrics": "^3.2.0",
+        "@opentelemetry/sdk-trace": "^3.2.0",
         "d3-geo": "^3.1.1",
         "sharp": "^0.34.5",
         "topojson-client": "^3.1.0",

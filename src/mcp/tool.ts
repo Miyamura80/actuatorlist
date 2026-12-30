@@ -1,3 +1,4 @@
+import { span } from "@/telemetry/span";
 import type { McpServer } from "@modelcontextprotocol/server";
 import type { z } from "zod";
 
@@ -60,7 +61,9 @@ export function registerTools(server: McpServer, tools: readonly ToolDef[]): voi
             },
             async (args: unknown) => {
                 try {
-                    const data = t.run(args as never) as Record<string, unknown>;
+                    const data = span(`mcp.tool ${t.name}`, () =>
+                        t.run(args as never),
+                    ) as Record<string, unknown>;
                     return {
                         content: [
                             { type: "text" as const, text: JSON.stringify(data) },

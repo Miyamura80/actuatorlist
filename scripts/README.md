@@ -5,6 +5,7 @@ Utility scripts for the actuatorlist project.
 ## Scripts
 
 - **serve_frontend.ts** - Server entrypoint (Dockerfile CMD, `bun run start`): serves `frontend/dist` and the agent routes
+- **profile/** - Local server profile by component (`make profile`, see `docs/telemetry.md`)
 - **validate_actuators.ts** - Reports on the actuator and robot datasets
 - **fetch_actuator_images.ts**, **fetch_robot_images.ts** - Self-host product photos from cited pages
 - **optimize_actuator_images.ts** - Resizes self-hosted photos to WebP

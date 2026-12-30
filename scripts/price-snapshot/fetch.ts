@@ -1,3 +1,4 @@
+import { span } from "@/telemetry/span";
 import {
     AddressRefused,
     type Resolve,
@@ -150,13 +151,15 @@ export class PoliteFetcher {
         const now = Date.now();
         const start = Math.max(this.nextAt.get(site) ?? 0, now);
         this.nextAt.set(site, start + (this.crawlDelay.get(site) ?? this.delayMs));
-        if (start > now) await this.sleep(start - now);
+        if (start > now) await span("price.polite_wait", () => this.sleep(start - now));
         await assertPublicUrl(url, this.resolve);
-        return this.fetchImpl(url, {
-            headers: { "user-agent": USER_AGENT, accept },
-            redirect: "manual",
-            signal: AbortSignal.timeout(this.timeoutMs),
-        });
+        return span("price.http", () =>
+            this.fetchImpl(url, {
+                headers: { "user-agent": USER_AGENT, accept },
+                redirect: "manual",
+                signal: AbortSignal.timeout(this.timeoutMs),
+            }),
+        );
     }
 
     robotsFor(origin: string): Promise<Robots> {

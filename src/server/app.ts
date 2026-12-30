@@ -1,3 +1,6 @@
+import { normalize } from "node:path";
+import { type RequestInfo, recordSpan, span, traceRequest } from "../telemetry/span";
+import { flushOnSignals, startTelemetry } from "../telemetry/start";
 import { notFound } from "./agent/not-found";
 import { type Registry, loadRegistry } from "./registry";
 import { createRouter } from "./router";
@@ -11,25 +14,53 @@ export type FetchHandler = (req: Request) => Promise<Response>;
 // Response hooks run on every response.
 export function createHandler(registry: Registry): FetchHandler {
     const match = createRouter(registry.routes);
-    const resolve = async (req: Request): Promise<Response> => {
-        for (const { route, params } of match(req)) {
+    const resolve = async (req: Request, info: RequestInfo): Promise<Response> => {
+        for (const { route, params } of span("router.match", () => match(req))) {
             const res = await route.handler(req, params);
-            if (res) return res;
+            if (res) {
+                info.route = route.path;
+                return res;
+            }
         }
         if (req.method === "GET" || req.method === "HEAD") {
-            const asset = await serveAsset(new URL(req.url).pathname);
-            if (asset) return asset;
+            const { pathname } = new URL(req.url);
+            const asset = await span("static.lookup", () => serveAsset(pathname));
+            if (asset) {
+                info.route = staticRoute(pathname);
+                return asset;
+            }
         }
-        return notFound(req);
+        return span("not_found.render", () => notFound(req));
     };
-    return async (req) => {
-        let res = await resolve(req);
-        for (const hook of registry.hooks) res = await hook(req, res);
-        return res;
-    };
+    return (req) =>
+        traceRequest(req, async (info) => {
+            let res = await resolve(req, info);
+            for (const hook of registry.hooks) res = await hook(req, res);
+            return res;
+        });
+}
+
+// Telemetry label of a served file: its top folder. Only files that exist get
+// here, so the set of labels is the set of folders in the build.
+function staticRoute(pathname: string): string {
+    const [, folder, ...rest] = normalize(pathname).split("/");
+    return rest.length > 0 ? `static:/${folder}` : "static:/";
 }
 
 export async function startServer(port: number): Promise<void> {
-    const handler = createHandler(await loadRegistry());
-    Bun.serve({ port, fetch: handler });
+    // Everything imported statically has loaded by now.
+    const imported = Date.now();
+    await startTelemetry("actuatorlist");
+    flushOnSignals();
+    await span(
+        "server.startup",
+        async () => {
+            recordSpan("startup.static_imports", performance.timeOrigin, imported);
+            recordSpan("startup.telemetry", imported, Date.now());
+            const registry = await span("startup.registry", () => loadRegistry());
+            const handler = span("startup.router", () => createHandler(registry));
+            Bun.serve({ port, fetch: handler });
+        },
+        { startTime: performance.timeOrigin },
+    );
 }

@@ -7,6 +7,7 @@ import {
 import type { Operation } from "@/api/operations";
 import { API_INDEX, API_OPERATIONS, OPENAPI_DOC } from "@/api/surface";
 import { absoluteUrl } from "@/server/site";
+import { span } from "@/telemetry/span";
 import { apiMarkdown, hasApiMarkdown } from "../agent/api-md";
 import { acceptsMarkdownOver } from "../agent/negotiate";
 import { createRouter } from "../router";
@@ -30,14 +31,26 @@ function markdownRes(body: string, jsonUrl: URL): Response {
     });
 }
 
+// Names the operation and format on its own span, never its parameters.
+function traced(op: { operationId: string }, format: "json" | "md", run: ApiHandler) {
+    const options = {
+        attributes: { "app.operation": op.operationId, "app.format": format },
+    };
+    const handler: ApiHandler = (ctx) =>
+        span(`api ${op.operationId}`, () => run(ctx), options);
+    return handler;
+}
+
 // The GET handler of `op`, negotiating JSON vs markdown on the Accept header.
 function negotiated(op: Operation): ApiHandler {
-    if (!hasApiMarkdown(op.operationId)) return op.handler;
+    const asJson = traced(op, "json", op.handler);
+    if (!hasApiMarkdown(op.operationId)) return asJson;
+    const asMarkdown = traced(op, "md", (ctx) =>
+        markdownRes(apiMarkdown(op.operationId, ctx), ctx.url),
+    );
     return async (ctx) => {
-        if (acceptsMarkdownOver(ctx.req, "application/json")) {
-            return markdownRes(apiMarkdown(op.operationId, ctx), ctx.url);
-        }
-        const res = await op.handler(ctx);
+        if (acceptsMarkdownOver(ctx.req, "application/json")) return asMarkdown(ctx);
+        const res = await asJson(ctx);
         res.headers.append("Vary", "Accept");
         return res;
     };
@@ -46,7 +59,8 @@ function negotiated(op: Operation): ApiHandler {
 function groupByPath(): Map<string, Partial<Record<"GET" | "POST", ApiHandler>>> {
     const byPath = new Map<string, Partial<Record<"GET" | "POST", ApiHandler>>>();
     for (const op of API_OPERATIONS) {
-        const handler = op.method === "GET" ? negotiated(op) : op.handler;
+        const handler =
+            op.method === "GET" ? negotiated(op) : traced(op, "json", op.handler);
         byPath.set(op.path, { ...byPath.get(op.path), [op.method]: handler });
     }
     return byPath;
@@ -87,8 +101,9 @@ const twin: Handler = (req) => {
     const [hit] = matchTwin(new Request(jsonUrl));
     const op = hit && twinOps.find((o) => o.path === hit.route.path);
     if (!hit || !op) return null;
-    const render = (ctx: ApiContext) =>
-        markdownRes(apiMarkdown(op.operationId, { ...ctx, url: jsonUrl }), jsonUrl);
+    const render = traced(op, "md", (ctx: ApiContext) =>
+        markdownRes(apiMarkdown(op.operationId, { ...ctx, url: jsonUrl }), jsonUrl),
+    );
     return endpoint({ GET: render })(req, hit.params);
 };
 

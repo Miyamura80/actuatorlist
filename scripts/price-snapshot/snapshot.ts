@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+import { annotate, span, stopTelemetry } from "@/telemetry/span";
+import { startTelemetry } from "@/telemetry/start";
 import { type FxTable, fetchFx } from "./currency";
 import { readPage } from "./extract";
 import { PoliteFetcher, RateLimited, RobotsDenied, RobotsUnreachable } from "./fetch";
@@ -98,9 +100,9 @@ export async function runSnapshot(
     rates?: FxTable,
 ): Promise<RunReport> {
     const date = new Date().toISOString().slice(0, 10);
-    const history = await readHistory();
+    const history = await span("price.read_history", () => readHistory());
     const refs = lastPrices(history);
-    const fx = rates ?? (await fetchFx("latest"));
+    const fx = rates ?? (await span("price.fetch_fx", () => fetchFx("latest")));
     const report: RunReport = {
         title: "Weekly price snapshot",
         date,
@@ -115,14 +117,18 @@ export async function runSnapshot(
             report.skipped.push({ actuatorId: t.actuatorId, reason: skip });
             continue;
         }
-        const out = await readTarget(
-            fetcher,
-            t,
-            fx,
-            date,
-            refs.get(t.actuatorId) ?? t.catalogUsd,
-            acceptedVariant(history, t),
-        );
+        const out = await span("price.read_target", async () => {
+            const outcome = await readTarget(
+                fetcher,
+                t,
+                fx,
+                date,
+                refs.get(t.actuatorId) ?? t.catalogUsd,
+                acceptedVariant(history, t),
+            );
+            annotate({ "price.outcome": outcome.kind });
+            return outcome;
+        });
         if (out.kind === "point") report.added.push(out.record);
         else if (out.kind === "review") report.review.push(out);
         else
@@ -132,13 +138,19 @@ export async function runSnapshot(
                 reason: out.reason,
             });
     }
-    if (!args.dryRun) await writeHistory(mergePoints(history, report.added));
+    if (!args.dryRun)
+        await span("price.write_history", () =>
+            writeHistory(mergePoints(history, report.added)),
+        );
     return report;
 }
 
 if (import.meta.main) {
     const args = parseArgs(process.argv.slice(2));
-    const report = await runSnapshot(args);
+    await startTelemetry("actuatorlist-price-snapshot");
+    const report = await span("price.run", () => runSnapshot(args)).finally(
+        stopTelemetry,
+    );
     await Bun.write(args.report, renderReport(report));
     console.log(
         `${report.added.length} added, ${report.review.length} for review, ${report.failures.length} failed. Report: ${args.report}`,
