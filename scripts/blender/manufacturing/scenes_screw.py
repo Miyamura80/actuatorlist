@@ -36,7 +36,7 @@ def turn(s):
         lathe(tube(0.62, 0.95, -0.7, 0.7, 0.04), s.steel, None, 64, at=(x, -3.0, -1.5), rot=(math.pi / 2 - 0.2, 0, 0))
     s.mark("screw", (2.8, -0.7, 0.2))
     s.mark("rollers", (0.2, -3.4, -1.6))
-    s.mark("nuts", (4.1, -3.5, -1.4))
+    s.mark("nuts", (4.9, -3.75, -0.6))
     s.light(O, 10, (13, 19, 19, 8))
 
     def pose(i):
@@ -286,7 +286,7 @@ def lead(s):
     box((0.2, 0.3, 0.6), (0, 0, 1.75), s.frame, mirror, 0.02)
     beam = rod((0, 0, 0), (1, 0, 0), 0.035, s.beam)
     s.mark("nut", (0, -1.8, 0.8), mirror)
-    s.mark("laser", (7.0, -0.7, 2.4))
+    s.mark("laser", (5.2, 0, 2.38))
     s.light((0.5, 0, 0.3), 11, (13, 19, 19, 7))
 
     def pose(i):

@@ -220,6 +220,7 @@ def draw_labels(c, n, t):
     for j, (at, shot, name, title, note, left, top, w, h) in enumerate(marks):
         a = ease(t, at, at + 0.35)
         later = marks[j + keep][0] if j + keep < len(marks) else 1e9
+        later = min([later] + [m[0] for m in marks[j + 1 :] if m[2] == "cover"])  # the cover hides whatever is behind it
         a *= 1 - ease(t, later - 0.1, later + 0.3)
         a *= 1 - ease(t, shot[1] - 0.35, shot[1]) if shot[1] < SHEET[n]["length"] else 1
         if a <= 0:
