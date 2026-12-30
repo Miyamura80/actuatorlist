@@ -49,7 +49,7 @@
   {
     "id": "unitree-m107",
     "name": "M107 Joint Motor",
-    "brand": "Unitree Robotics",
+    "brand": "Unitree",
     "category": "cycloidal_premium",
     "use_cases": [
       "humanoid_joint",
@@ -332,7 +332,7 @@
     "price_usd": 89,
     "availability": "in_production",
     "peak_torque_nm": 4.9,
-    "rated_torque_nm": null,
+    "rated_torque_nm": 1.57,
     "max_speed_rpm": 75,
     "gear_ratio": "345:1",
     "weight_g": 74.5,
@@ -354,12 +354,13 @@
     "encoder": "12-bit magnetic absolute (4096 steps)",
     "integrated_driver": true,
     "ip_rating": null,
-    "notes": "Heavy-duty all-metal, coreless-motor, dual-shaft bus servo. Stall torque 50 kg.cm = 4.9 N.m and speed 0.133 s/60 deg (~75 rpm) quoted at 12V. Same TTL protocol/form factor as the STS3215; used in beefier open-source arms and legs. Price $89 is the OpenELAB US store price for the STS3250-C002 servo alone, checked Dec 2026.",
+    "notes": "Heavy-duty all-metal, coreless-motor, dual-shaft bus servo. Stall torque 50 kg.cm = 4.9 N.m and speed 0.133 s/60 deg (~75 rpm) quoted at 12V. Same TTL protocol/form factor as the STS3215; used in beefier open-source arms and legs. Price $89 is the OpenELAB US store price for the STS3250-C002 servo alone, checked Dec 2026. Feetech's rated torque is 16 kg.cm = 1.57 N.m at 12V, about a third of stall.",
     "sources": [
       "https://servodatabase.com/servo/feetech/sts3250",
       "https://openelab.io/products/feetech-sts3250-c002-servo-12v",
       "https://openelab.com/products/feetech-sts3250-c002-servo-12v",
-      "https://shop.wowrobo.com/products/feetech-sts3250-c002-servo-12v-50kg-1-345-servo"
+      "https://shop.wowrobo.com/products/feetech-sts3250-c002-servo-12v-50kg-1-345-servo",
+      "https://www.feetechrc.com/562636"
     ],
     "verified": true,
     "price_per_nm": 18.16,
@@ -603,7 +604,7 @@
     "price_usd": 27.99,
     "availability": "in_production",
     "peak_torque_nm": 2.94,
-    "rated_torque_nm": null,
+    "rated_torque_nm": 0.98,
     "max_speed_rpm": 45,
     "gear_ratio": "345:1",
     "weight_g": 55,
@@ -625,12 +626,13 @@
     "encoder": "12-bit magnetic absolute (4096 steps, 360 deg)",
     "integrated_driver": true,
     "ip_rating": null,
-    "notes": "The default actuator of the LeRobot SO-ARM100/SO-101 arms. Stall torque 30 kg.cm = 2.94 N.m and no-load 45 rpm (0.222 s/60 deg) quoted at 12V; a common 7.4V variant gives ~19.5 kg.cm = 1.91 N.m. Ships in multiple gear-ratio SKUs (1:147 C046, 1:191 C044, 1:345 C001/C018). Half-duplex TTL serial bus, position + wheel (velocity) modes. Price $27.99 is the OpenELAB US store price for the 12V STS3215-C018 servo alone, checked Dec 2026.",
+    "notes": "The default actuator of the LeRobot SO-ARM100/SO-101 arms. Stall torque 30 kg.cm = 2.94 N.m and no-load 45 rpm (0.222 s/60 deg) quoted at 12V; a common 7.4V variant gives ~19.5 kg.cm = 1.91 N.m. Ships in multiple gear-ratio SKUs (1:147 C046, 1:191 C044, 1:345 C001/C018). Half-duplex TTL serial bus, position + wheel (velocity) modes. Price $27.99 is the OpenELAB US store price for the 12V STS3215-C018 servo alone, checked Dec 2026. Feetech rates the 12V model (ST-3215-C018) at 10 kg.cm = 0.98 N.m continuous, a third of stall.",
     "sources": [
       "https://openelab.com/products/feetech-sts3215-c018-servo-12v",
       "https://www.robotshop.com/products/feetech-12v-30kgcm-magnetic-encoding-servo-sts3215",
       "https://github.com/TheRobotStudio/SO-ARM100",
-      "https://shop.wowrobo.com/products/feetech-sts3215-servo-12v-30kg-high-torque-servo-for-so-arm100"
+      "https://shop.wowrobo.com/products/feetech-sts3215-servo-12v-30kg-high-torque-servo-for-so-arm100",
+      "https://www.feetechrc.com/525603"
     ],
     "verified": true,
     "price_per_nm": 9.52,
@@ -1139,7 +1141,7 @@
     "price_usd": 17,
     "availability": "in_production",
     "peak_torque_nm": 2.94,
-    "rated_torque_nm": null,
+    "rated_torque_nm": 0.98,
     "max_speed_rpm": 45,
     "gear_ratio": null,
     "weight_g": 69,
@@ -1161,11 +1163,12 @@
     "encoder": "12-bit magnetic absolute (4096 steps, 360 deg)",
     "integrated_driver": true,
     "ip_rating": null,
-    "notes": "Waveshare-branded Feetech STS3215-class magnetic-encoder bus servo, servo/motor mode switchable. Torque 30 kg.cm = 2.94 N.m @12V (19.5 kg.cm = 1.91 N.m @7.4V variant); no-load 45 rpm (0.222 s/60 deg) @12V; locked-rotor 2.7A. The Waveshare-branded unit is listed at ~68 to 69 g (heavier than the 55 g Feetech OEM). A faster ST3215-HS variant trades to ~20 kg.cm / 106 rpm. Used in Waveshare RoArm kits and LeRobot builds.",
+    "notes": "Waveshare-branded Feetech STS3215-class magnetic-encoder bus servo, servo/motor mode switchable. Torque 30 kg.cm = 2.94 N.m @12V (19.5 kg.cm = 1.91 N.m @7.4V variant); no-load 45 rpm (0.222 s/60 deg) @12V; locked-rotor 2.7A. The Waveshare-branded unit is listed at ~68 to 69 g (heavier than the 55 g Feetech OEM). A faster ST3215-HS variant trades to ~20 kg.cm / 106 rpm. Used in Waveshare RoArm kits and LeRobot builds. Waveshare's rated load is 10 kg.cm = 0.98 N.m at 12V (5 kg.cm at 7.4V).",
     "sources": [
       "https://www.waveshare.com/st3215-servo.htm",
       "https://www.waveshare.com/wiki/ST3215_Servo",
-      "https://servodatabase.com/servo/waveshare/st3215"
+      "https://servodatabase.com/servo/waveshare/st3215",
+      "https://docs.waveshare.com/ST3215_Servo"
     ],
     "verified": true,
     "price_per_nm": 5.78,
@@ -1234,7 +1237,7 @@
   {
     "id": "harmonic-drive-lpa-20",
     "name": "LPA-20 (Low Profile Rotary Actuator)",
-    "brand": "Harmonic Drive LLC",
+    "brand": "Harmonic Drive",
     "category": "harmonic_precision",
     "use_cases": [
       "humanoid_joint",
@@ -1536,11 +1539,12 @@
     "encoder": "potentiometer, 10-bit (1024 steps over ~215 deg)",
     "integrated_driver": true,
     "ip_rating": null,
-    "notes": "Older Feetech SCS-series bus servo using a potentiometer (not a magnetic encoder), ~200 deg servo range. Stall torque quoted across voltages: 15 kg.cm (1.47 N.m) @6V, 16.5 kg.cm @7.4V, 17 kg.cm (1.67 N.m) @8.4V; speed up to 73 rpm @8.4V. Half-duplex TTL multi-drop bus.",
+    "notes": "Older Feetech SCS-series bus servo using a potentiometer (not a magnetic encoder), ~200 deg servo range. Stall torque quoted across voltages: 15 kg.cm (1.47 N.m) @6V, 16.5 kg.cm @7.4V, 17 kg.cm (1.67 N.m) @8.4V; speed up to 73 rpm @8.4V. Half-duplex TTL multi-drop bus. Rated torque is left blank: Feetech publishes one only for the newer SCS15-C022 (58.2 g), 5.2 kg.cm = 0.51 N.m at 7.4V.",
     "sources": [
       "https://www.feetechrc.com/en/scs_ttl_Servo.html",
       "https://ecksteinimg.de/Datasheet/MO01016/SCS15.pdf",
-      "https://grobotronics.com/servo-robot-17kg.cm-metal-gears-uart-feetech-scs15.html"
+      "https://grobotronics.com/servo-robot-17kg.cm-metal-gears-uart-feetech-scs15.html",
+      "https://www.feetechrc.com/en/6v-15kg-digital-robot-steering-gear"
     ],
     "verified": true,
     "price_per_nm": 14.97,
@@ -1924,7 +1928,7 @@
   {
     "id": "harmonic-drive-fha-14c-100",
     "name": "FHA-14C-100 (FHA-C Mini)",
-    "brand": "Harmonic Drive LLC",
+    "brand": "Harmonic Drive",
     "category": "harmonic_precision",
     "use_cases": [
       "robot_arm",
@@ -2335,7 +2339,7 @@
   {
     "id": "steadywin-gim8115-36",
     "name": "GIM8115-36",
-    "brand": "SteadyWin",
+    "brand": "Steadywin",
     "category": "cycloidal_premium",
     "use_cases": [
       "robot_arm",
@@ -2343,22 +2347,22 @@
       "quadruped_leg"
     ],
     "product_url": "https://steadywin-motor.com/products/gim6010-6",
-    "datasheet_url": "https://islandcloud.co/link/69abbe2f8ff913ac14f68111/07952673-8729-4303-b1d9-1b2b8c6f1439",
+    "datasheet_url": "https://islandcloud.co/link/6af6b138fea790dd69ea5d18/eb4ca40d-5a12-4ee2-be99-1d1366349f11",
     "price_usd": 275,
     "availability": "in_production",
-    "peak_torque_nm": 54,
-    "rated_torque_nm": null,
-    "max_speed_rpm": 30,
+    "peak_torque_nm": 214.3,
+    "rated_torque_nm": 46.2,
+    "max_speed_rpm": 38.5,
     "gear_ratio": "36:1",
-    "weight_g": null,
-    "torque_density_nm_per_kg": null,
+    "weight_g": 960,
+    "torque_density_nm_per_kg": 223.2,
     "backdrivable": false,
-    "backlash_arcmin": null,
+    "backlash_arcmin": 15,
     "repeatability_arcmin": null,
-    "voltage_v": "24-48",
-    "peak_current_a": null,
-    "power_w": 160,
-    "kt_nm_per_a": 0.28,
+    "voltage_v": "12-48",
+    "peak_current_a": 39.5,
+    "power_w": 278.4,
+    "kt_nm_per_a": 8,
     "comm": [
       "CAN"
     ],
@@ -2369,15 +2373,15 @@
     ],
     "encoder": "magnetic",
     "integrated_driver": true,
-    "ip_rating": null,
-    "notes": "8115-frame BLDC with 36:1 planetary reducer and optional integrated driver (GDZ810/GDS810/GDM810). Note: SteadyWin's own store serves the GIM8115-36 at the URL slug /products/gim6010-6 (page title 'SteadyWin GIM8115-36 Planetary Gearbox Motor'; /products/gim8115-36 is a 404), so product_url is correct despite the slug. SteadyWin offers 24 V and 48 V variants. The page's parameter table is published only as images, with detail in a downloadable xlsx selection table (datasheet_url); neither could be read for this check, so peak 54 N.m, 30 rpm, 160 W and kt 0.28 (motor-side) remain reseller-sourced. Store shipping weights (925-971 g) are not a stated net mass, so weight is null. Unverified. 36:1 makes it largely non-backdrivable. Price $275 is SteadyWin's own store price with the GDZ810 driver at 24 V or 48 V, checked Dec 2026. The bare motor is $190, and other driver boards cost $253.60 to $259.80.",
+    "ip_rating": "IP54",
+    "notes": "8115-frame BLDC with a steel 36:1 planetary reducer and an optional integrated driver (GDZ810, GDS810 or GDM810). Specs are Steadywin's own manual for the 48 V motor with the GDZ810 driver, checked Dec 2026: 46.2 N.m rated, 214.3 N.m at stall, 31.6 rpm rated, 38.5 rpm maximum, torque constant at the output. The 24 V motor on the same driver is rated 58.3 N.m and stalls at 190.2 N.m. With the GDS810 driver at 48 V, Steadywin's selection table gives 54 N.m rated and 228 N.m peak; earlier versions of this entry listed that 54 N.m as the peak. Peak is a brief stall figure over four times the rating, so size against rated torque. Weight 960 g includes the driver (920 g without). 36:1 makes it largely non-backdrivable. Steadywin's store serves this motor at the URL slug /products/gim6010-6, so product_url is correct despite the slug. Price $275 is its own store price with the GDZ810 driver at 24 V or 48 V, checked Dec 2026. The bare motor is $190, and other driver boards cost $253.60 to $259.80.",
     "sources": [
       "https://steadywin-motor.com/products/gim6010-6",
-      "https://islandcloud.co/link/69abbe2f8ff913ac14f68111/07952673-8729-4303-b1d9-1b2b8c6f1439",
-      "https://www.alibaba.com/product-detail/Steadywin-MIT-GIM8115-36-Gear-Ratio_1600644941419.html"
+      "https://islandcloud.co/link/6af6b138fea790dd69ea5d18/eb4ca40d-5a12-4ee2-be99-1d1366349f11",
+      "https://aifitlab.com/products/steadywin-gim8115-36-planetary-reducer-servo-motor"
     ],
     "verified": false,
-    "price_per_nm": 5.09,
+    "price_per_nm": 1.28,
     "data_source": "web_search",
     "country": "China",
     "country_flag": "🇨🇳",
@@ -3015,7 +3019,7 @@
   {
     "id": "harmonic-drive-sha-cg",
     "name": "SHA-CG series (SHA-CG Hollow Shaft Actuator)",
-    "brand": "Harmonic Drive LLC",
+    "brand": "Harmonic Drive",
     "category": "harmonic_precision",
     "use_cases": [
       "robot_arm",
@@ -3071,7 +3075,7 @@
   {
     "id": "harmonic-drive-cha-series",
     "name": "CHA series (Hollow Shaft Servo Actuator)",
-    "brand": "Harmonic Drive (Harmonic Drive SE / LLC)",
+    "brand": "Harmonic Drive",
     "category": "harmonic_precision",
     "use_cases": [
       "robot_arm",

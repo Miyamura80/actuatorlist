@@ -1,3 +1,4 @@
+import { brandFilterKey } from "./brands";
 import { ACTUATORS, ROBOTS, ROBOT_MOTORS } from "./index";
 import type { Actuator, CategorySlug, Robot, RobotMotor } from "./types";
 
@@ -54,7 +55,7 @@ function atLeast(value: number | null, min: number | undefined): boolean {
 function matches(a: Actuator, f: ActuatorQuery): boolean {
     if (f.q && !matchesText(a, f.q)) return false;
     if (f.category && a.category !== f.category) return false;
-    if (f.brand && a.brand.toLowerCase() !== f.brand.toLowerCase()) return false;
+    if (f.brand && brandFilterKey(a.brand) !== brandFilterKey(f.brand)) return false;
     if (f.use_case && !a.use_cases.includes(f.use_case)) return false;
     if (f.backdrivable !== undefined && a.backdrivable !== f.backdrivable) return false;
     if (
