@@ -6,3 +6,7 @@ import { GlobalRegistrator } from "@happy-dom/global-registrator";
 // A real origin, so self-hosted assets with root-relative URLs (robot photos)
 // resolve instead of failing as invalid on about:blank.
 GlobalRegistrator.register({ url: "http://localhost/" });
+
+// No server runs here. A real request is refused some time later and logged as
+// a console error, which can land in, and fail, whichever test is running then.
+globalThis.fetch = Object.assign(() => Promise.reject(new TypeError("No network in tests")), { preconnect: () => {} });
