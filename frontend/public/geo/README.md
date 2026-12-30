@@ -14,6 +14,7 @@ TopoJSON for the map kit (`frontend/src/components/maps/`). Each file is under
 | `de-admin1.json` | Germany, 16 states, English names | 1:10m admin-1, 15% | `code`, `name` |
 | `ch-admin1.json` | Switzerland, 26 cantons | 1:10m admin-1, 30% | `code`, `name` |
 | `gb-admin1.json` | United Kingdom, 9 English regions, Scotland, Wales and Northern Ireland, merged from counties | 1:10m admin-1, 10% | `code`, `name` |
+| `it-admin1.json` | Italy, 20 regions merged from provinces, English names | 1:10m admin-1, 12% | `code`, `name` |
 
 English regions have no ISO 3166-2 code, so theirs is `GB-` plus the ONS code
 (`GB-E12000005`).
@@ -60,4 +61,11 @@ mapshaper -i ne_10m_admin_1_states_provinces.geojson -filter "iso_a2 == 'GB'" \
   -each 'name=nm, code=({"Scotland":"GB-SCT","Wales":"GB-WLS","Northern Ireland":"GB-NIR","North East":"GB-E12000001","North West":"GB-E12000002","Yorkshire and the Humber":"GB-E12000003","East Midlands":"GB-E12000004","West Midlands":"GB-E12000005","East of England":"GB-E12000006","London":"GB-E12000007","South East":"GB-E12000008","South West":"GB-E12000009"})[nm]' \
   -filter-fields code,name -rename-layers admin1 \
   -o gb-admin1.json format=topojson quantization=1e5
+# Italy merges its provinces into regions
+mapshaper -i ne_10m_admin_1_states_provinces.geojson -filter "iso_a2 == 'IT'" \
+  -dissolve region_cod \
+  -simplify 12% keep-shapes \
+  -each 'code=region_cod, name=({"IT-21":"Piedmont","IT-23":"Aosta Valley","IT-25":"Lombardy","IT-32":"Trentino-South Tyrol","IT-34":"Veneto","IT-36":"Friuli-Venezia Giulia","IT-42":"Liguria","IT-45":"Emilia-Romagna","IT-52":"Tuscany","IT-55":"Umbria","IT-57":"Marche","IT-62":"Lazio","IT-65":"Abruzzo","IT-67":"Molise","IT-72":"Campania","IT-75":"Apulia","IT-77":"Basilicata","IT-78":"Calabria","IT-82":"Sicily","IT-88":"Sardinia"})[region_cod]' \
+  -filter-fields code,name -rename-layers admin1 \
+  -o it-admin1.json format=topojson quantization=1e5
 ```

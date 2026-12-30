@@ -89,9 +89,9 @@ test("legend shows all three confidence styles", () => {
 
 test("supply-chain menu lists live pages only", () => {
     // Country pages join once their dataset passes the coverage gate.
-    expect([...SUPPLY_CHAIN_PAGES_LIVE]).toEqual(["/sc", "/metals", "/metals/market", "/metals/startups", "/metals/investors", "/policy", "/manufacturing", "/alts", "/bom", "/idiot", "/japan", "/china", "/korea", "/us", "/germany", "/switzerland", "/uk"]);
+    expect([...SUPPLY_CHAIN_PAGES_LIVE]).toEqual(["/sc", "/metals", "/metals/market", "/metals/startups", "/metals/investors", "/policy", "/manufacturing", "/alts", "/bom", "/idiot", "/japan", "/china", "/korea", "/us", "/germany", "/switzerland", "/uk", "/italy"]);
     const view = render(<PublicHeader path="/" />);
-    expect([...view.container.querySelectorAll("[data-menu=supply-chain] a")].map((a) => a.getAttribute("href"))).toEqual(["/sc", "/metals", "/metals/market", "/metals/startups", "/metals/investors", "/policy", "/bom", "/idiot", "/manufacturing", "/alts", "/japan", "/china", "/korea", "/us", "/germany", "/switzerland", "/uk"]);
+    expect([...view.container.querySelectorAll("[data-menu=supply-chain] a")].map((a) => a.getAttribute("href"))).toEqual(["/sc", "/metals", "/metals/market", "/metals/startups", "/metals/investors", "/policy", "/bom", "/idiot", "/manufacturing", "/alts", "/japan", "/china", "/korea", "/us", "/germany", "/switzerland", "/uk", "/italy"]);
     cleanup();
     expect(supplyChainMenu(false, new Set())).toEqual([]);
     expect(supplyChainMenu(false, new Set(["/metals"]))).toEqual([
@@ -99,7 +99,7 @@ test("supply-chain menu lists live pages only", () => {
     ]);
     const preview = render(<PublicHeader path="/lab/supply-chain" supplyChainPreview />);
     expect(preview.container.querySelectorAll(".site-sub-soon")).toHaveLength(0);
-    expect(preview.container.querySelectorAll("[data-menu=supply-chain] a")).toHaveLength(17);
+    expect(preview.container.querySelectorAll("[data-menu=supply-chain] a")).toHaveLength(18);
 });
 
 test("lab page renders every kit component", () => {

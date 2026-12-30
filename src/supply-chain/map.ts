@@ -17,7 +17,16 @@ export const WORLD_FILE = {
 export type WorldResolution = keyof typeof WORLD_FILE;
 
 // Countries with an admin-1 (state / prefecture / province) outline file.
-export const ADMIN1_COUNTRIES = ["JP", "CN", "KR", "US", "DE", "CH", "GB"] as const;
+export const ADMIN1_COUNTRIES = [
+    "JP",
+    "CN",
+    "KR",
+    "US",
+    "DE",
+    "CH",
+    "GB",
+    "IT",
+] as const;
 export type Admin1Country = (typeof ADMIN1_COUNTRIES)[number];
 
 export function admin1File(code: Admin1Country): string {
@@ -37,6 +46,7 @@ export const COUNTRY_PAGE: Partial<Record<CountryCode, string>> = {
     DE: "/germany",
     CH: "/switzerland",
     GB: "/uk",
+    IT: "/italy",
 };
 
 export interface LonLat {
@@ -181,6 +191,12 @@ export const REFERENCE_CITIES: Record<Admin1Country, readonly RefCity[]> = {
         { name: "Birmingham", lat: 52.4862, lon: -1.8904 },
         { name: "Glasgow", lat: 55.8642, lon: -4.2518 },
         { name: "Belfast", lat: 54.5973, lon: -5.9301 },
+    ],
+    IT: [
+        { name: "Rome", lat: 41.9028, lon: 12.4964, capital: true },
+        { name: "Milan", lat: 45.4642, lon: 9.19 },
+        { name: "Naples", lat: 40.8518, lon: 14.2681 },
+        { name: "Turin", lat: 45.0703, lon: 7.6869 },
     ],
 };
 
