@@ -40,6 +40,7 @@ function makerText(
     fn: Footnotes,
     ids: readonly string[] | undefined,
     confidence: string | undefined,
+    note: string | undefined,
 ): string {
     const names = (ids ?? []).flatMap((id) => {
         const c = getCompany(id);
@@ -47,7 +48,8 @@ function makerText(
         const gm = c.grossMargin ? `, margin ${fn.value(c.grossMargin)}` : "";
         return [`${mdText(c.name)}${gm}`];
     });
-    if (names.length === 0) return "not public";
+    // A maker outside the registry is named in the note only.
+    if (names.length === 0) return note ? mdText(note) : "not public";
     const tag =
         confidence === "modeled"
             ? " (typical maker, stands in)"
@@ -72,7 +74,7 @@ function bomTable(fn: Footnotes, c: BomCase): string {
                 m?.raw !== undefined ? cents(m.raw * count) : "",
                 m?.idiot ? idiotText(m.idiot) : "n/a",
                 m?.step ? idiotText(m.step) : "n/a",
-                makerText(fn, node.makerIds, node.makerConfidence),
+                makerText(fn, node.makerIds, node.makerConfidence, node.makerNote),
             ];
         });
     return mdTable(

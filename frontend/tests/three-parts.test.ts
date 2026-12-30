@@ -138,6 +138,19 @@ describe("part library", () => {
         expect(ring(2.3)).toBeCloseTo(ring(0));
         expect(p.planets.map((x) => x.theta)).toHaveLength(3);
     });
+
+    test("planetary stage: every planet meshes with the ring, even when equal spacing cannot", () => {
+        const stage = { sunTeeth: 12, planetTeeth: 34, planets: 3, module: 0.41, width: 8 };
+        const { planets, ring } = planetaryPose(stage, 0.4);
+        const TAU = Math.PI * 2;
+        // Ring phase less planet phase at each contact, in teeth.
+        const phases = planets.map(({ theta, spin }) => ((theta - ring) * 80 - (theta - spin) * 34) / TAU);
+        for (const f of phases) {
+            const d = f - (phases[0] as number);
+            expect(Math.abs(d - Math.round(d))).toBeLessThan(1e-6);
+        }
+        expect(Math.abs((planets[1]?.theta ?? 0) - (planets[0]?.theta ?? 0) - TAU / 3)).toBeLessThan(TAU / 92);
+    });
 });
 
 test("an encoder disc carries its scale, except before it is etched", () => {

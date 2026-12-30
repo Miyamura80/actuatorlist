@@ -41,6 +41,9 @@ export interface SankeyLayout {
     height: number;
 }
 
+// Pixels between the nodes of a horizontal chart's column.
+export const NODE_PADDING = 18;
+
 export interface LayoutOptions {
     width: number;
     height: number;
@@ -50,6 +53,9 @@ export interface LayoutOptions {
     // Fix the value scale (the column total that fills the chart), so several
     // Sankeys compare at one scale. Defaults to the chart's own largest column.
     valueMax?: number;
+    // Or fix it as pixels per unit of value, whatever the padding takes; the
+    // caller leaves enough height. Wins over valueMax.
+    pxPerValue?: number;
     // Keep each column in the order of `ids` instead of untangling it, so
     // nodes stay put while their values change.
     keepOrder?: boolean;
@@ -98,17 +104,17 @@ function densest(nodes: SNode[]): { total: number; count: number } {
 }
 
 export function layoutSankey(ids: readonly string[], links: readonly FlowLink[], opts: LayoutOptions): SankeyLayout {
-    const { width, height, vertical = false, nodeWidth = 10, nodePadding = 14, valueMax, keepOrder = false } = opts;
+    const { width, height, vertical = false, nodeWidth = 10, nodePadding = 14, valueMax, pxPerValue, keepOrder = false } = opts;
     const length = vertical ? height : width;
     let breadth = vertical ? width : height;
     const usable = links.filter((l) => l.value > 0 && ids.includes(l.source) && ids.includes(l.target));
     let g: ReturnType<typeof run>;
     try {
         g = run(ids, usable, length, breadth, nodeWidth, nodePadding, keepOrder);
-        if (valueMax && valueMax > 0) {
+        if (pxPerValue || (valueMax && valueMax > 0)) {
             const { total, count } = densest(g.nodes);
             const pad = nodePadding * Math.max(0, count - 1);
-            breadth = pad + (breadth - pad) * Math.min(1, total / valueMax);
+            breadth = pad + (pxPerValue ? total * pxPerValue : (breadth - pad) * Math.min(1, total / (valueMax ?? total)));
             g = run(ids, usable, length, breadth, nodeWidth, nodePadding, keepOrder);
         }
     } catch {

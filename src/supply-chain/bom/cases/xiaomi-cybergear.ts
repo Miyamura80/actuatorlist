@@ -66,7 +66,7 @@ const XIAOMI: Pick<BomNode, "makerIds" | "makerConfidence" | "makerNote"> = {
 
 // The teardown counts 12, 34 and 81 teeth with 9.5 mm between sun and planet.
 // Profile shift takes up the odd ring tooth. The 3D part meshes unshifted
-// gears, so its ring has 80 teeth. Three planets is our assumption.
+// gears, so its ring has 80 teeth and its planets sit a little off 120 degrees. Three planets is our assumption.
 const PLANET = {
     sunTeeth: 12,
     planetTeeth: 34,

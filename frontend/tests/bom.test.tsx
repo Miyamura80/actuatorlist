@@ -4,7 +4,8 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { BOM_CASES, getBomCase } from "../../src/supply-chain/bom";
 import { Bom } from "../src/pages/supply-chain/bom/Bom";
 import { marginSegments } from "../src/pages/supply-chain/bom/MarginBar";
-import { SANKEY_DEPTH, SMALL_PARTS_ID, caseModel, graphModel, makerOf, sankeyModel, shownAs, topSankey } from "../src/pages/supply-chain/bom/model";
+import { SANKEY_DEPTH, SMALL_PARTS_ID, caseModel, compareSize, graphModel, makerOf, sankeyModel, shownAs, topSankey } from "../src/pages/supply-chain/bom/model";
+import { NODE_PADDING, layoutSankey } from "../src/components/flows/sankey-layout";
 import { setWebGLSupport } from "../src/three/support";
 
 const setURL = (path: string) =>
@@ -127,4 +128,19 @@ test("the index shows the compare flows open, scaled by price, with one CTA", ()
     const cta = container.querySelectorAll(".cta-primary");
     expect(cta).toHaveLength(1);
     expect(cta[0]?.getAttribute("href")).toBe("/api/v1/bom");
+});
+
+test("the compare charts draw every case at the same pixels per dollar", () => {
+    const max = Math.max(...BOM_CASES.map((c) => c.price.value));
+    const scales = BOM_CASES.map((c) => {
+        const m = caseModel(c);
+        const s = topSankey(m);
+        const { height, pxPerValue } = compareSize(m, max);
+        const laid = layoutSankey(s.nodes.map((n) => n.id), s.links, { width: 1000, height, pxPerValue, nodePadding: NODE_PADDING });
+        for (const n of laid.nodes) expect(n.y1).toBeLessThanOrEqual(height + 0.01);
+        const root = laid.nodes.find((n) => n.id === c.root.id);
+        return root ? (root.y1 - root.y0) / root.value : 0;
+    });
+    for (const s of scales) expect(s).toBeCloseTo(scales[0] as number, 6);
+    expect(scales[0]).toBeGreaterThan(0);
 });

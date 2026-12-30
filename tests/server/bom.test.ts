@@ -112,6 +112,14 @@ describe("REST /api/v1/bom", () => {
     });
 });
 
+test("the markdown names makers that are outside the registry", async () => {
+    const md = await (await get("/bom/xiaomi-cybergear.md")).text();
+    const row = (id: string) => md.split("\n").find((l) => l.includes(`(\`${id}\`)`));
+    expect(row("regulator")).toContain("Will Semiconductor");
+    expect(row("protection-diodes")).toContain("DIYI");
+    expect(row("mcu")).toContain("GigaDevice");
+});
+
 describe("MCP BOM tools", () => {
     test("list_bom_cases and get_bom", async () => {
         const list = BomListSchema.parse(

@@ -53,7 +53,9 @@ export interface PlanetaryPose {
 
 // Angles of a planetary stage with a fixed ring, driven by the sun at
 // `phase`. Planet spins are solved from the mesh condition at each contact,
-// so the teeth stay meshed at any phase.
+// so the teeth stay meshed at any phase. Planets sit at the assembly angle
+// nearest to equal spacing: a planet only meshes with both sun and ring at
+// whole steps of a turn over the sum of their teeth.
 export function planetaryPose(p: PlanetaryStageProps, phase = 0): PlanetaryPose {
     const zs = p.sunTeeth;
     const zp = p.planetTeeth;
@@ -61,7 +63,7 @@ export function planetaryPose(p: PlanetaryStageProps, phase = 0): PlanetaryPose 
     const carrier = (phase * zs) / (zs + zr);
     const tauP = TAU / zp;
     const planets = Array.from({ length: p.planets }, (_, k) => {
-        const theta = carrier + (k * TAU) / p.planets;
+        const theta = carrier + (Math.round((k * (zs + zr)) / p.planets) * TAU) / (zs + zr);
         const fs = frac((theta - phase) / (TAU / zs));
         const spin = theta + Math.PI - tauP * frac(0.5 - fs);
         return { theta, spin };

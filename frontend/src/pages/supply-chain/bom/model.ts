@@ -1,3 +1,4 @@
+import { NODE_PADDING } from "../../../components/flows/sankey-layout";
 import type { NodeBadgeProps } from "../../../components/flows/NodeBadge";
 import type { FlowNode } from "../../../components/flows/ValueSankey";
 import type { GraphEdge, GraphNode } from "../../../components/flows/SupplyGraph";
@@ -154,6 +155,16 @@ export function topSankey(m: CaseModel): SankeyModel {
     const nodes = full.nodes.filter((n) => keep.has(n.id)).map((n) => ({ ...n, badges: [] }));
     if (merged > 0) nodes.unshift({ id: SMALL_PARTS_ID, label: links.some((l) => kids.has(l.source)) ? "Smaller parts" : "All parts", badges: [] });
     return { nodes, links };
+}
+
+// Compare sankeys share one scale: the priciest case's bands fill FLOW_H
+// pixels and every other case gets the same pixels per dollar, plus room for
+// the padding between its own inputs.
+const FLOW_H = 270;
+export function compareSize(m: CaseModel, max: number): { height: number; pxPerValue: number } {
+    const inputs = topSankey(m).links.filter((l) => l.target === m.c.root.id).length;
+    const pxPerValue = FLOW_H / max;
+    return { height: Math.ceil(m.c.price.value * pxPerValue + NODE_PADDING * inputs), pxPerValue };
 }
 
 // Company chain: each named maker once, an edge from a node's maker to the
