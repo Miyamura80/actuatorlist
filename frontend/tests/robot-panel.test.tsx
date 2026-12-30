@@ -3,7 +3,9 @@
 import "./happydom";
 import { afterEach, describe, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
+import { CommandPalette } from "../src/components/CommandPalette";
 import { RobotShowcase } from "../src/components/RobotShowcase";
+import { OPEN_PALETTE_EVENT } from "../src/lib/command-palette";
 import { navigate } from "../src/lib/router";
 import { ROBOTS } from "../src/lib/robots";
 
@@ -130,6 +132,20 @@ describe("robot side panel", () => {
         expect(dialog()).not.toBeNull();
         fireEvent.keyDown(document, { key: "Escape" });
         expect(dialog()).toBeNull();
+    });
+
+    test("search opened over the panel keeps Tab to itself", () => {
+        window.history.replaceState({}, "", `/robots?sel=${YAM}`);
+        const { getByLabelText, getByRole } = render(<><RobotShowcase /><CommandPalette /></>);
+        act(() => void window.dispatchEvent(new Event(OPEN_PALETTE_EVENT)));
+        const input = getByLabelText("Search query");
+        input.focus();
+        fireEvent.keyDown(input, { key: "Tab", shiftKey: true });
+        const last = document.activeElement as HTMLElement;
+        expect(last).not.toBe(input);
+        expect(getByRole("dialog", { name: "Search actuators and robots" }).contains(last)).toBe(true);
+        fireEvent.keyDown(last, { key: "Tab" });
+        expect(document.activeElement).toBe(input);
     });
 
     test("a robot under Used in opens in the motor panel's place", () => {
