@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Isolated process: shell caching and DIST_DIR must not leak into other tests.
 // This boundary does not import React or require an installed frontend/build.
-test("only the gallery serves the built React markup in its initial root", async () => {
+test("the gallery and each actuator page serve the built React markup in their initial root", async () => {
     const dir = await mkdtemp(join(tmpdir(), "gallery-render-"));
     try {
         await writeFile(
@@ -15,6 +15,9 @@ test("only the gallery serves the built React markup in its initial root", async
         const gallery =
             '<div class="gallery-page"><a class="ac-hero" href="/actuators/nabtesco-rv-42n"><img src="/actuator-images/nabtesco-rv-42n.webp"></a></div>';
         await writeFile(join(dir, "actuators.html"), gallery);
+        const part = '<div class="part-page"><h1>Built part page</h1></div>';
+        await mkdir(join(dir, "actuator-pages"));
+        await writeFile(join(dir, "actuator-pages", "cubemars-ak80-9.html"), part);
         const proc = Bun.spawn(
             [
                 process.execPath,
@@ -22,7 +25,7 @@ test("only the gallery serves the built React markup in its initial root", async
                 `
             import { renderSpaPage } from './src/server/agent/html/render.ts';
             import { findPage } from './src/server/agent/pages.ts';
-            console.log(JSON.stringify(await Promise.all(['/actuators', '/', '/robots', '/actuators/cubemars-ak80-9'].map(path => renderSpaPage(findPage(path))))));
+            console.log(JSON.stringify(await Promise.all(['/actuators', '/', '/robots', '/actuators/cubemars-ak80-9', '/actuators/cubemars-ak70-10'].map(path => renderSpaPage(findPage(path))))));
         `,
             ],
             {
@@ -41,6 +44,13 @@ test("only the gallery serves the built React markup in its initial root", async
         // Earlier rendering must not add a visible disclosure after the gallery.
         expect(pages[0]).not.toContain("<summary>Catalog details</summary>");
         expect(pages[0]).not.toContain('<details class="ga-page">');
+        // A part's record follows its built page, with no short stand-in between.
+        const [, , , built, unbuilt] = pages;
+        expect(built).toContain(
+            `<div id="root">${part}</div><section class="ga-page" id="catalog-content"`,
+        );
+        // Without its built file a part keeps the catalog text.
+        expect(unbuilt).toContain('<div id="root"><div class="ga-page">');
         for (const page of pages.slice(1)) {
             expect(page).not.toContain("data-gallery-prerender");
             expect(page).not.toContain('class="ac-hero"');

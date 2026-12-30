@@ -90,6 +90,22 @@ function persistentSection(part: PersistentPart, content: string): string {
     return `<section class="ga-page" id="catalog-content" tabindex="-1" aria-label="${esc(part.label)}"><div class="ga-main">${html}</div></section>${foldScript}${publicFooter()}`;
 }
 
+// The page as the frontend's own React tree draws it, written by the frontend
+// build; no React dependency at runtime. An actuator's page is long, so a short
+// stand-in would let its record show on the first screen and then jump away
+// when React mounts. Null on bare checkouts, which keep the catalog fallback.
+async function builtHtml(page: SpaPage): Promise<string | null> {
+    const name =
+        page.path === "/actuators"
+            ? "actuators"
+            : page.ogType === "product"
+              ? page.path.replace("/actuators/", "actuator-pages/")
+              : null;
+    if (name === null) return null;
+    const file = Bun.file(`${DIST_DIR}/${name}.html`);
+    return (await file.exists()) ? file.text() : null;
+}
+
 // React owns #root: only the built /actuators page is hydrated; other fallbacks mount.
 // Catalog facts and homepage FAQ live in visible siblings, rendered from the
 // same markdown as the agent twins (FAQ answers also supply JSON-LD). React's
@@ -107,14 +123,9 @@ export async function renderSpaPage(
     const content = split < 0 ? "" : body.slice(split);
     const fallbackBody = pageBody(fallback, false, undefined, page.path, !content);
     const fallbackHtml = `<div class="ga-page">${withPicture(page, fallbackBody)}</div>`;
-    // Built with the frontend's own React tree; no React dependency at runtime.
-    // Bare/backend-only checkouts keep the existing catalog fallback.
-    const galleryFile = Bun.file(`${DIST_DIR}/actuators.html`);
-    const galleryHtml =
-        page.path === "/actuators" && (await galleryFile.exists())
-            ? await galleryFile.text()
-            : null;
-    const prerender = galleryHtml ?? visual ?? fallbackHtml;
+    const built = await builtHtml(page);
+    const galleryHtml = page.path === "/actuators" ? built : null;
+    const prerender = built ?? visual ?? fallbackHtml;
     const persistent = part && content ? persistentSection(part, content) : "";
     const rewriter = new HTMLRewriter()
         .on("html", {
