@@ -1,0 +1,21 @@
+{
+    "version": "a350d915",
+    "card": {
+        "count": 17,
+        "raised": "$356.7M+",
+        "named": [
+            { "name": "Westmag", "raisedUsd": 91000000, "text": "$91M" },
+            { "name": "Encos", "raisedUsd": 58600000, "text": "$58.6M+" },
+            { "name": "Quanzhibo", "raisedUsd": 57400000, "text": "$57.4M+" },
+            { "name": "ZeroErr", "raisedUsd": 30100000, "text": "$30.1M+" },
+            { "name": "Inspire Robots", "raisedUsd": 28800000, "text": "$28.8M+" },
+            { "name": "Nousbot", "raisedUsd": 27700000, "text": "$27.7M+" }
+        ],
+        "rest": {
+            "count": 11,
+            "undisclosed": 2,
+            "raisedUsd": 63060000,
+            "text": "$63.1M+"
+        }
+    }
+}
