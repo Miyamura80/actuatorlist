@@ -43,6 +43,10 @@ interface SceneFrameProps {
     children: (state: FrameState) => ReactNode;
 }
 
+// Where the live scene is. "failed" is final; "ready" lasts while the scene
+// holds the WebGL slot, since a scene that comes back loads a new canvas.
+type Phase = "loading" | "ready" | "failed";
+
 // The frame around every 3D scene: a poster first, then the live scene while
 // it holds the page's one WebGL slot, and the poster again if it fails.
 export function SceneFrame({ title, poster: src, wake, eager, className, frameRef, onKeyDown, bar, children }: SceneFrameProps) {
@@ -51,10 +55,11 @@ export function SceneFrame({ title, poster: src, wake, eager, className, frameRe
     const key = `${src}:${useId()}`;
     const reduced = useReducedMotion();
     const visible = useInView(root);
-    const [failed, setFailed] = useState(false);
-    const [ready, setReady] = useState(false);
-    const usable = hasWebGL() && !failed;
+    const [phase, setPhase] = useState<Phase>("loading");
+    const usable = hasWebGL() && phase !== "failed";
     const live = useLiveSlot(key, wake === "auto" && usable && visible) && usable;
+    if (!live && phase === "ready") setPhase("loading");
+    const onReady = () => setPhase((p) => (p === "failed" ? p : "ready"));
     const poster = <Poster src={src} alt={title} eager={eager} />;
     return (
         <figure
@@ -62,14 +67,14 @@ export function SceneFrame({ title, poster: src, wake, eager, className, frameRe
             className={className ? `x3 ${className}` : "x3"}
             data-mode={live ? "live" : "poster"}
             data-motion={reduced ? "reduced" : "full"}
-            data-ready={live && ready ? "true" : "false"}
+            data-ready={phase === "ready" ? "true" : "false"}
             aria-label={title}
             onKeyDown={onKeyDown}
         >
             <div className="x3-stage">
                 {live ? (
-                    <SceneBoundary onError={() => setFailed(true)}>
-                        <Suspense fallback={poster}>{children({ visible, reduced, onReady: () => setReady(true) })}</Suspense>
+                    <SceneBoundary onError={() => setPhase("failed")}>
+                        <Suspense fallback={poster}>{children({ visible, reduced, onReady })}</Suspense>
                     </SceneBoundary>
                 ) : (
                     poster

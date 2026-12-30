@@ -21,7 +21,7 @@ import {
     ring,
     shareOfCost,
 } from "../make";
-import type { BomCase, BomNode } from "../types";
+import type { BomCase, BomMakerFacts, BomNode } from "../types";
 
 // Tesla Optimus linear actuator: a frameless torque motor turning an
 // inverted planetary roller screw, with a force sensor, a position sensor
@@ -341,10 +341,7 @@ const motor: BomNode = {
     ],
 };
 
-const BEARING: Pick<
-    BomNode,
-    "makerIds" | "makerConfidence" | "makerNote" | "alternateMakerIds"
-> = {
+const BEARING: BomMakerFacts = {
     makerIds: ["nsk"],
     makerConfidence: "modeled",
     makerNote:

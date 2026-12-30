@@ -1,7 +1,8 @@
 import { publicFooter } from "../../../public-navigation";
 import { DIST_DIR } from "../../static";
 import { graph } from "../jsonld";
-import { type Page, markdownPath } from "../pages";
+import type { Page, PersistentPart, SpaPage, StaticPage } from "../page-types";
+import { markdownPath } from "../pages";
 import {
     FOLD_SCRIPT,
     foldLimits,
@@ -60,21 +61,20 @@ function headMeta(page: Page, noindex = page.noindex ?? false): HeadMeta {
 }
 
 // A page's server-rendered picture (e.g. a map), placed after its H1.
-function withPicture(page: Page, html: string): string {
+function withPicture(page: SpaPage, html: string): string {
     const picture = page.prerender?.() ?? "";
     return picture ? html.replace("</h1>", `</h1>${picture}`) : html;
 }
 
-// The visible section after #root: the page's Markdown from `persistentFrom`
+// The visible section after #root: the page's Markdown from `persistent.from`
 // on, with folds, icons and cards, then the footer.
-function persistentSection(page: Page, content: string): string {
-    if (!content) return "";
+function persistentSection(part: PersistentPart, content: string): string {
     const rendered = withToolCards(
         foldLimits(
             withSectionIcons(
                 foldQuestions(
                     foldWorkedExamples(
-                        page.headingIds
+                        part.headingIds
                             ? withHeadingIds(markdownToHtml(content))
                             : markdownToHtml(content),
                     ),
@@ -82,16 +82,12 @@ function persistentSection(page: Page, content: string): string {
             ),
         ),
     );
-    const html = page.persistentHtml ? page.persistentHtml(rendered) : rendered;
+    const html = part.html ? part.html(rendered) : rendered;
     // Folded sections open when a link or the URL hash points inside them.
     const foldScript = html.includes('class="ga-fold')
         ? `<script>${FOLD_SCRIPT}</script>`
         : "";
-    const label =
-        page.ogType === "product"
-            ? "Specifications and catalog details"
-            : (page.persistentLabel ?? "Catalog details");
-    return `<section class="ga-page" id="catalog-content" tabindex="-1" aria-label="${esc(label)}"><div class="ga-main">${html}</div></section>${foldScript}${publicFooter()}`;
+    return `<section class="ga-page" id="catalog-content" tabindex="-1" aria-label="${esc(part.label)}"><div class="ga-main">${html}</div></section>${foldScript}${publicFooter()}`;
 }
 
 // React owns #root: only the built /actuators page is hydrated; other fallbacks mount.
@@ -99,16 +95,14 @@ function persistentSection(page: Page, content: string): string {
 // same markdown as the agent twins (FAQ answers also supply JSON-LD). React's
 // visuals stay intact without discarding that substantive content.
 export async function renderSpaPage(
-    page: Page,
+    page: SpaPage,
     visual?: string,
     noindex = page.noindex ?? false,
 ): Promise<string> {
     const meta = headMeta(page, noindex);
     const body = page.body();
-    const marker =
-        page.persistentFrom ??
-        (page.ogType === "product" ? "\n\n## Specifications" : null);
-    const split = marker === null ? -1 : body.indexOf(marker);
+    const part = page.persistent;
+    const split = part ? body.indexOf(part.from) : -1;
     const fallback = split < 0 ? body : body.slice(0, split);
     const content = split < 0 ? "" : body.slice(split);
     const fallbackBody = pageBody(fallback, false, undefined, page.path, !content);
@@ -121,7 +115,7 @@ export async function renderSpaPage(
             ? await galleryFile.text()
             : null;
     const prerender = galleryHtml ?? visual ?? fallbackHtml;
-    const persistent = persistentSection(page, content);
+    const persistent = part && content ? persistentSection(part, content) : "";
     const rewriter = new HTMLRewriter()
         .on("html", {
             element: (el) => {
@@ -193,7 +187,7 @@ ${pageBody(markdown, editorial, visual, meta.path)}
 `;
 }
 
-export function renderStaticPage(page: Page): string {
+export function renderStaticPage(page: StaticPage): string {
     return renderStandalone({
         meta: headMeta(page),
         markdown: page.body(),

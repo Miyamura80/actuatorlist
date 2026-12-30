@@ -1,4 +1,5 @@
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
+import { useImage } from "../../lib/use-image";
 import type { Robot, RobotKind } from "../../types";
 import { RobotArt } from "../RobotArt";
 
@@ -12,22 +13,20 @@ const KIND_LABEL: Record<RobotKind, string> = {
 // render if the (hotlinked) image is missing or fails to load, so a rotated
 // or 404'd CDN URL never shows a broken-image icon.
 export function RobotThumb({ robot, children }: { robot: Robot; children?: ReactNode }) {
-    const [failed, setFailed] = useState(false);
-    const showPhoto = Boolean(robot.image_url) && !failed;
+    const photo = useImage(robot.image_url);
     return (
         <div
             className="robot-thumb"
-            data-photo={showPhoto ? "true" : "false"}
+            data-photo={photo ? "true" : "false"}
             data-fit={robot.image_fit ?? "contain"}
         >
-            {showPhoto ? (
+            {photo ? (
                 <img
                     className="robot-photo"
-                    src={robot.image_url ?? undefined}
+                    {...photo}
                     alt={`${robot.name} ${KIND_LABEL[robot.kind]} by ${robot.brand}`}
                     loading="lazy"
                     decoding="async"
-                    onError={() => setFailed(true)}
                 />
             ) : robot.image_fallback === "blank" ? (
                 <span className="robot-no-photo">No photo yet</span>

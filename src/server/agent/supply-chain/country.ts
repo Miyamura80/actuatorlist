@@ -300,12 +300,14 @@ function countryPageEntry(p: CountryPage): Page {
         kind: "spa",
         // The map and company table mount in #root; the stage shares,
         // policies and full data tables stay visible below it.
-        persistentFrom: "\n\n## Share of each stage",
-        persistentLabel: "Stage shares, policies and data tables",
-        // Thousands of words of tables: one summary line at first paint, then
-        // one row per section, each opening on tap. All of it stays in the DOM.
-        persistentHtml: (html) =>
-            foldOuter(foldSections(html), "Data tables and sources", "data-tables"),
+        persistent: {
+            from: "\n\n## Share of each stage",
+            label: "Stage shares, policies and data tables",
+            // Thousands of words of tables: one summary line at first paint, then
+            // one row per section, each opening on tap. All of it stays in the DOM.
+            html: (html) =>
+                foldOuter(foldSections(html), "Data tables and sources", "data-tables"),
+        },
         title: title(p),
         description: `${p.lede} A map of ${countryCompanies(p.code).length} companies' headquarters and plants across rare earths, magnets and motors, gears and bearings, and robot makers, with supply links and sources.`,
         body: () => countryBody(p),

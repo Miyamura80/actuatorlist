@@ -5,7 +5,7 @@ import { KIND_HUE, KIND_NAME, liftRatio, motorCount, payloadNote, robotPanelHref
 import type { Robot } from "../../types";
 import { CompanyLogo } from "../CompanyLogo";
 import { CountryFlag } from "../CountryFlag";
-import { Drawer, SourcesFold } from "../ui/Drawer";
+import { Drawer, type Replaced, SourcesFold } from "../ui/Drawer";
 import { Fold } from "../ui/Fold";
 import { SpecSwitch } from "../ui/Switch";
 import { Level, PAYLOAD_CUTS, PRICE_CUTS, priceLabel, runtimeLabel, TORQUE_CUTS, WEIGHT_CUTS } from "./figures";
@@ -71,8 +71,7 @@ interface Props {
     onRaw: (raw: boolean) => void;
     // Opens a catalog motor in this panel's place.
     onMotor: (actuatorId: string) => void;
-    still?: boolean;
-    focusHref?: string;
+    replaces?: Replaced;
 }
 
 // Author, licence and original, for photos that ask for a credit.
@@ -91,7 +90,7 @@ function PhotoCredit({ robot: r }: { robot: Robot }) {
 }
 
 // One robot in the side panel: its photo, four big numbers, then its motors.
-export function RobotPanel({ robot: r, onClose, raw, onRaw, onMotor, still, focusHref }: Props) {
+export function RobotPanel({ robot: r, onClose, raw, onRaw, onMotor, replaces }: Props) {
     const rest = specs(r);
     return (
         <Drawer
@@ -101,8 +100,7 @@ export function RobotPanel({ robot: r, onClose, raw, onRaw, onMotor, still, focu
             maker={<><CompanyLogo name={r.brand} size={20} /><CountryFlag country={r.country} />{r.brand}</>}
             path={robotPanelHref(r.id)}
             onClose={onClose}
-            still={still}
-            focusHref={focusHref}
+            replaces={replaces}
         >
             {/* Keyed, so nothing uncovered or failed for one robot carries to the next. */}
             <div className="robot-panel" key={r.id}>
