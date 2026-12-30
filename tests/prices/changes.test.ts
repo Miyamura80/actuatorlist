@@ -71,6 +71,15 @@ describe("a price change is claimed only between comparable readings", () => {
         expect(comparable(points, new Set(["shop.example"]))).toHaveLength(2);
         expect(comparable(points, new Set())).toHaveLength(4);
     });
+    test("a reading of another option ends the series, even at the same price", () => {
+        const other = point("2026-01-10", 80, { otherOption: true });
+        const points = [...old, other, ...recent(100, { variant: "With driver" })];
+        expect(comparable(points).map((p) => p.date)).toEqual([
+            "2026-11-10",
+            "2026-12-10",
+        ]);
+        expect(changeSinceFirst(points, NOW)).toBeNull();
+    });
     test("one-day sales, catalog figures and short histories are not moves", () => {
         expect(
             changeSinceFirst([...old, ...recent(100), point("2026-12-20", 80)], NOW),
@@ -103,9 +112,10 @@ test("shops whose readings do not name the option are documented and never move"
         [],
     );
     expect(known).toBe(priceBoard().rows.filter((r) => r.all).length);
-    expect(whyNoChange("cubemars-ak80-9")).toBe(
-        OPTION_NOT_RECORDED["cubemars.com"]?.why as string,
-    );
+    for (const id of ["ak60-6", "ak10-9", "ak80-9", "ak70-10", "ak80-6"])
+        expect(whyNoChange(`cubemars-${id}`)).toBe(
+            OPTION_NOT_RECORDED["cubemars.com"]?.why as string,
+        );
 });
 
 test("a type's line averages only actuators priced in both months, and needs two", () => {
@@ -137,6 +147,9 @@ test("the headline follows the data", () => {
     );
     expect(verdictText({ known: 2, up: [], down: ["a", "b"], same: [] }).lead).toBe(
         "All prices went down.",
+    );
+    expect(verdictText({ known: 1, up: [], down: ["a"], same: [] }).lead).toBe(
+        "Only one price can be compared so far.",
     );
     expect(verdictText({ known: 0, up: [], down: [], same: [] }).rest).toBe("");
 });

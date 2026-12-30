@@ -19,7 +19,9 @@ export function getPriceHistoryMd(ctx: ApiContext): string {
             : `${formatValue(p.original_price)} ${p.currency} at ${p.fx_rate}`,
         p.usd_per_nm === null ? "n/a" : formatValue(p.usd_per_nm),
         p.method,
-        p.out_of_stock ? "out of stock" : "",
+        [p.out_of_stock && "out of stock", p.other_option && "other option"]
+            .filter(Boolean)
+            .join(", "),
         mdLink("page", p.url),
         p.sources.map((s) => ref(s.id)).join(" "),
         mdText(p.note ?? ""),

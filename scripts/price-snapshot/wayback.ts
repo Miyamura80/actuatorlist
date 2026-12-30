@@ -102,7 +102,7 @@ export function referenceAt(
 ): number | null {
     const at = yearFraction(date);
     const known = [...historyFor(t.actuatorId), ...added]
-        .filter((p) => p.actuatorId === t.actuatorId && !p.outOfStock)
+        .filter((p) => p.actuatorId === t.actuatorId && !p.outOfStock && !p.otherOption)
         .sort(
             (a, b) =>
                 Math.abs(yearFraction(a.date) - at) -
@@ -199,8 +199,12 @@ export async function runBackfill(
     };
     const fxCache = new Map<string, FxTable>();
     for (const t of list) {
-        if (t.override.skip) {
-            report.skipped.push({ actuatorId: t.actuatorId, reason: t.override.skip });
+        // An archived page has only the headline price, not the pinned option's.
+        const skip =
+            t.override.skip ??
+            (t.override.option && "archived pages do not price the pinned option");
+        if (skip) {
+            report.skipped.push({ actuatorId: t.actuatorId, reason: skip });
             continue;
         }
         const before = report.added.length;

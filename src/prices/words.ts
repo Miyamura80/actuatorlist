@@ -92,6 +92,8 @@ export interface Finding {
 }
 
 function verdictLead(v: Verdict): string {
+    // One product says nothing about the rest of its list.
+    if (v.known === 1) return "Only one price can be compared so far.";
     const max = Math.max(v.same.length, v.up.length, v.down.length);
     // "Most" only for more than half.
     if (max * 2 <= v.known) return "Prices moved both ways.";

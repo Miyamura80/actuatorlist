@@ -89,6 +89,21 @@ function hasOwnReading(a: Actuator): boolean {
     );
 }
 
+// CATALOG_PRICE_DATE, or the day a sold-out listing first showed the catalog
+// price when that is later: the price was not known in that month.
+function catalogDate(a: Actuator): string {
+    const first = HISTORY_RECORDS.filter(
+        (r) =>
+            r.actuatorId === a.id &&
+            r.outOfStock &&
+            r.priceUsd === a.price_usd &&
+            r.date.slice(0, CATALOG_PRICE_DATE.length) >= CATALOG_PRICE_DATE,
+    )
+        .map((r) => r.date)
+        .sort()[0];
+    return !first || first.startsWith(CATALOG_PRICE_DATE) ? CATALOG_PRICE_DATE : first;
+}
+
 function catalogPoints(covered: Set<string>): PricePoint[] {
     return ACTUATORS.filter(
         (a) =>
@@ -99,7 +114,7 @@ function catalogPoints(covered: Set<string>): PricePoint[] {
         withTorque(
             {
                 actuatorId: a.id,
-                date: CATALOG_PRICE_DATE,
+                date: catalogDate(a),
                 priceUsd: a.price_usd as number,
                 currency: "USD",
                 originalPrice: a.price_usd as number,
@@ -116,12 +131,14 @@ function catalogPoints(covered: Set<string>): PricePoint[] {
 
 // Sorted by effective date: "YYYY-MM" is mid-month (yearFraction), so it
 // sorts after "YYYY-MM-01". An out-of-stock snapshot does not stand in for
-// the catalog price of its month.
+// the catalog price of its month, nor does one of another option when an
+// actuator has no other.
 function build(): PricePoint[] {
     const snaps = snapshotPoints();
+    const priced = new Set(snaps.filter(isPriced).map((p) => p.actuatorId));
     const covered = new Set(
         snaps
-            .filter((p) => !p.outOfStock)
+            .filter((p) => !p.outOfStock && priced.has(p.actuatorId))
             .map(
                 (p) => `${p.actuatorId}@${p.date.slice(0, CATALOG_PRICE_DATE.length)}`,
             ),
@@ -163,8 +180,10 @@ export function actuatorsWithHistory(): string[] {
     );
 }
 
-// A listed price that counts: not flagged out of stock.
-export const isPriced = (p: PricePoint): boolean => !p.outOfStock;
+// A listed price that counts: in stock, and for the option the catalog has.
+export function isPriced(p: PricePoint): boolean {
+    return !p.outOfStock && !p.otherOption;
+}
 
 // "YYYY", "YYYY-MM" or "YYYY-MM-DD" as a fractional year (mid-month or
 // mid-year when the day or month is missing).

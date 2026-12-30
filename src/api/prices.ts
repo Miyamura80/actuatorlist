@@ -38,6 +38,11 @@ const pointOut = z.object({
     out_of_stock: z
         .boolean()
         .describe("Listed but out of stock; left out of comparisons and the index."),
+    other_option: z
+        .boolean()
+        .describe(
+            "Priced for another option than the catalog describes, such as a motor without its driver board; left out of comparisons and the index.",
+        ),
     torque_nm: z.number().nullable().describe("Peak torque of the unit priced."),
     usd_per_nm: z.number().nullable(),
     range: z.tuple([z.number(), z.number()]).optional(),
@@ -103,6 +108,7 @@ function pointView(p: PricePoint): z.infer<typeof pointOut> {
         url: p.url.startsWith("/") ? absoluteUrl(p.url) : p.url,
         method: p.method,
         out_of_stock: Boolean(p.outOfStock),
+        other_option: Boolean(p.otherOption),
         torque_nm: p.torqueNm,
         usd_per_nm: p.usdPerNm,
         ...(p.range ? { range: [p.range[0], p.range[1]] as [number, number] } : {}),

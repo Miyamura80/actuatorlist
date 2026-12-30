@@ -98,8 +98,8 @@ test("a header sorts the useful way round, then flips, then resets", () => {
 test("icon levels carry their figure, and a tap uncovers it", () => {
     setURL("/actuators");
     const view = render(<ActuatorsPage />);
-    const priced = ACTUATORS.find(a => a.price_usd === 399)!;
-    const cell = [...view.container.querySelectorAll(`tr[data-id="${priced.id}"] td`)].find(td => td.textContent === "$399")!;
+    const priced = ACTUATORS.find(a => a.price_usd === 498.9)!;
+    const cell = [...view.container.querySelectorAll(`tr[data-id="${priced.id}"] td`)].find(td => td.textContent === "$499")!;
     expect(cell.querySelector(".tier")?.getAttribute("data-n")).toBe("3");
     fireEvent.click(cell);
     expect(cell.hasAttribute("data-open")).toBe(true);
