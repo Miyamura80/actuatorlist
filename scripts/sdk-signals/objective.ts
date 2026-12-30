@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { SDK_BRANDS } from "@/sdk/brands";
 import type { RepoStats } from "@/sdk/score";
 import { SDK_SOURCES } from "@/sdk/sources";
+import { mapGrouped, siteOf } from "../parallel";
 import {
     CACHE,
     DATA,
@@ -22,6 +23,8 @@ import {
 // GITHUB_TOKEN for a higher rate limit.
 
 const API = "https://api.github.com";
+// Source sites checked at the same time; one request at a time per site.
+const SITES_AT_ONCE = 8;
 const repoCache = join(CACHE, "repos.json");
 
 const headers = (): Record<string, string> => ({
@@ -153,8 +156,13 @@ export async function objectiveChecks(refresh = false): Promise<void> {
         .sort((a, b) => a.repo.localeCompare(b.repo));
     for (const r of repos)
         if (!r.exists) console.warn(`  repository not found: ${r.repo}`);
-    for (const s of SDK_SOURCES) {
-        const code = await status(s.url);
+    const codes = await mapGrouped(
+        SDK_SOURCES,
+        (s) => siteOf(s.url),
+        SITES_AT_ONCE,
+        async (s) => ({ s, code: await status(s.url) }),
+    );
+    for (const { s, code } of codes) {
         if (code === 0 || code >= 400)
             console.warn(`  source ${s.id}: HTTP ${code} ${s.url}`);
     }
