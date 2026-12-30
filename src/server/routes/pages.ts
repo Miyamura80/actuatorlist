@@ -3,7 +3,7 @@ import {
     canonicalComparisonPath,
     comparisonDirectory,
 } from "@/catalog/comparison-registry";
-import { LIVE_COUNTRY_PATHS } from "@/supply-chain/country-pages";
+import { LIVE_COUNTRY_PATHS } from "@/supply-chain/country-pages/path";
 import { compareBody, compareVisual } from "../agent/compare";
 import { renderSpaPage, renderStaticPage } from "../agent/html/render";
 import { PATHS } from "../agent/links";

@@ -11,10 +11,10 @@ test("the app routes /market to the market page", async () => {
     (window as unknown as { happyDOM: { setURL: (url: string) => void } }).happyDOM.setURL("http://localhost:1/market");
     document.body.innerHTML = '<div id="root"></div>';
     const root = document.getElementById("root")!;
-    let mounted: ReturnType<typeof mountApp> | undefined;
+    let mounted: Awaited<ReturnType<typeof mountApp>> | undefined;
     try {
         await act(async () => {
-            mounted = mountApp(root);
+            mounted = await mountApp(root);
         });
         expect(root.querySelector("h1")?.textContent).toBe("The market for robot actuators");
     } finally {

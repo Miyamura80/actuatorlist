@@ -31,10 +31,10 @@ test("the app routes /patents to the lazily loaded page", async () => {
     setUrl("http://localhost:1/patents");
     document.body.innerHTML = '<div id="root"></div>';
     const root = document.getElementById("root") as HTMLElement;
-    let mounted: ReturnType<typeof mountApp> | undefined;
+    let mounted: Awaited<ReturnType<typeof mountApp>> | undefined;
     try {
         await act(async () => {
-            mounted = mountApp(root);
+            mounted = await mountApp(root);
         });
         for (let i = 0; i < 50 && root.querySelector("h1")?.textContent !== "Who patents actuator technology"; i++)
             await act(() => new Promise((r) => setTimeout(r, 20)));

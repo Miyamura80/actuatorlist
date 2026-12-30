@@ -1,3 +1,4 @@
+import { POLICY_PATH } from "../../../../../src/paths";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PublicFooter } from "../../../components/PublicFooter";
 import { PublicHeader } from "../../../components/PublicHeader";
@@ -6,21 +7,7 @@ import { FootnoteRef } from "../../../components/supply-chain/SourcedValue";
 import { SourcesSection } from "../../../components/supply-chain/SourcesSection";
 import { Fold } from "../../../components/ui/Fold";
 import { TopN } from "../../../components/ui/TopN";
-import {
-    MEASURE_STATUSES,
-    MEASURE_STATUS_LABEL,
-    MEASURE_TYPES,
-    MEASURE_TYPE_LABEL,
-    POLICY_AS_OF,
-    POLICY_FEED_PATH,
-    POLICY_MEASURES,
-    POLICY_PATH,
-    type PolicyMeasure,
-    getMeasure,
-    lastChange,
-    policyChanges,
-    startDate,
-} from "../../../../../src/supply-chain/policy";
+import { MEASURE_STATUSES, MEASURE_STATUS_LABEL, MEASURE_TYPES, MEASURE_TYPE_LABEL, POLICY_AS_OF, POLICY_FEED_PATH, POLICY_MEASURES, type PolicyMeasure, getMeasure, lastChange, policyChanges, startDate } from "../../../../../src/supply-chain/policy";
 import { STAGE_LABEL, STAGES, type Stage } from "../../../../../src/supply-chain/stages";
 import { FeedIcon, StatusGlyph, TypeGlyph } from "./glyphs";
 import { MeasureCard, fmtDate } from "./MeasureCard";

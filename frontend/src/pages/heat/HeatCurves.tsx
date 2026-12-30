@@ -1,6 +1,7 @@
+import { BENCHMARKS_PATH, HEAT_PATH } from "../../../../src/paths";
 import { useEffect, useState } from "react";
-import { BENCHMARKS_AS_OF, BENCHMARKS_PATH, type BenchmarkRun, INDEPENDENCE_LABEL, runKey } from "../../../../src/benchmarks";
-import { HEAT_PATH, HEAT_TITLE, allMakerTests, conditionRows, heatLeftOut, heatRuns, heldFor, leftOutReason } from "../../../../src/benchmarks/heat";
+import { BENCHMARKS_AS_OF, type BenchmarkRun, INDEPENDENCE_LABEL, runKey } from "../../../../src/benchmarks";
+import { HEAT_TITLE, allMakerTests, conditionRows, heatLeftOut, heatRuns, heldFor, leftOutReason } from "../../../../src/benchmarks/heat";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
 import { runHref } from "../../components/benchmarks/charts";

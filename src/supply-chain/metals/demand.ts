@@ -8,7 +8,7 @@ import { getSeries } from "./prices";
 // forecasters see them going and what the metals end up in. Published figures
 // are Sourced values; anything computed here is "modeled" and says how.
 
-export const METAL_MARKET_PATH = "/metals/market";
+export { METAL_MARKET_PATH } from "../../paths";
 export const METAL_MARKET_AS_OF = "December 2026";
 
 const IEA: SourceId[] = ["iea-ree-pathways-2026"];

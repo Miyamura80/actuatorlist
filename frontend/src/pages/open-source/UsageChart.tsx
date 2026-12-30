@@ -1,5 +1,6 @@
+import { SDK_PATH } from "../../../../src/paths";
 import { useState } from "react";
-import { SDK_PATH, actuatorUsage, brandUsage } from "../../../../src/open-source";
+import { actuatorUsage, brandUsage } from "../../../../src/open-source";
 import { resolveBrand } from "../../../../src/brands";
 import { CompanyLogo } from "../../components/CompanyLogo";
 

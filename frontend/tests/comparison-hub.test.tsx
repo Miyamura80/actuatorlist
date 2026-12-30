@@ -83,7 +83,7 @@ for (const capture of captures) {
         try {
             const selected = capture.path.includes("?");
             expect(container.querySelector(".comparison-hub") !== null).toBe(!selected);
-            await act(async () => { mounted = mountApp(container); });
+            await act(async () => { mounted = await mountApp(container); });
             expect(container.querySelector(".comparison-hub") !== null).toBe(!selected);
             if (!selected) {
                 for (const pair of comparisonDirectory(ACTUATORS)) expect(container.querySelector(`.comparison-hub a[href="${pair.path}"]`) !== null).toBe(true);

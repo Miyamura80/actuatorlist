@@ -6,7 +6,6 @@ import {
     COUNTRY_SLUGS,
     COVERAGE_TARGET,
     LIVE_COUNTRY_PAGES,
-    LIVE_COUNTRY_PATHS,
     clusterSites,
     countryCompanies,
     countryLinks,
@@ -17,12 +16,18 @@ import {
     passesGate,
     worldShares,
 } from "@/supply-chain/country-pages";
+import { LIVE_COUNTRIES, LIVE_COUNTRY_PATHS } from "@/supply-chain/country-pages/path";
 import { linkKind } from "@/supply-chain/links";
 import { getCompany } from "@/supply-chain/registry";
 
 describe("coverage gate", () => {
     test("Japan, China, Korea and the US pass", () => {
         expect(LIVE_COUNTRY_PATHS).toEqual(["/japan", "/china", "/korea", "/us"]);
+        // The list is written by hand so the header stays free of the registry.
+        expect(LIVE_COUNTRY_PATHS).toEqual(LIVE_COUNTRY_PAGES.map((p) => p.path));
+        expect(LIVE_COUNTRIES).toEqual(
+            LIVE_COUNTRY_PAGES.map(({ slug, name }) => ({ slug, name })),
+        );
         // Korea clears its own lower gate (tested below).
         for (const code of ["JP", "CN", "US"] as const) {
             const c = coverage(code);

@@ -6,9 +6,10 @@ export * from "./words";
 export * from "./distribution";
 export * from "./metals-index";
 
+import { PRICES_PATH } from "../paths";
 import { PRICE_POINTS } from "./history";
 
-export const PRICES_PATH = "/prices";
+export { PRICES_PATH };
 // Month of the newest point, so weekly snapshot points move it forward.
 export const PRICES_AS_OF = ((): string => {
     const last = PRICE_POINTS.map((p) => p.date)

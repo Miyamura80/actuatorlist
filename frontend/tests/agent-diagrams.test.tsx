@@ -2,7 +2,8 @@ import "./happydom";
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, render, waitFor } from "@testing-library/react";
 import { DEFAULT_ARM, armToQuery } from "../../src/engineering/arm-torque";
-import { buildTools, type WebMcpTool } from "../src/lib/webmcp";
+import { buildTools } from "../src/lib/webmcp";
+import type { WebMcpTool } from "../src/lib/webmcp-context";
 import { ArmTorqueCalculator } from "../src/pages/ArmTorqueCalculator";
 
 afterEach(() => {

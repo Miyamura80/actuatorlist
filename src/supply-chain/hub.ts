@@ -1,18 +1,24 @@
+import {
+    METALS_PATH,
+    METAL_INVESTORS_PATH,
+    METAL_STARTUPS_PATH,
+    POLICY_PATH,
+} from "../paths";
 import { ALTS_PATH } from "./alts/path";
 import { BOM_PATH, BOM_SLUGS } from "./bom/path";
 import { LIVE_COUNTRY_PAGES, countrySites, coverage } from "./country-pages";
 import { IDIOT_PATH } from "./idiot/path";
 import { admin1File } from "./map";
-import { METALS, METALS_PATH } from "./metals";
-import { METAL_INVESTORS, METAL_INVESTORS_PATH } from "./metals/investors";
-import { METAL_STARTUPS, METAL_STARTUPS_PATH } from "./metals/startups";
-import { POLICY_MEASURES, POLICY_PATH, startDate } from "./policy";
+import { METALS } from "./metals";
+import { METAL_INVESTORS } from "./metals/investors";
+import { METAL_STARTUPS } from "./metals/startups";
+import { POLICY_MEASURES, startDate } from "./policy";
 import { MANUFACTURING_PATH } from "./processes/path";
 
 // /sc: the supply chain hub. One stop per atlas page in chain order, each
 // with the count it holds and a thumbnail, and one card per live country page.
 
-export const SC_PATH = "/sc";
+export { SC_PATH } from "../paths";
 export const SC_TITLE = "Actuator supply chain";
 export const SC_LEDE =
     "From rare earth mine to finished robot: who makes what, where, and under which rules.";

@@ -3,15 +3,21 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import type { PageKey } from "../../src/page-routes";
+import { PAGE_MODULES } from "../page-chunks";
 
 // The 3D kit's bundle contract: three.js, R3F and the part library ship only
 // in lazy chunks under 250 KB gzipped, and the entry chunk every page loads
-// carries none of it.
+// carries none of it. The same build checks the shared entry's own budget and
+// the per-page file list the server preloads.
 
 const BUDGET = 250 * 1024;
+// The entry is about 69 KB: React, the page table and the closed palette.
+const ENTRY_BUDGET = 85 * 1024;
 const out = mkdtempSync(join(tmpdir(), "x3-bundle-"));
 let chunks: Map<string, string>;
 let entry: string;
+let pages: Record<PageKey, { js: string[]; css: string[] }>;
 
 beforeAll(async () => {
     const build = Bun.spawn(
@@ -30,6 +36,7 @@ beforeAll(async () => {
     const src = /<script[^>]+src="\/assets\/([^"]+\.js)"/.exec(html)?.[1];
     if (!src) throw new Error("no entry script in index.html");
     entry = src;
+    pages = JSON.parse(readFileSync(join(out, "page-chunks.json"), "utf8"));
 }, 180_000);
 
 afterAll(() => rmSync(out, { recursive: true, force: true }));
@@ -73,4 +80,55 @@ test("the lazy 3D chunks stay under 250 KB gzipped", () => {
     expect(three).not.toContain(entry);
     const total = three.reduce((n, f) => n + gz(chunks.get(f) ?? ""), 0);
     expect(total).toBeLessThanOrEqual(BUDGET);
+});
+
+// Static imports count: the browser loads them with the entry.
+function withImports(file: string, seen = new Set<string>()): Set<string> {
+    if (seen.has(file)) return seen;
+    seen.add(file);
+    for (const [, dep] of (chunks.get(file) ?? "").matchAll(/(?:from|import)"\.\/([^"]+\.js)"/g)) withImports(dep!, seen);
+    return seen;
+}
+
+test("the code every page loads stays small", () => {
+    const files = [...withImports(entry)];
+    const total = files.reduce((n, f) => n + gz(chunks.get(f) ?? ""), 0);
+    if (total > ENTRY_BUDGET) {
+        throw new Error(
+            `The shared entry is ${Math.round(total / 1024)} KB gzipped, over its ${ENTRY_BUDGET / 1024} KB budget. ` +
+                "Every page downloads it. Something it imports (startup, the command palette, src/page-routes.ts) now pulls in a page or " +
+                "catalog data: import paths from src/paths.ts, and load the rest with import().",
+        );
+    }
+});
+
+test("the shared entry holds no catalog data", () => {
+    const code = [...withImports(entry)].map((f) => chunks.get(f)).join("");
+    const rest = [...chunks.values()].join("");
+    // An actuator, a robot and a supply-chain company.
+    for (const id of ["cubemars-ak80-9", "unitree-g1", "harmonic-drive"]) {
+        expect({ id, built: rest.includes(id) }).toEqual({ id, built: true });
+        expect({ id, inEntry: code.includes(id) }).toEqual({ id, inEntry: false });
+    }
+});
+
+test("page-chunks.json lists every file a page needs, and no other page's", () => {
+    const shared = withImports(entry);
+    expect(Object.keys(pages).sort()).toEqual(Object.keys(PAGE_MODULES).sort());
+    for (const [page, { js, css }] of Object.entries(pages)) {
+        const own = new Set(js.map((f) => f.replace("/assets/", "")));
+        expect(own.size).toBeGreaterThan(0);
+        for (const file of own) {
+            expect(chunks.has(file)).toBe(true);
+            for (const dep of withImports(file)) expect({ page, dep, listed: shared.has(dep) || own.has(dep) }).toEqual({ page, dep, listed: true });
+        }
+        for (const file of css) expect(readdirSync(join(out, "assets"))).toContain(file.replace("/assets/", ""));
+    }
+    expect(pages.people.js.some((f) => f.includes("Patents"))).toBe(false);
+});
+
+test("the build's page list names the modules src/pages.tsx loads", () => {
+    const source = readFileSync(`${import.meta.dir}/../src/pages.tsx`, "utf8").replace("    home,\n", "").replace("const home =", "    home:");
+    const loads = [...source.matchAll(/^ {4}(\w+):[^"]*?import\("\.\/([^"]+)"\)/gm)].map(([, page, module]) => [page!, `${module}.tsx`]);
+    expect(Object.fromEntries(loads)).toEqual(PAGE_MODULES);
 });

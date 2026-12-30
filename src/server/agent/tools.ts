@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { ARM_TORQUE_PATH } from "@/engineering/arm-torque";
+import { MOTOR_TORQUE_PATH } from "../../paths";
 import { foldSections } from "./html/body";
 import { breadcrumbs, webApplication, webPage } from "./jsonld";
 import type { Page } from "./page-types";
@@ -41,7 +42,7 @@ function tool(
     };
 }
 
-export const MOTOR_TORQUE_PATH = "/tools/motor-torque-calculator";
+export { MOTOR_TORQUE_PATH };
 
 export const TOOL_PAGES: Page[] = [
     tool(

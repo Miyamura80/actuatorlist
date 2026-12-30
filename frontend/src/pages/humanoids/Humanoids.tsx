@@ -1,18 +1,8 @@
+import { HUMANOIDS_PATH } from "../../../../src/paths";
 import { useEffect, useMemo, useState } from "react";
 import { PublicHeader } from "../../components/PublicHeader";
 import { PublicFooter } from "../../components/PublicFooter";
-import {
-    ACTUATOR_TYPE_COLOR,
-    ACTUATOR_TYPE_LABEL,
-    ACTUATOR_TYPES,
-    type CanonicalJoint,
-    getHumanoid,
-    HUMANOIDS,
-    HUMANOIDS_AS_OF,
-    HUMANOIDS_PATH,
-    type Humanoid,
-    humanoidTotals,
-} from "../../../../src/humanoids";
+import { ACTUATOR_TYPE_COLOR, ACTUATOR_TYPE_LABEL, ACTUATOR_TYPES, type CanonicalJoint, getHumanoid, HUMANOIDS, HUMANOIDS_AS_OF, type Humanoid, humanoidTotals } from "../../../../src/humanoids";
 import { CompanyLogo } from "../../components/CompanyLogo";
 import { Flag } from "../../components/Flag";
 import { FleetTable } from "./FleetTable";

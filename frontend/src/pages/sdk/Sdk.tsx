@@ -1,22 +1,10 @@
+import { SDK_PATH } from "../../../../src/paths";
 import { useEffect, useMemo, useState } from "react";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
 import { FootnotesProvider } from "../../components/supply-chain/footnotes";
 import { SourcesSection } from "../../components/supply-chain/SourcesSection";
-import {
-    DIMENSION_SHORT,
-    PRESET_LABEL,
-    PRESET_WEIGHTS,
-    SDK_AS_OF,
-    SDK_DIMENSIONS,
-    SDK_METHOD,
-    SDK_PATH,
-    SDK_PRESETS,
-    type SdkDimension,
-    type SdkPreset,
-    UNSCORED_BRANDS,
-    sdkLeaderboard,
-} from "../../../../src/sdk";
+import { DIMENSION_SHORT, PRESET_LABEL, PRESET_WEIGHTS, SDK_AS_OF, SDK_DIMENSIONS, SDK_METHOD, SDK_PRESETS, type SdkDimension, type SdkPreset, UNSCORED_BRANDS, sdkLeaderboard } from "../../../../src/sdk";
 import { SDK_EVIDENCE, redditSeedNote } from "../../../../src/sdk/evidence";
 import { Fold } from "../../components/ui/Fold";
 import { SdkCapabilities } from "./BrandViews";

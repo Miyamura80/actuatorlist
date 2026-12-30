@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { POLICY_PATH } from "../../paths";
 import { COMPANIES } from "../companies";
 import { STAGES } from "../stages";
 import { refs, sourceRefOut, sourced, sourcedOut } from "../views";
@@ -9,7 +10,6 @@ import {
     MEASURE_TYPE_LABEL,
     POLICY_AS_OF,
     POLICY_LANES,
-    POLICY_PATH,
     type PolicyMeasure,
     laneOf,
 } from "./index";

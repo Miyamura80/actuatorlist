@@ -10,7 +10,7 @@ import type { Sourced } from "./sourced";
 // kit component. The stage shares are real and cited; the /metals dataset
 // will own the full series.
 
-export const LAB_PATH = "/lab/supply-chain";
+export { LAB_PATH } from "../paths";
 
 export interface StageShareRow {
     id: string;

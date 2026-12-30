@@ -1,6 +1,5 @@
+import { METAL_INVESTORS_PATH, METAL_STARTUPS_PATH } from "../../../../../src/paths";
 import { countryName } from "../../../../../src/country-flag";
-import { METAL_INVESTORS_PATH } from "../../../../../src/supply-chain/metals/investors";
-import { METAL_STARTUPS_PATH } from "../../../../../src/supply-chain/metals/startups";
 import { concentration } from "../../../../../src/supply-chain/concentration";
 import { percent } from "../../../../../src/supply-chain/format";
 import { buildersOutsideChina, companyPageHref } from "../../../../../src/supply-chain/metals/builders";

@@ -9,6 +9,7 @@ import type { Sourced } from "../sourced";
 import { CHINA_PAGE } from "./china";
 import { JAPAN_PAGE } from "./japan";
 import { KOREA_PAGE } from "./korea";
+import { COUNTRY_OF, COUNTRY_SLUGS, type CountrySlug, countryPath } from "./path";
 import type { CountryContent, CountryRegion, CountryStage } from "./types";
 import { US_PAGE } from "./us";
 
@@ -27,15 +28,7 @@ export type {
     CountryStage,
 } from "./types";
 
-export const COUNTRY_SLUGS = ["japan", "china", "korea", "us"] as const;
-export type CountrySlug = (typeof COUNTRY_SLUGS)[number];
-
-export const COUNTRY_OF: Record<CountrySlug, Admin1Country> = {
-    japan: "JP",
-    china: "CN",
-    korea: "KR",
-    us: "US",
-};
+export { COUNTRY_OF, COUNTRY_SLUGS, countryPath, type CountrySlug };
 
 // Page content per country; a country without content never goes live.
 const CONTENT: Partial<Record<CountrySlug, CountryContent>> = {
@@ -57,8 +50,6 @@ export const COVERAGE_TARGET = {
 } as const;
 
 export const COUNTRY_AS_OF = "November 2026";
-
-export const countryPath = (slug: CountrySlug) => `/${slug}`;
 
 // Companies headquartered in the country or with a site there.
 export function countryCompanies(code: Admin1Country): Company[] {
@@ -121,8 +112,6 @@ export const LIVE_COUNTRY_PAGES: CountryPage[] = COUNTRY_SLUGS.flatMap((slug) =>
     const page = pageOf(slug);
     return page && passesGate(coverage(page.code), gateOf(page)) ? [page] : [];
 });
-
-export const LIVE_COUNTRY_PATHS: string[] = LIVE_COUNTRY_PAGES.map((p) => p.path);
 
 // A live page by slug ("japan") or ISO code ("JP"), any case.
 export function getCountryPage(key: string): CountryPage | undefined {

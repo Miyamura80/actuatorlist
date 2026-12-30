@@ -1,4 +1,5 @@
-import { BALANCED_LEADERBOARD, SDK_PATH, sdkBrandPath } from "../../../../src/sdk";
+import { SDK_PATH } from "../../../../src/paths";
+import { BALANCED_LEADERBOARD, sdkBrandPath } from "../../../../src/sdk";
 import { colorForBrand } from "../../lib/brands";
 import { navigate } from "../../lib/router";
 import { scoreText } from "../../pages/sdk/state";

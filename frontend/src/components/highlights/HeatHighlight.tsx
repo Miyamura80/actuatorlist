@@ -1,4 +1,5 @@
-import { HEAT_PATH, HEAT_TITLE, allMakerTests } from "../../../../src/benchmarks/heat";
+import { HEAT_PATH } from "../../../../src/paths";
+import { HEAT_TITLE, allMakerTests } from "../../../../src/benchmarks/heat";
 import { HeatChart } from "../../pages/heat/HeatChart";
 import { LinkedHighlight } from "./LinkedHighlight";
 

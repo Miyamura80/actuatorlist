@@ -1,6 +1,5 @@
 import type { CountryCode } from "../countries";
 import type { SourceId, Sourced } from "../sourced";
-import { METALS_PATH } from "./index";
 
 // /metals/startups: privately funded companies building the magnet metal
 // chain outside the incumbents, sized by disclosed money raised. Each round
@@ -8,7 +7,7 @@ import { METALS_PATH } from "./index";
 // a total that leaves out undisclosed rounds. Equity and grants both count;
 // loans and offtake deals do not.
 
-export const METAL_STARTUPS_PATH = `${METALS_PATH}/startups`;
+export { METAL_STARTUPS_PATH } from "../../paths";
 
 // Where in the chain the company works, ore to magnet. Stable per company.
 export type MetalStartupSegment =

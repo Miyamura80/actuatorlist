@@ -24,7 +24,7 @@ for (const [path, selector] of [
         let mounted: Root | undefined;
         try {
             await act(async () => {
-                mounted = mountApp(container);
+                mounted = await mountApp(container);
             });
             expect(container.querySelector(selector) !== null).toBe(true);
             expect(container.querySelector("#old-fallback") === null).toBe(true);

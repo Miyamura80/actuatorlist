@@ -8,7 +8,8 @@ import {
     countryLinks,
     countrySites,
 } from "../../../../../src/supply-chain/country-pages";
-import { type MapArc, type MapArcEnd, SEGMENT_SHORT, segmentMix, sitePins, supplyArcs } from "../../../../../src/supply-chain/map";
+import { type MapArc, type MapArcEnd, SEGMENT_SHORT, segmentMix } from "../../../../../src/supply-chain/map";
+import { sitePins, supplyArcs } from "../../../../../src/supply-chain/map-pins";
 import { getCompany, sitesOf } from "../../../../../src/supply-chain/registry";
 import { Arcs } from "../../../components/maps/Arcs";
 import { ClusterZoom } from "../../../components/maps/ClusterZoom";

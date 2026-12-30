@@ -9,7 +9,7 @@ import type { LinkKind } from "./types";
 // changed or removed through /contact. The records live in ./records/, one
 // file per domain, joined in ./records/index.ts.
 
-export const PEOPLE_PATH = "/people";
+export { PEOPLE_PATH } from "../paths";
 export const PEOPLE_AS_OF = "2026-11-03";
 
 export const PEOPLE_DOMAINS = ["research", "industry", "magnets", "policy"] as const;

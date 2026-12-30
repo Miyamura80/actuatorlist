@@ -1,6 +1,7 @@
+import { PRICES_PATH } from "../../../../src/paths";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { CategorySlug } from "../../../../src/catalog";
-import { PRICES_AS_OF, PRICES_PATH, TYPE_NAME, type TypeRow, dollars, priceBoard, typeFinding, verdictText } from "../../../../src/prices";
+import { PRICES_AS_OF, TYPE_NAME, type TypeRow, dollars, priceBoard, typeFinding, verdictText } from "../../../../src/prices";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
 import { isPlainClick } from "../../lib/click";

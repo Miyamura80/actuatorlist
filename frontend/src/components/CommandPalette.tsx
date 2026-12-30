@@ -5,60 +5,23 @@ import {
     useRef,
     useState,
 } from "react";
-import { makerOf } from "../../../src/brands";
-import { ACTUATORS } from "../lib/data";
-import { ROBOTS } from "../lib/robots";
-import { CATEGORY_MAP } from "../types";
+import { loadChunk } from "../lib/chunk-reload";
 import { navigate } from "../lib/router";
 import { wrapTab } from "../lib/wrap-tab";
 import { OPEN_PALETTE_EVENT } from "../lib/command-palette";
-import { ActuatorIcon, RobotIcon } from "./PaletteIcons";
-import { CompanyLogo } from "./CompanyLogo";
+import type { Item } from "./palette-results";
 
-// One searchable entry. `to` is the item's canonical deeplink; `hay` is the
-// pre-lowercased text every query term must match.
-interface Item {
-    key: string;
-    kind: "actuator" | "robot";
-    name: string;
-    sub: string;
-    brand: string;
-    to: string;
-    hay: string;
-}
+type Results = typeof import("./palette-results");
 
-const MAX_RESULTS = 40;
-
-function buildIndex(): Item[] {
-    const robots: Item[] = ROBOTS.map((r) => ({
-        key: `robot:${r.id}`,
-        kind: "robot",
-        name: r.name,
-        sub: r.brand,
-        brand: r.brand,
-        to: `/robots#${r.id}`,
-        hay: `${r.name} ${r.brand} ${r.kind.replace("_", " ")} ${r.country ?? ""}`.toLowerCase(),
-    }));
-    const actuators: Item[] = ACTUATORS.map((a) => ({
-        key: `actuator:${a.id}`,
-        kind: "actuator",
-        name: a.name,
-        sub: `${a.brand} · ${CATEGORY_MAP[a.category]?.label ?? a.category}`,
-        brand: makerOf(a.brand),
-        to: `/actuators?sel=${encodeURIComponent(a.id)}`,
-        hay: `${a.name} ${a.brand} ${a.category} ${CATEGORY_MAP[a.category]?.label ?? ""} ${a.notes ?? ""}`.toLowerCase(),
-    }));
-    // Robots first (small, curated set), then the actuator catalog.
-    return [...robots, ...actuators];
-}
-
-function match(items: Item[], query: string): Item[] {
-    const q = query.trim().toLowerCase();
-    if (!q) return items.slice(0, MAX_RESULTS);
-    const terms = q.split(/\s+/).filter(Boolean);
-    return items
-        .filter((it) => terms.every((t) => it.hay.includes(t)))
-        .slice(0, MAX_RESULTS);
+// The catalog loads when the palette first opens. A failed load reloads the
+// page once (an old tab after a deploy); after that the next open tries again.
+let loading: Promise<Results> | undefined;
+function loadResults(): Promise<Results> {
+    loading ??= loadChunk(() => import("./palette-results")).catch((error: unknown) => {
+        loading = undefined;
+        throw error;
+    });
+    return loading;
 }
 
 export function CommandPalette() {
@@ -73,8 +36,14 @@ export function CommandPalette() {
     const inputRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLUListElement>(null);
 
-    const index = useMemo(() => buildIndex(), []);
-    const results = useMemo(() => match(index, query), [index, query]);
+    // Null until the catalog arrives; the input takes typing meanwhile.
+    const [catalog, setCatalog] = useState<Results | null>(null);
+    const results = useMemo(() => (open && catalog?.match(query)) || [], [open, catalog, query]);
+    const Result = catalog?.PaletteResult;
+
+    useEffect(() => {
+        if (open && !catalog) loadResults().then(setCatalog, () => {});
+    }, [open, catalog]);
 
     // Global shortcut: Cmd/Ctrl+K toggles the palette from anywhere. The
     // header's search icon opens it through OPEN_PALETTE_EVENT.
@@ -181,8 +150,8 @@ export function CommandPalette() {
                             <kbd className="cmdk-esc">esc</kbd>
                         </div>
 
-                        <ul className="cmdk-list" ref={listRef}>
-                            {results.map((it, i) => (
+                        <ul className="cmdk-list" ref={listRef} aria-busy={!catalog}>
+                            {Result && results.map((it, i) => (
                                 <li key={it.key}>
                                     <button
                                         type="button"
@@ -191,31 +160,11 @@ export function CommandPalette() {
                                         onClick={() => go(it)}
                                         onMouseMove={() => setActive(i)}
                                     >
-                                        <span
-                                            className="cmdk-kind"
-                                            data-kind={it.kind}
-                                            title={it.kind === "robot" ? "Robot" : "Actuator"}
-                                        >
-                                            {it.kind === "robot" ? (
-                                                <RobotIcon size={20} />
-                                            ) : (
-                                                <ActuatorIcon size={18} />
-                                            )}
-                                        </span>
-                                        <span className="cmdk-item-text">
-                                            <span className="cmdk-name">{it.name}</span>
-                                            <span className="cmdk-sub">
-                                                <CompanyLogo name={it.brand} size={14} />
-                                                {it.sub}
-                                            </span>
-                                        </span>
-                                        <span className="cmdk-go" aria-hidden="true">
-                                            ↵
-                                        </span>
+                                        <Result it={it} />
                                     </button>
                                 </li>
                             ))}
-                            {results.length === 0 && (
+                            {catalog && results.length === 0 && (
                                 <li className="cmdk-empty">No matches for “{query}”.</li>
                             )}
                         </ul>
@@ -229,7 +178,7 @@ export function CommandPalette() {
                                 <kbd>↵</kbd> to open
                             </span>
                             <span>
-                                {results.length} result{results.length === 1 ? "" : "s"}
+                                {catalog && `${results.length} result${results.length === 1 ? "" : "s"}`}
                             </span>
                         </div>
                     </div>

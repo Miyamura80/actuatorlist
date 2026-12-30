@@ -4,7 +4,7 @@
 
 import { countryFlag, countryName } from "./country-flag";
 
-export const STARTUPS_PATH = "/startups";
+export { STARTUPS_PATH } from "./paths";
 
 // Which part of the drive train the company sells, from bare motor up to a
 // ready-to-mount joint. Stable per company, unlike stage or market.

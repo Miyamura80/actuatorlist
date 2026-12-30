@@ -1,16 +1,12 @@
+import { HUMANOID_GUIDE_PATH } from "../../../src/paths";
 import { useEffect, useMemo, useState } from "react";
 import { DraftingFigure, type Project } from "../components/DraftingFigure";
 import { PublicHeader } from "../components/PublicHeader";
 import type { CamSpec } from "../lib/robot-art/core";
 import { humanoid } from "../lib/robot-art/models";
 import type { Vec3 } from "../lib/robot-art/math";
-import { registerPageTools, result } from "../lib/webmcp";
-import {
-    HUMANOID_GUIDE_PATH,
-    JOINTS,
-    type Joint,
-    jointShortlist,
-} from "../../../src/server/agent/humanoid-joints";
+import { registerPageTools, result } from "../lib/webmcp-context";
+import { JOINTS, type Joint, jointShortlist } from "../../../src/server/agent/humanoid-joints";
 import "./tools.css";
 
 // Same text as the guide's Markdown (the server fallback and the .md twin).

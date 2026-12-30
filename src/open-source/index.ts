@@ -17,10 +17,8 @@ export { EXCLUDED_ROBOTS } from "./excluded";
 export { OPEN_SOURCE_AS_OF } from "./sourced";
 export { SOURCES, sourceOf } from "./sources";
 
-export const OPEN_SOURCE_PATH = "/open-source";
+export { OPEN_SOURCE_PATH, SDK_PATH } from "../paths";
 // /sdk (#87) rates actuator SDKs by brand. Linked by URL only, so this page
-// does not depend on that code.
-export const SDK_PATH = "/sdk";
 
 export const OPEN_ROBOTS: readonly OpenRobot[] = [...MANIPULATORS, ...BODIES];
 

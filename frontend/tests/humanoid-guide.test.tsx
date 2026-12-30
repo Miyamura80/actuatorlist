@@ -3,7 +3,8 @@ import { afterEach, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { cleanup, render, within } from "@testing-library/react";
 import { JOINTS } from "../../src/server/agent/humanoid-joints";
-import { buildTools, type WebMcpTool } from "../src/lib/webmcp";
+import { buildTools } from "../src/lib/webmcp";
+import type { WebMcpTool } from "../src/lib/webmcp-context";
 import { HumanoidGuide, ScreenPips } from "../src/pages/HumanoidGuide";
 
 afterEach(() => {

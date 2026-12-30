@@ -1,4 +1,5 @@
 import { Suspense, lazy } from "react";
+import { loadChunk } from "../../../lib/chunk-reload";
 import { geoPath } from "d3-geo";
 import { countryFlag } from "../../../../../src/country-flag";
 import { collection, topoFeatures, useTopology } from "../../../components/maps/geo";
@@ -15,7 +16,7 @@ import {
 // own data. All 16:9.
 
 // Loaded on its own: it reads the teardowns, which stay out of the entry chunk.
-const PartPrices = lazy(() => import("./PartPrices"));
+const PartPrices = lazy(() => loadChunk(() => import("./PartPrices")));
 
 const W = 320;
 const H = 180;

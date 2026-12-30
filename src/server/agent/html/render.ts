@@ -13,6 +13,7 @@ import {
     withSectionIcons,
 } from "./body";
 import { type HeadMeta, documentTitle, esc, headTags } from "./head";
+import { pageChunkTags } from "./page-chunks";
 import { PAGE_CSS } from "./style";
 import { withToolCards } from "./tool-cards";
 
@@ -122,6 +123,7 @@ export async function renderSpaPage(
             : null;
     const prerender = galleryHtml ?? visual ?? fallbackHtml;
     const persistent = persistentSection(page, content);
+    const chunkTags = await pageChunkTags(page.path);
     const rewriter = new HTMLRewriter()
         .on("html", {
             element: (el) => {
@@ -140,9 +142,12 @@ export async function renderSpaPage(
         })
         .on("head", {
             element: (el) => {
-                el.append(`${headTags(meta)}\n<style>${PAGE_CSS}</style>\n`, {
-                    html: true,
-                });
+                el.append(
+                    `${headTags(meta)}\n<style>${PAGE_CSS}</style>\n${chunkTags}`,
+                    {
+                        html: true,
+                    },
+                );
             },
         })
         .on("div#root", {

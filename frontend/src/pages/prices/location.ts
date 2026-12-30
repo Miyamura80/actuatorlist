@@ -1,6 +1,6 @@
+import { PRICES_PATH } from "../../../../src/paths";
 import { useMemo } from "react";
 import { CATEGORIES, type CategorySlug, getActuator } from "../../../../src/catalog";
-import { PRICES_PATH } from "../../../../src/prices";
 import { navigate, useLocationKey } from "../../lib/router";
 
 // What /prices shows lives in its address: ?type=smart-servo is one type's
