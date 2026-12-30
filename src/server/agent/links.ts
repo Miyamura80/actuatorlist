@@ -144,6 +144,12 @@ export const DATA_SURFACES: readonly DataSurface[] = [
         rest: "/api/v1/benchmarks",
     },
     {
+        label: "Actuator heat curves",
+        page: "/heat-curves",
+        mcp: "get_benchmarks",
+        rest: "/api/v1/benchmarks",
+    },
+    {
         label: "Actuator price history",
         page: "/prices",
         mcp: "get_price_history",

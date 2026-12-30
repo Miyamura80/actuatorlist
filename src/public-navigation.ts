@@ -104,6 +104,7 @@ export const MARKET_INTEL_GROUPS = [
         links: [
             ["/market", "Market size and forecasts"],
             ["/benchmarks", "Measured benchmarks"],
+            ["/heat-curves", "Heat curves"],
             ["/prices", "Price history"],
             ["/trends", "Trends"],
             ["/patents", "Patents"],

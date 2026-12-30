@@ -243,6 +243,29 @@ a:hover {
 .hi-chart {
     overflow-x: auto;
 }
+/* The heat curve: one full-width row under the three charts, all one link. */
+.hi-heat {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 420px) auto;
+    align-items: center;
+    gap: 24px;
+    color: var(--text);
+    text-decoration: none;
+}
+.hi-heat .hi-head { margin: 0; }
+.hi-heat-claim { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; text-wrap: balance; }
+.hi-heat-claim b { color: var(--text); font-weight: 600; }
+.hi-heat svg:not(.hi-tag) { display: block; width: 100%; height: auto; }
+.hi-heat-go { color: var(--muted); font-size: 18px; }
+.hi-heat:hover { border-color: var(--line-strong); }
+.hi-heat:hover .hi-heat-go { color: var(--cyan); }
+.hi-heat:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media (max-width: 720px) {
+    .hi-heat { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+    .hi-heat > :is(.hi-heat-claim, svg) { grid-column: 1 / -1; }
+    .hi-heat-go { grid-area: 1 / 2; }
+}
 .hi-country {
     display: inline-flex;
     align-items: center;

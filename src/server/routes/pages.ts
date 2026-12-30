@@ -152,6 +152,7 @@ const PAGE_PATHS = [
     "/policy",
     "/open-source",
     "/benchmarks",
+    "/heat-curves",
     "/manufacturing",
     "/alts",
     "/bom",
