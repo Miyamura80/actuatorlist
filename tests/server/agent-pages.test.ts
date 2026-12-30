@@ -208,7 +208,8 @@ describe("HTML pages", () => {
         expect(researchedCaptures).toHaveLength(5);
         for (const capture of [homeCapture, productCapture, ...researchedCaptures]) {
             const html = await (await get(capture.path)).text();
-            expect(/<div id="root">[\s\S]*?(?=<script|<\/body>)/.exec(html)?.[0]).toBe(
+            const body = /<div id="root">[\s\S]*?(?=<\/body>)/.exec(html)?.[0];
+            expect(body?.replace(/<script[\s\S]*?<\/script>\s*/g, "")).toBe(
                 capture.body,
             );
             const graph = JSON.parse(

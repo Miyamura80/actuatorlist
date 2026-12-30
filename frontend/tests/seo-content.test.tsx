@@ -3,7 +3,7 @@ import { afterEach, expect, test } from "bun:test";
 import { cleanup, render } from "@testing-library/react";
 import { ACTUATORS } from "../src/lib/data";
 import App from "../src/App";
-import { ExplodedView } from "../src/pages/ExplodedView";
+import { ActuatorPage } from "../src/pages/actuator/ActuatorPage";
 // Real server captures, checked against live server output by agent-pages.test.ts.
 // Keep backend-only MCP dependencies out of the frontend's independent CI job.
 import homePage from "./fixtures/home.json";
@@ -21,12 +21,12 @@ function loadPage(path: string) {
     return document.getElementById("root") as HTMLElement;
 }
 
-test("product catalog facts survive React mount alongside the exploded visual", async () => {
+test("product catalog facts survive React mount alongside the page", async () => {
     const a = ACTUATORS.find((item) => item.notes && item.sources.length && item.use_cases.length)!;
     const root = await loadPage(`/actuators/${encodeURIComponent(a.id)}`);
     expect(document.body.textContent).toContain(a.notes!);
-    render(<ExplodedView id={a.id} />, { container: root });
-    expect(root.querySelector(".xp-stage")).not.toBeNull();
+    render(<ActuatorPage id={a.id} />, { container: root });
+    expect(root.querySelector(".part-main")).not.toBeNull();
     expect(document.querySelectorAll("footer.site-footer")).toHaveLength(1);
     const footer = document.querySelector("footer.site-footer")!;
     const specifications = document.getElementById("catalog-content")!;
@@ -49,15 +49,15 @@ test("product heading offers a native jump to persistent specifications", () => 
     const a = ACTUATORS.find((item) => item.notes && item.sources.length && item.use_cases.length)!;
     const root = loadPage(`/actuators/${encodeURIComponent(a.id)}`);
     const target = document.getElementById("catalog-content")!;
-    const view = render(<ExplodedView id={a.id} />, { container: root });
-    const link = view.getByRole("link", { name: "Jump to specifications" });
+    const view = render(<ActuatorPage id={a.id} />, { container: root });
+    const link = view.getByRole("link", { name: "All specs" });
     expect(link.getAttribute("href")).toBe("#catalog-content");
-    expect(link.closest(".xp-heading")?.querySelector("h1")?.textContent).toBe(a.name);
+    expect(link.closest(".part-heading")?.querySelector("h1")?.textContent).toBe(a.name);
     expect(document.querySelectorAll("#catalog-content")).toHaveLength(1);
     expect(root.contains(target)).toBe(false);
     expect(target.querySelector("h2")?.textContent).toBe("Specifications");
     expect(target.querySelector("table")).not.toBeNull();
-    expect(target.closest(".xp-stage")).toBeNull();
+    expect(target.closest(".part-main")).toBeNull();
     const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
     link.dispatchEvent(click);
     expect(click.defaultPrevented).toBe(false);
@@ -66,7 +66,7 @@ test("product heading offers a native jump to persistent specifications", () => 
 test("persistent specifications accept focus without entering the tab order", () => {
     const a = ACTUATORS.find((item) => item.notes && item.sources.length && item.use_cases.length)!;
     const root = loadPage(`/actuators/${encodeURIComponent(a.id)}`);
-    render(<ExplodedView id={a.id} />, { container: root });
+    render(<ActuatorPage id={a.id} />, { container: root });
     const target = document.getElementById("catalog-content")!;
     expect(target.getAttribute("tabindex")).toBe("-1");
     expect(target.getAttribute("aria-label")).toBe("Specifications and catalog details");

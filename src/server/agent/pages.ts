@@ -15,6 +15,7 @@ import {
 import { contributorsBody, personNode } from "./contributors";
 import { EDITORIAL_PAGES } from "./editorial";
 import { GENERATED_COMPARISON_PAGES } from "./generated-comparisons";
+import { foldSections } from "./html/body";
 import { HUMANOID_GUIDE } from "./humanoid-guide";
 import { HUMANOIDS_PAGE } from "./humanoids";
 import { investorsBody } from "./investors";
@@ -269,6 +270,8 @@ function actuatorPage(id: string): Page | null {
         ogType: "product",
         image: a.image_url ?? undefined,
         body: () => actuatorBody(a),
+        // The page above shows the figures; the full record opens on tap.
+        persistentHtml: foldSections,
         jsonLd: () => [
             ld.webPage("ItemPage", path, title),
             ld.product(a),

@@ -10,7 +10,7 @@ import App from "../src/App";
 import { Home } from "../src/pages/Home";
 import { ActuatorsPage } from "../src/pages/actuators/ActuatorsPage";
 import { Agents } from "../src/pages/Agents";
-import { ExplodedView } from "../src/pages/ExplodedView";
+import { ActuatorPage } from "../src/pages/actuator/ActuatorPage";
 import { FOOTER_GROUPS, FOOTER_LINKS } from "../../src/public-navigation";
 import { REPO_URL } from "../../src/repo-link";
 
@@ -60,7 +60,7 @@ test("resizing to desktop resets the native mobile menu", () => {
 });
 
 test("public SPA headers share native mobile disclosure and active route links", () => {
-    for (const [page, path] of [[<App />, "/"], [<Home />, "/robots"], [<ActuatorsPage />, "/actuators"], [<Agents />, "/agents"], [<ExplodedView id="cubemars-ak80-9" />, "/actuators"]] as const) {
+    for (const [page, path] of [[<App />, "/"], [<Home />, "/robots"], [<ActuatorsPage />, "/actuators"], [<Agents />, "/agents"], [<ActuatorPage id="cubemars-ak80-9" />, "/actuators"]] as const) {
         const view = render(page);
         const header = view.container.querySelector("header.site-header")!;
         expect(header).not.toBeNull();
