@@ -1,4 +1,5 @@
 #!/usr/bin/env bun
+import { mapGrouped, siteOf } from "../parallel";
 import { type FxTable, fetchFx } from "./currency";
 import { readPage } from "./extract";
 import { PoliteFetcher, RateLimited, RobotsDenied, RobotsUnreachable } from "./fetch";
@@ -21,6 +22,10 @@ import { NO_PRICE_PAGES, type Target, targets } from "./targets";
 //
 //   bun run scripts/price-snapshot/snapshot.ts [--only=id,id] [--limit=N]
 //       [--dry-run] [--report=path]
+
+// Different sites are read at the same time, this many at once. Targets on one
+// site stay one after another, and PoliteFetcher keeps every per-site rule.
+const SITES_AT_ONCE = 4;
 
 export interface CliArgs {
     only?: string[];
@@ -109,20 +114,29 @@ export async function runSnapshot(
         failures: [],
         skipped: [],
     };
+    const read: Target[] = [];
     for (const t of targets(args.only).slice(0, args.limit)) {
         const skip = t.override.skip ?? NO_PRICE_PAGES[t.url];
-        if (skip) {
-            report.skipped.push({ actuatorId: t.actuatorId, reason: skip });
-            continue;
-        }
-        const out = await readTarget(
-            fetcher,
+        if (skip) report.skipped.push({ actuatorId: t.actuatorId, reason: skip });
+        else read.push(t);
+    }
+    const outcomes = await mapGrouped(
+        read,
+        (t) => siteOf(t.url),
+        SITES_AT_ONCE,
+        async (t) => ({
             t,
-            fx,
-            date,
-            refs.get(t.actuatorId) ?? t.catalogUsd,
-            acceptedVariant(history, t),
-        );
+            out: await readTarget(
+                fetcher,
+                t,
+                fx,
+                date,
+                refs.get(t.actuatorId) ?? t.catalogUsd,
+                acceptedVariant(history, t),
+            ),
+        }),
+    );
+    for (const { t, out } of outcomes) {
         if (out.kind === "point") report.added.push(out.record);
         else if (out.kind === "review") report.review.push(out);
         else
