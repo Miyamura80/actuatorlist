@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import satori from "satori";
 import sharp, { type OverlayOptions } from "sharp";
 import { DIST_DIR } from "../static";
@@ -187,11 +187,21 @@ export async function draw(d: Drawing): Promise<Uint8Array<ArrayBuffer>> {
     return new Uint8Array(image);
 }
 
+const pictureHashes = new Map<string, string>();
+function pictureHash(src: string): string {
+    let hash = pictureHashes.get(src);
+    if (!hash) {
+        hash = Bun.hash(readFileSync(publicFile(src))).toString(36);
+        pictureHashes.set(src, hash);
+    }
+    return hash;
+}
+
 // Changes with anything on the card, including a picture replaced in place.
-export function drawingVersion(d: Drawing): string {
-    const sizes = d.pictures.map((p) => statSync(publicFile(p.src)).size);
+export function drawingVersion(d: Drawing, hashOf = pictureHash): string {
+    const pictures = d.pictures.map((p) => hashOf(p.src));
     return new Bun.CryptoHasher("sha256")
-        .update(JSON.stringify([d, sizes, BACKDROP]))
+        .update(JSON.stringify([d, pictures, BACKDROP]))
         .digest("hex")
         .slice(0, 8);
 }

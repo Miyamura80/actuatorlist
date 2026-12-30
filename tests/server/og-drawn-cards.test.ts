@@ -70,6 +70,10 @@ describe("drawn link-preview cards", () => {
         if (!a || !b) throw new Error("no pages");
         expect(drawingVersion(a)).toBe(drawingVersion(a));
         expect(drawingVersion(a)).not.toBe(drawingVersion(b));
+        // A picture replaced under the same name counts as a change.
+        const swapped = (src: string) => `new ${src}`;
+        expect(a.pictures.length).toBeGreaterThan(0);
+        expect(drawingVersion(a, swapped)).not.toBe(drawingVersion(a));
     });
 
     test("an unknown page has no image", async () => {
