@@ -1,6 +1,6 @@
 # Supply-chain atlas: data and page recipe
 
-The supply-chain pages (`/metals`, `/policy`, `/bom`, `/manufacturing`, `/alts`,
+The supply-chain pages (`/metals`, `/policy`, `/bom`, `/manufacturing`, `/idiot`, `/alts`,
 `/japan`, `/china`, `/korea` and `/us` are live; `/lab/supply-chain`
 is the hidden kit page) share one cited registry and one set of components.
 Pages hold content; numbers live in the registry and are referenced by id.
@@ -227,6 +227,20 @@ open it before scrolling to the entry.
    the wire shapes in `src/supply-chain/views.ts`.
 8. **Tests**: `tests/server/<area>.test.ts` (page, twin, API, MCP) and
    `frontend/tests/<area>.test.tsx`; desktop and 390 px screenshots in the PR.
+
+## The idiot index (`/idiot`)
+
+`src/supply-chain/idiot/` holds only what `/bom` does not: how much metal each
+making route throws away, and prices of other goods made of the same metals.
+
+```
+ bom/metrics.ts --price, metal, gross profit--> idiot/model.ts --> /idiot
+ idiot/data.ts  --loss rates, other goods-----/        |            /idiot.md
+ idiot/sources.ts (in the shared registry)             +--> tests check it against /bom
+```
+
+Each price splits into metal, metal cut away (waste), chips (real work),
+profit, and a remainder nobody publishes. The remainder is never called waste.
 
 ## Generic agent access
 

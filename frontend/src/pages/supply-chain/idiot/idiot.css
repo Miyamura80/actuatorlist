@@ -1,0 +1,137 @@
+/* /idiot: one tile is one dollar. */
+.ix-page .tool-main { padding-top: 0; }
+.ix-page h1, .ix-page h2 { margin: 0; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; text-wrap: balance; }
+.ix-canvas { display: block; }
+
+/* ---- Opening: a tall section with a stage that stays put ---- */
+.ix-story { position: relative; height: 340vh; }
+.ix-sticky { position: sticky; top: 24px; display: flex; flex-direction: column; height: 100vh; height: calc(100svh - 80px); max-height: 860px; min-height: 540px; padding: 20px 0 14px; }
+.ix-stage { position: relative; flex: 1; min-height: 0; }
+.ix-words { position: absolute; z-index: 2; top: 28px; left: 0; width: min(430px, 46%); }
+.ix-panel { position: absolute; inset: 0 0 auto; opacity: 0; transition: opacity 0.35s; }
+.ix-panel[data-on="true"] { opacity: 1; }
+.ix-panel h1 { font-size: clamp(38px, 5.4vw, 64px); }
+.ix-panel h2 { font-size: clamp(30px, 4vw, 48px); }
+.ix-panel p { margin: 14px 0 0; font-size: 18px; line-height: 1.45; color: var(--text); }
+.ix-panel .ix-key { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.ix-key i { flex: none; width: 10px; height: 10px; background: var(--cyan); }
+
+.ix-label { position: absolute; display: grid; justify-items: center; align-content: start; gap: 3px; text-align: center; animation: ix-in 0.5s 0.5s both; }
+@keyframes ix-in { from { opacity: 0; } }
+.ix-price { font-size: 13px; line-height: 1.3; color: var(--muted); }
+.ix-price b { color: var(--text); }
+.ix-price em { font-style: normal; color: var(--cyan); white-space: nowrap; }
+.ix-name { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.25; color: var(--muted); }
+a.ix-name { min-height: 24px; color: var(--text); }
+.ix-name[data-joint="true"] { color: var(--text); }
+.ix-big { font-size: 24px; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ix-metal { font-size: 13px; color: var(--cyan); }
+.ix-index { font: 700 15px/1.3 var(--mono); color: var(--text); }
+.ix-meta { font-size: 12px; line-height: 1.3; color: var(--muted); }
+
+.ix-legend { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.ix-legend li { display: grid; grid-template-columns: 12px auto 1fr; align-items: center; gap: 10px; }
+.ix-legend i { width: 12px; height: 12px; border: 1px solid; }
+.ix-legend em { font-style: normal; color: var(--muted); }
+.ix-tip { position: absolute; z-index: 3; margin: 0; padding: 6px 10px; border: 1px solid var(--line-strong); background: var(--panel-2); font-size: 13px; white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 8px)); }
+
+.ix-steps { display: flex; gap: 0; border-top: 1px solid var(--line); }
+.ix-steps button { all: unset; box-sizing: border-box; flex: 1; min-height: 44px; padding: 12px 0 0; margin-top: -1px; border-top: 2px solid transparent; font-size: 13px; color: var(--muted); cursor: pointer; }
+.ix-steps button[aria-current] { border-top-color: var(--cyan); color: var(--text); }
+.ix-steps button:hover { color: var(--text); }
+.ix-steps button:focus-visible, .ix-replay:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* ---- Sections ---- */
+.ix-section { padding: 88px 0 0; }
+.ix-section h2 { font-size: clamp(26px, 3.4vw, 40px); }
+.ix-head { display: flex; align-items: center; gap: 8px; }
+.ix-sub { text-wrap: balance; margin: 12px 0 36px; max-width: 60ch; font-size: 17px; line-height: 1.45; color: var(--muted); }
+.ix-note { max-width: 75ch; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.ix-field { position: relative; }
+.ix-sliver { position: absolute; width: 3px; height: 8px; background: var(--cyan); }
+
+.ix-cup { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 48px; align-items: end; margin-bottom: 36px; }
+.ix-facts { display: grid; gap: 18px; margin: 0; }
+.ix-facts div { padding-left: 14px; border-left: 3px solid var(--line-strong); }
+.ix-facts [data-band="metal"] { border-color: var(--cyan); }
+.ix-facts [data-band="lost"] { border-color: #ff6b9a; }
+.ix-facts dt { font-size: 14px; color: var(--muted); }
+.ix-facts dd { margin: 4px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.ix-facts dd small { font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.ix-replay { all: unset; justify-self: start; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); font-size: 13px; cursor: pointer; }
+.ix-replay:hover { border-color: var(--cyan); }
+
+.ix-losses { display: grid; gap: 12px; margin: 16px 0; padding: 0; list-style: none; font-size: 14px; }
+.ix-losses li { display: grid; grid-template-columns: 260px minmax(0, 1fr) 110px; align-items: center; gap: 16px; }
+.ix-bar { position: relative; height: 12px; background: var(--panel-2); }
+.ix-bar i { position: absolute; inset: 0 auto 0 0; background: #ff6b9a; }
+.ix-bar u { position: absolute; top: 5px; height: 2px; background: var(--text); }
+
+/* ---- Steps ---- */
+.ix-step, .ix-ticks { display: grid; grid-template-columns: 250px minmax(0, 1fr) 150px; gap: 24px; align-items: center; }
+.ix-ticks { height: 24px; font: 11px var(--mono); color: var(--muted); }
+.ix-ticks div { position: relative; height: 14px; }
+.ix-ticks div span { position: absolute; transform: translateX(-50%); }
+.ix-ticks div span:last-child { transform: translateX(-60%); }
+.ix-step { min-height: 52px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.3; }
+.ix-step b { font-weight: 600; }
+.ix-step small { display: block; font-size: 12px; color: var(--muted); }
+.ix-track { position: relative; align-self: stretch; }
+.ix-track > i { position: absolute; top: 50%; }
+.ix-track .ix-grid { top: 0; bottom: 0; width: 1px; background: var(--line); }
+.ix-run { height: 2px; margin-top: -1px; background: var(--muted); }
+.ix-in, .ix-out { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+.ix-in { background: var(--cyan); }
+.ix-out { background: var(--black); border: 2px solid var(--text); }
+.ix-times { font: 700 15px/1.3 var(--mono); }
+.ix-times small { font: 400 12px var(--sans); }
+
+/* ---- Cuts ---- */
+.ix-cuts { display: grid; gap: 34px; margin: 0 0 32px; padding: 0; list-style: none; }
+.ix-cuts li { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; }
+.ix-cut-name { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; color: var(--muted); }
+.ix-cut-name b { font-size: 18px; color: var(--text); }
+.ix-cut-bar { grid-column: 1 / -1; height: 26px; border: 1px solid var(--muted); }
+.ix-cut-bar i { display: block; height: 100%; background: var(--cyan); }
+.ix-cut-from, .ix-cut-to { font-size: 14px; color: var(--muted); }
+.ix-cut-from { order: 2; text-align: right; }
+.ix-cut-from b, .ix-cut-to b { font-size: 20px; color: var(--text); }
+.ix-cut-to b { color: var(--cyan); }
+
+.ix-scroll { overflow-x: auto; }
+.ix-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
+.ix-table th, .ix-table td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.ix-table thead th { border: 0; }
+.ix-table th { font-weight: 600; }
+.ix-table small { color: var(--muted); }
+.ix-method { display: grid; gap: 14px; margin: 8px 0 16px; padding: 0; list-style: none; max-width: 80ch; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.ix-method b { color: var(--text); }
+.ix-more { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 24px 0 0; }
+.ix-more a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 760px) {
+    /* Short phones keep a taller stage, pinned so its buttons stay in view. */
+    .ix-sticky { top: min(24px, calc(100svh - 660px)); min-height: 660px; max-height: none; padding-top: 12px; }
+    .ix-words { position: relative; top: 0; width: auto; display: grid; }
+    .ix-panel { position: static; grid-area: 1 / 1; }
+    .ix-panel p { margin-top: 8px; font-size: 16px; }
+    .ix-legend { grid-template-columns: 1fr; gap: 3px; margin-top: 10px; font-size: 13px; }
+    .ix-big { font-size: 18px; }
+    .ix-name, .ix-metal, .ix-price { font-size: 12px; }
+    .ix-price { letter-spacing: -0.02em; }
+    .ix-meta { font-size: 11px; }
+    .ix-steps button { font-size: 12px; }
+    .ix-section { padding-top: 64px; }
+    .ix-cup { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .ix-losses li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+    .ix-losses .ix-bar { grid-row: 2; grid-column: 1 / -1; }
+    .ix-ticks { grid-template-columns: minmax(0, 1fr); padding: 0 18px; font-size: 10px; }
+    .ix-ticks > span { display: none; }
+    .ix-step { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 18px; }
+    .ix-step .ix-track { grid-row: 2; grid-column: 1 / -1; min-height: 22px; }
+    .ix-times { text-align: right; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ix-label { animation: none; }
+    .ix-panel { transition: none; }
+}

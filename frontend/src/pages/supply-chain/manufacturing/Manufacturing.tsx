@@ -5,6 +5,7 @@ import { CompanyDrawer } from "../../../components/flows/CompanyDrawer";
 import { FootnotesProvider } from "../../../components/supply-chain/footnotes";
 import { SourcesSection } from "../../../components/supply-chain/SourcesSection";
 import { useSupplyChainSelection } from "../../../lib/supply-chain-selection";
+import { IDIOT_PATH } from "../../../../../src/supply-chain/idiot/path";
 import {
     MANUFACTURING_AS_OF,
     MANUFACTURING_PATH,
@@ -79,7 +80,7 @@ export function Manufacturing({ menuOpen = false }: { menuOpen?: boolean }) {
                         <CompanyDrawer companyId={company} onClose={() => setCompany(null)} />
                     </div>}
                 {narrow ? <>{card}<CompanyDrawer companyId={company} onClose={() => setCompany(null)} /></> : null}
-                <p className="mf-foot"><a href={`${MANUFACTURING_PATH}.md`}>Read as a list</a> · <a href={`/api/v1/processes/${chain.id}`}>Get the data</a></p>
+                <p className="mf-foot"><a href={IDIOT_PATH}>What these steps cost</a> · <a href={`${MANUFACTURING_PATH}.md`}>Read as a list</a> · <a href={`/api/v1/processes/${chain.id}`}>Get the data</a></p>
                 <SourcesSection />
             </main>
         </FootnotesProvider>

@@ -7,6 +7,7 @@ import { CHINA_SOURCES } from "./country-pages/china-sources";
 import { JAPAN_SOURCES } from "./country-pages/japan-sources";
 import { KOREA_SOURCES } from "./country-pages/korea-sources";
 import { US_PARTNER_SOURCES, US_SOURCES } from "./country-pages/us-sources";
+import { IDIOT_SOURCES } from "./idiot/sources";
 import { METAL_DEMAND_SOURCES } from "./metals/demand-sources";
 import { METAL_STAGE_SOURCES } from "./metals/stage-sources";
 import { METAL_STARTUP_SOURCES } from "./metals/startup-sources";
@@ -740,6 +741,7 @@ export const SOURCES: SourceRef[] = [
     ...ALT_SOURCES,
     ...LEGGED_SOURCES,
     ...BOM_SOURCES,
+    ...IDIOT_SOURCES,
 ];
 
 // Facts sources allowed to back more than FACTS_MAX_RECORDS records (see

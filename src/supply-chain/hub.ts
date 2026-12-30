@@ -1,6 +1,7 @@
 import { ALTS_PATH } from "./alts/path";
 import { BOM_PATH, BOM_SLUGS } from "./bom/path";
 import { LIVE_COUNTRY_PAGES, countrySites, coverage } from "./country-pages";
+import { IDIOT_PATH } from "./idiot/path";
 import { admin1File } from "./map";
 import { METALS, METALS_PATH } from "./metals";
 import { METAL_INVESTORS, METAL_INVESTORS_PATH } from "./metals/investors";
@@ -20,7 +21,7 @@ export const SC_LEDE =
 // a render with live part prices over it, or a chart of the page's own data.
 export type HubThumb =
     | { render: string; alt: string; priced?: true }
-    | { chart: "elements" | "policy" };
+    | { chart: "elements" | "policy" | "idiot" };
 
 export interface HubStop {
     href: string;
@@ -83,6 +84,12 @@ export const HUB_STOPS: readonly HubStop[] = [
             alt: "Optimus actuator parts standing on coins stacked to their cost",
             priced: true,
         },
+    },
+    {
+        href: IDIOT_PATH,
+        label: "Idiot index",
+        stage: "Question",
+        thumb: { chart: "idiot" },
     },
     {
         href: ALTS_PATH,

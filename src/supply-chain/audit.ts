@@ -19,6 +19,7 @@ import { COMPANIES } from "./companies";
 import { insideCountry } from "./countries";
 import { countryStageRecords } from "./country-pages";
 import { japanUnopenedSourceErrors } from "./country-pages/japan-sources";
+import { TERM_SOURCE, idiotRecords } from "./idiot";
 import { LAB_MINING_HHI, LAB_STAGE_SHARES } from "./lab-fixtures";
 import { LAB_TESLA_MARGIN, labNdStep } from "./lab-kit";
 import { humanoidLicenceErrors, licenceErrors } from "./licence";
@@ -126,6 +127,7 @@ const DATASETS: Record<string, unknown> = {
     "alts-techs": altTechRecords(),
     "alts-market": MARKET_SLICES,
     bom: bomRecords(),
+    idiot: idiotRecords(),
 };
 
 // Records that cite sources without a number of their own.
@@ -146,6 +148,7 @@ const CITING_RECORDS: Record<string, readonly { sources: readonly string[] }[]> 
     "alts-principles": ALT_TECHS,
     "alts-deployments": DEPLOYMENTS,
     "bom-nodes": bomNodeRecords(),
+    "idiot-term": [TERM_SOURCE],
 };
 
 // Numbers that need no citation of their own: coordinates (the site carries

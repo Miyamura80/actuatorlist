@@ -42,6 +42,7 @@ import { ALTS_PAGE } from "./supply-chain/alts";
 import { BOM_CASE_PAGES, BOM_INDEX_PAGE } from "./supply-chain/bom";
 import { COUNTRY_PAGE_ENTRIES } from "./supply-chain/country";
 import { SC_PAGE } from "./supply-chain/hub";
+import { IDIOT_PAGE } from "./supply-chain/idiot";
 import { MANUFACTURING_PAGE } from "./supply-chain/manufacturing";
 import { METAL_INVESTORS_PAGE } from "./supply-chain/metal-investors";
 import { METAL_MARKET_PAGE } from "./supply-chain/metal-market";
@@ -178,6 +179,7 @@ const STATIC_PAGES: Page[] = [
     ALTS_PAGE,
     BOM_INDEX_PAGE,
     ...BOM_CASE_PAGES,
+    IDIOT_PAGE,
     ...COUNTRY_PAGE_ENTRIES,
     SDK_PAGE,
     PEOPLE_PAGE,

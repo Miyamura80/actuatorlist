@@ -51,6 +51,7 @@ import { BENCHMARKS_PATH } from "../../src/benchmarks";
 import { MANUFACTURING_PATH } from "../../src/supply-chain/processes/path";
 import { ALTS_PATH } from "../../src/supply-chain/alts/path";
 import { BOM_PATH } from "../../src/supply-chain/bom/path";
+import { IDIOT_PATH } from "../../src/supply-chain/idiot/path";
 import { PublicHeader } from "./components/PublicHeader";
 
 // The process map carries its 3D vignette specs, so it loads in its own chunk.
@@ -63,6 +64,9 @@ const Alts = lazy(() => import("./pages/supply-chain/alts/Alts").then((m) => ({ 
 
 // /bom carries the four teardowns and their 3D scene specs.
 const Bom = lazy(() => import("./pages/supply-chain/bom/Bom").then((m) => ({ default: m.Bom })));
+
+// /idiot reads the teardowns too.
+const Idiot = lazy(() => import("./pages/supply-chain/idiot/Idiot").then((m) => ({ default: m.Idiot })));
 
 // /metals/market brings d3-sankey, so it loads in its own chunk.
 const MetalMarket = lazy(() => import("./pages/supply-chain/metals/MetalMarket").then((m) => ({ default: m.MetalMarket })));
@@ -81,6 +85,15 @@ function BomLoading({ menuOpen }: { menuOpen: boolean }) {
         <PublicHeader path={BOM_PATH} initialOpen={menuOpen} />
         <main className="tool-main" aria-busy="true">
             <p role="status">Loading bill of materials</p>
+        </main>
+    </div>;
+}
+
+function IdiotLoading({ menuOpen }: { menuOpen: boolean }) {
+    return <div className="tool-page ix-page">
+        <PublicHeader path={IDIOT_PATH} initialOpen={menuOpen} />
+        <main className="tool-main" aria-busy="true">
+            <p role="status">Loading the idiot index</p>
         </main>
     </div>;
 }
@@ -172,6 +185,7 @@ function Page({ menuOpen }: { menuOpen: boolean }) {
     if (path === BENCHMARKS_PATH) return <Benchmarks menuOpen={menuOpen} />;
     if (path === MANUFACTURING_PATH) return <Suspense fallback={<ManufacturingLoading menuOpen={menuOpen} />}><Manufacturing menuOpen={menuOpen} /></Suspense>;
     if (path === BOM_PATH || path.startsWith(`${BOM_PATH}/`)) return <Suspense fallback={<BomLoading menuOpen={menuOpen} />}><Bom menuOpen={menuOpen} /></Suspense>;
+    if (path === IDIOT_PATH) return <Suspense fallback={<IdiotLoading menuOpen={menuOpen} />}><Idiot menuOpen={menuOpen} /></Suspense>;
     if (path === ALTS_PATH) return <Suspense fallback={<AltsLoading menuOpen={menuOpen} />}><Alts menuOpen={menuOpen} /></Suspense>;
     const country = LIVE_COUNTRY_PAGES.find((p) => p.path === path);
     if (country) return <CountryPage page={country} menuOpen={menuOpen} />;

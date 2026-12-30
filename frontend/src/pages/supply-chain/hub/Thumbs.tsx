@@ -21,7 +21,7 @@ const W = 320;
 const H = 180;
 
 export function StopThumb({ thumb }: { thumb: HubThumb }) {
-    if ("chart" in thumb) return thumb.chart === "elements" ? <ElementTiles /> : <PolicyChart />;
+    if ("chart" in thumb) return thumb.chart === "elements" ? <ElementTiles /> : thumb.chart === "idiot" ? <CostMountain /> : <PolicyChart />;
     const render = <img className="hub-poster" src={`/sc-thumbs/${thumb.render}.webp`} alt={thumb.alt}
         loading="lazy" decoding="async" width={W} height={H} />;
     return thumb.priced ? <span className="hub-priced">{render}<Suspense fallback={null}><PartPrices /></Suspense></span> : render;
@@ -40,6 +40,19 @@ function ElementTiles() {
                 <text x={size / 2} y={size / 2 + 6} textAnchor="middle" className={`hub-tile-sym hub-tile-sym${on}`}>{e.symbol}</text>
                 <text x={size / 2} y={size - 8} textAnchor="middle" className={`hub-tile-name hub-tile-name${on}`}>{e.name}</text>
             </g>;
+        })}
+    </svg>;
+}
+
+// A price standing upside down on the few tiles of metal under it.
+function CostMountain() {
+    const rows = 13;
+    const step = 11;
+    return <svg className="hub-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A mountain of cost standing on a few tiles of metal">
+        {Array.from({ length: rows }, (_, row) => {
+            const cols = 4 + row;
+            return Array.from({ length: cols }, (_, col) => <rect key={`${row}-${col}`} width={step - 2} height={step - 2}
+                x={W / 2 + (col - cols / 2) * step} y={H - 18 - (row + 1) * step} className={row === 0 ? "hub-cost-metal" : "hub-cost"} />);
         })}
     </svg>;
 }
