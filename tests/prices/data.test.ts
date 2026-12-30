@@ -90,7 +90,15 @@ describe("merged history", () => {
                 .map((r) => r.date)
                 .sort()
                 .at(-1);
-            if (monthSnaps.length > 0) {
+            // A "manual" record at the catalog price is the reading that price
+            // came from, so it replaces the point at the catalog month.
+            const ownReading = HISTORY_RECORDS.some(
+                (r) =>
+                    r.actuatorId === a.id &&
+                    r.method === "manual" &&
+                    r.priceUsd === a.price_usd,
+            );
+            if (monthSnaps.length > 0 || ownReading) {
                 expect({ id: a.id, catalog }).toEqual({ id: a.id, catalog: [] });
             } else {
                 expect(catalog.length).toBe(1);
@@ -122,6 +130,23 @@ describe("merged history", () => {
                 id,
                 known: priced.has(id) || snapshotted.has(id) || trended.has(id),
             }).toEqual({ id, known: true });
+    });
+
+    test("a catalog price read at a shop keeps that day and page", () => {
+        for (const [id, page, variant] of [
+            ["feetech-sts3250", "feetech-sts3250-servo-motor", "ST-3250-C002"],
+            ["feetech-sts3215", "feetech-sts3215-servo-motor", "ST-3215-C018"],
+        ] as const) {
+            const price = ACTUATORS.find((a) => a.id === id)?.price_usd as number;
+            const read = historyFor(id).find((p) => p.method === "manual");
+            expect(read?.priceUsd).toBe(price);
+            expect(read?.date).toBe("2026-12-29");
+            expect(read?.url).toBe(`https://aifitlab.com/products/${page}`);
+            expect(read?.variant).toContain(variant);
+            expect(historyFor(id).some((p) => p.date === CATALOG_PRICE_DATE)).toBe(
+                false,
+            );
+        }
     });
 
     test("every point records method, url and FX rate", () => {

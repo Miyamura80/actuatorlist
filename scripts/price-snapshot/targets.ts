@@ -35,6 +35,26 @@ export const OVERRIDES: Record<string, Override> = {
             "Damiao 4340P Actuator Motor, CAN, OpenArm, ROS2, Python, C++ China Warehouse",
     },
     "unitree-go-m8010-6": { variant: "GO-M8010-6 Motor * 1" },
+    // Feetech's own pages show no price. Both shop pages also sell other
+    // variants or a debug-board bundle.
+    "feetech-sts3250": {
+        url: "https://aifitlab.com/products/feetech-sts3250-servo-motor",
+        variant: "ST-3250-C002 Motor (Without Bracket)",
+    },
+    "feetech-sts3215": {
+        url: "https://aifitlab.com/products/feetech-sts3215-servo-motor",
+        variant: "ST-3215-C018(12V30KG)",
+    },
+    // First row of the quantity table: 1 to 4 pieces.
+    "maxon-ec-frameless-90-flat-260w": {
+        selector: "tbody tr:first-child td.unitPrice",
+    },
+    // The maker's shop. Its page metadata carries the 50-piece price, so the
+    // selector reads the first row (up to 10 pieces).
+    "tq-robodrive-ilm85x26": {
+        url: "https://robodriveshop.tq-group.com/en/ILM85x26-VSS/304397-286842",
+        selector: ".product-block-prices-body tr:first-child td",
+    },
 };
 
 // Pages with no price by nature (spec sheets, documentation, news). None gave

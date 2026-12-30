@@ -8,7 +8,9 @@ import type { HistoryFile, PricePoint, PriceRecord } from "./types";
 //    keep their source ids, so the facts live in one registry),
 // 2. data/prices/history.json, written by scripts/price-snapshot,
 // 3. the catalog's current price, dated CATALOG_PRICE_DATE, unless a
-//    snapshot already covers that month.
+//    snapshot already covers that month or history.json holds the reading the
+//    price came from (a "manual" record at that price, with its own day and
+//    page).
 
 export const HISTORY_RECORDS: readonly PriceRecord[] = (historyFile as HistoryFile)
     .points;
@@ -74,9 +76,25 @@ function snapshotPoints(): PricePoint[] {
     );
 }
 
+// The catalog price has its own dated reading in history.json, so a point at
+// CATALOG_PRICE_DATE would give it the wrong day and page.
+function hasOwnReading(a: Actuator): boolean {
+    return HISTORY_RECORDS.some(
+        (r) =>
+            r.actuatorId === a.id &&
+            r.method === "manual" &&
+            !r.outOfStock &&
+            r.date.slice(0, CATALOG_PRICE_DATE.length) >= CATALOG_PRICE_DATE &&
+            r.priceUsd === a.price_usd,
+    );
+}
+
 function catalogPoints(covered: Set<string>): PricePoint[] {
     return ACTUATORS.filter(
-        (a) => a.price_usd != null && !covered.has(`${a.id}@${CATALOG_PRICE_DATE}`),
+        (a) =>
+            a.price_usd != null &&
+            !covered.has(`${a.id}@${CATALOG_PRICE_DATE}`) &&
+            !hasOwnReading(a),
     ).map((a) =>
         withTorque(
             {

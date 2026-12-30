@@ -233,6 +233,34 @@ describe("variant hints", () => {
         expect(pick?.ambiguous).toBe(false);
     });
 
+    // Titles as the shop's product JSON gives them; prices are placeholders,
+    // with the wanted one furthest from the reference.
+    test("a Feetech servo alone, never another variant or the debug-board bundle", () => {
+        const c002 = "FEETECH STS3250 Servo Motor ST-3250-C002 Motor";
+        const c001 = "FEETECH STS3250 Servo Motor ST-3250-C001 Motor";
+        const others: [string, number][] = [
+            [`${c001} (With Bracket)`, 161],
+            [`${c001} + URT Debug Board`, 162],
+            [`${c002} + URT Debug Board`, 163],
+        ];
+        const pick = hinted("feetech-sts3250", [
+            ...others,
+            [`${c002} (Without Bracket)`, 10],
+        ]);
+        expect(pick?.offer.priceUsd).toBe(10);
+        expect(pick?.ambiguous).toBe(false);
+        // Without the C002, the page goes to review instead of a neighbour.
+        expect(hinted("feetech-sts3250", others)?.ambiguous).toBe(true);
+        const sts3215 = "FEETECH STS3215 Servo Motor ST-3215";
+        const c018 = hinted("feetech-sts3215", [
+            [`${sts3215}-C001(7.4V19KG)`, 161],
+            [`${sts3215}-C018(12V30KG)`, 10],
+            [`${sts3215}-C044(7.4V)`, 162],
+        ]);
+        expect(c018?.offer.priceUsd).toBe(10);
+        expect(c018?.ambiguous).toBe(false);
+    });
+
     test("items a person rejected have no hint and still go to review", () => {
         for (const id of [
             "robstride-02",
@@ -251,6 +279,35 @@ describe("variant hints", () => {
             ]);
             expect(pick?.ambiguous).toBe(true);
         }
+    });
+});
+
+// Trimmed to the markup the two shops use; the prices are placeholders.
+describe("quantity tables", () => {
+    const read = async (id: string, html: string) => {
+        const url = `${SHOP}/item`;
+        const { fetcher } = scripted({ [url]: [() => ok(html)] });
+        return (await readPage(fetcher, url, OVERRIDES[id]?.selector)).extraction
+            ?.offers;
+    };
+
+    test("maxon: the first row is the single-unit price", async () => {
+        const row = (qty: string, price: string) =>
+            `<tr><td>${qty}</td><td class="unitPrice">${price}</td></tr>`;
+        const offers = await read(
+            "maxon-ec-frameless-90-flat-260w",
+            `<table><thead><tr><th class="unitPrice">Price per unit</th></tr></thead><tbody>${row("1-4", "€30.50")}${row("5-19", "€20.50")}${row("from 50", "On request")}</tbody></table>`,
+        );
+        expect(offers).toEqual([{ price: 30.5, currency: "EUR" }]);
+    });
+
+    test("TQ: the first row, not the 50-piece price in the metadata", async () => {
+        const row = (qty: number, price: string) =>
+            `<tr class="product-block-prices-row"><th><meta itemprop="price" content="${price}">To ${qty}</th><td class="product-block-prices-cell"><div>€${price}</div></td></tr>`;
+        const html = `<meta property="product:price:amount" content="20.50"><meta property="product:price:currency" content="EUR"><table><tbody class="product-block-prices-body">${row(10, "30.50")}${row(50, "20.50")}</tbody></table>`;
+        expect(await read("tq-robodrive-ilm85x26", html)).toEqual([
+            { price: 30.5, currency: "EUR" },
+        ]);
     });
 });
 
