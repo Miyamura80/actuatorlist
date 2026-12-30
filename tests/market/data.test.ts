@@ -3,6 +3,7 @@ import { ACTUATORS } from "@/catalog";
 import { HUMANOIDS } from "@/humanoids";
 import {
     AI_ROBOTS,
+    ARM_RACE,
     CROSS_CHECK,
     DEFAULT_HUMANOIDS,
     FACTORY,
@@ -23,6 +24,9 @@ import {
     MARKET_SPLITS,
     OVERTAKE,
     QUADRUPED_YEAR_ON_YEAR,
+    armShareNeeded,
+    armsAhead,
+    armsTotal,
     bottomUp,
     dollarTotal,
     exactCount,
@@ -30,6 +34,7 @@ import {
     formatCount,
     formatTimes,
     formatUsd,
+    humanoidTotal,
     jointFlows,
     jointTotal,
     jointsPerRobot,
@@ -63,7 +68,7 @@ describe("/market data", () => {
         ]);
         expect(marketCitations().some(([w]) => w.includes("/own@"))).toBe(false);
         expect(CROSS_CHECK.perRobot).toBeCloseTo(17_000 * 0.51);
-        expect(CROSS_CHECK.low).toBe(500_000 * 8_670);
+        expect(CROSS_CHECK.low).toBe(136_000 * 8_670);
         expect(CROSS_CHECK.high).toBe(1_200_000 * 8_670);
     });
 });
@@ -111,6 +116,7 @@ describe("/market humanoid growth", () => {
             "Omdia",
             "IDC",
             "Goldman Sachs",
+            "Yole Group",
         ]);
     });
 
@@ -127,11 +133,39 @@ describe("/market humanoid growth", () => {
     });
 });
 
-test("AI robots leave out the other factory robots, and the two add up to IFR's count", () => {
-    expect([...AI_ROBOTS]).toEqual(["humanoid", "quadruped", "cobot"]);
-    const units = (robot: string) =>
-        FLOW_VIEWS[0]?.inputs.find((i) => i.robot === robot)?.units ?? 0;
-    expect(units("arm") + units("cobot")).toBe(INSTALLS.now);
+test("every robot arm is followed, transport robots are not", () => {
+    expect([...AI_ROBOTS]).toEqual(["humanoid", "quadruped", "cobot", "arm"]);
+});
+
+describe("/market arms against humanoids", () => {
+    test("cobots grow from IFR's count at the published rate, inside the arms total", () => {
+        for (const v of ARM_RACE) {
+            const cobots = v.inputs.find((i) => i.robot === "cobot");
+            expect(cobots?.units).toBe(Math.round(66_000 * 1.173 ** 5));
+            expect(cobots?.sources).toContain("interact-cobots-2026");
+        }
+    });
+
+    test("the arms are the same in every forecast, and the needed share makes them level", () => {
+        expect(ARM_RACE.map((v) => v.publisher)).toEqual([
+            "Yole Group",
+            "Smart Analytics Global",
+            "IDC",
+            "Goldman Sachs",
+            "Bank of America",
+        ]);
+        for (const metric of ["usd", "joints"] as const) {
+            const arms = ARM_RACE.map((v) => armsTotal(v, metric));
+            for (const [i, v] of ARM_RACE.entries()) {
+                expect(arms[i]).toBeCloseTo(arms[0] as number, 2);
+                expect((arms[i] as number) * armShareNeeded(v, metric)).toBeCloseTo(
+                    humanoidTotal(v, metric),
+                    2,
+                );
+            }
+        }
+        expect([armsAhead("usd"), armsAhead("joints")]).toEqual([3, 1]);
+    });
 });
 
 describe("/market joint estimate", () => {
@@ -177,8 +211,9 @@ describe("/market joint flows", () => {
     test("each row cites what its units rest on", () => {
         const cites = (view: number, robot: string) =>
             FLOW_VIEWS[view]?.inputs.find((i) => i.robot === robot)?.sources;
-        expect(cites(1, "cobot")).toContain("ifr-industrial-2026");
-        expect(cites(4, "cobot")).toContain("ifr-industrial-2026");
+        expect(cites(1, "arm")).toContain("ifr-industrial-2026");
+        expect(cites(4, "arm")).toContain("ifr-industrial-2026");
+        expect(cites(0, "cobot")).not.toContain("interact-cobots-2026");
         expect(cites(0, "humanoid")).toContain("ifr-service-2026");
     });
 });

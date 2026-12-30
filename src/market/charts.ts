@@ -101,6 +101,19 @@ const HUMANOID_UNITS: readonly ActuatorMarketSeries[] = [
         published: "2026-03",
         points: [at(2030, 1_200_000, "projection")],
     },
+    {
+        id: "yole",
+        label: "Yole Group",
+        sources: ["yole-humanoid-2025"],
+        unit: "units",
+        scope: "Humanoids sold.",
+        brief: "",
+        published: "2025-11",
+        points: [
+            at(2030, 136_000, "projection"),
+            at(2035, 2_100_000, "projection", "About 2.1 million."),
+        ],
+    },
 ];
 
 export function unitsIn(id: string, year: number): number {
@@ -119,7 +132,7 @@ const crossCheck = (id: string) => Math.round(unitsIn(id, 2030) * costPerRobot);
 // parts cost of one.
 export const CROSS_CHECK = {
     perRobot: costPerRobot,
-    low: crossCheck("sag"),
+    low: crossCheck("yole"),
     mid: crossCheck("goldman"),
     high: crossCheck("bofa"),
 } as const;
@@ -174,7 +187,11 @@ export const HUMANOID_ACTUATOR_CHART: MarketChart = {
             id: "own",
             label: "Our cross-check",
             own: true,
-            sources: ["bofa-physical-ai", "sag-humanoid-2026", "goldman-humanoid-2026"],
+            sources: [
+                "bofa-physical-ai",
+                "yole-humanoid-2025",
+                "goldman-humanoid-2026",
+            ],
             unit: "USD",
             scope: "Our estimate: humanoids shipped times actuator cost per robot, hands left out.",
             brief: "Humanoids shipped times actuator cost per robot, hands left out.",
@@ -185,7 +202,7 @@ export const HUMANOID_ACTUATOR_CHART: MarketChart = {
                     low: CROSS_CHECK.low,
                     high: CROSS_CHECK.high,
                     kind: "projection",
-                    note: "890,000 robots (Goldman) at $17,000 of parts, 51% of it actuators. Range: 500,000 robots (Smart Analytics Global) to 1.2 million (Bank of America).",
+                    note: "890,000 robots (Goldman) at $17,000 of parts, 51% of it actuators. Range: 136,000 robots (Yole Group) to 1.2 million (Bank of America).",
                 },
             ],
         },
