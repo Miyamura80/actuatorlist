@@ -12,6 +12,10 @@ export interface BarItem {
     // Company behind the item, read when the chart draws `logos`.
     maker?: string;
     country?: string | null;
+    // Tooltip and screen-reader label, when the name and maker do not say enough.
+    title?: string;
+    // Outline only, for a value with little evidence behind it.
+    hollow?: boolean;
 }
 
 interface Props {
@@ -65,6 +69,7 @@ export function markOffsets(logos: boolean, flags: boolean): { flagY: number; na
 
 // "RobStride 04 by RobStride, China": tooltip and screen-reader label.
 function fullLabel(it: BarItem, logos: boolean, flags: boolean): string {
+    if (it.title) return it.title;
     if (!logos || !it.maker) return it.name;
     return `${it.name} by ${it.maker}${flags && it.country ? `, ${it.country}` : ""}`;
 }
@@ -145,8 +150,8 @@ export function BarChart({ items, onSelect, log = false, logos = false, flags = 
                             y={baseY - h}
                             width={barW}
                             height={h}
-                            className="bar"
-                            style={{ fill: it.color }}
+                            className={it.hollow ? "bar is-hollow" : "bar"}
+                            style={it.hollow ? { fill: "transparent", stroke: it.color } : { fill: it.color }}
                         />
                         <text x={cx} y={baseY - h - 6} className="bar-val" textAnchor="middle">
                             {it.display}

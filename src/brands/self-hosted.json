@@ -347,6 +347,12 @@
         "source": "https://framerusercontent.com/images/BjlCZkZ0WlX5JcURORpeyljjCmM.png"
     },
     {
+        "id": "sereact",
+        "logo": "/logos/brands/sereact.png",
+        "tile": "light",
+        "source": "https://pbs.twimg.com/profile_images/2107814981706108928/BrxGNLEj_400x400.jpg (its own X account, @SereactAI)"
+    },
+    {
         "id": "spark",
         "logo": "/logos/brands/spark.png",
         "source": "https://cdn.prod.website-files.com/5f6113b98d41b1cec6bbba44/6a3262456fb9dcae7a0fb361_Spark-Capital_Investor-Portal_Shortcut-Icon_260612.png"

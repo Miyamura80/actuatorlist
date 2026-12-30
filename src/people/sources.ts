@@ -344,6 +344,41 @@ export const PEOPLE_SOURCES: PeopleSource[] = [
         "https://arxiv.org/abs/2505.13339",
         "academic",
     ),
+    s(
+        "linkedin-marc-tuscher",
+        "LinkedIn",
+        "Marc Tuscher, profile",
+        "https://www.linkedin.com/in/marc-tuscher-3b4048149/",
+        "reference",
+    ),
+    s(
+        "stuttgart-sereact-alumni",
+        "University of Stuttgart",
+        "Alumni thrive with AI-powered formula for success",
+        "https://www.uni-stuttgart.de/en/university/news/all/Alumni-thrive-with-AI-powered-formula-for-success/",
+        "reference",
+    ),
+    s(
+        "sereact-teradyne",
+        "Sereact",
+        "Teradyne Robotics and Sereact partner to scale physical AI",
+        "https://sereact.ai/posts/teradyne-robotics-partnership",
+        "company-site",
+    ),
+    s(
+        "sereact-cortex",
+        "Sereact",
+        "Cortex 2.0",
+        "https://sereact.ai/cortex",
+        "company-site",
+    ),
+    s(
+        "arxiv-reactive-grasping-2021",
+        "arXiv",
+        "Deep 6-DoF Tracking of Unknown Objects for Reactive Grasping (2021)",
+        "https://arxiv.org/abs/2103.05401",
+        "academic",
+    ),
     // REE and magnet industry
     s(
         "mp-northlake-2026",
