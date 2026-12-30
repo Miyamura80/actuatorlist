@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Actuator } from "../types";
 import { CATEGORY_MAP } from "../types";
 import { colorForBrand } from "../lib/brands";
+import { useImage } from "../lib/use-image";
 
 interface Props {
     actuator: Actuator;
@@ -23,38 +24,38 @@ function hash(s: string): number {
 // line style. Detail counts (slots, bolts, gear teeth) vary per actuator so
 // the catalog reads as a set of distinct parts rather than one repeated icon.
 export function ActuatorThumb({ actuator, className }: Props) {
-    const [failed, setFailed] = useState(false);
-    const photo = useRef<HTMLImageElement>(null);
+    const photo = useImage(actuator.image_url);
+    const onError = photo?.onError;
+    const element = useRef<HTMLImageElement>(null);
     useEffect(() => {
         // A prerendered image can finish with an error before React attaches
         // onError. Check after hydration, never alter the matching initial tree.
-        const image = photo.current;
+        const image = element.current;
         if (
             image?.closest('[data-gallery-prerender="true"]') &&
             image.complete &&
             image.naturalWidth === 0
         ) {
-            setFailed(true);
+            onError?.();
         }
-    }, []);
+    }, [onError]);
 
     // Prefer a real product photo when we have one; otherwise fall through to
     // the deterministic schematic below so every part still renders. A photo
     // that fails to load (e.g. a rotated or 404'd URL) also falls through
     // rather than leaving a broken-image icon.
-    if (actuator.image_url && !failed) {
+    if (photo) {
         // Own class rather than the SVG's: the schematic gets its height from a
         // square viewBox, but an <img> needs an explicit aspect-ratio or the
         // thumb box collapses to zero height.
         return (
             <img
-                ref={photo}
-                src={actuator.image_url}
+                ref={element}
+                {...photo}
                 className="actuator-photo"
                 alt={`${actuator.name} product photo`}
                 loading="lazy"
                 decoding="async"
-                onError={() => setFailed(true)}
             />
         );
     }

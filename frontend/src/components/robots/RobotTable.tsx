@@ -2,6 +2,7 @@ import { type ReactNode, useState } from "react";
 import { clickThrough } from "../../lib/click";
 import { num } from "../../lib/format";
 import { KIND_COLOR, KIND_NAME, liftRatio, motorCount, payloadNote, robotPanelHref, runtimeHours, totalPeakTorque } from "../../lib/robots";
+import { useImage } from "../../lib/use-image";
 import type { Robot, SortDir } from "../../types";
 import { CompanyLogo } from "../CompanyLogo";
 import { CountryFlag } from "../CountryFlag";
@@ -85,11 +86,11 @@ function sorted(robots: Robot[], sort: { key: string; dir: SortDir } | null): Ro
 
 // Our picture of its type when a robot has no photo, or the photo fails.
 function Tile({ robot }: { robot: Robot }) {
-    const [failed, setFailed] = useState(false);
+    const photo = useImage(robot.image_url);
     return (
         <span className="ac-tile rt-tile" aria-hidden="true">
-            {robot.image_url && !failed ? (
-                <img src={robot.image_url} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+            {photo ? (
+                <img {...photo} alt="" loading="lazy" decoding="async" />
             ) : robot.image_fallback === "blank" ? (
                 <svg className="rt-no-photo" viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeWidth="1.4">
                     <path d="M11 16h6l2-3h6l2 3h6v15H11zM11 34 33 10" />
