@@ -118,6 +118,7 @@ const ADMIN1_WORD: Record<CountryPage["code"], string> = {
     DE: "State",
     CH: "Canton",
     GB: "Region",
+    FR: "Region",
 };
 const admin1Word = (p: CountryPage) => {
     const w = p.regions?.word;

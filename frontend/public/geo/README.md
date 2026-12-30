@@ -14,9 +14,15 @@ TopoJSON for the map kit (`frontend/src/components/maps/`). Each file is under
 | `de-admin1.json` | Germany, 16 states, English names | 1:10m admin-1, 15% | `code`, `name` |
 | `ch-admin1.json` | Switzerland, 26 cantons | 1:10m admin-1, 30% | `code`, `name` |
 | `gb-admin1.json` | United Kingdom, 9 English regions, Scotland, Wales and Northern Ireland, merged from counties | 1:10m admin-1, 10% | `code`, `name` |
+| `fr-admin1.json` | France, 13 regions of metropolitan France, merged from departments | 1:10m admin-1, 10% | `code`, `name` |
 
 English regions have no ISO 3166-2 code, so theirs is `GB-` plus the ONS code
 (`GB-E12000005`).
+
+France's five overseas regions (Guadeloupe, Martinique, French Guiana, Réunion and
+Mayotte) are left out of `fr-admin1.json`, so the map keeps a readable scale. No site in the
+registry is in one of them; one that was would need an inset. The world files still
+draw them as part of France.
 
 ## Licence
 
@@ -60,4 +66,11 @@ mapshaper -i ne_10m_admin_1_states_provinces.geojson -filter "iso_a2 == 'GB'" \
   -each 'name=nm, code=({"Scotland":"GB-SCT","Wales":"GB-WLS","Northern Ireland":"GB-NIR","North East":"GB-E12000001","North West":"GB-E12000002","Yorkshire and the Humber":"GB-E12000003","East Midlands":"GB-E12000004","West Midlands":"GB-E12000005","East of England":"GB-E12000006","London":"GB-E12000007","South East":"GB-E12000008","South West":"GB-E12000009"})[nm]' \
   -filter-fields code,name -rename-layers admin1 \
   -o gb-admin1.json format=topojson quantization=1e5
+# France merges departments into the 13 metropolitan regions
+mapshaper -i ne_10m_admin_1_states_provinces.geojson \
+  -filter "iso_a2 == 'FR' && !['Guyane française','Martinique','Guadeloupe','Réunion','Mayotte'].includes(region)" \
+  -dissolve region -simplify 10% keep-shapes \
+  -each 'name=region.replace("Côte-d","Côte d"), code=({"Auvergne-Rhône-Alpes":"FR-ARA","Bourgogne-Franche-Comté":"FR-BFC","Bretagne":"FR-BRE","Centre-Val de Loire":"FR-CVL","Corse":"FR-20R","Grand Est":"FR-GES","Hauts-de-France":"FR-HDF","Île-de-France":"FR-IDF","Nouvelle-Aquitaine":"FR-NAQ","Normandie":"FR-NOR","Occitanie":"FR-OCC","Provence-Alpes-Côte-d'"'"'Azur":"FR-PAC","Pays de la Loire":"FR-PDL"})[region]' \
+  -filter-fields code,name -rename-layers admin1 \
+  -o fr-admin1.json format=topojson quantization=1e5
 ```

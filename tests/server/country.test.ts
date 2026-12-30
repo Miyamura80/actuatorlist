@@ -66,9 +66,10 @@ describe("/japan page and twin", () => {
             "/germany",
             "/switzerland",
             "/uk",
+            "/france",
         ])
             expect((await get(path)).status).toBe(200);
-        expect((await get("/france")).status).toBe(404);
+        expect((await get("/spain")).status).toBe(404);
     });
 
     test("markdown twin: overview, policies, clusters, companies, sites, links, sources", async () => {
@@ -157,11 +158,12 @@ describe("/korea page and twin", () => {
     });
 });
 
-describe("/germany, /switzerland and /uk pages and twins", () => {
+describe("/germany, /switzerland, /uk and /france pages and twins", () => {
     const pages = [
         ["germany", "DE", "Germany", "Schaeffler", "State"],
         ["switzerland", "CH", "Switzerland", "maxon", "Canton"],
         ["uk", "GB", "United Kingdom", "Renishaw", "Region"],
+        ["france", "FR", "France", "Wandercraft", "Region"],
     ] as const;
     for (const [slug, code, name, company, region] of pages) {
         test(`/${slug} is routed, linked and listed for agents`, async () => {
@@ -208,10 +210,11 @@ describe("/germany, /switzerland and /uk pages and twins", () => {
         expect(ids).toContain("rollvis");
     });
 
-    test("Germany lists the EU's measures; the UK and Switzerland say they have none", async () => {
-        expect(await (await get("/germany.md")).text()).toContain(
-            "/policy#measure=eu-",
-        );
+    test("Germany and France list the EU's measures; the UK and Switzerland say they have none", async () => {
+        for (const slug of ["germany", "france"])
+            expect(await (await get(`/${slug}.md`)).text()).toContain(
+                "/policy#measure=eu-",
+            );
         for (const [slug, name] of [
             ["uk", "United Kingdom"],
             ["switzerland", "Switzerland"],
@@ -353,6 +356,7 @@ describe("REST /api/v1/countries", () => {
             "DE",
             "CH",
             "GB",
+            "FR",
         ]);
         const cov = body.results[0]?.coverage;
         expect(cov?.companies).toBeGreaterThanOrEqual(COVERAGE_TARGET.companies);
@@ -388,9 +392,9 @@ describe("REST /api/v1/countries", () => {
     });
 
     test("404s for a country that is not live, and is in the OpenAPI document", async () => {
-        const res = await get("/api/v1/countries/FR");
+        const res = await get("/api/v1/countries/ES");
         expect(res.status).toBe(404);
-        expect((await get("/api/v1/countries/FR.md")).status).toBe(404);
+        expect((await get("/api/v1/countries/ES.md")).status).toBe(404);
         expect(res.headers.get("content-type")).toContain("application/problem+json");
         const openapi = await (await get("/openapi.json")).json();
         expect(Object.keys(openapi.paths)).toContain("/api/v1/countries/{code}");

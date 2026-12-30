@@ -4,6 +4,7 @@ import { ALT_SOURCES } from "./alts/sources";
 import { BOM_SOURCES } from "./bom/sources";
 import { LEGGED_SOURCES } from "./companies/legged-sources";
 import { CHINA_SOURCES } from "./country-pages/china-sources";
+import { FRANCE_SOURCES } from "./country-pages/france/sources";
 import { GERMANY_SOURCES } from "./country-pages/germany-sources";
 import { JAPAN_SOURCES } from "./country-pages/japan-sources";
 import { KOREA_SOURCES } from "./country-pages/korea-sources";
@@ -740,6 +741,7 @@ export const SOURCES: SourceRef[] = [
     ...GERMANY_SOURCES,
     ...SWITZERLAND_SOURCES,
     ...UK_SOURCES,
+    ...FRANCE_SOURCES,
     ...US_PARTNER_SOURCES,
     ...SDK_SOURCES,
     ...KOREA_SOURCES,

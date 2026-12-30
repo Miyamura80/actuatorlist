@@ -1,7 +1,7 @@
 # Supply-chain atlas: data and page recipe
 
 The supply-chain pages (`/metals`, `/policy`, `/bom`, `/manufacturing`, `/idiot`, `/alts`,
-`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland` and `/uk` are live; `/lab/supply-chain`
+`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland`, `/uk` and `/france` are live; `/lab/supply-chain`
 is the hidden kit page) share one cited registry and one set of components.
 Pages hold content; numbers live in the registry and are referenced by id.
 
@@ -276,13 +276,14 @@ source references.
 
 ## Adding a country
 
-Country pages (`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland` and `/uk` are live)
+Country pages (`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland`, `/uk` and `/france` are live)
 share one template, so a new country is data only:
 
 ```
  /<country>  (CountryPage.tsx + countryBody(), both generic)
      |
      +-- src/supply-chain/country-pages/<country>.ts  lede, stage shares, clusters
+     |   (France keeps its page, links and sources in country-pages/france/)
      +-- companies registry  (hqCountry == code, or a site in code)
      +-- sites registry      (site.country == code, any owner)
      +-- supply links        (current links touching those companies)
@@ -348,7 +349,7 @@ share one template, so a new country is data only:
    (`/korea` uses a lower one: 30 companies, 50 sites and 20 links, 10 of
    them supply; `/china` a higher one: 150 sites and 60 links, with the
    shared floor for companies and supply links; `/germany`, `/switzerland` and
-   `/uk` lower ones set just under their measured counts). Keep a raised gate at or
+   `/uk` and `/france` lower ones set just under their measured counts). Keep a raised gate at or
    below the measured counts so the page stays live.
 7. **Check.** `make citation_audit`, `bun test tests/supply-chain` and
    `bun test tests/server/country.test.ts`; update the page count in
