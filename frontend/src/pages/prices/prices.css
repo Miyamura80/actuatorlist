@@ -106,6 +106,7 @@
 .pr-panel header p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
 .pr-panel-price { margin: 18px 0 0; color: var(--muted); font-size: 14px; }
 .pr-panel-price b { margin-right: 6px; color: var(--text); font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
+.pr-panel-facts { margin: -10px 0 16px; color: var(--muted); font-size: 13px; }
 .pr-panel-change { margin: 4px 0 16px; font-size: 15px; line-height: 1.45; }
 .pr-note { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
 .pr-sources { width: 100%; margin-top: 18px; border-collapse: collapse; font-size: 13px; }
@@ -138,6 +139,8 @@
     .pr-board .is-price { font-size: 14px; }
     .pr-board td small { white-space: nowrap; }
     .pr-line { margin-bottom: -16px; }
+    /* Above the chart they overlap, so a tap on them opens the type. */
+    .pr-change, .pr-go { position: relative; }
 }
 
 /* ---- The folded charts ---- */

@@ -51,6 +51,10 @@ test("a click anywhere on a type opens its list, the Back button leaves it, and 
     setUrl("http://localhost:1/prices?utm_source=x");
     render(<Prices />);
     const type = priceBoard().types[0]!;
+    // A tap on the chart reads a month and stays.
+    fireEvent.pointerDown(q(".pr-line"), { pointerType: "touch" });
+    fireEvent.click(q(".pr-line"));
+    expect(window.location.search).toBe("?utm_source=x");
     fireEvent.click(q(".pr-row .pr-price"));
     expect(window.location.search).toBe("?utm_source=x&type=smart-servo");
     expect(document.activeElement?.tagName).toBe("H1");
@@ -112,6 +116,7 @@ test("?actuator=<id> opens that actuator's chart and every dated source", () => 
     const rows = all(".pr-sources tbody tr");
     expect(rows).toHaveLength(points.length);
     expect(rows.every((r) => r.querySelector("a[href]"))).toBe(true);
+    expect(q(".pr-panel-facts").textContent).toMatch(/^Past year: .+ Per unit of torque: \$/);
     expect(all("dialog .pr-step-dot")).toHaveLength(points.length);
 });
 

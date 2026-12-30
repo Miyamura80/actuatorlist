@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type PointerEvent, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import { type CategorySlug, getActuator } from "../../../../src/catalog";
 import { type IndexPoint, PRICES_NOW, TYPE_GLOSS, TYPE_NAME, type TypeRow, dollars, monthOf, priceBoard } from "../../../../src/prices";
 import { ActuatorThumb } from "../../components/ActuatorThumb";
@@ -24,10 +24,12 @@ function scaleOf(types: readonly TypeRow[]): Scale {
 }
 
 // What $100 of this type bought at the start costs each month. Move over it,
-// or focus it and use the arrow keys, to read a month.
+// tap it, or focus it and use the arrow keys, to read a month.
 function TypeLine({ row, scale }: { row: TypeRow; scale: Scale }) {
     const [ref, width] = useWidth(480);
     const [i, setI] = useState<number | null>(null);
+    // A tap reads the line; a mouse reads by hovering, so its click opens the row.
+    const touched = useRef(false);
     const pts = row.index;
     const last = pts.length - 1;
     const x = (p: IndexPoint) => 5 + ((p.t - scale.from) / (PRICES_NOW - scale.from)) * (width - 10);
@@ -68,7 +70,11 @@ function TypeLine({ row, scale }: { row: TypeRow; scale: Scale }) {
             aria-valuenow={i ?? last}
             aria-valuetext={say(shown ?? end)}
             onPointerMove={onMove}
-            onPointerDown={onMove}
+            onPointerDown={(e) => {
+                touched.current = e.pointerType !== "mouse";
+                onMove(e);
+            }}
+            onClick={(e) => touched.current && e.stopPropagation()}
             onPointerLeave={(e) => e.pointerType === "mouse" && setI(null)}
             onFocus={() => setI((n) => n ?? last)}
             onBlur={() => setI(null)}

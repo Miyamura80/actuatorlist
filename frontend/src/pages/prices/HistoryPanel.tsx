@@ -4,6 +4,7 @@ import {
     METHOD_LABEL,
     type PricePoint,
     TYPE_NAME,
+    changeOver,
     changeSinceFirst,
     changeWords,
     dollars,
@@ -11,6 +12,7 @@ import {
     isPriced,
     latestPoint,
     monthYear,
+    percent,
     seriesNote,
     shopOf,
     whyNoChange,
@@ -127,6 +129,11 @@ export function HistoryPanel({ id, onClose }: { id: string; onClose: () => void 
     const points = historyFor(id);
     const last = latestPoint(id) ?? points.at(-1);
     const change = changeSinceFirst(points);
+    const year = changeOver(points, 1);
+    const facts = [
+        year && `Past year: ${year.change === 0 ? "same" : `${year.change > 0 ? "up" : "down"} ${percent(year.change)}`}.`,
+        last?.usdPerNm != null && `Per unit of torque: ${dollars(last.usdPerNm)}.`,
+    ].filter(Boolean);
     const note = seriesNote(id);
     return (
         <dialog
@@ -156,6 +163,7 @@ export function HistoryPanel({ id, onClose }: { id: string; onClose: () => void 
                             {monthYear(last.date)}
                         </p>
                         <p className="pr-panel-change">{change ? changeWords(change) : whyNoChange(id)}</p>
+                        {facts.length > 0 && <p className="pr-panel-facts">{facts.join(" ")}</p>}
                         {points.length > 1 && <StepChart points={points} />}
                         {note && <p className="pr-note">{note}</p>}
                         <Sources points={points} />
