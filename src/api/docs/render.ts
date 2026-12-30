@@ -94,7 +94,8 @@ tr:target{background:var(--code)}.meta{color:var(--muted);margin:0 0 24px}nav a{
 .gh-mark{display:inline-block;margin-right:.35em;vertical-align:-.125em}
 `;
 
-export function renderDocsHtml(): string {
+// `head` holds the caller's extra tags, e.g. the link preview.
+export function renderDocsHtml(head = ""): string {
     const canonical = absoluteUrl("/docs/api");
     const body = withRepoMarks(docsBlocks().map(blockToHtml).join("\n"));
     return `<!doctype html>
@@ -107,6 +108,7 @@ export function renderDocsHtml(): string {
 <link rel="canonical" href="${canonical}">
 <link rel="alternate" type="text/markdown" href="${absoluteUrl("/docs/api.md")}">
 <link rel="service-desc" type="application/openapi+json" href="${absoluteUrl("/openapi.json")}">
+${head}
 <style>${STYLE}</style>
 </head>
 <body>
