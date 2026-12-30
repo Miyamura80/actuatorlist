@@ -54,6 +54,17 @@ describe("drawn link-preview cards", () => {
         }
     });
 
+    // Shared images outlive the numbers, so only spec cards carry any.
+    test("a general page's card holds its title and nothing else", () => {
+        for (const page of allPages()) {
+            if (/^\/(actuators|comparisons)\/./.test(page.path)) continue;
+            const text = texts(cardFor(page).body).join(" ");
+            const own = `actuatorlist.com beta ${page.title}`.toLowerCase();
+            for (const word of text.toLowerCase().split(" "))
+                expect(own).toContain(word);
+        }
+    });
+
     test("the version changes with the card", () => {
         const [a, b] = allPages().slice(0, 2).map(cardFor);
         if (!a || !b) throw new Error("no pages");
