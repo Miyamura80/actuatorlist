@@ -110,8 +110,8 @@ a.ix-name { min-height: 24px; color: var(--text); }
 .ix-more a { display: inline-flex; align-items: center; min-height: 44px; }
 
 @media (max-width: 760px) {
-    /* Short phones scroll a taller stage instead of squeezing the tiles. */
-    .ix-sticky { min-height: 660px; max-height: none; padding-top: 12px; }
+    /* Short phones keep a taller stage, pinned so its buttons stay in view. */
+    .ix-sticky { top: min(24px, calc(100svh - 660px)); min-height: 660px; max-height: none; padding-top: 12px; }
     .ix-words { position: relative; top: 0; width: auto; display: grid; }
     .ix-panel { position: static; grid-area: 1 / 1; }
     .ix-panel p { margin-top: 8px; font-size: 16px; }
