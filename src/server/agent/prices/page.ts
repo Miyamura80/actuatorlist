@@ -192,7 +192,7 @@ function pricesBody(): string {
     const v = verdictText(priceBoard().verdict);
     return `Are robot actuators getting cheaper? ${v.lead} ${v.rest}
 
-Dated list prices for ${n} catalog actuators, ${PRICE_POINTS.length} points, as of ${PRICES_AS_OF}. ${multi} actuators have more than one dated price so far; the rest have only the current catalog price. A weekly workflow reads each product page (JSON-LD, Shopify or WooCommerce product data, then the page's price element), converts to US dollars with that day's ECB rate and opens a pull request; a Wayback Machine back-fill adds at most one past snapshot per month. Every point records its method, page URL and FX rate.
+Dated list prices for ${n} catalog actuators, ${PRICE_POINTS.length} points, as of ${PRICES_AS_OF}. ${multi} actuators have more than one dated price so far; the rest have only the current catalog price. A weekly workflow reads each product page (JSON-LD, Shopify or WooCommerce product data, then the page's price element), converts to US dollars with that day's ECB rate and opens a pull request; back-fills from the Wayback Machine and Common Crawl add at most one past snapshot per month from each. Every point records its method, page URL and FX rate.
 
 Methods: ${Object.entries(METHOD_LABEL)
         .map(([k, v]) => `${k} (${v.toLowerCase()})`)

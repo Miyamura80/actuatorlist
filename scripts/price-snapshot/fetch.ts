@@ -56,6 +56,9 @@ export interface FetcherOptions {
     // Addresses of a host name, for the public-host check.
     resolve?: Resolve;
     sleep?: (ms: number) => Promise<void>;
+    // Text of a page that refuses us. With it set, a 429 that carries this
+    // text, or that gives no Retry-After, is a refusal and is never retried.
+    refusal?: RegExp;
 }
 
 const MAX_REDIRECTS = 5;
@@ -93,6 +96,9 @@ export class PoliteFetcher {
     private readonly timeoutMs: number;
     private readonly fetchImpl: FetchImpl;
     private readonly resolve: Resolve;
+    private readonly refusal?: RegExp;
+    // Requests sent so far, robots.txt and retries included.
+    sent = 0;
     private readonly sleep: (ms: number) => Promise<void>;
 
     constructor(opts: FetcherOptions = {}) {
@@ -100,6 +106,7 @@ export class PoliteFetcher {
         this.timeoutMs = opts.timeoutMs ?? 20000;
         this.fetchImpl = opts.fetchImpl ?? ((u, i) => fetch(u, i));
         this.resolve = opts.resolve ?? resolveHost;
+        this.refusal = opts.refusal;
         this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
     }
 
@@ -112,10 +119,11 @@ export class PoliteFetcher {
         for (let retry = 0; ; retry++) {
             const res = await this.paced(url, accept);
             if (res.status !== 429) return res;
-            await res.body?.cancel();
             const asked = retryAfterMs(res.headers.get("retry-after"));
             const wait = asked ?? DEFAULT_WAIT_MS * 2 ** retry;
-            const stop = this.stopReason(res, retry, wait, asked !== null);
+            const stop =
+                (await this.refused(res, asked !== null)) ??
+                this.stopReason(res, retry, wait, asked !== null);
             if (stop) {
                 this.limited.set(site, stop);
                 throw new RateLimited(stop);
@@ -123,6 +131,15 @@ export class PoliteFetcher {
             this.waitBudgetMs -= wait;
             await this.sleep(wait);
         }
+    }
+
+    private async refused(res: Response, asked: boolean): Promise<string | null> {
+        if (!this.refusal) {
+            await res.body?.cancel();
+            return null;
+        }
+        if (this.refusal.test(await res.text())) return "the site refuses our traffic";
+        return asked ? null : "refused, no Retry-After";
     }
 
     // Why a 429 is not retried, or null to wait and retry.
@@ -152,6 +169,7 @@ export class PoliteFetcher {
         this.nextAt.set(site, start + (this.crawlDelay.get(site) ?? this.delayMs));
         if (start > now) await this.sleep(start - now);
         await assertPublicUrl(url, this.resolve);
+        this.sent++;
         return this.fetchImpl(url, {
             headers: { "user-agent": USER_AGENT, accept },
             redirect: "manual",

@@ -72,7 +72,7 @@ Which tool to use:
 - How big the robot actuator market is, what each forecaster expects (humanoid actuator sales, humanoid and industrial robot units) and which robots the joints go into: get_market.
 - How prices, market shares and runtimes have moved over time (actuator list prices and $/N·m, humanoid shipments by company, roller screw cost, the price of AI against electricity and batteries, humanoid battery runtime), every point dated and cited: get_trends.
 - Who files patents in an actuator technology (robot joints, strain-wave, cycloidal and planetary gears, roller and ball screws, NdFeB and rare-earth-free magnets, reluctance and axial-flux motors, artificial muscles, electrohydrostatic actuators): families per year and applicant country, top assignees with 3-year growth, and the largest families: get_patent_landscape.
-- One actuator's dated list prices (weekly snapshots, Wayback, curated and catalog points, each with method, page URL and FX rate), latest price and 1-year change: get_price_history.
+- One actuator's dated list prices (weekly snapshots, Wayback, Common Crawl, curated and catalog points, each with method, page URL and FX rate), latest price and 1-year change: get_price_history.
 Bulk snapshots are also exposed as resources (catalog://actuators, catalog://robots, catalog://categories, actuator://{id}, robot://{id}). Website: ${SITE_URL}.`;
 
 export function createCatalogServer(): McpServer {

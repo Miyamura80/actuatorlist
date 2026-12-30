@@ -28,6 +28,7 @@ export function mergePoints(
 // Same-day points from several methods: the later in this list wins, so a
 // curated or shop-JSON price beats a page-element or archived one.
 const TRUST: readonly PriceMethod[] = [
+    "commoncrawl",
     "wayback",
     "selector",
     "jsonld",

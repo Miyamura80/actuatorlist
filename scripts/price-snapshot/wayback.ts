@@ -1,26 +1,36 @@
 #!/usr/bin/env bun
-import { historyFor, yearFraction } from "../../src/prices/history";
-import type { PriceRecord } from "../../src/prices/types";
-import { type FxTable, fetchFx } from "./currency";
-import { extractFromHtml } from "./extract";
-import { shopifyCurrency } from "./extract/shopify";
-import { PoliteFetcher } from "./fetch";
+import { historyFor } from "../../src/prices/history";
+import { pageOf } from "../../src/prices/page-of";
+import {
+    type Capture,
+    FxCache,
+    addresses,
+    beforeToday,
+    recordCapture,
+    skipReason,
+} from "./archived";
+import { PoliteFetcher, RateLimited, RobotsDenied } from "./fetch";
 import { mergePoints, readHistory, writeHistory } from "./history-file";
-import { toOutcome } from "./record";
 import { type RunReport, renderReport } from "./report";
 import { argOf, limitArg } from "./snapshot";
 import { type Target, targets } from "./targets";
 
-// One-off Wayback Machine back-fill: lists archived copies of each product
-// URL (and its old URLs) with the CDX API, keeps at most one per month, runs
-// the HTML extractors on each and appends method "wayback" points with that
-// day's FX rate. Points that need a person go to the review list. Each
-// capture is checked against the known price nearest its date, not today's,
-// and history.json is written after every actuator, so a killed run keeps
-// what it read.
+// Wayback Machine back-fill: lists archived copies of each product URL (and
+// its old URLs) with the CDX API, keeps at most one per --every months, and
+// appends method "wayback" points with that day's FX rate. Points that need a
+// person go to the review list. Each capture is checked against the known
+// price nearest its date, not today's, and history.json is written after
+// every actuator, so a stopped run keeps what it read.
+//
+// The archive asks for gentle use: one request at a time, six seconds apart,
+// at most --max-requests per run, actuators in the order of --only. The run
+// ends at the first sign that the archive does not want it: a 429 without
+// Retry-After, its page about abusive traffic, or three requests in a row
+// that get no answer. Do not retry around that; write to info@archive.org.
 //
 //   bun run scripts/price-snapshot/wayback.ts [--only=id,id] [--since=2018]
-//       [--limit=N] [--dry-run] [--report=path]
+//       [--every=3] [--max-requests=120] [--limit=N] [--dry-run]
+//       [--report=path]
 
 export interface CdxRow {
     timestamp: string;
@@ -30,7 +40,8 @@ export interface CdxRow {
 export function cdxUrl(pageUrl: string, since: string): string {
     const bare = pageUrl.replace(/^https?:\/\//, "");
     const q = new URLSearchParams({
-        url: bare,
+        url: bare.replace(/\*$/, ""),
+        ...(bare.endsWith("*") ? { matchType: "prefix" } : {}),
         output: "json",
         fl: "timestamp,original,statuscode",
         filter: "statuscode:200",
@@ -49,14 +60,23 @@ export function parseCdx(rows: string[][]): CdxRow[] {
     return data.map((r) => ({ timestamp: r[ti] ?? "", original: r[oi] ?? "" }));
 }
 
-// At most one capture per calendar month (the first), oldest first.
-export function monthly(rows: CdxRow[]): CdxRow[] {
-    const seen = new Set<string>();
+// Index of the span of months a YYYYMM.. timestamp falls in.
+const spanAt = (ts: string, every: number) =>
+    Math.floor((Number(ts.slice(0, 4)) * 12 + Number(ts.slice(4, 6)) - 1) / every);
+
+// At most one capture per span of months (the first), oldest first, leaving
+// out the spans that already hold one of the `have` timestamps.
+export function sampled(
+    rows: readonly CdxRow[],
+    every: number,
+    have: readonly string[] = [],
+): CdxRow[] {
+    const seen = new Set(have.map((ts) => spanAt(ts, every)));
     return [...rows]
         .sort((a, b) => a.timestamp.localeCompare(b.timestamp))
         .filter((r) => {
-            const m = r.timestamp.slice(0, 6);
-            if (seen.has(m) || m.length < 6) return false;
+            const m = spanAt(r.timestamp, every);
+            if (seen.has(m) || Number.isNaN(m)) return false;
             seen.add(m);
             return true;
         });
@@ -70,125 +90,141 @@ export const rawArchivedUrl = (r: CdxRow) =>
 export const captureDate = (ts: string) =>
     `${ts.slice(0, 4)}-${ts.slice(4, 6)}-${ts.slice(6, 8)}`;
 
-async function captures(
-    fetcher: PoliteFetcher,
-    t: Target,
-    since: string,
-): Promise<CdxRow[]> {
-    const rows: CdxRow[] = [];
-    for (const url of [t.url, ...(t.override.oldUrls ?? [])]) {
-        const res = await fetcher.get(cdxUrl(url, since), "application/json");
-        if (!res.ok) throw new Error(`CDX lookup for ${url}: HTTP ${res.status}`);
-        rows.push(...parseCdx((await res.json()) as string[][]));
+const REFUSAL = /abusive (bot )?traffic|suspected abus/i;
+const MAX_SILENT = 3;
+
+// Ends the whole run.
+class Stop extends Error {}
+
+const REFUSED =
+    "The Internet Archive refused this run. Do not retry, and do not change the user agent or the address: write to info@archive.org.";
+
+class Archive {
+    private silent = 0;
+    private readonly fetcher: PoliteFetcher;
+    private readonly maxRequests: number;
+    constructor(fetcher: PoliteFetcher, maxRequests: number) {
+        this.fetcher = fetcher;
+        this.maxRequests = maxRequests;
     }
-    return monthly(rows);
-}
 
-async function fxOn(cache: Map<string, FxTable>, date: string): Promise<FxTable> {
-    let fx = cache.get(date);
-    if (!fx) {
-        fx = await fetchFx(date);
-        cache.set(date, fx);
-    }
-    return fx;
-}
-
-// The priced point nearest a date (curated, snapshot, catalog or read earlier
-// in this run): the reference for the review check on an old capture.
-export function referenceAt(
-    t: Target,
-    date: string,
-    added: readonly PriceRecord[],
-): number | null {
-    const at = yearFraction(date);
-    const known = [...historyFor(t.actuatorId), ...added]
-        .filter((p) => p.actuatorId === t.actuatorId && !p.outOfStock)
-        .sort(
-            (a, b) =>
-                Math.abs(yearFraction(a.date) - at) -
-                Math.abs(yearFraction(b.date) - at),
-        );
-    return known[0]?.priceUsd ?? t.catalogUsd;
-}
-
-async function readCapture(
-    fetcher: PoliteFetcher,
-    t: Target,
-    row: CdxRow,
-    fxCache: Map<string, FxTable>,
-    report: RunReport,
-): Promise<void> {
-    const date = captureDate(row.timestamp);
-    const res = await fetcher.get(rawArchivedUrl(row));
-    const html = res.ok ? await res.text() : "";
-    const out = toOutcome({
-        target: t,
-        extraction: html ? extractFromHtml(html, t.override.selector) : null,
-        pageCurrency: html ? shopifyCurrency(html) : null,
-        error: res.ok ? "no price in the capture" : `capture HTTP ${res.status}`,
-        fx: await fxOn(fxCache, date),
-        date,
-        url: archivedUrl(row),
-        method: "wayback",
-        referenceUsd: referenceAt(t, date, report.added),
-    });
-    if (out.kind === "point") report.added.push(out.record);
-    else if (out.kind === "review") report.review.push(out);
-    else
-        report.failures.push({
-            actuatorId: t.actuatorId,
-            url: archivedUrl(row),
-            reason: out.reason,
-        });
-}
-
-async function backfillTarget(
-    fetcher: PoliteFetcher,
-    t: Target,
-    since: string,
-    have: Set<string>,
-    fxCache: Map<string, FxTable>,
-    report: RunReport,
-): Promise<void> {
-    const rows = (await captures(fetcher, t, since)).filter(
-        (r) =>
-            !have.has(
-                `${t.actuatorId}@${r.timestamp.slice(0, 4)}-${r.timestamp.slice(4, 6)}`,
-            ),
-    );
-    if (rows.length === 0)
-        report.failures.push({
-            actuatorId: t.actuatorId,
-            url: t.url,
-            reason: "no new monthly captures",
-        });
-    // One capture failing (Wayback timeouts are common) skips only that one.
-    for (const row of rows) {
+    // One request; its status and body.
+    async read(
+        url: string,
+        accept?: string,
+    ): Promise<{ status: number; body: string }> {
+        if (this.fetcher.sent >= this.maxRequests)
+            throw new Stop(`The cap of ${this.maxRequests} requests was reached.`);
         try {
-            await readCapture(fetcher, t, row, fxCache, report);
+            const res = await this.fetcher.get(url, accept);
+            const body = await res.text();
+            if (!res.ok && REFUSAL.test(body))
+                throw new Stop(`${REFUSED} (HTTP ${res.status})`);
+            this.silent = 0;
+            return { status: res.status, body };
         } catch (e) {
-            report.failures.push({
-                actuatorId: t.actuatorId,
-                url: archivedUrl(row),
-                reason: String(e),
-            });
+            if (e instanceof Stop) throw e;
+            if (e instanceof RateLimited || e instanceof RobotsDenied)
+                throw new Stop(`${REFUSED} (${e.message})`);
+            if (++this.silent >= MAX_SILENT)
+                throw new Stop(
+                    `${MAX_SILENT} requests in a row got no answer (${String(e)}).`,
+                );
+            throw e;
         }
     }
 }
 
+type Row = CdxRow & { date: string; old: boolean };
+
+async function captures(
+    archive: Archive,
+    t: Target,
+    since: string,
+    every: number,
+): Promise<Row[]> {
+    const rows: Row[] = [];
+    for (const { url, old } of addresses(t)) {
+        const res = await archive.read(cdxUrl(url, since), "application/json");
+        if (res.status !== 200)
+            throw new Error(`CDX lookup for ${url}: HTTP ${res.status}`);
+        // Each address is sampled by itself, so one never stands in for another.
+        const have = historyFor(t.actuatorId)
+            .filter((p) => p.method === "wayback" && pageOf(p.url) === pageOf(url))
+            .map((p) => p.date.replaceAll("-", ""));
+        const found = parseCdx(JSON.parse(res.body || "[]") as string[][]);
+        rows.push(
+            ...sampled(found, every, have).map((r) => ({
+                ...r,
+                old,
+                date: captureDate(r.timestamp),
+            })),
+        );
+    }
+    return beforeToday(t, rows);
+}
+
+async function backfillTarget(
+    archive: Archive,
+    t: Target,
+    opts: { since: string; every: number },
+    fx: FxCache,
+    report: RunReport,
+): Promise<void> {
+    const rows = await captures(archive, t, opts.since, opts.every);
+    const fail = (url: string, reason: string) =>
+        report.failures.push({ actuatorId: t.actuatorId, url, reason });
+    if (rows.length === 0) fail(t.url, "no new captures");
+    // One capture failing (Wayback timeouts are common) skips only that one.
+    for (const row of rows) {
+        const cite = archivedUrl(row);
+        try {
+            const res = await archive.read(rawArchivedUrl(row));
+            const c: Capture = {
+                date: row.date,
+                page: row.original,
+                cite,
+                old: row.old,
+            };
+            const page =
+                res.status === 200
+                    ? { html: res.body }
+                    : { error: `capture HTTP ${res.status}` };
+            await recordCapture(t, c, page, "wayback", fx, report);
+        } catch (e) {
+            if (e instanceof Stop) throw e;
+            fail(cite, String(e));
+        }
+    }
+}
+
+// A whole number above zero from the command line.
+function countArg(argv: string[], key: string, fallback: number): number {
+    const v = argOf(argv, key);
+    if (v === undefined) return fallback;
+    if (!/^[1-9]\d*$/.test(v))
+        throw new Error(`--${key} must be a whole number above 0, got "${v}"`);
+    return Number(v);
+}
+
+export const archiveFetcher = (): PoliteFetcher =>
+    new PoliteFetcher({ delayMs: 6000, timeoutMs: 45_000, refusal: REFUSAL });
+
 export async function runBackfill(
     argv: string[],
-    fetcher = new PoliteFetcher({ delayMs: 3000 }),
+    fetcher = archiveFetcher(),
+    fx = new FxCache(),
 ): Promise<RunReport> {
-    const get = (k: string) => argOf(argv, k);
-    const since = get("since") ?? "2018";
-    const limit = limitArg(argv);
-    const only = get("only")?.split(",").filter(Boolean);
-    const list = targets(only?.length ? only : undefined).slice(0, limit);
+    const only = argOf(argv, "only")?.split(",").filter(Boolean);
+    const list = targets(only?.length ? only : undefined);
+    if (only?.length)
+        list.sort((a, b) => only.indexOf(a.actuatorId) - only.indexOf(b.actuatorId));
+    const opts = {
+        since: argOf(argv, "since") ?? "2018",
+        every: countArg(argv, "every", 3),
+    };
+    const archive = new Archive(fetcher, countArg(argv, "max-requests", 120));
     let history = await readHistory();
-    const have = new Set(
-        history.points.map((p: PriceRecord) => `${p.actuatorId}@${p.date.slice(0, 7)}`),
-    );
     const report: RunReport = {
         title: "Wayback price back-fill",
         date: new Date().toISOString().slice(0, 10),
@@ -197,26 +233,33 @@ export async function runBackfill(
         failures: [],
         skipped: [],
     };
-    const fxCache = new Map<string, FxTable>();
-    for (const t of list) {
-        if (t.override.skip) {
-            report.skipped.push({ actuatorId: t.actuatorId, reason: t.override.skip });
+    const queue = list.slice(0, limitArg(argv));
+    for (const [i, t] of queue.entries()) {
+        const { actuatorId } = t;
+        const skip = skipReason(t);
+        if (skip) {
+            report.skipped.push({ actuatorId, reason: skip });
             continue;
         }
         const before = report.added.length;
         try {
-            await backfillTarget(fetcher, t, since, have, fxCache, report);
+            await backfillTarget(archive, t, opts, fx, report);
         } catch (e) {
-            report.failures.push({
-                actuatorId: t.actuatorId,
-                url: t.url,
-                reason: String(e),
-            });
+            if (e instanceof Stop)
+                report.stopped = {
+                    reason: e.message,
+                    notRead: queue
+                        .slice(i)
+                        .filter((x) => !skipReason(x))
+                        .map((x) => x.actuatorId),
+                };
+            else report.failures.push({ actuatorId, url: t.url, reason: String(e) });
         }
         if (!argv.includes("--dry-run") && report.added.length > before) {
             history = mergePoints(history, report.added.slice(before));
             await writeHistory(history);
         }
+        if (report.stopped) break;
     }
     return report;
 }
@@ -226,6 +269,8 @@ if (import.meta.main) {
     const report = await runBackfill(argv);
     const path = argOf(argv, "report") ?? "price-backfill-report.md";
     await Bun.write(path, renderReport(report));
+    if (report.stopped)
+        console.log(`::warning::Stopped early. ${report.stopped.reason}`);
     console.log(
         `${report.added.length} added, ${report.review.length} for review. Report: ${path}`,
     );

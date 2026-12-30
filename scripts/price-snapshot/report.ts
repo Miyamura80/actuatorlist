@@ -14,6 +14,8 @@ export interface RunReport {
     }[];
     failures: { actuatorId: string; url: string; reason: string }[];
     skipped: { actuatorId: string; reason: string }[];
+    // The run ended before every actuator was read, and who is missing.
+    stopped?: { reason: string; notRead: string[] };
 }
 
 const money = (r: PriceRecord) =>
@@ -83,6 +85,10 @@ export function renderReport(r: RunReport): string {
         `## ${r.title} (${r.date})`,
         `${count(r.added.length, "point")} added (${oos} flagged out of stock), ${r.review.length} held for review, ${count(r.failures.length, "failure")}, ${r.skipped.length} skipped.`,
     ];
+    if (r.stopped)
+        parts.push(
+            `> [!WARNING]\n> **Stopped early.** ${r.stopped.reason}\n>\n> Not read, or not read to the end (${r.stopped.notRead.length}): ${r.stopped.notRead.join(", ") || "none"}`,
+        );
     if (r.added.length)
         parts.push(
             `### Added\n\n${table(

@@ -1,7 +1,7 @@
 import { getActuator } from "../catalog";
 import { type Citation, licenceErrors } from "../supply-chain/licence";
 import { HISTORY_RECORDS } from "./history";
-import { pageOf } from "./page-of";
+import { isCrawlCitation, pageOf } from "./page-of";
 import { PRICE_METHODS, type PriceRecord, pointKey } from "./types";
 
 // Audit of data/prices/history.json (the /trends seed points are audited with
@@ -40,6 +40,8 @@ function recordErrors(r: PriceRecord, i: number, today: string): string[] {
         errors.push(`${where}: USD fxRate must be 1`);
     if (typeof r.url !== "string" || !/^https?:\/\//.test(r.url))
         errors.push(`${where}: url must be http(s)`);
+    else if ((r.method === "commoncrawl") !== isCrawlCitation(r.url))
+        errors.push(`${where}: a commoncrawl point must cite its crawl index entry`);
     return errors;
 }
 

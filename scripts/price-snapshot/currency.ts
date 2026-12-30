@@ -111,7 +111,7 @@ export async function fetchFx(
     date: string | "latest",
     fetcher: (url: string) => Promise<Response> = fetch,
 ): Promise<FxTable> {
-    const res = await fetcher(`https://api.frankfurter.app/${date}?from=USD`);
+    const res = await fetcher(`https://api.frankfurter.dev/v1/${date}?from=USD`);
     if (!res.ok) throw new Error(`FX rates for ${date}: HTTP ${res.status}`);
     const body = (await res.json()) as { rates: Record<string, number> };
     return fxFromUsdRates(body.rates);

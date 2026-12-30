@@ -9,6 +9,7 @@ export const PRICE_METHODS = [
     "woocommerce",
     "selector",
     "wayback",
+    "commoncrawl",
     "manual",
 ] as const;
 export type PriceMethod = (typeof PRICE_METHODS)[number];
@@ -19,6 +20,7 @@ export const METHOD_LABEL: Record<PriceMethod, string> = {
     woocommerce: "WooCommerce Store API",
     selector: "Page price element",
     wayback: "Wayback Machine snapshot",
+    commoncrawl: "Common Crawl capture",
     manual: "Curated",
 };
 
@@ -35,7 +37,8 @@ export interface PriceRecord {
     originalPrice: number;
     // US dollars per unit of currency on that day (1 for USD).
     fxRate: number;
-    // Page the price was read from (the archived URL for Wayback points).
+    // Page the price was read from: the archived URL for Wayback points, the
+    // crawl's index entry for that page for Common Crawl points (page-of.ts).
     url: string;
     method: PriceMethod;
     // The page showed the item as out of stock. The listed price is kept but

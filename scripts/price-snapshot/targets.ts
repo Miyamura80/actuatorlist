@@ -11,8 +11,11 @@ export interface Override {
     variant?: string;
     selector?: string;
     skip?: string;
-    // Older product URLs for the Wayback back-fill.
+    // Earlier addresses of the same product at the same shop, for the archive
+    // back-fills. A trailing "*" stands for any ending. The page has to name
+    // oldName in its title, so an earlier version sold there is not read.
     oldUrls?: string[];
+    oldName?: string;
 }
 
 // Seeed Studio lists the same actuator once per warehouse at different prices.
@@ -45,6 +48,22 @@ export const OVERRIDES: Record<string, Override> = {
         url: "https://aifitlab.com/products/feetech-sts3215-servo-motor",
         variant: "ST-3215-C018(12V30KG)",
     },
+    // CubeMars pages also answer at /goods-<id>-<any name>.html. The ids are
+    // the ones today's product pages state (read 2026-12-30).
+    ...Object.fromEntries(
+        (
+            [
+                ["cubemars-ak70-10", 1031, "AK70-10"],
+                ["cubemars-ak80-6", 981, "AK80-6"],
+                ["cubemars-ri60-kv120", 857, "RI60 KV120"],
+                ["cubemars-ri80-v2-kv75", 860, "RI80 V2.0 KV75"],
+                ["cubemars-r60-kv115", 943, "R60 KV115"],
+            ] as const
+        ).map(([id, goods, oldName]) => [
+            id,
+            { oldUrls: [`https://www.cubemars.com/goods-${goods}-*`], oldName },
+        ]),
+    ),
     // First row of the quantity table: 1 to 4 pieces.
     "maxon-ec-frameless-90-flat-260w": {
         selector: "tbody tr:first-child td.unitPrice",
@@ -57,11 +76,22 @@ export const OVERRIDES: Record<string, Override> = {
     },
 };
 
+// Shops that refuse our bot or whose robots.txt disallows it today. Their
+// archived copies are left alone too until the owner decides otherwise.
+const REFUSING_SHOPS =
+    /(^|\.)(openelab\.(com|io)|robotshop\.com|trampa\.co\.uk|dronegearup\.com)$/;
+
+export const refusedShop = (url: string): string | null =>
+    REFUSING_SHOPS.test(new URL(url).hostname)
+        ? "this shop refuses our bot today, so its archived pages need the owner's go-ahead"
+        : null;
+
 // Pages with no price by nature (spec sheets, documentation, news). None gave
 // a price in any weekly run from 2026-11-16 to 2026-12-28, and the catalog has
 // no price for these actuators either. Keyed by URL, so a new product_url in
-// the catalog is read again without an edit here. The Wayback back-fill does
-// not use this list.
+// the catalog is read again without an edit here. The back-fills skip
+// them too: the run of 2026-11-10 added no point for any of them. An actuator
+// with oldUrls has only those read.
 const SPEC_PAGE = "manufacturer spec page, no list price";
 const SHOWROOM_PAGE = "reseller showroom page, no list price";
 

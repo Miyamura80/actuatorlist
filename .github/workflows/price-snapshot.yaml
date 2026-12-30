@@ -6,8 +6,9 @@ name: Price snapshot
 # failure in its body. A run that adds no point opens no PR; its report
 # (review items and failures included) goes to the run summary instead. It
 # never pushes to main. Run it by hand with
-# mode "wayback" for the one-off Wayback Machine back-fill (at most one
-# capture per month per product).
+# mode "wayback" for the Wayback Machine back-fill: at most 120 requests a
+# run, so pass a few ids in "only", the most useful first. It stops by itself
+# when the archive refuses it; do not run it again after that.
 #
 # Opening the PR needs "Allow GitHub Actions to create and approve pull
 # requests" (Settings, Actions, General). PRs opened with GITHUB_TOKEN do not

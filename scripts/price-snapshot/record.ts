@@ -61,8 +61,9 @@ const unclear = (offers: PricedOffer[]): string =>
 
 // The title is kept on a single offer too when the page had variants before,
 // so the next run still knows which one the series follows.
+// An option the page itself names is always kept.
 const variantOf = (o: PricedOffer, keep: boolean): { variant?: string } =>
-    keep && o.title ? { variant: o.title } : {};
+    (keep || o.named) && o.title ? { variant: o.title } : {};
 
 export function toOutcome(input: ReadInput): Outcome {
     if (!input.extraction)

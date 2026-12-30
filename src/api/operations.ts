@@ -497,7 +497,7 @@ export const OPERATIONS: Operation[] = [
         path: "/api/v1/prices/:id",
         summary: "Price history for one actuator",
         description:
-            "Every dated list price on file for one catalog actuator, oldest first: weekly product page snapshots, Wayback Machine snapshots, curated points and the current catalog price. Each point has its US$ price, the listed currency and price, the FX rate used, the page URL, the method (jsonld, shopify, woocommerce, selector, wayback, manual), an out-of-stock flag, $/N·m and sources. Also the latest price and the change over one year. 404 for an unknown actuator; count 0 when it has no price yet.",
+            "Every dated list price on file for one catalog actuator, oldest first: weekly product page snapshots, Wayback Machine and Common Crawl captures, curated points and the current catalog price. Each point has its US$ price, the listed currency and price, the FX rate used, the page URL, the method (jsonld, shopify, woocommerce, selector, wayback, commoncrawl, manual), an out-of-stock flag, $/N·m and sources. Also the latest price and the change over one year. 404 for an unknown actuator; count 0 when it has no price yet.",
         pathParam: {
             name: "id",
             description: "Catalog actuator id.",

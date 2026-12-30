@@ -21,7 +21,16 @@ export function shopifyCurrency(html: string): string | null {
     const active = /Shopify\.currency\s*=\s*\{[^}]*"active"\s*:\s*"([A-Z]{3})"/.exec(
         html,
     )?.[1];
-    return active ?? metaContent(html, "og:price:currency")?.toUpperCase() ?? null;
+    // Before multi-currency shops, only the analytics block names it.
+    const analytics = /ShopifyAnalytics\.meta\.currency\s*=\s*['"]([A-Z]{3})/.exec(
+        html,
+    )?.[1];
+    return (
+        active ??
+        analytics ??
+        metaContent(html, "og:price:currency")?.toUpperCase() ??
+        null
+    );
 }
 
 interface ShopifyVariant {
@@ -33,7 +42,7 @@ interface ShopifyVariant {
     available?: boolean;
 }
 
-interface ShopifyProduct {
+export interface ShopifyProduct {
     title?: string;
     variants?: ShopifyVariant[];
 }

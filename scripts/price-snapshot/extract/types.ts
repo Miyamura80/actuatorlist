@@ -14,6 +14,9 @@ export interface Offer {
     // Variant or offer title, for matching against the catalog name.
     title?: string;
     sku?: string;
+    // The page itself says which option this price is for (capture.ts): the
+    // title is that option and is always recorded.
+    named?: boolean;
     // False when the page marks the offer out of stock; undefined when it
     // does not say.
     inStock?: boolean;

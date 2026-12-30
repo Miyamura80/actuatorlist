@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { referenceAt } from "../../scripts/price-snapshot/archived";
 import { fxFromUsdRates } from "../../scripts/price-snapshot/currency";
 import { readPage } from "../../scripts/price-snapshot/extract";
 import {
@@ -20,11 +21,10 @@ import {
     archivedUrl,
     captureDate,
     cdxUrl,
-    monthly,
     parseCdx,
     rawArchivedUrl,
-    referenceAt,
     runBackfill,
+    sampled,
 } from "../../scripts/price-snapshot/wayback";
 import { ACTUATORS } from "../../src/catalog";
 import { pricesLicenceErrors } from "../../src/prices/licence";
@@ -310,7 +310,7 @@ describe("Wayback back-fill", () => {
             ["20240203000000", "https://www.robotis.us/x/", "200"],
             ["20240301120000", "http://robotis.us/x", "200"],
         ]);
-        const m = monthly(rows);
+        const m = sampled(rows, 1);
         expect(m.map((r) => r.timestamp)).toEqual(["20240203000000", "20240301120000"]);
         expect(captureDate("20240203000000")).toBe("2024-02-03");
         expect(archivedUrl(m[0]!)).toBe(
