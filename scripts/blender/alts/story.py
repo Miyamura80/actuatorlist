@@ -14,9 +14,10 @@ def part(tag):
     PART = tag
 
 
-def beat(name, clip, lines, mode="once", at=0.4, look=(1, 0.5, 0.5, 1.05, 0.5, 0.5), chart=None, source=None, tail=0.7, tag=None):
-    """mode: once | loop | back | hold. at: seconds, or "line+seconds". look: zoom, x, y at the start and end."""
-    BEATS.append({"name": name, "clip": clip, "mode": mode, "at": at, "look": look, "chart": chart, "source": source, "tail": tail, "tag": tag or PART, "lines": lines})  # fmt: skip
+def beat(name, clip, lines, mode="once", at=0.4, look=(1, 0.5, 0.5, 1.05, 0.5, 0.5), chart=None, source=None, tail=0.7, tag=None, pause=None):
+    """mode: once | loop | back | hold. at: seconds, or "line+seconds". look: zoom, x, y at the start and end.
+    pause: (frame, until), to hold a frame while the voice explains."""
+    BEATS.append({"name": name, "clip": clip, "mode": mode, "at": at, "look": look, "chart": chart, "source": source, "tail": tail, "pause": pause, "tag": tag or PART, "lines": lines})  # fmt: skip
 
 
 def label(point, dx, dy, title, note="", hot=False):
@@ -50,9 +51,9 @@ part("THE ROBOT")
 beat("robot", "robot", [
     ["This is a humanoid robot. The parts in |cyan are its actuators, the motors and gears that move each joint.", card("Actuators in cyan", "layout illustrative", "cyan")],
     ["A walking robot has about twenty five of them in its body, and more in its hands."],
-    ["Almost every one is built around the same thing: a strong magnet made with rare earth metals."],
+    ["Almost every one is built around the same thing: |a strong magnet made with rare earth metals.", card("One actuator", "motor and gears in one can")],
     ["In this film we take those joints apart, and look at every serious way to build them differently."],
-], at="1+1.2", tail=1.2)  # fmt: skip
+], at="0+0", pause=(45, "2"), tail=1.2)  # fmt: skip
 
 part("THE USUAL JOINT")
 beat("joint_explode", "joint_explode", [
@@ -370,7 +371,7 @@ beat("screw_cut", "screw_cut", [
     ["Open the |nut, and there are |threaded rollers packed around a central |screw.", pin("nut", 300, 960, "Nut"), pin("roller", 1600, 940, "Threaded rollers", "8, as drawn", True), pin("screw", 1650, 180, "Screw")],
 ], at="1-0.6")  # fmt: skip
 beat("screw_loop", "screw_loop", [
-    ["Turn the nut, and the rollers orbit. The screw slides in or out."],
+    ["Turn the screw, and the rollers orbit. The nut slides along it."],
     ["A ball screw carries its load on small points. Here, long lines of thread share it. One maker claims up to |fifteen times the load of a similar ball screw.",
      stat("15x", "a similar ball screw's load, at most", "A roller screw maker's claim")],
     ["It makes a slim, strong leg, and it takes shocks well."],

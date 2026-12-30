@@ -63,13 +63,20 @@ def overlays(n):
     return out
 
 
-def frame(beat, t):
-    clip, at, count = beat["clip"], beat["at"], frames(beat["clip"])
+def moment(beat, at):
+    """Seconds into the beat, from a number or "line+seconds"."""
     if isinstance(at, str):
-        at = at.replace("-", "+-")
-        line, _, extra = at.partition("+")
+        line, _, extra = at.replace("-", "+-").partition("+")
         at = begins(beat, int(line)) + float(extra or 0)
+    return at
+
+
+def frame(beat, t):
+    clip, at, count = beat["clip"], moment(beat, beat["at"]), frames(beat["clip"])
     n = max(0, int((t - at) * FPS))
+    if beat["pause"]:
+        stop, until = beat["pause"]
+        n = max(min(n, stop), stop + int((t - moment(beat, until)) * FPS))
     if beat["mode"] == "loop":
         return clip, n % count
     return clip, max(0, count - 1 - n) if beat["mode"] == "back" else min(n, count - 1)

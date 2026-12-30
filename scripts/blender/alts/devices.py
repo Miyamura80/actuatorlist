@@ -48,7 +48,7 @@ class Devices:
         "hasel_loop": (60, LOOP),
         "sonic_explode": (72, ONCE), "sonic_loop": (48, LOOP),
         "brake_loop": (72, LOOP),
-        "cage_make": (72, ONCE), "stack_make": (60, ONCE), "grind_make": (48, LOOP),
+        "cage_make": (72, ONCE), "stack_make": (144, ONCE), "grind_make": (48, LOOP),
     }  # fmt: skip
 
     def begin(self, *names):
@@ -453,9 +453,7 @@ class Devices:
     def pose_screw_cut(self, t):
         self.roll(0)
         k = ease(t, 0.15, 0.75)
-        self.nut_front.location = (0, -7 * k, 0)
-        for part in self.nut_front.children:
-            part.hide_render = k > 0.97
+        self.nut_front.location = (6.8 * k * k, -2.6 * k, 0)  # off the rollers, then down out of the frame
         self.view_screw(ease(t, 0.3, 1))
 
     def build_screw_loop(self):
@@ -464,7 +462,7 @@ class Devices:
             part.hide_render = True
 
     def pose_screw_loop(self, t):
-        self.nut.location.z = self.roll(2.4 * (swing(t) - 0.5))
+        self.nut.location.z = self.roll(0.8 * (swing(t) - 0.5))  # slow enough that threads do not strobe
         self.view_screw(1)
 
     # ------------------------------------------------------------- capstan
