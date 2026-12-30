@@ -136,7 +136,9 @@ test("actuator pages link each tool at that part's own numbers", async () => {
             html,
         )?.[0] ?? "";
     // Server-rendered below the app as cards, so crawlers follow the links.
-    expect(persistent).toContain('<h2>Size a joint</h2>\n<ul class="ga-tool-cards">');
+    expect(persistent).toContain(
+        '<h2>Size a joint</h2></summary><div class="ga-fold-body">\n<ul class="ga-tool-cards">',
+    );
     expect(persistent).toMatch(
         /<a class="ga-tool-card" href="\/tools\/motor-torque-calculator\?solve=power&amp;t=43&amp;n=127"><svg[^>]*><path d="[^"]+"\/><\/svg><strong>572 W<\/strong><span class="ga-tool-note">of shaft power at its rated 43 N·m and 127 rpm.<\/span><span class="ga-tool-name">Motor torque calculator →<\/span><\/a>/,
     );

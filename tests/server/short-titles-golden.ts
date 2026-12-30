@@ -4,7 +4,7 @@ import { ACTUATORS } from "@/catalog";
 import { actuatorPath } from "@/server/agent/catalog-md";
 import { CATALOG_UPDATED_DATE } from "@/server/agent/freshness";
 import { GENERATED_COMPARISON_PAGES } from "@/server/agent/generated-comparisons";
-import { markdownToHtml, pageBody } from "@/server/agent/html/body";
+import { foldSections, markdownToHtml, pageBody } from "@/server/agent/html/body";
 import { documentTitle } from "@/server/agent/html/head";
 import { withToolCards } from "@/server/agent/html/tool-cards";
 import { allPages, pageMarkdown } from "@/server/agent/pages";
@@ -72,7 +72,7 @@ async function expectCatalogPage(
             );
         expect(persistent).not.toBeNull();
         expect(persistent?.[1]).toBe(
-            `<div class="ga-main">${withToolCards(markdownToHtml(currentBody.slice(split)))}</div>`,
+            `<div class="ga-main">${foldSections(withToolCards(markdownToHtml(currentBody.slice(split))))}</div>`,
         );
     }
     expect(html).toContain(
@@ -97,7 +97,7 @@ test("the full catalog has distinct reviewed metadata", async () => {
     const registered = allPages();
     // Pinned so a generator that silently emits nothing still fails here.
     expect(GENERATED_COMPARISON_PAGES).toHaveLength(28);
-    expect(registered).toHaveLength(120 + GENERATED_COMPARISON_PAGES.length);
+    expect(registered).toHaveLength(121 + GENERATED_COMPARISON_PAGES.length);
     // Pages added after the baseline capture have their own tests.
     const added = new Set([
         "/faq",
@@ -124,6 +124,7 @@ test("the full catalog has distinct reviewed metadata", async () => {
         "/policy",
         "/open-source",
         "/benchmarks",
+        "/heat",
         "/manufacturing",
         "/alts",
         "/bom",

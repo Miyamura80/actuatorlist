@@ -2,7 +2,7 @@ import "./happydom";
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, render } from "@testing-library/react";
 import { ACTUATORS } from "../src/lib/data";
-import { ExplodedView } from "../src/pages/ExplodedView";
+import { ActuatorPage } from "../src/pages/actuator/ActuatorPage";
 
 import { DetailPanel } from "../src/components/DetailPanel";
 import { evidenceFor, isReducerFamily } from "../../src/catalog/evidence";
@@ -39,24 +39,26 @@ test("theoretical peak torque is flagged beside the value in the drawer", () => 
     expect(field?.querySelector("dd")?.textContent).toContain("theoretical stall torque");
 });
 
-test("product visual headers qualify conflict and family spec chips", () => {
+test("the actuator page qualifies conflicting and family values beside them", () => {
     for (const a of ACTUATORS.filter((a) => a.id === "cubemars-ak80-9" || isReducerFamily(a.id))) {
-        const view = render(<ExplodedView id={a.id} />);
-        expect(view.container.querySelector('.xp-heading')?.textContent).toContain(evidenceFor(a).label);
-        for (const label of a.id === "cubemars-ak80-9" ? ['Weight', 'Torque density'] : ['Rated torque', 'Weight']) {
-            const chip = Array.from(view.container.querySelectorAll('.xp-spec')).find((el) => el.querySelector('.xp-spec-label')?.textContent === label);
-            expect(chip?.textContent).toContain(a.id === "cubemars-ak80-9" ? 'Revision conflict' : 'Family-level');
+        const view = render(<ActuatorPage id={a.id} />);
+        expect(view.container.querySelector(".part-heading")?.textContent).toContain(evidenceFor(a).label);
+        for (const field of a.id === "cubemars-ak80-9" ? ["weight_g", "torque_density_nm_per_kg", "encoder"] : ["gear_ratio"]) {
+            expect(view.container.querySelector(`[data-field="${field}"]`)?.textContent).toContain(a.id === "cubemars-ak80-9" ? "Revision conflict" : "Family-level");
         }
         cleanup();
     }
 });
 
-test("every catalog visualization is conceptual, not inferred model internals", () => {
+test("a part with no photo gets a drawing that says it is not the product", () => {
     for (const a of ACTUATORS) {
-        const view = render(<ExplodedView id={a.id} />);
-        expect(view.container.querySelector('.xp-hint')?.textContent).toContain('Conceptual silhouette: not CAD or model-specific internals.');
-        expect(view.container.querySelector('.xp-callouts')?.textContent).not.toMatch(/Cross-roller|Strain-wave gear|Wave generator|Rotor|Stator|Encoder/);
-        expect(view.container.querySelector('.xp-scene .x3-stage > *')).not.toBeNull();
+        const view = render(<ActuatorPage id={a.id} />);
+        const photo = view.container.querySelector(".part-photo")!;
+        if (a.image_url) expect(photo.querySelector("img")?.getAttribute("src")).toBe(a.image_url);
+        else {
+            expect(photo.textContent).toContain("Illustration, not this model");
+            expect(photo.querySelector(".part-scene .x3-stage > *")).not.toBeNull();
+        }
         cleanup();
     }
 });

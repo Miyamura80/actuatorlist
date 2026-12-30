@@ -31,6 +31,7 @@ import {
     thermalRuns,
     VERDICT_TONE,
 } from "../../../../src/benchmarks";
+import { HEAT_PATH } from "../../../../src/benchmarks/heat";
 import { ACTUATORS } from "../../lib/data";
 import { readOpenRun, readPicks, writePicks } from "./url-state";
 import "../tools.css";
@@ -227,6 +228,7 @@ export function Benchmarks({ menuOpen = false }: { menuOpen?: boolean }) {
 
             <Section n="04" id="thermal" title="Thermal derating" lede="How long each torque holds before the winding limit.">
                 {thermalGroups.map((g, i) => <ThermalChart key={g.map(runKey).join()} series={g.map((run) => ({ label: nameOf(run.actuatorId), run }))} title={`Thermal derating, group ${i + 1}`} />)}
+                <p><a href={HEAT_PATH}>Read every point on the heat curves page</a></p>
             </Section>
 
             <Section n="05" id="runs" title="All runs" lede="Rig, method, uncertainty and source per run.">

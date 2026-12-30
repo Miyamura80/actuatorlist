@@ -71,7 +71,12 @@ async function readTarget(
     accepted?: string,
 ) {
     try {
-        const read = await readPage(fetcher, t.url, t.override.selector);
+        const read = await readPage(
+            fetcher,
+            t.url,
+            t.override.selector,
+            t.override.option,
+        );
         return toOutcome({
             target: t,
             ...read,

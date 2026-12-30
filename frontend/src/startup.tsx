@@ -4,7 +4,7 @@ import App from "./App.tsx";
 import { usePath } from "./lib/router";
 import { Home } from "./pages/Home";
 import { ActuatorsPage } from "./pages/actuators/ActuatorsPage";
-import { ExplodedView } from "./pages/ExplodedView";
+import { ActuatorPage } from "./pages/actuator/ActuatorPage";
 import { CommandPalette } from "./components/CommandPalette";
 import { Agents } from "./pages/Agents";
 import { GalleryRoot } from "./GalleryRoot";
@@ -48,6 +48,8 @@ import { PATENTS_PATH } from "../../src/patents/path";
 import { OPEN_SOURCE_PATH } from "../../src/open-source";
 import { Benchmarks } from "./pages/benchmarks/Benchmarks";
 import { BENCHMARKS_PATH } from "../../src/benchmarks";
+import { HEAT_PATH } from "../../src/benchmarks/heat";
+import { HeatCurves } from "./pages/heat/HeatCurves";
 import { MANUFACTURING_PATH } from "../../src/supply-chain/processes/path";
 import { ALTS_PATH } from "../../src/supply-chain/alts/path";
 import { BOM_PATH } from "../../src/supply-chain/bom/path";
@@ -183,6 +185,7 @@ function Page({ menuOpen }: { menuOpen: boolean }) {
     if (path === PRICES_PATH) return <Prices menuOpen={menuOpen} />;
     if (path === PATENTS_PATH) return <Suspense fallback={<PatentsLoading menuOpen={menuOpen} />}><Patents menuOpen={menuOpen} /></Suspense>;
     if (path === BENCHMARKS_PATH) return <Benchmarks menuOpen={menuOpen} />;
+    if (path === HEAT_PATH) return <HeatCurves menuOpen={menuOpen} />;
     if (path === MANUFACTURING_PATH) return <Suspense fallback={<ManufacturingLoading menuOpen={menuOpen} />}><Manufacturing menuOpen={menuOpen} /></Suspense>;
     if (path === BOM_PATH || path.startsWith(`${BOM_PATH}/`)) return <Suspense fallback={<BomLoading menuOpen={menuOpen} />}><Bom menuOpen={menuOpen} /></Suspense>;
     if (path === IDIOT_PATH) return <Suspense fallback={<IdiotLoading menuOpen={menuOpen} />}><Idiot menuOpen={menuOpen} /></Suspense>;
@@ -199,7 +202,7 @@ function Page({ menuOpen }: { menuOpen: boolean }) {
             // Malformed percent-encoding: fall back to the raw value, which
             // routes to the missing-actuator state rather than crashing render.
         }
-        return <ExplodedView id={id} menuOpen={menuOpen} />;
+        return <ActuatorPage id={id} menuOpen={menuOpen} />;
     }
     return <App menuOpen={menuOpen} />;
 }

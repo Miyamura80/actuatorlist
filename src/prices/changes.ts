@@ -10,7 +10,8 @@ import type { PricePoint } from "./types";
 // 2. same page, currency and torque all the way; a renamed variant only when
 //    its price did not move;
 // 3. where a shop lists one product at several prices and the reading does
-//    not say which it took, a new price starts a new series;
+//    not say which it took, a new price starts a new series, and so does a
+//    reading of another option, whatever the price before it;
 // 4. both prices were read at least twice, so a one-week sale is not a change;
 // 5. the last reading matches the price shown today;
 // 6. the readings are far enough apart (a year, or the chosen period).
@@ -31,7 +32,10 @@ export const STALE_YEARS = 0.5;
 // store page of October 2024 lists the AK80-9 at $579.90 with and $479.90
 // without; our readings went from the first figure to exactly the second in
 // January 2026 (the AK60-6 and AK10-9 fell the same month), so the drop may
-// only be the other option.
+// only be the other option. On 2026-12-30 each option was read by itself and
+// the headline price was the one without a board (AK80-9: of no option), so
+// those readings are marked otherOption. The bot names the option from that day
+// on; the entry stays while a comparison would still rest on older readings.
 export const OPTION_NOT_RECORDED: Record<string, { why: string; source: string }> = {
     "cubemars.com": {
         // Shown to the reader in place of a change.
@@ -70,9 +74,12 @@ export function comparable(
     points: readonly PricePoint[],
     multiPrice: ReadonlySet<string> = MULTI_PRICE_SHOPS,
 ): PricePoint[] {
-    const read = points.filter((p) => isPriced(p) && p.method !== "manual");
+    const read = points.filter((p) => !p.outOfStock && p.method !== "manual");
     const out: PricePoint[] = [];
     for (const p of [...read].reverse()) {
+        // The page's price moved between options here, so what the readings
+        // before it were for is not known either.
+        if (p.otherOption) break;
         const next = out[0];
         if (next && (listing(p) !== listing(next) || otherOption(p, next, multiPrice)))
             break;
@@ -144,10 +151,12 @@ export function changeSinceFirst(
 
 // Why an actuator has no price change to show.
 export function whyNoChange(id: string): string {
-    const points = historyFor(id).filter(isPriced);
+    const all = historyFor(id);
+    const shop = OPTION_NOT_RECORDED[shopOf(all.at(-1)?.url ?? "")];
+    if (shop && all.some((p) => p.otherOption)) return shop.why;
+    const points = all.filter(isPriced);
     if (points.length < 2) return "Only one dated price so far.";
     if (spanOf(points) < MIN_YEARS - EPS) return "Less than a year of prices so far.";
-    const shop = OPTION_NOT_RECORDED[shopOf(points.at(-1)?.url ?? "")];
     return (
         shop?.why ??
         "Older prices may be for another shop, version or option, so we do not count a change."

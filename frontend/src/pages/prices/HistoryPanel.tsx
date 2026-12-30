@@ -32,7 +32,7 @@ function sourceLink(id: string): { title: string; url: string } {
 }
 
 // Step chart: a listed price holds until the next one. Out-of-stock listings
-// are hollow and do not move the line.
+// and prices for another option are hollow and do not move the line.
 function StepChart({ points }: { points: readonly PricePoint[] }) {
     const [ref, width] = useWidth();
     const priced = points.filter(isPriced);
@@ -68,9 +68,9 @@ function StepChart({ points }: { points: readonly PricePoint[] }) {
                         cx={f.x(yearFraction(p.date))}
                         cy={f.y.at(p.priceUsd)}
                         r={3.5}
-                        className={p.outOfStock ? "tr-dot is-est pr-step-dot" : "tr-dot pr-step-dot"}
+                        className={!isPriced(p) ? "tr-dot is-est pr-step-dot" : "tr-dot pr-step-dot"}
                     >
-                        <title>{`${p.date}: ${dollars(p.priceUsd)}${p.outOfStock ? " (out of stock)" : ""}, ${METHOD_LABEL[p.method]}`}</title>
+                        <title>{`${p.date}: ${dollars(p.priceUsd)}${p.outOfStock ? " (out of stock)" : ""}${p.otherOption ? " (other option)" : ""}, ${METHOD_LABEL[p.method]}`}</title>
                     </circle>
                 ))}
             </svg>
@@ -96,6 +96,7 @@ function Sources({ points }: { points: readonly PricePoint[] }) {
                         <td>
                             {dollars(p.priceUsd)}
                             {p.outOfStock && <small> out of stock</small>}
+                            {p.otherOption && <small title={p.note}> other option</small>}
                         </td>
                         <td>
                             {p.sources.map((s) => {

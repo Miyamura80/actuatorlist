@@ -5,7 +5,7 @@ import { mountApp } from "../src/startup";
 import { Prices } from "../src/pages/prices/Prices";
 import { sortRows } from "../src/pages/prices/ModelsView";
 import { PriceSparkline } from "../src/components/prices/PriceSparkline";
-import { ExplodedView } from "../src/pages/ExplodedView";
+import { ActuatorPage } from "../src/pages/actuator/ActuatorPage";
 import { money } from "../src/pages/prices/chart";
 import { ACTUATORS } from "../../src/catalog";
 import { historyFor, metalsOverlay, priceBoard, typeFinding, verdictText } from "../../src/prices";
@@ -157,8 +157,8 @@ test("money rounds before picking a format", () => {
 
 test("actuator pages show a sparkline linking to the history", () => {
     setUrl("http://localhost:1/actuators/dynamixel-xm430-w350-t");
-    const view = render(<ExplodedView id="dynamixel-xm430-w350-t" />);
-    const link = view.container.querySelector(".xp-spec .pr-spark-link") as HTMLAnchorElement;
+    const view = render(<ActuatorPage id="dynamixel-xm430-w350-t" />);
+    const link = view.container.querySelector(".part-tile .pr-spark-link") as HTMLAnchorElement;
     expect(link.getAttribute("href")).toBe("/prices?actuator=dynamixel-xm430-w350-t");
     expect(link.querySelector("svg path")).toBeTruthy();
     expect(link.getAttribute("aria-label")).toContain("Price history");

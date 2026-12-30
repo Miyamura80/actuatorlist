@@ -4,6 +4,7 @@ import { compareBody } from "./compare";
 import { INVESTORS_PATH } from "@/investors";
 import { CONTRIBUTORS, CONTRIBUTORS_PATH } from "@/people";
 import { STARTUPS_PATH } from "@/startups";
+import { HEAT_PAGE } from "./benchmarks/heat";
 import { BENCHMARKS_PAGE } from "./benchmarks/page";
 import {
     actuatorBody,
@@ -14,6 +15,7 @@ import {
 import { contributorsBody, personNode } from "./contributors";
 import { EDITORIAL_PAGES } from "./editorial";
 import { GENERATED_COMPARISON_PAGES } from "./generated-comparisons";
+import { foldSections } from "./html/body";
 import { HUMANOID_GUIDE } from "./humanoid-guide";
 import { HUMANOIDS_PAGE } from "./humanoids";
 import { investorsBody } from "./investors";
@@ -175,6 +177,7 @@ const STATIC_PAGES: Page[] = [
     METAL_INVESTORS_PAGE,
     POLICY_PAGE,
     BENCHMARKS_PAGE,
+    HEAT_PAGE,
     MANUFACTURING_PAGE,
     ALTS_PAGE,
     BOM_INDEX_PAGE,
@@ -267,6 +270,8 @@ function actuatorPage(id: string): Page | null {
         ogType: "product",
         image: a.image_url ?? undefined,
         body: () => actuatorBody(a),
+        // The page above shows the figures; the full record opens on tap.
+        persistentHtml: foldSections,
         jsonLd: () => [
             ld.webPage("ItemPage", path, title),
             ld.product(a),
