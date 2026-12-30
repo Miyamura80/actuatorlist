@@ -24,6 +24,8 @@ export interface ProjectionChartProps {
     // Log value axis, when forecasts differ by orders of magnitude.
     log?: boolean;
     height?: number;
+    // First year on the axis, when it is earlier than the first figure.
+    start?: number;
     // Value with its unit, e.g. "$38B". Used on labels and tooltip.
     format?: (v: number) => string;
     // Every published digit, for the table; our own estimates keep `format`.
@@ -38,7 +40,7 @@ export interface ProjectionChartProps {
 // published ranges shaded. A line that joins a past year to a forecast is only
 // dotted before that zone: nobody measured the years between. Point, tap or use the arrow keys to read a year;
 // press a legend entry to single out one source.
-export function ProjectionChart({ title, note, series, log = false, height = 340, format = plain, formatExact = format, renderSources, colors }: ProjectionChartProps) {
+export function ProjectionChart({ title, note, series, log = false, height = 340, start, format = plain, formatExact = format, renderSources, colors }: ProjectionChartProps) {
     const { ref, width } = useWidth<HTMLDivElement>(720);
     const [year, setYear] = useState<number | null>(null);
     const [picked, setPicked] = useState<string | null>(null);
@@ -46,8 +48,8 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
     const clip = useId();
     const layout = useMemo(() => {
         const longest = Math.max(...series.map((s) => format(s.points[s.points.length - 1]?.value ?? 0).length));
-        return layoutProjection(series, { width, height, pad: { l: 48, r: 14 + longest * 7, t: 24, b: 28 } }, log);
-    }, [series, width, height, log, format]);
+        return layoutProjection(series, { width, height, pad: { l: 48, r: 14 + longest * 7, t: 24, b: 28 } }, log, start);
+    }, [series, width, height, log, format, start]);
     const { years, x, y, lastActual } = layout;
     const color = (s: MarketSeries) => colors?.[s.id] ?? (PROJECTION_COLORS[series.indexOf(s) % PROJECTION_COLORS.length] as string);
     const top = 24;
@@ -153,9 +155,7 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                             {pts.map(({ p, x: px, y: py }) => (
                                 <circle key={p.year} className={`pch-dot${p.kind === "projection" ? " is-projected" : ""}`} cx={px} cy={py} r={p.year === year ? 5.5 : 4} />
                             ))}
-                            <text className="pch-end" x={end.x + 10} y={end.y + 4}>
-                                {format(end.value)}
-                            </text>
+                            <EndLabel text={format(end.value)} x={end.x} y={end.y} divider={divider} />
                         </g>
                     ))}
                 </svg>
@@ -240,6 +240,17 @@ export function ProjectionChart({ title, note, series, log = false, height = 340
                 </div>
             </Fold>
         </figure>
+    );
+}
+
+// The last value, right of its dot; above it when a counted figure would
+// otherwise run into the projected zone.
+function EndLabel({ text, x, y, divider }: { text: string; x: number; y: number; divider: number | null }) {
+    const above = divider !== null && x < divider && x + 10 + text.length * 7 > divider;
+    return (
+        <text className="pch-end" x={above ? x : x + 10} y={above ? y - 10 : y + 4} textAnchor={above ? "middle" : undefined}>
+            {text}
+        </text>
     );
 }
 

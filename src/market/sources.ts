@@ -93,10 +93,18 @@ export const SOURCES = {
     },
     "sag-humanoid-2026": {
         publisher: "Smart Analytics Global",
-        title: "Humanoid shipments, 2026 and 2030 forecasts",
+        title: "Humanoid shipments: first halves of 2025 and 2026, 2026 and 2030 forecasts",
         url: "https://smartanalyticsglobal.com/global-humanoid-robot-shipments-2026-agibot-unitree/",
         reuse: "facts",
         asOf: "2026-08",
+        confidence: "medium",
+    },
+    "pmc-counterpoint-humanoid": {
+        publisher: "Journal article on PubMed Central, citing Counterpoint",
+        title: "Humanoid Colleagues and the Rheumatology Workforce: humanoids installed in 2025",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13525374/",
+        reuse: "facts",
+        asOf: "2026-07",
         confidence: "medium",
     },
     "goldman-humanoid-2026": {

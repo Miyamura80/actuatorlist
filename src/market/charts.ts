@@ -11,6 +11,8 @@ export interface MarketChart {
     tab: string;
     unit: "USD" | "units";
     log: boolean;
+    // First year on the axis; years before the first figure stay empty.
+    start?: number;
     note: string;
     series: readonly ActuatorMarketSeries[];
 }
@@ -174,16 +176,18 @@ export const HUMANOID_ACTUATOR_CHART: MarketChart = {
     ],
 };
 
+export const HUMANOID_SHIPMENT_CHART: MarketChart = {
+    id: "humanoids",
+    title: "Humanoid robots shipped per year",
+    tab: "Humanoids",
+    unit: "units",
+    log: true,
+    start: 2023,
+    note: "Whole humanoids shipped in a full year, not actuators, log scale. 2023 and 2024 are empty: we have no count for them checked at its source. Goldman's 2035 figure replaced its February 2024 forecast.",
+    series: HUMANOID_UNITS,
+};
+
 export const DRIVER_CHARTS: readonly MarketChart[] = [
-    {
-        id: "humanoids",
-        title: "Humanoid robots shipped per year",
-        tab: "Humanoids",
-        unit: "units",
-        log: true,
-        note: "Whole humanoids shipped, not actuators, log scale. Goldman's 2035 figure replaced its February 2024 forecast.",
-        series: HUMANOID_UNITS,
-    },
     {
         id: "industrial-robots",
         title: "Industrial robots installed per year",
@@ -242,6 +246,7 @@ export const DRIVER_CHARTS: readonly MarketChart[] = [
 ];
 
 export const MARKET_CHARTS: readonly MarketChart[] = [
+    HUMANOID_SHIPMENT_CHART,
     HUMANOID_ACTUATOR_CHART,
     ...DRIVER_CHARTS,
 ];

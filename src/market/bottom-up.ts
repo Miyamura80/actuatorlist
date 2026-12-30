@@ -1,7 +1,7 @@
 import {
     CROSS_CHECK,
-    DRIVER_CHARTS,
     HUMANOID_ACTUATOR_CHART,
+    HUMANOID_SHIPMENT_CHART,
     INSTALLS,
     MARKET_SCOPES,
     unitsIn,
@@ -78,9 +78,7 @@ export interface HumanoidPoint {
 }
 
 // Every published yearly count of humanoids shipped, by year then size.
-export const HUMANOID_POINTS: readonly HumanoidPoint[] = (
-    DRIVER_CHARTS.find((c) => c.id === "humanoids")?.series ?? []
-)
+export const HUMANOID_POINTS: readonly HumanoidPoint[] = HUMANOID_SHIPMENT_CHART.series
     .flatMap((s) =>
         s.points.map((p) => ({
             id: `${s.id}-${p.year}`,

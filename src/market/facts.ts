@@ -62,6 +62,27 @@ export const FACTS = {
         "ifr-service-2026",
         "IFR counts only robots over 140 cm, so it sits below Omdia's 13,000.",
     ),
+    humanoidsInstalled2025: fact(
+        16_000,
+        "units",
+        "Humanoids installed in 2025, Counterpoint",
+        "pmc-counterpoint-humanoid",
+        "Installed, not shipped, so not on the shipments chart. Read in a journal article that cites Counterpoint.",
+    ),
+    humanoidsFirstHalf2025: fact(
+        5_100,
+        "units",
+        "Humanoids shipped, January to June 2025",
+        "sag-humanoid-2026",
+        "Smart Analytics Global, bipedal and wheeled. Half a year: compare only with another first half.",
+    ),
+    humanoidsFirstHalf2026: fact(
+        19_100,
+        "units",
+        "Humanoids shipped, January to June 2026",
+        "sag-humanoid-2026",
+        "Smart Analytics Global, bipedal and wheeled. Half a year: compare only with another first half.",
+    ),
     armGearedJoints: fact(
         3,
         "RV joints",

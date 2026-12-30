@@ -1,5 +1,11 @@
 import {
+    AI_ARMS_NOTE,
+    AI_ROBOTICS_DEFINITION,
+    AI_ROBOTS,
+    AI_SIZE_NOTE,
     BOTTOM_UP_FORMULA,
+    CONTEXT_NOTE,
+    COUNTS_2025,
     CROSS_CHECK,
     FACTORY,
     FACTORY_JOINTS_EACH,
@@ -7,7 +13,9 @@ import {
     FLOW_GAPS,
     FLOW_VIEWS,
     type FlowView,
+    GROWTH_NOTE,
     HUMANOID_DESIGNS,
+    HUMANOID_GROWTH,
     HUMANOID_JOINTS,
     HUMANOID_POINTS,
     MARKET_AS_OF,
@@ -35,6 +43,7 @@ import {
     jointsPerRobot,
     robotLabel,
     roughUsd,
+    scopedLabel,
     sourceNumber,
     unpricedRobots,
 } from "@/market";
@@ -170,6 +179,64 @@ function bottomUpSection(): string {
     ].join("\n\n");
 }
 
+function aiSection(): string {
+    const cell = (v: FlowView, robot: (typeof AI_ROBOTS)[number]) => {
+        const input = v.inputs.find((i) => i.robot === robot);
+        if (!input) return "no forecast found";
+        return `${exactCount(input.units)} robots, ${exactCount(jointTotal(v, robot))} joints, ${usdText(dollarTotal(v, robot))}`;
+    };
+    return [
+        "## AI robotics by robot (our estimate)",
+        [AI_ROBOTICS_DEFINITION, AI_ARMS_NOTE, CONTEXT_NOTE, AI_SIZE_NOTE].join(" "),
+        "These rows are not summed. Cobots are part of IFR's industrial robot count, so never add them to it.",
+        mdTable(
+            [
+                "Robot",
+                ...FLOW_VIEWS.map((v) =>
+                    v.projected
+                        ? `${v.year} projected, ${mdText(v.publisher)}`
+                        : String(v.year),
+                ),
+            ],
+            AI_ROBOTS.map((r) => [
+                scopedLabel(r),
+                ...FLOW_VIEWS.map((v) => cell(v, r)),
+            ]),
+        ),
+    ].join("\n\n");
+}
+
+function growthSection(): string {
+    return [
+        "## Humanoid shipments, year on year",
+        `${GROWTH_NOTE} ${COUNTS_2025}`,
+        mdTable(
+            [
+                "From",
+                "To",
+                "Kind",
+                "Humanoids before",
+                "Humanoids after",
+                "Times over the step",
+                "Times per year",
+                "Publisher",
+                "Sources",
+            ],
+            HUMANOID_GROWTH.map((g) => [
+                g.from,
+                g.to,
+                g.projected ? "projection" : "actual",
+                exactCount(g.before),
+                exactCount(g.after),
+                formatTimes(g.times),
+                formatTimes(g.timesPerYear),
+                mdText(g.publisher),
+                refs(g.sources),
+            ]),
+        ),
+    ].join("\n\n");
+}
+
 export function marketBody(): string {
     const scopes = mdTable(
         ["Market", "Year", "Size", "Counts", "Sources"],
@@ -203,11 +270,13 @@ export function marketBody(): string {
         .join("\n");
     return [
         `# ${TITLE}`,
-        `Published sizes and forecasts for robot actuators, and our estimate of which robots they go into. As of ${MARKET_AS_OF}. Same data as JSON: ${mdLink("/api/v1/market", absoluteUrl("/api/v1/market"))}, or MCP get_market.`,
+        `The actuator market for AI robotics: published sizes and forecasts, and our estimate of which robots the actuators go into. As of ${MARKET_AS_OF}. Same data as JSON: ${mdLink("/api/v1/market", absoluteUrl("/api/v1/market"))}, or MCP get_market.`,
         "## How big it is",
         "Past years, not projections. Different publishers, years and definitions. The sizes do not add up or nest exactly.",
         scopes,
-        "## Where it is heading",
+        aiSection(),
+        growthSection(),
+        "## Published forecasts",
         ...MARKET_CHARTS.map(chartSection),
         "## 2025 against 2030 (projected)",
         "2025 has happened; every 2030 view is a projection. Our estimate: robots shipped times joints per robot, at a flat price per joint. No publisher splits this. Each 2030 view uses one publisher's humanoid forecast.",
@@ -232,7 +301,7 @@ function marketDataset(): Record<string, unknown> {
         "@type": "Dataset",
         name: "actuatorlist robot actuator market: sizes, forecasts and demand by robot type",
         description:
-            "Published actuator and robot market figures per publisher, with our estimate of robot joints shipped by drive and robot type.",
+            "Published actuator and robot market figures for AI robotics (humanoids, quadrupeds, robot arms) per publisher, with our estimate of robot joints shipped by drive and robot type.",
         url: absoluteUrl(MARKET_PATH),
         license: DATA_LICENSE.url,
         creditText: DATA_LICENSE.credit,
@@ -254,7 +323,7 @@ export const MARKET_PAGE: Page = {
     kind: "spa",
     title: TITLE,
     description:
-        "How big the robot actuator market is, what forecasters expect to 2035, and which robots the joints go into. Humanoid, industrial and cobot demand, every figure cited.",
+        "The actuator market for AI robotics: humanoids, quadrupeds and robot arms. Humanoid shipments year on year, forecasts to 2035 and demand by robot, every figure cited.",
     body: marketBody,
     jsonLd: () => [
         ld.webPage("CollectionPage", MARKET_PATH, TITLE),

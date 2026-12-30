@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
 import { InfoTip } from "../../components/ui/InfoTip";
-import { HUMANOID_ACTUATOR_CHART, MARKET_AS_OF, MARKET_PATH, MARKET_SCOPES, formatUsd } from "../../../../src/market";
+import { AI_SIZE_NOTE, HUMANOID_ACTUATOR_CHART, HUMANOID_YEAR_ON_YEAR, MARKET_AS_OF, MARKET_PATH, MARKET_SCOPES, formatTimes, formatUsd } from "../../../../src/market";
+import { AiRobots } from "./AiRobots";
 import { Compare } from "./Compare";
 import { Drivers } from "./Drivers";
+import { HumanoidShipments } from "./HumanoidShipments";
 import type { Metric } from "./metric";
 import { Projection } from "./Projection";
 import { Splits } from "./Splits";
@@ -36,8 +38,8 @@ export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
             <PublicHeader path={MARKET_PATH} initialOpen={menuOpen} />
             <main className="tool-main">
                 <header className="tool-head">
-                    <h1>The market for robot actuators</h1>
-                    <p className="tool-lede">Small today. Most of the growth forecasters expect comes from humanoids.</p>
+                    <h1>The actuator market for AI robotics</h1>
+                    <p className="tool-lede">Humanoids, quadrupeds and robot arms. Small today, but humanoid shipments grew {formatTimes(HUMANOID_YEAR_ON_YEAR.times)}x in a year.</p>
                     <ul className="pj-legend" aria-label="How to read the charts">
                         <li>
                             <i className="pj-fill" /> Already happened
@@ -53,6 +55,7 @@ export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
                         <h2 id="ma-size">How big it is</h2>
                         <InfoTip label="About these sizes">
                             <span>Different publishers, years and definitions. The bars do not add up or nest exactly.</span>
+                            <span>{AI_SIZE_NOTE}</span>
                             {MARKET_SCOPES.map((s) => (
                                 <span key={s.id}>
                                     <b>{s.label}</b> {s.counts}.
@@ -63,12 +66,15 @@ export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
                     <Scopes />
                 </section>
 
+                <AiRobots metric={metric} setMetric={setMetric} />
+                <HumanoidShipments />
+                <Compare metric={metric} setMetric={setMetric} />
+
                 <section className="ma-section" aria-labelledby="ma-forecast">
-                    <h2 id="ma-forecast">Where it is heading</h2>
+                    <h2 id="ma-forecast">What forecasters publish</h2>
                     <Projection chart={HUMANOID_ACTUATOR_CHART} />
                 </section>
 
-                <Compare metric={metric} setMetric={setMetric} />
                 <Drivers metric={metric} />
                 <Splits />
 

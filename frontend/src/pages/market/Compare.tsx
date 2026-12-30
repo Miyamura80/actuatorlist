@@ -4,17 +4,16 @@ import { ProjectedTag } from "../../components/market/Projected";
 import { FundingTreemap } from "../../components/treemap/FundingTreemap";
 import { Fold } from "../../components/ui/Fold";
 import { InfoTip } from "../../components/ui/InfoTip";
-import { FLOW_GAPS, FLOW_VIEWS, type FlowView, type RobotType, SIZE_CHECK, dollarTotal, jointTotal, robotLabel } from "../../../../src/market";
-import { METRICS, type Metric, amount, both, jointsText, usdOr } from "./metric";
+import { FLOW_GAPS, FLOW_VIEWS, type FlowView, type RobotType, SIZE_CHECK, dollarTotal, jointTotal, scopedLabel } from "../../../../src/market";
+import { FILL } from "./fills";
+import { METRICS, type Metric, amount, both, usdOr } from "./metric";
 import { Refs } from "./sources";
 import { Switch } from "./Switch";
 import { ViewsTable } from "./Workings";
 import "../startups.css";
 
-// The startup treemaps' pale fills, one per robot type.
-const FILL: Record<RobotType, string> = { humanoid: "#8fb4ff", arm: "#ffc48a", cobot: "#b9f2a1", quadruped: "#d4b8ff", mobile: "#ffb3c7" };
 // Names that fit a small tile.
-const SHORT: Record<RobotType, string> = { humanoid: "Humanoids", arm: "Arms", cobot: "Cobots", quadruped: "Dogs", mobile: "Mobile" };
+const SHORT: Record<RobotType, string> = { humanoid: "Humanoids", arm: "Factory", cobot: "Cobots", quadruped: "Dogs", mobile: "Transport" };
 
 const TODAY = FLOW_VIEWS[0] as FlowView;
 const LATER = FLOW_VIEWS.slice(1);
@@ -53,7 +52,7 @@ export function Compare({ metric, setMetric }: { metric: Metric; setMetric: (m: 
                             const n = amount(v, metric, r.robot);
                             if (n === null) return [];
                             const text = both(metric, dollarTotal(v, r.robot), jointTotal(v, r.robot));
-                            return [{ id: r.robot, name: SHORT[r.robot], value: n, valueText: bare(text[0]), color: FILL[r.robot], group: r.robot, title: `${robotLabel(r.robot)}, ${text.join(", ")}`, logo: false }];
+                            return [{ id: r.robot, name: SHORT[r.robot], value: n, valueText: bare(text[0]), color: FILL[r.robot], group: r.robot, title: `${scopedLabel(r.robot)}, ${text.join(", ")}`, logo: false }];
                         })}
                         turnLabels
                         projected={v.projected}
@@ -70,7 +69,7 @@ export function Compare({ metric, setMetric }: { metric: Metric; setMetric: (m: 
     return (
         <section className="ma-section" aria-labelledby="ma-compare">
             <div className="ma-head">
-                <h2 id="ma-compare">2025 against 2030</h2>
+                <h2 id="ma-compare">The whole market, forecast by forecast</h2>
                 <InfoTip label="About this comparison">
                     <span>Robots shipped times joints per robot, at today's flat prices. Each 2030 map uses one publisher's humanoid forecast; factory robots are IFR's 2029 forecast in all four.</span>
                     {SIZE_CHECK.map((s) => (
@@ -95,43 +94,6 @@ export function Compare({ metric, setMetric }: { metric: Metric; setMetric: (m: 
                     <ul>{LATER.map(map)}</ul>
                 </div>
             </div>
-            <table className="ma-key">
-                <thead>
-                    <tr>
-                        <th scope="col">Robot</th>
-                        <th scope="col">{TODAY.year}</th>
-                        <th scope="col">
-                            2030 <ProjectedTag />
-                        </th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {[...TODAY.inputs].reverse().map(({ robot, price }) => {
-                        const future = LATER.flatMap((v) => (v.inputs.some((i) => i.robot === robot) ? [bare(both(metric, dollarTotal(v, robot), jointTotal(v, robot))[0])] : []));
-                        const left = metric === "usd" && price.usd === null;
-                        const now = jointTotal(TODAY, robot);
-                        return (
-                            <tr key={robot} className={focus && focus !== robot ? "is-dim" : undefined} style={{ "--hue": FILL[robot] } as CSSProperties}>
-                                <th scope="row">{robotLabel(robot)}</th>
-                                <td>
-                                    {!left && <i className="pj-fill" />}
-                                    {left ? `not priced, ${jointsText(now)}` : bare(both(metric, dollarTotal(TODAY, robot), now)[0])}
-                                </td>
-                                <td>
-                                    {future[0] ? (
-                                        <>
-                                            <i className="pj-fill is-projected" />
-                                            {span(future[0], future[future.length - 1] ?? "")}
-                                        </>
-                                    ) : (
-                                        "no forecast found"
-                                    )}
-                                </td>
-                            </tr>
-                        );
-                    })}
-                </tbody>
-            </table>
             <Fold title="Every figure" count={FLOW_VIEWS.length} headline={`${usdOr(dollarTotal(TODAY))} in 2025`}>
                 <ViewsTable />
                 <p className="ma-note">

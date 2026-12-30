@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { ACTUATORS } from "@/catalog";
 import { HUMANOIDS } from "@/humanoids";
 import {
+    AI_ROBOTS,
     CROSS_CHECK,
     DEFAULT_HUMANOIDS,
     FACTORY,
@@ -10,10 +11,13 @@ import {
     FLOW_VIEWS,
     HUMANOID_ACTUATOR_CHART,
     HUMANOID_DESIGNS,
+    HUMANOID_GROWTH,
     HUMANOID_JOINTS,
     HUMANOID_MIX,
     HUMANOID_POINTS,
+    HUMANOID_SHIPMENT_CHART,
     HUMANOID_STOPS,
+    HUMANOID_YEAR_ON_YEAR,
     INSTALLS,
     MARKET_CHARTS,
     MARKET_SPLITS,
@@ -60,6 +64,60 @@ describe("/market data", () => {
         expect(CROSS_CHECK.low).toBe(500_000 * 8_670);
         expect(CROSS_CHECK.high).toBe(1_200_000 * 8_670);
     });
+});
+
+describe("/market humanoid growth", () => {
+    test("the one counted step is the same half of two years from one publisher", () => {
+        const g = HUMANOID_YEAR_ON_YEAR;
+        expect([g.from, g.to, g.years, g.projected]).toEqual([
+            "H1 2025",
+            "H1 2026",
+            1,
+            false,
+        ]);
+        expect([g.before, g.after]).toEqual([5_100, 19_100]);
+        expect(g.sources).toEqual(["sag-humanoid-2026"]);
+        expect(formatTimes(g.times)).toBe("3.7");
+        expect(HUMANOID_GROWTH.filter((s) => !s.projected)).toEqual([g]);
+    });
+
+    test("every other step joins two points of one series, full year to full year", () => {
+        for (const g of HUMANOID_GROWTH.slice(1)) {
+            const s = HUMANOID_SHIPMENT_CHART.series.find(
+                (x) => x.label === g.publisher,
+            );
+            const valueIn = (year: string) =>
+                s?.points.find((p) => String(p.year) === year)?.value;
+            expect(valueIn(g.from)).toBe(g.before);
+            expect(valueIn(g.to)).toBe(g.after);
+            expect(g.sources).toEqual(s?.sources ?? []);
+            expect(g.timesPerYear ** g.years).toBeCloseTo(g.times);
+        }
+        // Omdia, IDC and Bank of America have one point each: no growth.
+        expect([...new Set(HUMANOID_GROWTH.map((g) => g.publisher))]).toEqual([
+            "Smart Analytics Global",
+            "Goldman Sachs",
+        ]);
+    });
+
+    test("no half-year or installed count is on the yearly chart", () => {
+        const drawn = HUMANOID_SHIPMENT_CHART.series.flatMap((s) =>
+            s.points.map((p) => p.value),
+        );
+        for (const f of [
+            FACTS.humanoidsFirstHalf2025,
+            FACTS.humanoidsFirstHalf2026,
+            FACTS.humanoidsInstalled2025,
+        ])
+            expect(drawn).not.toContain(f.value);
+    });
+});
+
+test("AI robots leave out the other factory robots, and the two add up to IFR's count", () => {
+    expect([...AI_ROBOTS]).toEqual(["humanoid", "quadruped", "cobot"]);
+    const units = (robot: string) =>
+        FLOW_VIEWS[0]?.inputs.find((i) => i.robot === robot)?.units ?? 0;
+    expect(units("arm") + units("cobot")).toBe(INSTALLS.now);
 });
 
 describe("/market joint estimate", () => {
