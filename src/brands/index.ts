@@ -455,6 +455,8 @@ const INVESTORS: Row[] = [
     ["shunwei", "Shunwei Capital", null],
     ["htgf", "HTGF", null, ["High-Tech Gründerfonds"]],
     ["aria", "ARIA", null, ["Advanced Research and Invention Agency"]],
+    ["eic", "European Innovation Council", null],
+    ["us-army", "US Army", null],
     ["hongshan", "HongShan", null, ["HongShan Seed"]],
     ["futureplay", "Futureplay", null],
     ["younick-mint", "YouNick Mint", null],
@@ -465,6 +467,7 @@ const INVESTORS: Row[] = [
 // that registry; the Association of China Rare Earth Industry has no verified
 // site of its own, so it stays a monogram.
 const PEOPLE_ORGS: Row[] = [
+    ["sereact", "Sereact", "sereact.ai"],
     ["mit", "MIT", "mit.edu", ["Massachusetts Institute of Technology"]],
     ["notre-dame", "University of Notre Dame", "nd.edu"],
     ["mpi-is", "Max Planck Institute for Intelligent Systems", "is.mpg.de"],

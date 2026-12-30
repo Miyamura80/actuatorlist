@@ -1,5 +1,6 @@
 import { SCORED_BRANDS } from "@/sdk/brands";
 import { type Forum, REDDIT_SUBREDDITS } from "@/sdk/types";
+import { mapLimit } from "../parallel";
 import {
     REQUEST_TIMEOUT_MS,
     type RawPost,
@@ -151,23 +152,24 @@ async function fetchMany<T>(host: string, urls: string[]): Promise<Map<string, T
         console.warn(`  ${host} unreachable from this network; skipped`);
         return out;
     }
-    const queue = [...urls];
-    const worker = async () => {
-        for (let u = queue.shift(); u !== undefined; u = queue.shift()) {
-            const r = await getJson<T>(u);
-            if (r) out.set(u, r);
-            await sleep(1500);
-        }
-    };
-    await Promise.all(Array.from({ length: HOST_WORKERS }, worker));
+    const answers = await mapLimit(urls, HOST_WORKERS, async (u) => {
+        const r = await getJson<T>(u);
+        await sleep(1500);
+        return r;
+    });
+    for (const [i, u] of urls.entries()) {
+        const r = answers[i];
+        if (r) out.set(u, r);
+    }
     return out;
 }
 
 // Search results carry only a blurb, so each hit's full post is fetched from
 // /posts/<id>.json; the blurb is kept only when that fetch fails.
 async function collectDiscourse(forum: "ros-discourse" | "forum"): Promise<RawPost[]> {
-    const out: RawPost[] = [];
-    for (const { host, venue } of DISCOURSE[forum]) {
+    // Separate hosts, each with its own workers and pauses.
+    const perHost = DISCOURSE[forum].map(async ({ host, venue }) => {
+        const out: RawPost[] = [];
         const byUrl = new Map(
             terms().map((q) => [
                 `https://${host}/search.json?q=${encodeURIComponent(q)}`,
@@ -198,8 +200,9 @@ async function collectDiscourse(forum: "ros-discourse" | "forum"): Promise<RawPo
             }
         }
         console.log(`  ${host}: ${pages.size} searches`);
-    }
-    return out;
+        return out;
+    });
+    return (await Promise.all(perHost)).flat();
 }
 
 // Reddit: the official API when REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET are
@@ -296,10 +299,26 @@ const COLLECTORS: Record<Forum, () => Promise<RawPost[]>> = {
     reddit: collectReddit,
 };
 
-export async function collect(forums: readonly Forum[]): Promise<void> {
-    for (const f of forums) {
-        console.log(`collect ${f}`);
-        const posts = await COLLECTORS[f]();
-        console.log(`  ${posts.length} fetched, ${mergeRaw(f, posts)} cached`);
-    }
+// The forums share no host, so they are collected at the same time, each at its
+// own pace and into its own file. One that fails does not cost the others their
+// posts: they are saved first, then the run stops.
+export async function collect(
+    forums: readonly Forum[],
+    collectors = COLLECTORS,
+    save = mergeRaw,
+): Promise<void> {
+    const runs = await Promise.allSettled(
+        forums.map(async (f) => {
+            console.log(`collect ${f}`);
+            const posts = await collectors[f]();
+            console.log(`  ${f}: ${posts.length} fetched, ${save(f, posts)} cached`);
+        }),
+    );
+    const errors = runs.flatMap((r, i) =>
+        r.status === "rejected"
+            ? [new Error(`collect ${forums[i]} failed`, { cause: r.reason })]
+            : [],
+    );
+    if (errors.length)
+        throw new AggregateError(errors, errors.map((e) => e.message).join("; "));
 }

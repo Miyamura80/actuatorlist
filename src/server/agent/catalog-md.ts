@@ -40,16 +40,45 @@ export function actuatorLabel(a: Actuator): string {
     return `${a.name} (${a.brand})`;
 }
 
+// Driver boards and controller chips share a category with frameless motors,
+// but have neither torque nor a gear ratio.
+function isMotorController(a: Actuator): boolean {
+    return (
+        a.category === "frameless_driver" &&
+        a.peak_torque_nm === null &&
+        a.gear_ratio === null
+    );
+}
+
 export function actuatorSummary(a: Actuator): string {
     const researched = productSummary(a.id);
     if (researched) return researched;
-    const parts = [
-        `${categoryLabel(a.category)} actuator from ${a.brand}${a.country ? ` (${a.country})` : ""}.`,
-        `Peak torque ${num(a.peak_torque_nm, "Nm")}, rated ${num(a.rated_torque_nm, "Nm")},`,
-        `weight ${num(a.weight_g, "g", 0)}, torque density ${num(a.torque_density_nm_per_kg, "Nm/kg")},`,
-        `price ${usd(a.price_usd)}.`,
-    ];
-    return parts.join(" ");
+    const maker = `from ${a.brand}${a.country ? ` (${a.country})` : ""}`;
+    // Only what is published: a preview full of "n/a" says nothing.
+    const list = (figures: (string | null | false)[]) => {
+        const text = figures.filter(Boolean).join(", ");
+        return ` ${text[0]?.toUpperCase()}${text.slice(1)}.`;
+    };
+    const price = `price ${usd(a.price_usd)}`;
+    if (isMotorController(a)) {
+        return `Motor controller ${maker}. It drives a separate motor, so it has no torque rating.${list(
+            [
+                a.voltage_v !== null && `supply ${a.voltage_v} V`,
+                a.peak_current_a !== null &&
+                    `peak current ${num(a.peak_current_a, "A")}`,
+                a.comm?.length ? a.comm.join(", ") : null,
+                price,
+            ],
+        )}`;
+    }
+    return `${categoryLabel(a.category)} actuator ${maker}.${list([
+        a.peak_torque_nm !== null && `peak torque ${num(a.peak_torque_nm, "Nm")}`,
+        a.rated_torque_nm !== null && `rated ${num(a.rated_torque_nm, "Nm")}`,
+        a.weight_g !== null && `weight ${num(a.weight_g, "g", 0)}`,
+        a.torque_density_nm_per_kg !== null &&
+            `torque density ${num(a.torque_density_nm_per_kg, "Nm/kg")}`,
+        price,
+    ])}`;
 }
 
 function specRows(a: Actuator): string[][] {

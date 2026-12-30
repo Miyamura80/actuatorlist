@@ -24,6 +24,8 @@ import { PATHS } from "./links";
 import { agentsBody } from "./manifests";
 import { MARKET_PAGE } from "./market/page";
 import { mdDocument } from "./md";
+import investorsCardStamp from "./og-cards/investors.json";
+import startupsCardStamp from "./og-cards/startups.json";
 import { OPEN_SOURCE_PAGE } from "./open-source/page";
 import {
     actuatorsBody,
@@ -152,10 +154,11 @@ const STATIC_PAGES: Page[] = [
             STARTUPS_PATH,
             "spa",
             "Actuator startups",
-            "Venture-backed robot actuator and motor startups compared by money raised and reported production volume.",
+            "Funded robot actuator and motor startups compared by money raised, with country, drive type, latest round and lead investor.",
             startupsBody,
         ),
-        image: PATHS.ogStartups,
+        // The image's own hash, so link-preview scrapers refetch a new card.
+        image: `${PATHS.ogStartups}?v=${startupsCardStamp.version}`,
     },
     {
         ...sub(
@@ -165,7 +168,7 @@ const STATIC_PAGES: Page[] = [
             "Which of 29 top venture funds have backed actuator makers or robot hardware, and which are still on the sidelines.",
             investorsBody,
         ),
-        image: PATHS.ogInvestors,
+        image: `${PATHS.ogInvestors}?v=${investorsCardStamp.version}`,
     },
     HUMANOIDS_PAGE,
     OPEN_SOURCE_PAGE,

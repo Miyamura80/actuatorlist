@@ -1,3 +1,4 @@
+import { siteOf } from "../parallel";
 import {
     AddressRefused,
     type Resolve,
@@ -85,9 +86,6 @@ export function retryAfterMs(header: string | null, now = Date.now()): number | 
     return Number.isNaN(at) ? null : Math.max(0, at - now);
 }
 
-// www.example.com and example.com are one site for pacing.
-const siteOf = (url: string) => new URL(url).host.replace(/^www\./, "");
-
 const isRedirect = (res: Response) => res.status >= 300 && res.status < 400;
 
 export class PoliteFetcher {
@@ -97,6 +95,8 @@ export class PoliteFetcher {
     private crawlDelay = new Map<string, number>();
     // Sites that kept answering 429, and why they are not asked again.
     private limited = new Map<string, Stop>();
+    // The last request queued per site; settles when the site is free again.
+    private busy = new Map<string, Promise<unknown>>();
     private waitBudgetMs = WAIT_BUDGET_MS;
     private readonly delayMs: number;
     private readonly timeoutMs: number;
@@ -112,10 +112,20 @@ export class PoliteFetcher {
         this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
     }
 
-    // One request, with the 429 rules above. Throws RateLimited instead of
-    // returning a 429.
-    private async raw(url: string, accept: string): Promise<Response> {
+    // One request, after the ones already queued for its site. A site's turn
+    // includes its 429 waits: when two targets lead to one site (a redirect),
+    // the second does not ask while the first is backing off.
+    private raw(url: string, accept: string): Promise<Response> {
         const site = siteOf(url);
+        const ask = () => this.ask(site, url, accept);
+        const turn = (this.busy.get(site) ?? Promise.resolve()).then(ask, ask);
+        this.busy.set(site, turn);
+        return turn;
+    }
+
+    // The request itself, with the 429 rules above. Throws RateLimited instead
+    // of returning a 429.
+    private async ask(site: string, url: string, accept: string): Promise<Response> {
         const earlier = this.limited.get(site);
         if (earlier)
             throw new RateLimited({
