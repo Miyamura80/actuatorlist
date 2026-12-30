@@ -1,5 +1,11 @@
 import { normalize } from "node:path";
-import { type RequestInfo, recordSpan, span, traceRequest } from "../telemetry/span";
+import {
+    type RequestInfo,
+    UNMATCHED_ROUTE,
+    recordSpan,
+    span,
+    traceRequest,
+} from "../telemetry/span";
 import { flushOnSignals, startTelemetry } from "../telemetry/start";
 import { notFound } from "./agent/not-found";
 import { type Registry, loadRegistry } from "./registry";
@@ -16,12 +22,12 @@ export function createHandler(registry: Registry): FetchHandler {
     const match = createRouter(registry.routes);
     const resolve = async (req: Request, info: RequestInfo): Promise<Response> => {
         for (const { route, params } of span("router.match", () => match(req))) {
+            // Set before the call, so a handler that throws is counted on its route.
+            info.route = route.path;
             const res = await route.handler(req, params);
-            if (res) {
-                info.route = route.path;
-                return res;
-            }
+            if (res) return res;
         }
+        info.route = UNMATCHED_ROUTE;
         if (req.method === "GET" || req.method === "HEAD") {
             const { pathname } = new URL(req.url);
             const asset = await span("static.lookup", () => serveAsset(pathname));

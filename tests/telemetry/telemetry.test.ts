@@ -186,6 +186,7 @@ describe("request spans", () => {
         spans.reset();
         await expect(failing(new Request("http://x/x"))).rejects.toThrow("hunter2");
         const list = spans.getFinishedSpans();
+        expect(root(list)?.name).toBe("GET /x");
         expect(root(list)?.attributes["http.response.status_code"]).toBe(500);
         expect(root(list)?.attributes["error.type"]).toBe("TypeError");
         expect(dump(list)).not.toContain("hunter2");
