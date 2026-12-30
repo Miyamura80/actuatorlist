@@ -11,6 +11,8 @@ export interface MarketChart {
     tab: string;
     unit: "USD" | "units";
     log: boolean;
+    // First year on the axis; years before the first figure stay empty.
+    start?: number;
     note: string;
     series: readonly ActuatorMarketSeries[];
 }
@@ -30,12 +32,20 @@ const HUMANOID_UNITS: readonly ActuatorMarketSeries[] = [
     {
         id: "omdia",
         label: "Omdia",
-        sources: ["agibot-omdia-2025"],
+        sources: ["telecoms-omdia-2025", "agibot-omdia-2025"],
         unit: "units",
         scope: "Humanoids shipped, all sizes.",
         brief: "All sizes.",
         published: "2026-01",
-        points: [at(2025, 13_000, "actual", "About 13,000.")],
+        points: [
+            at(2024, 2_300, "actual"),
+            at(
+                2025,
+                13_318,
+                "actual",
+                "Omdia's December 2026 edition says about 15,000.",
+            ),
+        ],
     },
     {
         id: "sag",
@@ -53,11 +63,19 @@ const HUMANOID_UNITS: readonly ActuatorMarketSeries[] = [
     {
         id: "idc",
         label: "IDC",
-        sources: ["embodiedwire-forecasts"],
+        sources: ["idc-humanoid-2026", "embodiedwire-forecasts"],
         unit: "units",
-        scope: "Humanoids shipped, as reported by Embodied Wire.",
-        brief: "As reported by Embodied Wire.",
-        points: [at(2030, 750_000, "projection", "Over 750,000.")],
+        scope: "Humanoids shipped, wheeled ones included. The 2030 figure is as reported by Embodied Wire.",
+        brief: "Wheeled ones included; 2030 as reported by Embodied Wire.",
+        points: [
+            at(2025, 18_000, "actual", "Over 18,000."),
+            at(
+                2030,
+                750_000,
+                "projection",
+                "Over 750,000. Replaced an April 2026 forecast of 510,000.",
+            ),
+        ],
     },
     {
         id: "goldman",
@@ -174,16 +192,18 @@ export const HUMANOID_ACTUATOR_CHART: MarketChart = {
     ],
 };
 
+export const HUMANOID_SHIPMENT_CHART: MarketChart = {
+    id: "humanoids",
+    title: "Humanoid robots shipped per year",
+    tab: "Humanoids",
+    unit: "units",
+    log: true,
+    start: 2024,
+    note: "Whole humanoids shipped in a full year, not actuators, log scale. It starts in 2024, the first year with a count two sources agree on. Goldman's 2035 figure replaced its February 2024 forecast.",
+    series: HUMANOID_UNITS,
+};
+
 export const DRIVER_CHARTS: readonly MarketChart[] = [
-    {
-        id: "humanoids",
-        title: "Humanoid robots shipped per year",
-        tab: "Humanoids",
-        unit: "units",
-        log: true,
-        note: "Whole humanoids shipped, not actuators, log scale. Goldman's 2035 figure replaced its February 2024 forecast.",
-        series: HUMANOID_UNITS,
-    },
     {
         id: "industrial-robots",
         title: "Industrial robots installed per year",
@@ -242,6 +262,7 @@ export const DRIVER_CHARTS: readonly MarketChart[] = [
 ];
 
 export const MARKET_CHARTS: readonly MarketChart[] = [
+    HUMANOID_SHIPMENT_CHART,
     HUMANOID_ACTUATOR_CHART,
     ...DRIVER_CHARTS,
 ];

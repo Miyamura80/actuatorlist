@@ -52,12 +52,17 @@ function problem(pathname: string): Response {
 export function notFound(req: Request): Response {
     const pathname = new URL(req.url).pathname;
     if (/^\/(api|\.well-known)(\/|$)/.test(pathname)) return problem(pathname);
-    if (ASSET.test(pathname))
-        return textResponse(
+    if (ASSET.test(pathname)) {
+        const res = textResponse(
             `Not found: ${pathname}\n`,
             "text/plain; charset=utf-8",
             404,
         );
+        // During a deploy an old server can miss a new file, and a tab opened
+        // before it can ask for an old one: no cache may hold on to the miss.
+        res.headers.set("cache-control", "no-store");
+        return res;
+    }
     const md = body(pathname);
     if (wantsMarkdown(req) || /\.(md|txt)$/.test(pathname)) {
         const meta = { title: TITLE, description: DESCRIPTION, canonical: pathname };

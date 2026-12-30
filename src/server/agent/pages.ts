@@ -1,5 +1,6 @@
 import { ACTUATORS, getActuator } from "@/catalog";
 import { compareBody } from "./compare";
+import { HOME_IMAGE } from "./html/head";
 
 import { INVESTORS_PATH } from "@/investors";
 import { CONTRIBUTORS, CONTRIBUTORS_PATH } from "@/people";
@@ -120,6 +121,7 @@ const STATIC_PAGES: Page[] = [
     {
         path: "/",
         kind: "spa",
+        image: HOME_IMAGE,
         title: "actuatorlist: robot actuator leaderboard and spec database",
         description:
             "Compare robot actuators by torque, weight, torque density and price. Browse QDD motors, integrated joints, smart servos and reducers.",
@@ -271,7 +273,6 @@ function actuatorPage(id: string): Page | null {
                 ? "Harmonic Drive CHA hollow-shaft servo actuator family. Torque, mass and price are unspecified in this catalog; confirm model-specific data."
                 : actuatorSummary(a),
         ogType: "product",
-        image: a.image_url ?? undefined,
         body: () => actuatorBody(a),
         // The page above shows the figures; the full record opens on tap.
         persistent: {
