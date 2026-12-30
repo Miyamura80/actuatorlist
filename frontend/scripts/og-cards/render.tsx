@@ -6,15 +6,17 @@
 // installed. Beside each image it writes src/server/agent/og-cards/<name>.json:
 // the data drawn, which a test compares with the live data, and a version (the
 // image's hash) for the og:image URL, so link scrapers refetch a new card.
-// To add a card, add a module like startups.tsx and list it in CARDS.
+// "image" is the site-wide default card. To add a card, add a module like startups.tsx and list it in CARDS.
 import { resolve } from "node:path";
 import { chromium } from "playwright-core";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BrandMark } from "../../src/components/BrandMark";
+import { home } from "./home";
+import { investors } from "./investors";
 import { startups } from "./startups";
 
-const CARDS: Record<string, () => { card: unknown; body: ReactElement }> = { startups };
+const CARDS: Record<string, () => { card: unknown; body: ReactElement }> = { image: home, investors, startups };
 
 const root = resolve(import.meta.dir, "../../..");
 const only = process.argv.slice(2);
@@ -41,6 +43,10 @@ h1 { margin: 6px 0 0; font-size: 58px; line-height: 1.1; font-weight: 800; lette
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+// Cards name site images by path; answer them from frontend/public.
+await page.route("http://card.local/**", (route) =>
+    route.fulfill({ path: `${root}/frontend/public${new URL(route.request().url()).pathname}` }),
+);
 for (const [name, build] of Object.entries(CARDS)) {
     if (only.length && !only.includes(name)) continue;
     const { card, body } = build();
@@ -48,6 +54,7 @@ for (const [name, build] of Object.entries(CARDS)) {
         <html lang="en">
             <head>
                 <meta charSet="utf-8" />
+                <base href="http://card.local/" />
                 <style>{tokens + FRAME}</style>
             </head>
             <body>
@@ -61,7 +68,13 @@ for (const [name, build] of Object.entries(CARDS)) {
         </html>,
     );
     await page.setContent(`<!doctype html>${html}`);
-    // A missing font or a clipped label should stop the render, not ship.
+    // A missing image or font, or a clipped label, should stop the render, not ship.
+    const broken = await page.evaluate(async () => {
+        const images = [...document.images];
+        await Promise.all(images.map((i) => i.decode().catch(() => {})));
+        return images.filter((i) => !i.naturalWidth).map((i) => i.src);
+    });
+    if (broken.length) throw new Error(`Images did not load: ${broken.join(", ")}`);
     const missing = await page.evaluate(() => {
         const ctx = document.createElement("canvas").getContext("2d")!;
         const width = (font: string) => {

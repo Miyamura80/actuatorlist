@@ -24,6 +24,7 @@ import { PATHS } from "./links";
 import { agentsBody } from "./manifests";
 import { MARKET_PAGE } from "./market/page";
 import { mdDocument } from "./md";
+import investorsCardStamp from "./og-cards/investors.json";
 import startupsCardStamp from "./og-cards/startups.json";
 import { OPEN_SOURCE_PAGE } from "./open-source/page";
 import {
@@ -167,7 +168,7 @@ const STATIC_PAGES: Page[] = [
             "Which of 29 top venture funds have backed actuator makers or robot hardware, and which are still on the sidelines.",
             investorsBody,
         ),
-        image: PATHS.ogInvestors,
+        image: `${PATHS.ogInvestors}?v=${investorsCardStamp.version}`,
     },
     HUMANOIDS_PAGE,
     OPEN_SOURCE_PAGE,

@@ -1,0 +1,47 @@
+{
+    "version": "2cac81fb",
+    "card": {
+        "out": 7,
+        "total": 29,
+        "tiers": [
+            {
+                "tier": "none",
+                "label": "No actuated bet",
+                "funds": ["8VC", "Greylock", "Index", "IVP", "Ribbit", "Thrive", "USV"]
+            },
+            {
+                "tier": "direct",
+                "label": "Actuator maker",
+                "funds": ["a16z", "Founders Fund", "Lightspeed", "Lux", "Menlo", "NEA"]
+            },
+            {
+                "tier": "adj",
+                "label": "Robot maker, own actuators",
+                "funds": [
+                    "Accel",
+                    "Bain Capital Ventures",
+                    "Battery",
+                    "Bessemer",
+                    "First Round",
+                    "Greenoaks",
+                    "Kleiner Perkins",
+                    "Redpoint",
+                    "Sequoia"
+                ]
+            },
+            {
+                "tier": "hw",
+                "label": "Robot hardware only",
+                "funds": [
+                    "Benchmark",
+                    "Coatue",
+                    "CRV",
+                    "General Catalyst",
+                    "Khosla",
+                    "Norwest",
+                    "Spark"
+                ]
+            }
+        ]
+    }
+}

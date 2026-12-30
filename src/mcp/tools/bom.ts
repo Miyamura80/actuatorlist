@@ -1,5 +1,5 @@
 import { bomResult } from "@/api/bom";
-import { BOM_SLUGS } from "@/supply-chain/bom";
+import { BOM_CASES, BOM_SLUGS } from "@/supply-chain/bom";
 import { bomCaseOut, bomListOut, bomListView } from "@/supply-chain/bom/views";
 import { z } from "zod";
 import { ToolInputError, defineTool } from "../tool";
@@ -10,8 +10,7 @@ import { ToolInputError, defineTool } from "../tool";
 const listBomCases = defineTool({
     name: "list_bom_cases",
     title: "List actuator BOM teardowns",
-    description:
-        "The three actuator teardowns on /bom (Tesla Optimus roller-screw linear actuator, Unitree GO-M8010-6 quasi-direct-drive motor, strain-wave cobot joint) with price, raw-material content, idiot index (price over raw material) and margin capture per tier, and the robots and catalog actuators that use each. Use get_bom for the full tree.",
+    description: `The actuator teardowns on /bom (${BOM_CASES.map((c) => c.name).join(", ")}) with price, raw-material content, idiot index (price over raw material) and margin capture per tier, and the robots and catalog actuators that use each. Use get_bom for the full tree.`,
     input: z.object({}),
     output: bomListOut,
     run: () => bomListView(),
