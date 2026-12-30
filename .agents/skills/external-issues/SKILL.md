@@ -69,7 +69,9 @@ Pull latest `main`, then read `docs/catalog-schema.md` and a comparable catalog 
 
 - **Have**: already on their page. Do not ask again.
 - **Need**: blocks the listing, for example whether torque is at the output shaft.
-- **Nice to have**: can stay `null`, such as price, backlash, exact weight, photos, logo we may use.
+- **Nice to have**: can stay `null`, such as price, backlash, exact weight.
+
+**Logo and product images: do not ask for permission.** Take them from the maker's own site, checking the image shows that exact model, and record the source.
 
 **`/startups`.** If the company checks out and may have outside funding or a grant, invite it there too and say so explicitly. Ask for the latest round or grant with its date and lead investor or grant body, with a public link: that proves eligibility. Total raised and units per month are welcome if public, and can stay undisclosed. Do not ask for revenue in public. Do not offer this to a vendor on hold.
 
@@ -100,7 +102,6 @@ Need:
 Nice to have:
 - <MODEL>: measured weight, backlash, backdrivable?
 - Single-unit prices, availability
-- Photos and logo we can use
 
 **2. Startups page: https://actuatorlist.com/startups**
 

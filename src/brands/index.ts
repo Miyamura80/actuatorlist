@@ -70,6 +70,8 @@ const MAKERS: Row[] = [
     ["lkmtech", "LKMTech", "lkmotor.cn", ["LK Motor"]],
     // Asimov 1 joint motors (#100). encos.cn is 南京因克斯智能科技 (Nov 2026).
     ["encos", "ENCOS", "encos.cn"],
+    // Vendor submission (#207): 广东智凝精控科技有限公司, Shenzhen.
+    ["genius-control", "Genius Control", "genicontrol.com"],
     ["atar", "ATAR", "atarrobot.com", ["ATAR Robot"]],
     // Japanese motor makers added with their robot-joint motors (Nov 2026).
     // MinebeaMitsumi's row sits with the /japan registry companies below.
