@@ -10,6 +10,7 @@ import { ACTUATORS } from "../lib/data";
 import { ROBOTS } from "../lib/robots";
 import { CATEGORY_MAP } from "../types";
 import { navigate } from "../lib/router";
+import { wrapTab } from "../lib/wrap-tab";
 import { OPEN_PALETTE_EVENT } from "../lib/command-palette";
 import { ActuatorIcon, RobotIcon } from "./PaletteIcons";
 import { CompanyLogo } from "./CompanyLogo";
@@ -140,6 +141,7 @@ export function CommandPalette() {
             e.preventDefault();
             setOpen(false);
         }
+        if (e.key === "Tab") wrapTab(e, e.currentTarget as HTMLElement);
     };
 
     if (!open) return null;

@@ -1,13 +1,9 @@
 /* The robots table: what it adds to the shared spec table. */
-.rt-table { container-type: inline-size; margin-top: 12px; }
-.rt-table .ac-part button { padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
-.rt-table .ac-part button:hover b { color: var(--cyan); }
+.rt-table { margin-top: 12px; }
+.rt-table tbody tr { cursor: pointer; }
+.rt-table tbody tr:hover .ac-part b { color: var(--cyan); }
 .rt-tile img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .rt-tile img:not(.cat-art) { background: #c9cfd1; }
+.rt-no-photo { color: #5f6a6b; }
 .rt-note { display: block; color: var(--muted); font: 11.5px var(--sans); }
 .rt-words { font-family: var(--sans); }
-/* The opened row keeps to the visible width while the columns scroll. */
-.rt-table .rt-more > td { padding: 0; font-family: var(--sans); text-align: left; white-space: normal; }
-.rt-more > td > div { position: sticky; left: 0; display: grid; gap: 12px; box-sizing: border-box; width: 100cqw; padding: 14px 16px 18px; }
-.rt-more p { max-width: 75ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-.rt-more .motor-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }

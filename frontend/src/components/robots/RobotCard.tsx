@@ -1,20 +1,15 @@
-import { useState } from "react";
+import { clickThrough } from "../../lib/click";
 import { num } from "../../lib/format";
-import { liftRatio, motorCount, payloadNote } from "../../lib/robots";
-import type { Robot, RobotKind } from "../../types";
+import { liftRatio, motorCount, payloadNote, robotPanelHref } from "../../lib/robots";
+import type { Robot } from "../../types";
 import { CompanyLogo } from "../CompanyLogo";
 import { CopyLinkButton } from "../CopyLinkButton";
 import { CountryFlag } from "../CountryFlag";
-import { RobotArt } from "../RobotArt";
+import { PanelLink } from "../ui/PanelLink";
 import { Level, PRICE_CUTS, priceLabel, runtimeLabel, WEIGHT_CUTS } from "./figures";
 import { RobotFacts } from "./RobotFacts";
 import { RobotLoadout } from "./RobotLoadout";
-
-const KIND_LABEL: Record<RobotKind, string> = {
-    humanoid: "humanoid robot",
-    robot_arm: "robot arm",
-    quadruped: "quadruped robot",
-};
+import { RobotThumb } from "./RobotThumb";
 
 // Size stat by body plan: height for humanoids, top speed for quadrupeds,
 // reach for arms.
@@ -45,37 +40,6 @@ function SizeStat({ robot }: { robot: Robot }) {
     );
 }
 
-// Thumbnail: prefer the real product photo, but fall back to the 3D
-// render if the (hotlinked) image is missing or fails to load, so a rotated
-// or 404'd CDN URL never shows a broken-image icon.
-function RobotThumb({ robot }: { robot: Robot }) {
-    const [failed, setFailed] = useState(false);
-    const showPhoto = Boolean(robot.image_url) && !failed;
-    return (
-        <div
-            className="robot-thumb"
-            data-photo={showPhoto ? "true" : "false"}
-            data-fit={robot.image_fit ?? "contain"}
-        >
-            {showPhoto ? (
-                <img
-                    className="robot-photo"
-                    src={robot.image_url ?? undefined}
-                    alt={`${robot.name} ${KIND_LABEL[robot.kind]} by ${robot.brand}`}
-                    loading="lazy"
-                    decoding="async"
-                    onError={() => setFailed(true)}
-                />
-            ) : robot.image_fallback === "blank" ? (
-                <span className="robot-no-photo">No photo yet</span>
-            ) : (
-                <RobotArt kind={robot.kind} />
-            )}
-            {robot.dof != null && <span className="robot-dof">{robot.dof}-DOF</span>}
-        </div>
-    );
-}
-
 interface CardProps {
     robot: Robot;
     active: boolean;
@@ -83,19 +47,27 @@ interface CardProps {
     raw: boolean;
     // Opens a catalog motor in the side panel.
     onOpen: (actuatorId: string) => void;
+    // Opens this robot in the side panel.
+    onRobot: (robotId: string) => void;
 }
 
-export function RobotCard({ robot, active, raw, onOpen }: CardProps) {
+export function RobotCard({ robot, active, raw, onOpen, onRobot }: CardProps) {
     const total = motorCount(robot);
     const lift = liftRatio(robot);
     const basis = payloadNote(robot);
     return (
-        <article id={`robot-${robot.id}`} className="robot-card" data-active={active}>
-            <RobotThumb robot={robot} />
+        <article id={`robot-${robot.id}`} className="robot-card" data-active={active} onClick={clickThrough}>
+            <RobotThumb robot={robot}>
+                {robot.dof != null && <span className="robot-dof">{robot.dof}-DOF</span>}
+            </RobotThumb>
 
             <div className="robot-body">
                 <div className="robot-head">
-                    <h3 className="robot-name">{robot.name}</h3>
+                    <h3 className="robot-name">
+                        <PanelLink data-panel-link href={robotPanelHref(robot.id)} aria-haspopup="dialog" onOpen={() => onRobot(robot.id)}>
+                            {robot.name}
+                        </PanelLink>
+                    </h3>
                     <div className="robot-head-right">
                         <span className="robot-price">
                             <Level icon="usd" value={robot.price_usd} cuts={PRICE_CUTS} raw={raw}>{priceLabel(robot)}</Level>
