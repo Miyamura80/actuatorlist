@@ -18,6 +18,7 @@ import numpy as np
 import skia
 from canvas import BLACK, CYAN, FPS, GREY, LINE, WHITE, H, W, bar, ease, paint, panel, text, width
 from charts import DATA, FULL, side
+from flow import middle, motion
 
 DISSOLVE = 0.4
 CARD_TOP, CARD_H = 874, 136
@@ -78,6 +79,20 @@ def nearest(clip, i):
 def picture(clip, i):
     path = FRAMES / clip / f"{i:04d}.png"
     return skia.Image.open(str(path if path.exists() else FRAMES / "tween" / clip / path.name)).makeRasterImage()
+
+
+@functools.lru_cache(4)
+def pair(clip, i, q):
+    pics = [picture(clip, j).toarray(colorType=skia.kBGRA_8888_ColorType)[..., :3].copy() for j in (i, q)]
+    return *pics, motion(*pics)
+
+
+def picture_at(clip, i, q, blend):
+    """The picture between two frames, with parts moved along instead of faded over each other."""
+    if q == i or blend < 0.02:
+        return picture(clip, i)
+    bgr = middle(*pair(clip, i, q), blend)
+    return skia.Image.fromarray(np.dstack([bgr, np.full(bgr.shape[:2], 255, np.uint8)]), colorType=skia.kBGRA_8888_ColorType)
 
 
 @functools.lru_cache(4000)
@@ -356,9 +371,7 @@ def draw_picture(c, n, t):
         a = ease(t, shot[0], shot[0] + DISSOLVE) if j else 1.0
         i, q = nearest(shot[2], i), nearest(shot[2], q)
         full = skia.Rect.MakeWH(1600, 900)  # small preview frames work too
-        c.drawImageRect(picture(shot[2], i), full, sampling, skia.Paint(Alphaf=a))
-        if blend > 0.02 and q != i:
-            c.drawImageRect(picture(shot[2], q), full, sampling, skia.Paint(Alphaf=a * blend))
+        c.drawImageRect(picture_at(shot[2], i, q, blend), full, sampling, skia.Paint(Alphaf=a))
     c.restore()
 
 
@@ -486,7 +499,7 @@ def main():
             ids = [b["id"] for b in SHEET] if args.sheet == "all" else args.sheet.split(",")
             times = [b["start"] + b["length"] - 0.7 for b in SHEET if b["id"] in ids and (b["clip"][0] == "@" or all((FRAMES / s[2]).exists() and ready(s[2]) for s in shots(SHEET.index(b))))]
         for t in times:
-            compose(t).save(str(args.out / f"{t:07.1f}.png"))
+            compose(t).save(str(args.out / f"{t:09.3f}.png"))
         return
     whole = SHEET[-1]["start"] + SHEET[-1]["length"]
     total, size = int(whole * FPS), 24 * 60

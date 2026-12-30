@@ -12,11 +12,10 @@ import pathlib
 import sys
 
 import cv2
-import numpy as np
+from flow import guesses, motion
 
 root = pathlib.Path(sys.argv[1])
 clips = json.loads((root / "clips.json").read_text())
-flow = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
 
 
 LIMIT = 0.006  # share of the picture where the two guesses may clearly differ
@@ -24,12 +23,7 @@ LIMIT = 0.006  # share of the picture where the two guesses may clearly differ
 
 def between(a, b):
     """(middle frame, share of pixels in doubt)."""
-    ga, gb = (cv2.cvtColor(x, cv2.COLOR_BGR2GRAY) for x in (a, b))
-    h, w = ga.shape
-    grid = np.dstack(np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)))
-    there, back = flow.calc(ga, gb, None), flow.calc(gb, ga, None)
-    pa = cv2.remap(a, grid - there * 0.5, None, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    pb = cv2.remap(b, grid - back * 0.5, None, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    pa, pb = guesses(a, b, motion(a, b), 0.5)
     doubt = float((cv2.absdiff(pa, pb).max(axis=2) > 36).mean())
     return cv2.addWeighted(pa, 0.5, pb, 0.5, 0), doubt
 

@@ -16,6 +16,7 @@ steps.ts ------> steps.json --------------------------------+
 ```
 
 All text is drawn in `compose.py` and `charts.py`, so a wording change needs no new render.
+Shots that are slowed to fit the voice get their in-between pictures from `flow.py`, which moves parts along instead of fading two frames over each other.
 
 ## Run it
 
