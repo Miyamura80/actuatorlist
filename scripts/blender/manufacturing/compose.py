@@ -21,6 +21,7 @@ from charts import DATA, FULL, side
 DISSOLVE = 0.4
 CARD_TOP, CARD_H = 874, 136
 SHIFT = -250  # the picture slides left to make room for a side chart
+DROP = {"versus": 110, "cut": 110, "explode": 70}  # shots framed high, moved down on black
 KEEP = {"explode": 3}  # labels on screen at once; the rest fade
 # Clips whose action should wait for a sentence, as (beat, sentence index).
 WAIT = {"grating-lithography": 2, "cut": 0, "takeapart": 0, "coating": 2, "magnetising": 4, "sintering": 0, "field-pressing": 1, "grain-boundary-diffusion": 4}
@@ -127,7 +128,7 @@ def slide(n, t):
 
 def to_screen(n, t, x, y):
     z = zoom_at(n, t)
-    return W / 2 + (x - 0.5) * W * z + slide(n, t), H / 2 + (y - 0.5) * H * z
+    return W / 2 + (x - 0.5) * W * z + slide(n, t), H / 2 + DROP.get(SHEET[n]["clip"], 0) + (y - 0.5) * H * z
 
 
 # ------------------------------------------------------------------- labels
@@ -180,7 +181,7 @@ def layout(n):
                     continue
                 hit = sum(max(0, min(right + 16, b[2]) - max(left - 16, b[0])) * max(0, min(foot + 14, b[3]) - max(top - 14, b[1])) for b in taken)
                 m = masks[shot[2], i]
-                dx, dy = slide(n, look), 0
+                dx, dy = slide(n, look), DROP.get(beat["clip"], 0)
                 patch = m[int(max(0, (top - dy) / 12)) : int(foot / 12) + 1, int(max(0, (left - dx) / 12)) : int(max(0, (right - dx) / 12)) + 1]
                 cost = reach + 2200 * (patch.mean() if patch.size else 0) + (5000 + hit if hit > 0 else 0)
                 cost += 2500 * sum(crosses((x, y, cx, cy), b) for b in taken[1:]) + 2500 * sum(crosses(s, (left, top, right, foot)) for s in leads)
@@ -320,7 +321,7 @@ def draw_picture(c, n, t):
     sampling = skia.SamplingOptions(skia.CubicResampler.Mitchell())
     c.save()
     k = W / 1600 * zoom_at(n, t)
-    c.translate(W / 2 + slide(n, t), H / 2)
+    c.translate(W / 2 + slide(n, t), H / 2 + DROP.get(beat["clip"], 0))
     c.scale(k, k)
     c.translate(-800, -450)
     live = [s for s in shots(n) if s[0] <= t < s[1] + DISSOLVE]
