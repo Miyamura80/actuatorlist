@@ -8,6 +8,9 @@
 
 .ac-nil { color: #5f6a6b; }
 .ac-table {
+    /* Holds the screen-reader text of the cells, which are not positioned: a
+       layer for each of two thousand cells is slow on a phone. */
+    position: relative;
     max-height: min(78vh, 820px);
     margin-top: 16px;
     border: 1px solid var(--line);
@@ -18,7 +21,7 @@
     scrollbar-width: thin;
 }
 .ac-table table { width: max-content; min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
-.ac-table :is(th, td) { position: relative; padding: 5px 9px; border-bottom: 1px solid #191919; background: var(--black); font-weight: 400; text-align: right; white-space: nowrap; vertical-align: middle; }
+.ac-table :is(th, td) { padding: 5px 9px; border-bottom: 1px solid #191919; background: var(--black); font-weight: 400; text-align: right; white-space: nowrap; vertical-align: middle; }
 .ac-table td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .ac-table .ac-left { text-align: left; }
 .ac-table .ac-lit { background: #0b1213; }
@@ -53,9 +56,10 @@
 .ac-pick:hover span { border-color: var(--cyan); }
 .ac-pick input:checked + span { border-color: var(--cyan); background: var(--cyan); color: var(--black); }
 .ac-pick input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.ac-pick:has(:disabled) { opacity: 0.35; cursor: not-allowed; }
+.ac-pick[data-off] { opacity: 0.35; cursor: not-allowed; }
 .ac-table .ac-empty { padding: 24px; color: var(--muted); font-family: var(--sans); text-align: left; }
 
+.ac-table td.ac-tiered:not(.ac-nil) { position: relative; }
 /* Icons first: the figure covers them on hover, on a tap, or when the row's
    part has keyboard focus. Screen readers always get the figure. */
 .ac-table:not([data-raw]) .ac-tiered :is(small em, small:not(:has(i)), .ac-fill) { display: none; }

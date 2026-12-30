@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { ACTUATORS } from "./data";
 
 const known: ReadonlyMap<string, (typeof ACTUATORS)[number]> = new Map(ACTUATORS.map(a => [a.id, a]));
@@ -21,27 +21,32 @@ export function compareEvent(action: "open" | "update", ids: string[]) {
 }
 export function useCompareSelection() {
     const [ids, setIds] = useState<string[]>([]);
+    // The newest picks for the handlers, which stay stable so rows can skip renders.
+    const latest = useRef(ids);
     const [ready, setReady] = useState(false);
     useEffect(() => {
-        const restore = () => { setIds(selectedIds(window.location.search)); setReady(true); };
-        restore();
+        const restore = () => { latest.current = selectedIds(window.location.search); setIds(latest.current); setReady(true); };
+        // Every row has a checkbox to enable; do it without blocking the first tap.
+        startTransition(restore);
         window.addEventListener("popstate", restore);
         return () => window.removeEventListener("popstate", restore);
     }, []);
-    const update = (next: string[]) => {
+    const update = useCallback((next: string[]) => {
         const valid = selectedIds(`?compare=${encodeURIComponent(next.join(","))}`);
         const params = new URLSearchParams(window.location.search);
         if (valid.length) params.set("compare", valid.join(","));
         else params.delete("compare");
         const q = params.toString();
         window.history.pushState(window.history.state, "", `${window.location.pathname}${q ? `?${q}` : ""}${window.location.hash}`);
+        latest.current = valid;
         setIds(valid);
-    };
-    const toggle = (id: string) => {
+    }, []);
+    const toggle = useCallback((id: string) => {
+        const picked = latest.current;
         if (!known.has(id)) return;
-        if (ids.includes(id)) update(ids.filter(value => value !== id));
-        else if (ids.length < 4) update([...ids, id]);
-    };
+        if (picked.includes(id)) update(picked.filter(value => value !== id));
+        else if (picked.length < 4) update([...picked, id]);
+    }, [update]);
     const rows = ids.flatMap(id => {
         const row = known.get(id);
         return row ? [row] : [];
