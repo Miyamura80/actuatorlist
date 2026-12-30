@@ -26,7 +26,7 @@ def catch_source(beat, t):
         return "loss", run(t, cue("loss", 2) + 0.6, 0, 95)
     if beat == "joints_use":
         # Fifteen frames is one propeller turn, so the hover loops until the motor fails.
-        start = max(0, int((cue(beat, 1) - 0.9) * FPS) // 15 * 15)
+        start = max(0, int((cue(beat, 1) + 0.5) * FPS) // 15 * 15)
         n = int(t * FPS)
         return "crash", n % 15 if n < start else min(95, n - start)
     if beat == "coating_use":
@@ -167,12 +167,12 @@ def draw_loss_use(c, t, p):
 
 def draw_joints_use(c, t, p):
     s = cue("joints_use", 0) + 0.6
-    fall = cue("joints_use", 1) + 0.6
+    fall = cue("joints_use", 1) + 1.8
     label(c, p["lost"], (300, 120), "Joint burned open", "this motor stops", ease(t, s + 3, s + 3.4) * (1 - ease(t, fall, fall + 0.3)), True)
     s = cue("joints_use", 2)
     e = cue("joints_use", 3)
     lift = 170 * ease(t, e, e + 0.8)
-    steps = ((1.7, "24", "joints in a coil"), (3.2, "x 12", "coils in a motor"), (4.7, "x 4", "motors in a drone"), (5.6, "= 1,152", "joints in the air"))
+    steps = ((0.1, "24", "joints in a coil"), (3.2, "x 12", "coils in a motor"), (4.7, "x 4", "motors in a drone"), (5.6, "= 1,152", "joints in the air"))
     for (wait, big, small), x in zip(steps, (330, 700, 1070, 1500)):
         a = ease(t, s + wait, s + wait + 0.4)
         color = CYAN if big[0] == "=" else WHITE
