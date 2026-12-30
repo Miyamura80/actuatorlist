@@ -9,13 +9,25 @@ const ROOMY = 420;
 // One arrow key press, about two lines of text.
 const LINE = 40;
 
-// A muted "i" that holds the explanation of the heading or chart beside it.
+const MARKS = {
+    info: (
+        <>
+            <circle cx="8" cy="8" r="6.5" />
+            <path d="M8 7.2v4M8 4.6v.1" />
+        </>
+    ),
+    asterisk: <path d="M8 3v10M3.67 5.5l8.66 5M12.33 5.5l-8.66 5" />,
+};
+
+// A muted icon that holds the explanation of the heading or chart beside it:
+// an "i", or an asterisk when the text is a footnote, such as what was left out.
 // Opens on hover, keyboard focus, click and tap; closes on Escape, an outside
 // tap or a second press. Put it next to a heading, never inside one, and keep
 // links out of it: the text is read out as the button's description.
-export function InfoTip({ label, children }: {
+export function InfoTip({ label, mark = "info", children }: {
     // Accessible name, e.g. "About humanoid shipments".
     label: string;
+    mark?: keyof typeof MARKS;
     children: ReactNode;
 }) {
     const id = useId();
@@ -108,8 +120,7 @@ export function InfoTip({ label, children }: {
                 }}
             >
                 <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-                    <circle cx="8" cy="8" r="6.5" />
-                    <path d="M8 7.2v4M8 4.6v.1" />
+                    {MARKS[mark]}
                 </svg>
             </button>
             <span className="info-tip-pop" style={place} hidden={open === null}>
