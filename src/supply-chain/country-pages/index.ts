@@ -7,9 +7,12 @@ import { activeLinks } from "../registry";
 import { SITES, type Site } from "../sites";
 import type { Sourced } from "../sourced";
 import { CHINA_PAGE } from "./china";
+import { GERMANY_PAGE } from "./germany";
 import { JAPAN_PAGE } from "./japan";
 import { KOREA_PAGE } from "./korea";
+import { SWITZERLAND_PAGE } from "./switzerland";
 import type { CountryContent, CountryRegion, CountryStage } from "./types";
+import { UK_PAGE } from "./uk";
 import { US_PAGE } from "./us";
 
 // The country page template's data: one entry per planned country, the
@@ -27,7 +30,15 @@ export type {
     CountryStage,
 } from "./types";
 
-export const COUNTRY_SLUGS = ["japan", "china", "korea", "us"] as const;
+export const COUNTRY_SLUGS = [
+    "japan",
+    "china",
+    "korea",
+    "us",
+    "germany",
+    "switzerland",
+    "uk",
+] as const;
 export type CountrySlug = (typeof COUNTRY_SLUGS)[number];
 
 export const COUNTRY_OF: Record<CountrySlug, Admin1Country> = {
@@ -35,6 +46,9 @@ export const COUNTRY_OF: Record<CountrySlug, Admin1Country> = {
     china: "CN",
     korea: "KR",
     us: "US",
+    germany: "DE",
+    switzerland: "CH",
+    uk: "GB",
 };
 
 // Page content per country; a country without content never goes live.
@@ -43,6 +57,9 @@ const CONTENT: Partial<Record<CountrySlug, CountryContent>> = {
     korea: KOREA_PAGE,
     china: CHINA_PAGE,
     us: US_PAGE,
+    germany: GERMANY_PAGE,
+    switzerland: SWITZERLAND_PAGE,
+    uk: UK_PAGE,
 };
 
 // A country page ships once its dataset reaches these counts. `links` counts
@@ -57,6 +74,8 @@ export const COVERAGE_TARGET = {
 } as const;
 
 export const COUNTRY_AS_OF = "November 2026";
+
+export const countryAsOf = (page: CountryContent) => page.asOf ?? COUNTRY_AS_OF;
 
 export const countryPath = (slug: CountrySlug) => `/${slug}`;
 

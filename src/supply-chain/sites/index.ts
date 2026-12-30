@@ -2,12 +2,15 @@ import { ALT_SITES } from "./alts";
 import { BOM_SITES } from "./bom";
 import { CHINA_SITES } from "./china";
 import { CHINA_PLANTS } from "./china-plants";
+import { GERMANY_SITES } from "./germany";
 import { JAPAN_SITES } from "./japan";
 import { JAPAN_PLANTS } from "./japan-plants";
 import { KOREA_SITES } from "./korea";
 import { LEGGED_SITES } from "./legged";
 import { PRECISION_SITES } from "./precision";
+import { SWITZERLAND_SITES } from "./switzerland";
 import { type Site, hq } from "./types";
+import { UK_SITES } from "./uk";
 import { US_PARTNER_SITES, US_SITES } from "./us";
 import { US_PLANTS } from "./us-plants";
 
@@ -389,4 +392,9 @@ export const SITES: Site[] = [
     ...US_PLANTS,
     ...US_PARTNER_SITES,
     ...LEGGED_SITES,
+    // The UK first: HyProMag has no recorded headquarters, so its first plant,
+    // Birmingham, anchors its links.
+    ...UK_SITES,
+    ...GERMANY_SITES,
+    ...SWITZERLAND_SITES,
 ];

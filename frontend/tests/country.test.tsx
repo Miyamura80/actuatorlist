@@ -49,9 +49,9 @@ test("?company= opens the company card; a plant expands its detail; close clears
     const facts = within(drawer).getAllByRole("term").map((t) => t.textContent);
     expect(facts).toEqual(expect.arrayContaining(["Revenue", "Gross margin", "Ownership", "Role", "Products"]));
     expect(drawer.querySelector(".fk-badge-margin")).not.toBeNull();
-    // Japanese plants first, then the US subsidiary.
+    // Japanese plants first, then the US and German subsidiaries.
     const sites = [...drawer.querySelectorAll(".sc-sites li button > span")].map((s) => s.textContent);
-    expect(sites.at(-1)).toBe("Harmonic Drive LLC, Beverly");
+    expect(sites.slice(-2)).toEqual(["Harmonic Drive LLC, Beverly", "Harmonic Drive SE, Limburg"]);
     act(() => { fireEvent.click(within(drawer).getByText("Ariake plant")); });
     expect(readCountryState(window.location.search).site).toBe("hds-ariake");
     expect(c.querySelector('.mk-drawer .sc-site[data-site="hds-ariake"]')).not.toBeNull();
@@ -303,4 +303,19 @@ test("in a state, a company's links bundle per country into one chip each", () =
     expect(china?.querySelector("b")?.textContent).toBe("8");
     // Eight Chinese suppliers to one Tesla site draw as one stroke.
     expect(c.querySelectorAll(".mk-arcs .mk-arc").length).toBeLessThan(8);
+});
+
+test("a page with few published shares shows them in one line and folds the other stages as notes", () => {
+    setURL("/uk");
+    const uk = getCountryPage("uk") as Page;
+    const GB = JSON.parse(readFileSync(new URL("../public/geo/gb-admin1.json", import.meta.url), "utf8")) as MapTopology;
+    const c = render(<CountryPage page={uk} topology={GB} />).container;
+    expect(c.querySelector(".cp-stages")).toBeNull();
+    expect(c.querySelector(".cp-strip")?.textContent).not.toContain("no split");
+    const shares = [...c.querySelectorAll(".cp-shares li")];
+    expect(shares).toHaveLength(uk.stages.filter((s) => s.share).length);
+    // The caption is written out in full.
+    expect(shares[0]?.textContent).toContain("of world rare earth mine output");
+    const notes = c.querySelector(".cp-notes") as HTMLElement;
+    for (const s of uk.stages) if (s.gap) expect(notes.textContent).toContain(s.gap.text);
 });

@@ -97,7 +97,7 @@ test("the full catalog has distinct reviewed metadata", async () => {
     const registered = allPages();
     // Pinned so a generator that silently emits nothing still fails here.
     expect(GENERATED_COMPARISON_PAGES).toHaveLength(28);
-    expect(registered).toHaveLength(121 + GENERATED_COMPARISON_PAGES.length);
+    expect(registered).toHaveLength(124 + GENERATED_COMPARISON_PAGES.length);
     // Pages added after the baseline capture have their own tests.
     const added = new Set([
         "/faq",
@@ -139,6 +139,9 @@ test("the full catalog has distinct reviewed metadata", async () => {
         "/people",
         "/china",
         "/us",
+        "/germany",
+        "/switzerland",
+        "/uk",
         "/trends",
         "/market",
         "/prices",

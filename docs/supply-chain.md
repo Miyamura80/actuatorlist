@@ -1,7 +1,7 @@
 # Supply-chain atlas: data and page recipe
 
 The supply-chain pages (`/metals`, `/policy`, `/bom`, `/manufacturing`, `/idiot`, `/alts`,
-`/japan`, `/china`, `/korea` and `/us` are live; `/lab/supply-chain`
+`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland` and `/uk` are live; `/lab/supply-chain`
 is the hidden kit page) share one cited registry and one set of components.
 Pages hold content; numbers live in the registry and are referenced by id.
 
@@ -276,7 +276,7 @@ source references.
 
 ## Adding a country
 
-Country pages (`/japan`, `/china`, `/korea` and `/us` are live)
+Country pages (`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland` and `/uk` are live)
 share one template, so a new country is data only:
 
 ```
@@ -290,6 +290,14 @@ share one template, so a new country is data only:
      +-- world shares        (STAGE_SHARES.nd for the concentration badge)
 ```
 
+0. **Map.** Add the code to `ADMIN1_COUNTRIES`, `COUNTRY_PAGE` and
+   `REFERENCE_CITIES` in `src/supply-chain/map.ts`, build its outline
+   (`frontend/public/geo/README.md`), and add the slug to `COUNTRY_SLUGS`,
+   the header menu in `src/public-navigation.ts`, `ADMIN1_WORD` in
+   `src/server/agent/supply-chain/country.ts` and the policy card's
+   `COUNTRY_PAGE`. Sites must record `admin1` exactly as the outline names it.
+   When most stages have no published share, set `fewShares: true` in the content
+   file: the page then shows the known shares in one line and folds the gap notes.
 1. **Content.** Copy `src/supply-chain/country-pages/japan.ts` to
    `<country>.ts` and register it in `CONTENT` in
    `src/supply-chain/country-pages/index.ts`. Write a one-sentence `lede`,
@@ -337,7 +345,8 @@ share one template, so a new country is data only:
    data issue sets a different bar, put it in the page's `gate` field
    (`/korea` uses a lower one: 30 companies, 50 sites and 20 links, 10 of
    them supply; `/china` a higher one: 150 sites and 60 links, with the
-   shared floor for companies and supply links). Keep a raised gate at or
+   shared floor for companies and supply links; `/germany`, `/switzerland` and
+   `/uk` lower ones set just under their measured counts). Keep a raised gate at or
    below the measured counts so the page stays live.
 7. **Check.** `make citation_audit`, `bun test tests/supply-chain` and
    `bun test tests/server/country.test.ts`; update the page count in
