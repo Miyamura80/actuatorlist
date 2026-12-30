@@ -12,6 +12,7 @@ import type { BenchmarkRun, RunRecord } from "../../src/benchmarks/types";
 import type { Checked } from "../../src/benchmarks/validate";
 import type { PriceRecord } from "../../src/prices/types";
 import type { UnscoredBrand } from "../../src/sdk/brands";
+import type { BomExtra, BomNode } from "../../src/supply-chain/bom/types";
 import type { Ownership } from "../../src/supply-chain/companies/types";
 
 // States the types must refuse. `make typecheck` covers this file: an expected
@@ -136,6 +137,16 @@ describe("supply chain records", () => {
         // @ts-expect-error a private company has no ticker
         const traded: Ownership = { kind: "private", ticker: "NYSE: X" };
         never(unlisted, orphan, traded);
+    });
+    test("a bill of materials ends in materials", () => {
+        const at = { id: "a", label: "A", sources: [] };
+        // @ts-expect-error a raw material with no mass or price series
+        const empty: BomNode = { ...at, kind: "material" };
+        // @ts-expect-error an assembly made of nothing
+        const hollow: BomNode = { ...at, kind: "assembly" };
+        // @ts-expect-error makers named, but not how sure that is
+        const guessed: BomExtra = { makerIds: ["nsk"] };
+        never(empty, hollow, guessed);
     });
 });
 
