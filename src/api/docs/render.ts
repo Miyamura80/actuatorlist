@@ -1,4 +1,5 @@
 import { withRepoMarks } from "@/repo-link";
+import { documentTitle, headTags } from "@/server/agent/html/head";
 import { SITE_NAME, absoluteUrl } from "@/server/site";
 import {
     type Block,
@@ -95,18 +96,15 @@ tr:target{background:var(--code)}.meta{color:var(--muted);margin:0 0 24px}nav a{
 `;
 
 export function renderDocsHtml(): string {
-    const canonical = absoluteUrl("/docs/api");
     const body = withRepoMarks(docsBlocks().map(blockToHtml).join("\n"));
     return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${DOCS_TITLE} | ${SITE_NAME}</title>
+<title>${documentTitle(DOCS_TITLE)}</title>
 <meta name="description" content="${escapeHtml(DOCS_DESCRIPTION)}">
-<link rel="canonical" href="${canonical}">
-<link rel="alternate" type="text/markdown" href="${absoluteUrl("/docs/api.md")}">
-<link rel="service-desc" type="application/openapi+json" href="${absoluteUrl("/openapi.json")}">
+${headTags({ path: "/docs/api", title: DOCS_TITLE, description: DOCS_DESCRIPTION, markdownPath: "/docs/api.md" })}
 <style>${STYLE}</style>
 </head>
 <body>
