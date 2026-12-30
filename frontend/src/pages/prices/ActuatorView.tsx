@@ -16,7 +16,7 @@ import { Axes, frame, money, pct, useWidth } from "./chart";
 
 const H = 260;
 
-function sourceLink(id: string): { title: string; url: string; label: string } {
+export function sourceLink(id: string): { title: string; url: string; label: string } {
     if (id.startsWith("url:")) return { title: "Product page", url: id.slice(4), label: "page" };
     if (id.startsWith("catalog:")) {
         const s = sourceOf(id);
@@ -28,7 +28,7 @@ function sourceLink(id: string): { title: string; url: string; label: string } {
 
 // Step chart: a listed price holds until the next one. Out-of-stock listings
 // are hollow and do not move the line.
-function StepChart({ points }: { points: readonly PricePoint[] }) {
+export function StepChart({ points }: { points: readonly PricePoint[] }) {
     const [ref, width] = useWidth();
     const priced = points.filter(isPriced);
     const xs = points.map((p) => yearFraction(p.date));

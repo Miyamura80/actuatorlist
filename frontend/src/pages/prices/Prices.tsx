@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
 import { getActuator } from "../../../../src/catalog";
@@ -10,6 +10,9 @@ import { TrendView } from "./TrendView";
 import "../tools.css";
 import "../trends/trends.css";
 import "./prices.css";
+
+// Prototype: ?design=1 to 4 shows one of four redesigns to choose from.
+const Variation = lazy(() => import("./variations").then((m) => ({ default: m.Variation })));
 
 export const PRICE_VIEWS = [
     ["trend", "$/N·m trend"],
@@ -36,6 +39,17 @@ function readState(): { view: PriceView; actuator: string } {
 }
 
 export function Prices({ menuOpen = false }: { menuOpen?: boolean }) {
+    const design = new URLSearchParams(window.location.search).get("design");
+    if (design && /^[1-4]$/.test(design))
+        return (
+            <Suspense fallback={null}>
+                <Variation design={Number(design)} menuOpen={menuOpen} />
+            </Suspense>
+        );
+    return <CurrentPrices menuOpen={menuOpen} />;
+}
+
+function CurrentPrices({ menuOpen }: { menuOpen: boolean }) {
     const [state, setState] = useState(readState);
     useEffect(() => {
         const prev = document.title;
