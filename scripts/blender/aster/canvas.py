@@ -1,17 +1,15 @@
 """Colours, fonts, cue times and drawing helpers shared by compose.py and catch.py."""
 
 import functools
+import os
 
 import skia
 
 W, H, FPS = 1920, 1080, 24
 WHITE, GREY, CYAN, BLACK, LINE = 0xFFF9F9F9, 0xFF9BA4A6, 0xFFC3FFFD, 0xF20A0A0A, 0xFF383838
 COPPER, ALUMINIUM = 0xFFE8925F, 0xFFDDE1E4
-FONTS = {
-    "sans": "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",
-    "text": "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
-    "mono": "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Regular.ttf",
-}
+# Archivo Medium everywhere: static TTF from Google Fonts.
+FONT = os.environ.get("ARCHIVO", "/usr/share/fonts/truetype/archivo/Archivo-Medium.ttf")
 HOT = 0xFFFF8A4C
 CUES = {}
 
@@ -22,8 +20,8 @@ def ease(t, a, b):
 
 
 @functools.lru_cache(None)
-def font(kind, size):
-    return skia.Font(skia.Typeface.MakeFromFile(FONTS[kind]), size)
+def font(size):
+    return skia.Font(skia.Typeface.MakeFromFile(FONT), size)
 
 
 def cue(beat, line, end=False):
@@ -48,8 +46,8 @@ def paint(color, alpha=1.0, stroke=0.0):
     return p
 
 
-def text(c, s, x, y, kind, size, color, alpha=1.0, align=0.0):
-    f = font(kind, size)
+def text(c, s, x, y, size, color, alpha=1.0, align=0.0):
+    f = font(size)
     c.drawString(s, x - f.measureText(s) * align, y, f, paint(color, alpha))
 
 
@@ -59,7 +57,7 @@ def label(c, spot, offset, title, note, alpha, hot=False):
         return
     x, y = spot[0] * W, spot[1] * H
     bx, by = x + offset[0], y + offset[1]
-    wide = max(font("sans", 30).measureText(title), font("text", 23).measureText(note)) + 40
+    wide = max(font(30).measureText(title), font(23).measureText(note)) + 40
     tall = 92 if note else 58
     left = bx - wide / 2
     top = by - tall if offset[1] < 0 else by
@@ -73,8 +71,8 @@ def label(c, spot, offset, title, note, alpha, hot=False):
     box = skia.Rect.MakeXYWH(left, top, wide, tall)
     c.drawRect(box, paint(BLACK, alpha))
     c.drawRect(box, paint(edge, alpha, 1.5))
-    text(c, title, left + 20, top + 39, "sans", 30, CYAN if hot else WHITE, alpha)
-    text(c, note, left + 20, top + 73, "text", 23, GREY, alpha)
+    text(c, title, left + 20, top + 39, 30, CYAN if hot else WHITE, alpha)
+    text(c, note, left + 20, top + 73, 23, GREY, alpha)
 
 
 def panel(c, x, y, w, h, alpha):
@@ -83,3 +81,50 @@ def panel(c, x, y, w, h, alpha):
     c.drawRect(box, paint(LINE, alpha, 1.5))
 
 
+
+
+# ----------------------------------------------------- photos and screenshots
+
+MEDIA = {}  # "dir" is set by compose.py
+
+
+@functools.lru_cache(40)
+def photo(name):
+    return skia.Image.open(str(MEDIA["dir"] / name))
+
+
+def footage(name, t):
+    """Frame of a clip cut by media.py, held on its last frame."""
+    count = MEDIA.setdefault(name, len(list((MEDIA["dir"] / name).iterdir())))
+    return photo(f"{name}/{min(count - 1, max(0, int(t * FPS))):04d}.jpg")
+
+
+def picture_box(c, image, x, y, w, h, alpha=1.0, zoom=1.0):
+    """Draw an image to fill a box, cropped to its shape."""
+    if alpha <= 0:
+        return
+    k = max(w / image.width(), h / image.height()) * zoom
+    wide, tall = w / k, h / k
+    crop = skia.Rect.MakeXYWH((image.width() - wide) / 2, (image.height() - tall) / 2, wide, tall)
+    sampling = skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)
+    c.drawImageRect(image, crop, skia.Rect.MakeXYWH(x, y, w, h), sampling, skia.Paint(Alphaf=alpha))
+
+
+def inset(c, image, x, y, w, title, alpha):
+    """A framed screenshot or photo with its source underneath."""
+    h = w * image.height() / image.width()
+    panel(c, x - 14, y - 14, w + 28, h + 72, alpha)
+    picture_box(c, image, x, y, w, h, alpha)
+    c.drawRect(skia.Rect.MakeXYWH(x, y, w, h), paint(LINE, alpha, 2))
+    text(c, title, x, y + h + 34, 22, GREY, alpha)
+
+
+def logo(c, x, y, wide, alpha, align=0.0):
+    image = photo("logo.png")
+    picture_box(c, image, x - wide * align, y, wide, wide * image.height() / image.width(), alpha)
+
+
+def shade(c, top, bottom, alpha):
+    """Darken a band of the picture so text on it stays readable."""
+    p = skia.Paint(Shader=skia.GradientShader.MakeLinear([(0, top), (0, bottom)], [0x00000000, 0xE6000000]), Alphaf=alpha)
+    c.drawRect(skia.Rect.MakeLTRB(0, min(top, bottom), W, max(top, bottom)), p)

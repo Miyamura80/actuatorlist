@@ -13,15 +13,17 @@ parts.py -> scene.py (Blender) -> frames + label points -+
 - `tradeoffs.py`: the six drawback clips, mixed into the film class in `scene.py`.
 - `outcomes.py`: the "so what?" clips, with the robot arm and the failing drone.
 - `catch.py`: overlays, charts and clip timing for the drawbacks.
-- `canvas.py`: colours, fonts and drawing helpers.
+- `canvas.py`: colours, the font, and helpers for drawing, photos and the logo.
+- `media.py`: fetches Aster's logo, photos and footage from its site. They belong to Aster, so they stay out of this repo.
 - `compose.py`: cuts clips to the narration, then draws labels, gauges, heat dots and the two charts.
 
 ## Run
 
-Needs Python 3.11 with `bpy`, and Python 3.12 with `kokoro-onnx`, `soundfile`, `skia-python` and `numpy`, plus `ffmpeg` and the Inter and JetBrains Mono fonts. The voice files are on the `kokoro-onnx` GitHub releases page.
+Needs Python 3.11 with `bpy`, and Python 3.12 with `kokoro-onnx`, `soundfile`, `skia-python` and `numpy`, plus `ffmpeg` and Archivo Medium as a static TTF (set `ARCHIVO` to its path). The voice files are on the `kokoro-onnx` GitHub releases page.
 
 ```bash
 for clip in drone hero explode wrap dive gaps swap make heat alu metals loss joints coating tooling layout warm crash fail ripple lift; do python scene.py frames $clip; done
+python media.py frames
 python narrate.py kokoro-v1.0.int8.onnx voices-v1.0.bin audio
 python compose.py frames audio film.mp4
 ```
@@ -38,12 +40,14 @@ Rendering takes about three hours on 4 CPU cores. Finished frames are skipped, s
 | Flat pieces pressure-welded end to end into a helix | [US 12,068,653 B2](https://patents.google.com/patent/US12068653B2/en) |
 | Round wires touch at points; heat leaves through the core | [JMAG interview with Aster](https://www.jmag-international.com/case/aster/) |
 | About 100 A for 15 minutes to reach 300 C, with a coil made with Aster | [IHI Engineering Review 52-1 (2019)](https://www.ihi.co.jp/en/technology/techinfo/contents_no/__icsFiles/afieldfile/2023/06/17/b59874b4b157d4cae640b2e4f8abe2ff.pdf), Fig. 3, read off the chart |
+| Founded 2009 by taking over a closing factory; 111 employees in 2026; Yokote, Akita | [Aster home page](https://www.ast-aster.biz/en) |
+| Aster motors power drones built by Anduril | Reuters, 24 November 2026, [as carried by AsiaOne](https://www.asiaone.com/asia/horsepower-firepower-japan-draws-auto-suppliers-major-arms-buildup), read through search results. It names no drone model, so the film doesn't either |
 | Eddy current loss dominates in coils with a large cross-section | [JMAG interview with Aster](https://www.jmag-international.com/case/aster/) |
 | Ordinary winding coatings stop at 180 C | [IHI Engineering Review 58-2 (2025)](https://www.ihi.co.jp/en/technology/techinfo/contents_no/__icsFiles/afieldfile/2025/10/23/Vol58No2_07.pdf) |
 | Aluminium at 0.3x the density of copper | NEDO deck, page 7 |
 | Aluminium at 0.23x the price of copper per kg | World Bank, August 2026, from `src/supply-chain/bom/commodities.ts` |
 
-The fill and motor figures are Aster's own. The temperature test is IHI's.
+The fill and motor figures are Aster's own. Its technology page also gives about 42% against 75% or more, in a second drawing of the whole stator. The film uses the 50% and 90% pair, which matches the NEDO deck. The temperature test is IHI's.
 
 ## Our own estimates
 

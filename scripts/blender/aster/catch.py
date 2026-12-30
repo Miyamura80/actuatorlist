@@ -61,15 +61,15 @@ def catch_source(beat, t):
 
 def card(c, title, note, alpha, color=WHITE):
     """Bottom-left caption for shots with no part to pin a label to."""
-    wide = max(font("sans", 38).measureText(title), font("text", 26).measureText(note)) + 56
+    wide = max(font(38).measureText(title), font(26).measureText(note)) + 56
     panel(c, 90, 880, wide, 122, alpha)
-    text(c, title, 118, 934, "sans", 38, color, alpha)
-    text(c, note, 118, 976, "text", 26, GREY, alpha)
+    text(c, title, 118, 934, 38, color, alpha)
+    text(c, note, 118, 976, 26, GREY, alpha)
 
 
 def foot(c, spot, title, note, alpha, color=WHITE):
-    text(c, title, spot[0] * W, 985, "sans", 36, color, alpha, 0.5)
-    text(c, note, spot[0] * W, 1025, "text", 25, GREY, alpha, 0.5)
+    text(c, title, spot[0] * W, 985, 36, color, alpha, 0.5)
+    text(c, note, spot[0] * W, 1025, 25, GREY, alpha, 0.5)
 
 
 def draw_loss(c, t, p):
@@ -126,9 +126,9 @@ def draw_verdict(c, t, p):
     ):  # fmt: skip
         a = ease(t, s, s + 0.4)
         panel(c, x, 770, 460, 230, a)
-        text(c, title, x + 28, 824, "sans", 38, color, a)
+        text(c, title, x + 28, 824, 38, color, a)
         for i, row in enumerate(rows):
-            text(c, row, x + 28, 874 + i * 44, "text", 28, WHITE, ease(t, s + 0.5 * i, s + 0.5 * i + 0.4))
+            text(c, row, x + 28, 874 + i * 44, 28, WHITE, ease(t, s + 0.5 * i, s + 0.5 * i + 0.4))
 
 
 # ------------------------------------------------- what it does to the machine
@@ -137,20 +137,20 @@ def draw_verdict(c, t, p):
 def remedy(c, t, start, words):
     """Top-right card: what engineers do about the drawback."""
     a = ease(t, start, start + 0.5)
-    wide = max(font("text", 28).measureText(words), 330) + 48
+    wide = max(font(28).measureText(words), 330) + 48
     x = W - 90 - wide
     panel(c, x, 76, wide, 106, a)
-    text(c, "WHAT ENGINEERS DO", x + 24, 116, "mono", 24, CYAN, a)
-    text(c, words, x + 24, 158, "text", 28, WHITE, a)
+    text(c, "WHAT ENGINEERS DO", x + 24, 116, 24, CYAN, a)
+    text(c, words, x + 24, 158, 28, WHITE, a)
 
 
 def gauge(c, x, title, words, note, share, a):
     panel(c, x, 770, 500, 226, a)
-    text(c, title, x + 28, 818, "text", 27, GREY, a)
-    text(c, words, x + 28, 892, "mono", 58, HOT if share < 1 else WHITE, a)
+    text(c, title, x + 28, 818, 27, GREY, a)
+    text(c, words, x + 28, 892, 58, HOT if share < 1 else WHITE, a)
     c.drawRect(skia.Rect.MakeXYWH(x + 28, 918, 444, 12), paint(LINE, a))
     c.drawRect(skia.Rect.MakeXYWH(x + 28, 918, 444 * share, 12), paint(HOT if share < 1 else CYAN, a))
-    text(c, note, x + 28, 970, "text", 24, GREY, a)
+    text(c, note, x + 28, 970, 24, GREY, a)
 
 
 def draw_loss_use(c, t, p):
@@ -176,16 +176,16 @@ def draw_joints_use(c, t, p):
     for (wait, big, small), x in zip(steps, (330, 700, 1070, 1500)):
         a = ease(t, s + wait, s + wait + 0.4)
         color = CYAN if big[0] == "=" else WHITE
-        text(c, big, x, 520 - lift, "mono", 84, color, a, 0.5)
-        text(c, small, x, 575 - lift, "text", 28, GREY, a, 0.5)
+        text(c, big, x, 520 - lift, 84, color, a, 0.5)
+        text(c, small, x, 575 - lift, 28, GREY, a, 0.5)
     a = ease(t, e + 0.6, e + 1.2)
     bad = ease(t, e + 3.2, e + 3.8)
     for i in range(90):
         x, y = 445 + i % 30 * 35.5, 560 + i // 30 * 46
         hit = i == 49
         c.drawCircle(x, y, 11 + 5 * bad * hit, paint(HOT if hit and bad > 0 else GREY, a * (max(bad, 0.5) if hit else 0.5)))
-    text(c, "About 1 drone in 90 would carry a bad joint", W / 2, 760, "sans", 40, HOT, bad, 0.5)
-    text(c, "Example: 1 bad joint in every 100,000. Joints counted from our drawing.", W / 2, 806, "text", 26, GREY, bad, 0.5)
+    text(c, "About 1 drone in 90 would carry a bad joint", W / 2, 760, 40, HOT, bad, 0.5)
+    text(c, "Example: 1 bad joint in every 100,000. Joints counted from our drawing.", W / 2, 806, 26, GREY, bad, 0.5)
     remedy(c, t, e + 7, "Measure every coil before it ships")
 
 
@@ -197,11 +197,11 @@ def draw_coating_use(c, t, p):
     for i, (step, wait) in enumerate(zip(steps, (-5.6, -4.2, 2.8, 7.4))):
         a = ease(t, s + wait, s + wait + 0.4)
         x, y = 1310, 420 + i * 66
-        text(c, f"{i + 1}", x, y, "mono", 28, HOT, a)
-        text(c, step, x + 46, y, "sans", 34, WHITE, a)
+        text(c, f"{i + 1}", x, y, 28, HOT, a)
+        text(c, step, x + 46, y, 34, WHITE, a)
     a = ease(t, e + 2, e + 2.4)
-    text(c, "5", 1310, 684, "mono", 28, HOT, a)
-    text(c, "Load falls", 1356, 684, "sans", 34, HOT, a)
+    text(c, "5", 1310, 684, 28, HOT, a)
+    text(c, "Load falls", 1356, 684, 34, HOT, a)
     remedy(c, t, cue("coating_use", 3) + 2.6, "Brakes in the arm, high-voltage test on every coil")
 
 
@@ -224,13 +224,13 @@ def draw_layout_use(c, t, p):
         done = ease(n, last - 12, last)
         right = max(TRACE["ripple"][first][0], TRACE["ripple"][last][0])
         v = TRACE["ripple"][last if first < 72 else first][1]
-        text(c, title, right * W + 34, v * H + 10, "sans", 30, color, done if first < 72 else ease(n, 84, 92))
+        text(c, title, right * W + 34, v * H + 10, 30, color, done if first < 72 else ease(n, 84, 92))
     s = cue("layout_use", 2)
     a = ease(t, s + 0.4, s + 0.8)
     panel(c, 1370, 250, 460, 176, a)
-    text(c, "0.1\u00b0 at the shoulder", 1398, 302, "text", 28, WHITE, a)
-    text(c, "1.2 mm", 1398, 370, "mono", 54, HOT, ease(t, s + 3.4, s + 3.8))
-    text(c, "at the hand of a 70 cm arm", 1398, 406, "text", 25, GREY, ease(t, s + 3.4, s + 3.8))
+    text(c, "0.1\u00b0 at the shoulder", 1398, 302, 28, WHITE, a)
+    text(c, "1.2 mm", 1398, 370, 54, HOT, ease(t, s + 3.4, s + 3.8))
+    text(c, "at the hand of a 70 cm arm", 1398, 406, 25, GREY, ease(t, s + 3.4, s + 3.8))
     remedy(c, t, cue("layout_use", 3) + 2.8, "Angle the magnets, or cancel it in software")
 
 
@@ -260,16 +260,16 @@ def draw_tooling_use(c, t, p):
         return x0 + (x1 - x0) * (math.log10(made) - 3) / 2, y0 - (y0 - y1) * cost / 240
 
     a = ease(t, 0.5, 1)
-    text(c, "Cost of one motor, dollars", x0 - 60, y1 - 44, "text", 27, GREY, a)
+    text(c, "Cost of one motor, dollars", x0 - 60, y1 - 44, 27, GREY, a)
     for cost in (0, 100, 200):
         y = at(1000, cost)[1]
         c.drawLine(x0, y, x1, y, paint(LINE, a, 1))
-        text(c, f"${cost}", x0 - 18, y + 9, "mono", 26, GREY, a, 1)
+        text(c, f"${cost}", x0 - 18, y + 9, 26, GREY, a, 1)
     for made, robots in ((1000, "33 robots"), (10_000, "333 robots"), (100_000, "3,333 robots")):
         x = at(made, 0)[0]
-        text(c, f"{made:,}", x, y0 + 44, "mono", 26, GREY, a, 0.5)
-        text(c, robots, x, y0 + 80, "text", 24, GREY, a, 0.5)
-    text(c, "motors made, at 30 in each robot", (x0 + x1) / 2, y0 + 124, "text", 26, GREY, a, 0.5)
+        text(c, f"{made:,}", x, y0 + 44, 26, GREY, a, 0.5)
+        text(c, robots, x, y0 + 80, 24, GREY, a, 0.5)
+    text(c, "motors made, at 30 in each robot", (x0 + x1) / 2, y0 + 124, 26, GREY, a, 0.5)
     for line, cost, color, title, spot in ((1, WIRE_COST, COPPER, "Round wire", (1150, 38)), (2, PLATE_COST, CYAN, "Plate coil", (2300, 128))):
         s = cue("tooling_use", line) + 0.6
         if t <= s:
@@ -279,7 +279,7 @@ def draw_tooling_use(c, t, p):
         span = [i / 80 * grow for i in range(81)]
         powers = [3 + 2 * u for u in span] if line == 1 else [5 - 2 * u for u in span]
         curve(c, [at(10**q, each(cost, 10**q)) for q in powers], color)
-        text(c, title, *at(*spot), "sans", 32, color, ease(t, s + 1.4, s + 1.9))
+        text(c, title, *at(*spot), 32, color, ease(t, s + 1.4, s + 1.9))
     s = cue("tooling_use", 3)
     rows = ((s + 0.8, 1000, "1,000 motors made", "$5,850"), (s + 4.8, 100_000, "100,000 motors made", "$207"))
     for i, (when, made, title, extra) in enumerate(rows):
@@ -289,10 +289,10 @@ def draw_tooling_use(c, t, p):
         c.drawCircle(*high, 11, paint(CYAN, b))
         c.drawCircle(*low, 11, paint(COPPER, b))
         panel(c, 1330, y, 500, 190, b)
-        text(c, title, 1358, y + 46, "text", 27, GREY, b)
-        text(c, "+" + extra, 1358, y + 118, "mono", 62, HOT, b)
-        text(c, "per robot, against wire", 1358, y + 162, "text", 25, GREY, b)
-    text(c, "Example numbers, not quotes. Wire: $10,000 tooling, $15 a motor. Plates: $200,000 tooling, $20 a motor.", 90, 1036, "text", 23, GREY, a)
+        text(c, title, 1358, y + 46, 27, GREY, b)
+        text(c, "+" + extra, 1358, y + 118, 62, HOT, b)
+        text(c, "per robot, against wire", 1358, y + 162, 25, GREY, b)
+    text(c, "Example numbers, not quotes. Wire: $10,000 tooling, $15 a motor. Plates: $200,000 tooling, $20 a motor.", 90, 1036, 23, GREY, a)
     remedy(c, t, cue("tooling_use", 4) + 3, "Prototype with wire, switch to plates at volume")
 
 
@@ -329,31 +329,31 @@ def draw_warm_use(c, t, p):
 
     s = cue("warm_use", 1)
     a = ease(t, s - 0.6, s)
-    text(c, "Pull, against round wire all day", x0 - 50, y1 - 44, "text", 26, GREY, a)
+    text(c, "Pull, against round wire all day", x0 - 50, y1 - 44, 26, GREY, a)
     for pull in range(5):
         y = at(60, pull)[1]
         c.drawLine(x0, y, x1, y, paint(LINE, a, 1))
-        text(c, f"{pull}x", x0 - 16, y + 9, "mono", 25, GREY, a, 1)
+        text(c, f"{pull}x", x0 - 16, y + 9, 25, GREY, a, 1)
     for when, words in ((60, "1 min"), (600, "10 min"), (3600, "1 h"), (SHIFT, "8 h")):
-        text(c, words, at(when, 0)[0], y0 + 42, "mono", 25, GREY, a, 0.5)
-    text(c, "how long it has to hold", (x0 + x1) / 2, y0 + 86, "text", 26, GREY, a, 0.5)
+        text(c, words, at(when, 0)[0], y0 + 42, 25, GREY, a, 0.5)
+    text(c, "how long it has to hold", (x0 + x1) / 2, y0 + 86, 26, GREY, a, 0.5)
     go = cue("warm_use", 2) + 0.8
     for coil, color, title, lift, start in ((ROUND, COPPER, "Round wire", 64, go), (PLATES, CYAN, "Plate coil", -26, go)):
         line = [at(when, pull / base) for when, pull in strength(coil)]
         first = ease(t, s + 0.8, s + 1.2)
         c.drawCircle(*line[0], 11, paint(color, first))
         value = strength(coil)[0][1] / base
-        text(c, f"{value:.1f}x", line[0][0] + 22, line[0][1] - 14, "mono", 34, color, first * (1 - ease(t, go, go + 0.4)))
+        text(c, f"{value:.1f}x", line[0][0] + 22, line[0][1] - 14, 34, color, first * (1 - ease(t, go, go + 0.4)))
         if t > start:
             k = max(2, int(len(line) * ease(t, start, start + 4.5)))
             curve(c, line[:k], color)
             b = ease(t, start + 4.5, start + 5)
             c.drawCircle(*line[-1], 11, paint(color, b))
-            text(c, f"{strength(coil)[-1][1] / base:.1f}x", line[-1][0], line[-1][1] - 24, "mono", 34, color, b, 0.5)
+            text(c, f"{strength(coil)[-1][1] / base:.1f}x", line[-1][0], line[-1][1] - 24, 34, color, b, 0.5)
             x, y = line[len(line) // 3]
-            text(c, title, x + 26, y + lift, "sans", 30, color, ease(t, start + 1.6, start + 2.1), 0 if lift < 0 else 1.25)
+            text(c, title, x + 26, y + lift, 30, color, ease(t, start + 1.6, start + 2.1), 0 if lift < 0 else 1.25)
     note = ease(t, s, s + 0.5)
-    text(c, "Our simple heat model: same slot, current path and housing, copper in both. Not a test of a real motor.", W - 90, 1036, "text", 23, GREY, note, 1)
+    text(c, "Our simple heat model: same slot, current path and housing, copper in both. Not a test of a real motor.", W - 90, 1036, 23, GREY, note, 1)
     remedy(c, t, cue("warm_use", 3) + 4, "Size for the all-day number, then add cooling")
 
 
