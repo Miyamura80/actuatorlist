@@ -97,38 +97,31 @@
 .ma-second i { font-style: normal; }
 .ma-drives .fk-label-value { color: var(--text); }
 
-/* Five maps on one scale: a map's side is the square root of its total.
-   --gaps is all the room between and around them. */
-.ma-compare { --gaps: 104px; container-type: inline-size; display: flex; align-items: flex-end; gap: 24px; }
-.ma-group h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 20px; line-height: 1.3; }
-.ma-group.pj-zone { padding: 12px 15px 15px; }
-.ma-group:first-child { padding-bottom: 16px; }
-.ma-group ul { display: flex; align-items: flex-end; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.ma-group li { flex: none; width: calc((100cqw - var(--gaps)) * var(--row)); }
-.ma-compare p { display: grid; margin: 0 0 6px; font-size: 12px; line-height: 1.35; color: var(--muted); }
-.ma-compare p b { font: 600 18px/1.3 var(--mono); color: var(--text); }
-.ma-compare p small { font: 11px var(--mono); white-space: nowrap; }
-.ma-compare .su-map { padding: 0; border: 0; background: var(--black); }
-.ma-compare .su-map figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-/* AI robots over the rest, 2025 beside 2030, every bar on one scale. */
-.ma-ai { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.ma-ai caption { padding-bottom: 8px; font-size: 14px; text-align: left; }
-.ma-ai th, .ma-ai td { padding: 8px 24px 8px 0; text-align: left; vertical-align: top; }
-.ma-ai thead th { font-size: 12px; }
-.ma-ai thead th:first-child { width: 190px; font-weight: 500; color: var(--muted); }
-.ma-ai th[scope="colgroup"] { padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; }
-.is-context th[scope="colgroup"] { color: var(--muted); }
-.ma-ai th[scope="row"] { font-size: 14px; font-weight: 500; }
-.ma-ai td b { display: block; font: 600 16px/1.3 var(--mono); overflow-wrap: anywhere; }
-.is-context td b, .is-context th[scope="row"] { color: var(--muted); }
-.ma-ai td small { font: 11px/1.4 var(--mono); color: var(--muted); }
-.ma-ai .pj-tag { margin-left: 6px; }
-.ma-unpriced { display: block; font-size: 13px; color: var(--muted); }
-.ma-ai .is-none { font-size: 13px; color: var(--muted); }
-.ma-ai-bar { position: relative; display: block; height: 14px; margin: 3px 0 6px; background: var(--panel); color: var(--hue); }
-.ma-ai-bar i { position: absolute; inset: 0 auto 0 0; min-width: 3px; }
-/* The room between the lowest and the highest forecast. */
-.ma-ai-bar .is-high { border: 1px dashed currentColor; }
+/* One stacked bar per year or forecast, all on one scale, beside a key that
+   reads out the bar being pointed at. */
+.ma-bars { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr) 270px; gap: 20px; align-items: end; margin-bottom: 20px; }
+.ma-bars h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 18px; line-height: 1.3; }
+.ma-bars-now, .ma-bars-later { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; }
+.ma-bars ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ma-bars button { display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; background: none; color: var(--text); font: 12px/1.35 var(--sans); text-align: left; cursor: pointer; }
+.ma-bars button > b { font: 600 18px/1.3 var(--mono); }
+.ma-bars button > small { margin-bottom: 6px; font: 12px var(--mono); color: var(--muted); }
+.ma-bars button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+.ma-seg { display: block; flex: none; overflow: hidden; padding: 0 8px; border-top: 1px solid var(--black); background: var(--hue); color: var(--black); font: 12px/18px var(--mono); white-space: nowrap; }
+.ma-seg b { display: block; font-weight: 600; }
+.ma-seg i { font-style: normal; }
+.is-projected .ma-seg { border: 1px dashed var(--hue); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--hue) 40%, transparent) 0 2px, transparent 2px 7px), color-mix(in srgb, var(--hue) 20%, var(--black)); color: var(--text); text-shadow: 0 0 3px var(--black), 0 0 3px var(--black), 0 0 3px var(--black); }
+.ma-bar-name { min-height: 34px; padding-top: 6px; border-top: 1px solid var(--line-strong); color: var(--muted); }
+.ma-bars button[aria-pressed="true"] .ma-bar-name { border-top-color: var(--cyan); color: var(--text); }
+.ma-key { width: 100%; border-collapse: collapse; }
+.ma-key caption { padding-bottom: 8px; font-size: 13px; text-align: left; color: var(--muted); }
+.ma-key th, .ma-key td { padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; font-weight: 500; text-align: left; vertical-align: top; }
+.ma-key th { position: relative; padding-left: 22px; }
+.ma-key th i { position: absolute; top: 11px; left: 0; width: 12px; height: 12px; }
+.ma-key td { font-size: 12px; text-align: right; color: var(--muted); }
+.ma-key td b { font: 600 15px/1.3 var(--mono); color: var(--text); }
+.ma-key small { display: block; font: 11px/1.4 var(--mono); color: var(--muted); }
+.ma-key .is-context th, .ma-key .is-context b { color: var(--muted); }
 
 /* Shipments per year beside their growth. */
 .ma-ship { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; }
@@ -159,19 +152,17 @@
     .ma-chain li { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px 10px; }
     .ma-step { display: flex; gap: 10px; }
     .ma-chain-name, .ma-chain-bar { flex: 0 0 100%; }
-    .ma-compare { --col: calc((100cqw - 36px) / 2); flex-direction: column; align-items: stretch; gap: 16px; }
-    .ma-group:first-child { padding: 0 11px; }
-    .ma-group.pj-zone { padding: 11px; }
-    .ma-group ul { flex-wrap: wrap; gap: 16px 12px; }
-    .ma-group li { width: var(--col); }
+    .ma-bars { grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); gap: 16px 12px; }
+    .ma-key { grid-column: 1 / -1; }
     .ma-ship { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-    .ma-map { width: calc(100% * var(--pair)); }
 }
 @media (max-width: 640px) {
-    .ma-ai thead th:first-child { width: 84px; }
-    .ma-ai th, .ma-ai td { padding-right: 10px; }
-    .ma-ai th[scope="row"] { font-size: 12.5px; }
-    .ma-ai td b { font-size: 13px; }
+    .ma-bars, .ma-bars ul { gap: 14px 6px; }
+    .ma-bars button > b { font-size: 14px; }
+    .ma-bars button > small { font-size: 11px; }
+    .ma-bars button { font-size: 11px; }
+    .ma-seg { padding: 0 4px; font-size: 11px; }
+    .ma-bar-name { min-height: 54px; }
     .ma-scopes li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
     .ma-scope-bar { grid-column: 1 / -1; grid-row: 2; height: 14px; }
 }

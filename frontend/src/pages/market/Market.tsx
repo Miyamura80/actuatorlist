@@ -3,10 +3,9 @@ import { PublicFooter } from "../../components/PublicFooter";
 import { PublicHeader } from "../../components/PublicHeader";
 import { InfoTip } from "../../components/ui/InfoTip";
 import { AI_SIZE_NOTE, HUMANOID_ACTUATOR_CHART, HUMANOID_YEAR_ON_YEAR, MARKET_AS_OF, MARKET_PATH, MARKET_SCOPES, formatTimes, formatUsd } from "../../../../src/market";
-import { AiRobots } from "./AiRobots";
-import { Compare } from "./Compare";
 import { Drivers } from "./Drivers";
 import { HumanoidShipments } from "./HumanoidShipments";
+import { MarketBars } from "./MarketBars";
 import type { Metric } from "./metric";
 import { Projection } from "./Projection";
 import { Splits } from "./Splits";
@@ -66,9 +65,8 @@ export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
                     <Scopes />
                 </section>
 
-                <AiRobots metric={metric} setMetric={setMetric} />
+                <MarketBars metric={metric} setMetric={setMetric} />
                 <HumanoidShipments />
-                <Compare metric={metric} setMetric={setMetric} />
 
                 <section className="ma-section" aria-labelledby="ma-forecast">
                     <h2 id="ma-forecast">What forecasters publish</h2>
