@@ -20,6 +20,16 @@ function hash(s: string): number {
     return h >>> 0;
 }
 
+// Short radial strokes evenly spaced around the centre. One path, not an element
+// per stroke: a table of these had a thousand of them.
+function ticks(count: number, from: number, to: number): string {
+    return Array.from({ length: count }, (_, i) => {
+        const a = (i / count) * Math.PI * 2;
+        const at = (r: number) => `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`;
+        return `M${at(from)}L${at(to)}`;
+    }).join("");
+}
+
 // A stylised actuator seen end-on, drawn in the brand's thin-cyan-on-black
 // line style. Detail counts (slots, bolts, gear teeth) vary per actuator so
 // the catalog reads as a set of distinct parts rather than one repeated icon.
@@ -76,24 +86,6 @@ export function ActuatorThumb({ actuator, className }: Props) {
     const teeth = 40 + (h % 8) * 4;
     const hubR = 15 + (h % 5);
 
-    const slotTicks = Array.from({ length: slots }, (_, i) => {
-        const a = (i / slots) * Math.PI * 2;
-        const c = Math.cos(a);
-        const s = Math.sin(a);
-        return (
-            <line
-                key={`s${i}`}
-                x1={cx + 46 * c}
-                y1={cy + 46 * s}
-                x2={cx + 56 * c}
-                y2={cy + 56 * s}
-                stroke="var(--cyan)"
-                strokeWidth="1.4"
-                opacity="0.55"
-            />
-        );
-    });
-
     const boltHoles = Array.from({ length: bolts }, (_, i) => {
         const a = (i / bolts) * Math.PI * 2 - Math.PI / 2;
         return (
@@ -108,26 +100,6 @@ export function ActuatorThumb({ actuator, className }: Props) {
             />
         );
     });
-
-    const teethTicks = geared
-        ? Array.from({ length: teeth }, (_, i) => {
-              const a = (i / teeth) * Math.PI * 2;
-              const c = Math.cos(a);
-              const s = Math.sin(a);
-              return (
-                  <line
-                      key={`t${i}`}
-                      x1={cx + 30 * c}
-                      y1={cy + 30 * s}
-                      x2={cx + 34 * c}
-                      y2={cy + 34 * s}
-                      stroke={accent}
-                      strokeWidth="1.2"
-                      opacity="0.8"
-                  />
-              );
-          })
-        : null;
 
     return (
         <svg
@@ -160,11 +132,11 @@ export function ActuatorThumb({ actuator, className }: Props) {
             {/* Stator ring + slots */}
             <circle cx={cx} cy={cy} r="58" fill="none" stroke="var(--cyan)" strokeWidth="1.4" />
             <circle cx={cx} cy={cy} r="44" fill="none" stroke="var(--cyan)" strokeWidth="1.4" />
-            {slotTicks}
+            <path d={ticks(slots, 46, 56)} stroke="var(--cyan)" strokeWidth="1.4" opacity="0.55" />
 
             {/* Gear / rotor ring */}
             <circle cx={cx} cy={cy} r="34" fill="none" stroke={accent} strokeWidth="1.6" />
-            {teethTicks}
+            {geared && <path d={ticks(teeth, 30, 34)} stroke={accent} strokeWidth="1.2" opacity="0.8" />}
 
             {/* Hub + keyed output shaft */}
             <circle

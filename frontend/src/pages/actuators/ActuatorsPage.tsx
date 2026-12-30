@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BrandGlyph } from "../../components/BrandGlyph";
 import { CompareTray } from "../../components/CompareTray";
 import { DetailPanel } from "../../components/DetailPanel";
@@ -44,7 +44,9 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
     // while already here). User-action writers do not emit navigation events.
     // biome-ignore lint/correctness/useExhaustiveDependencies: locKey is the trigger; we intentionally read live location.
     useEffect(() => {
-        show(stateFromQuery(window.location.search));
+        const next = stateFromQuery(window.location.search);
+        // Usually the state already on screen: do not render the page twice.
+        if (urlFor(next, window.location) !== urlFor(latest.current, window.location)) show(next);
     }, [locKey, show]);
 
     const update = useCallback((patch: Partial<CatalogState>) => {
@@ -80,7 +82,7 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
                 </h1>
             </section>
             <CatalogFilter state={state} count={rows.length} onChange={update} />
-            <Results state={state} shown={shown} line={line} rows={rows} update={update} onOpen={onOpen} selection={selection} />
+            <Results state={state} shown={shown} line={line} rows={rows} update={update} onOpen={onOpen} picked={selection.ids} pickReady={selection.ready} onPick={selection.toggle} />
             <CompareTray rows={selection.rows} remove={selection.toggle} clear={() => selection.update([])} />
             <noscript>
                 <style>{".ac-plot, .ac-bar { display: none; }"}</style>
@@ -99,11 +101,14 @@ interface ResultsProps {
     rows: Actuator[];
     update: (patch: Partial<CatalogState>) => void;
     onOpen: (a: Actuator) => void;
-    selection: ReturnType<typeof useCompareSelection>;
+    picked: string[];
+    pickReady: boolean;
+    onPick: (id: string) => void;
 }
 
 // Holds the part being pointed at, so moving the mouse never re-renders the page.
-function Results({ state, shown, line, rows, update, onOpen, selection }: ResultsProps) {
+// Memoised: a new render from the page would make the waiting table hydrate at once.
+const Results = memo(function Results({ state, shown, line, rows, update, onOpen, picked, pickReady, onPick }: ResultsProps) {
     const [hot, setHot] = useState<string | null>(null);
     const axis = axisOf(state.axis);
     const listed = useMemo(() => new Set(rows), [rows]);
@@ -111,20 +116,24 @@ function Results({ state, shown, line, rows, update, onOpen, selection }: Result
     return (
         <>
             <LineChart axis={axis} shown={shown} line={line} listed={listed} faded={(a) => !matchesSearch(a, state.search)} hot={hot} onHot={setHot} onOpen={onOpen} />
-            <SpecTable
-                rows={rows}
-                line={line}
-                plotted={plotted}
-                raw={state.raw}
-                sort={state.sort}
-                onSort={(sort) => update({ sort })}
-                hot={hot}
-                onHot={setHot}
-                onOpen={onOpen}
-                picked={selection.ids}
-                pickReady={selection.ready}
-                onPick={selection.toggle}
-            />
+            {/* Its own boundary, so a hundred rows hydrate in small steps
+                between taps instead of in one block. */}
+            <Suspense>
+                <SpecTable
+                    rows={rows}
+                    line={line}
+                    plotted={plotted}
+                    raw={state.raw}
+                    sort={state.sort}
+                    onSort={(sort) => update({ sort })}
+                    hot={hot}
+                    onHot={setHot}
+                    onOpen={onOpen}
+                    picked={picked}
+                    pickReady={pickReady}
+                    onPick={onPick}
+                />
+            </Suspense>
         </>
     );
-}
+});

@@ -4,6 +4,7 @@ import { compareBody } from "./compare";
 import { INVESTORS_PATH } from "@/investors";
 import { CONTRIBUTORS, CONTRIBUTORS_PATH } from "@/people";
 import { STARTUPS_PATH } from "@/startups";
+import { HEAT_PAGE } from "./benchmarks/heat";
 import { BENCHMARKS_PAGE } from "./benchmarks/page";
 import {
     actuatorBody,
@@ -176,6 +177,7 @@ const STATIC_PAGES: Page[] = [
     METAL_INVESTORS_PAGE,
     POLICY_PAGE,
     BENCHMARKS_PAGE,
+    HEAT_PAGE,
     MANUFACTURING_PAGE,
     ALTS_PAGE,
     BOM_INDEX_PAGE,
