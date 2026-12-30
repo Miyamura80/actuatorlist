@@ -46,27 +46,28 @@ const TABLE: (ColumnDef | TextColumn)[] = [
     { key: "integrated_driver", label: "Driver built in", sortable: true, cell: (a) => yesNo(a.integrated_driver) },
     { key: "backdrivable", label: "Backdrivable", sortable: true, cell: (a) => yesNo(backdrivable(a)) },
     { key: "comm", label: "Bus", align: "left", cell: (a) => buses(a).join(", ") || null },
-    { key: "control_modes", label: "Control", align: "left", cell: (a) => <Letters a={a} /> },
+    { key: "control_modes", label: "Control", align: "left", cell: letters },
     { key: "encoder", label: "Encoder", align: "left", cell: (a) => clipped(isPlaceholder(a, "encoder") ? null : a.encoder) },
-    { key: "robots", label: "Used in", align: "left", cell: (a) => <UsedIn a={a} /> },
+    { key: "robots", label: "Used in", align: "left", cell: usedIn },
 ];
+const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ") || undefined;
 const isFigure = (c: ColumnDef | TextColumn): c is ColumnDef => "display" in c;
 const firstDir = (c: ColumnDef | TextColumn): SortDir => (isFigure(c) && !c.higherIsBetter ? "asc" : "desc");
 
-function Letters({ a }: { a: Actuator }) {
-    const letters = modeLetters(a);
-    if (!letters.length) return <span className="ac-nil">–</span>;
+function letters(a: Actuator): ReactNode {
+    const modes = modeLetters(a);
+    if (!modes.length) return null;
     return (
         <span className="ac-letters">
-            {letters.map((l) => <b key={l} title={CONTROL_MODES[l]}><span aria-hidden="true">{l}</span><span className="sr-only">{CONTROL_MODES[l]} </span></b>)}
+            {modes.map((l) => <b key={l} title={CONTROL_MODES[l]}><span aria-hidden="true">{l}</span><span className="sr-only">{CONTROL_MODES[l]} </span></b>)}
         </span>
     );
 }
 
 const USED_IN = new Map(ACTUATORS.map((a) => [a.id, robotsUsingActuator(a.id)]));
-function UsedIn({ a }: { a: Actuator }) {
+function usedIn(a: Actuator): ReactNode {
     const robots = USED_IN.get(a.id);
-    if (!robots?.length) return <span className="ac-nil">–</span>;
+    if (!robots?.length) return null;
     return (
         <span className="ac-robots">
             {robots.map((r) => (
@@ -134,7 +135,7 @@ export function SpecTable({ rows, line, plotted, raw, sort, onSort, hot, onHot, 
                         {TABLE.map((c) => {
                             const on = sort?.key === c.key ? sort.dir : null;
                             const tiered = isFigure(c) && c.tiers !== undefined;
-                            const cls = [plotted.includes(c.key) && "ac-lit", (tiered || (!isFigure(c) && c.align)) && "ac-left", tiered && "ac-tiered"].filter(Boolean).join(" ");
+                            const cls = classes(plotted.includes(c.key) && "ac-lit", (tiered || (!isFigure(c) && c.align)) && "ac-left", tiered && "ac-tiered");
                             const head = <>{c.label}<small>{on && <i>{on === "asc" ? "↑" : "↓"}</i>}{c.unit && c.unit !== "USD" && <em>{c.unit}</em>}</small></>;
                             return (
                                 <th key={c.key} scope="col" className={cls} aria-sort={on ? (on === "asc" ? "ascending" : "descending") : undefined}>
@@ -209,17 +210,20 @@ const PartRow = memo(function PartRow({ a, best, hot, plotted, bar, onOpen, pick
             </td>
             {TABLE.map((c) => {
                 const lit = plotted.includes(c.key) ? "ac-lit" : undefined;
-                if (!isFigure(c)) return <td key={c.key} className={c.align && "ac-left"}>{c.cell(a) ?? <span className="ac-nil">–</span>}</td>;
+                if (!isFigure(c)) {
+                    const cell = c.cell(a);
+                    return <td key={c.key} className={classes(c.align && "ac-left", cell == null && "ac-nil")}>{cell ?? "–"}</td>;
+                }
                 const tier = tierOf(c, a);
                 const width = bar?.key === c.key ? bar.width(c.value(a)) : 0;
                 const fill = width > 0 && <i className="ac-fill" style={{ width: `${width}%` }} />;
                 if (!c.tiers || tier === null) {
-                    const text = c.display(a);
-                    return <td key={c.key} className={c.tiers ? `ac-left ac-tiered ${lit ?? ""}` : lit}>{c.value(a) == null ? <span className="ac-nil">–</span> : text}{fill}</td>;
+                    const nil = c.value(a) == null;
+                    return <td key={c.key} className={classes(c.tiers && "ac-left ac-tiered", lit, nil && "ac-nil")}>{nil ? "–" : c.display(a)}{fill}</td>;
                 }
                 return (
                     // biome-ignore lint/a11y/useKeyWithClickEvents: the figure is always in the text; focusing the row's part shows it.
-                    <td key={c.key} className={`ac-left ac-tiered ${lit ?? ""}`} data-open={shown === c.key || undefined} onClick={() => setShown(shown === c.key ? null : c.key)}>
+                    <td key={c.key} className={classes("ac-left ac-tiered", lit)} data-open={shown === c.key || undefined} onClick={() => setShown(shown === c.key ? null : c.key)}>
                         <Tier icon={c.tiers.icon} level={tier} />
                         <span className="ac-figure">{c.display(a)}{c.unit !== "USD" && <em>{c.unit}</em>}</span>
                         {fill}
@@ -227,7 +231,7 @@ const PartRow = memo(function PartRow({ a, best, hot, plotted, bar, onOpen, pick
                 );
             })}
             <td>
-                <label className="ac-pick" title={picked ? "Remove from comparison" : "Add to comparison"}>
+                <label className="ac-pick" data-off={!pickable || undefined} title={picked ? "Remove from comparison" : "Add to comparison"}>
                     <input type="checkbox" aria-label={`Compare ${a.name}`} checked={picked} disabled={!pickable} onChange={() => onPick(a.id)} />
                     <span aria-hidden="true">{picked ? "✓" : "+"}</span>
                 </label>

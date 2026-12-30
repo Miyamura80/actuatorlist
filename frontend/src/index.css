@@ -243,6 +243,15 @@ a:hover {
 .hi-chart {
     overflow-x: auto;
 }
+/* The heat curves: one full-width chart under the three, its heading a link. */
+.hi-heat { grid-column: 1 / -1; }
+.hi-heat .hi-head { color: var(--text); text-decoration: none; }
+.hi-heat-go { margin-left: auto; color: var(--muted); font-size: 18px; }
+.hi-heat .hi-head:hover .hi-heat-go { color: var(--cyan); }
+.hi-heat a:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+@media (max-width: 720px) {
+    .hi-heat .bm-axes text:not(.bm-axis-label) { font-size: 9.5px; }
+}
 .hi-country {
     display: inline-flex;
     align-items: center;
