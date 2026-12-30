@@ -6,6 +6,7 @@ export const BOM_SLUGS = [
     "optimus-linear",
     "unitree-qdd",
     "harmonic-frameless",
+    "xiaomi-cybergear",
 ] as const;
 export type BomSlug = (typeof BOM_SLUGS)[number];
 

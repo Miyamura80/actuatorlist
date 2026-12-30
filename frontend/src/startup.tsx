@@ -61,7 +61,7 @@ const Manufacturing = lazy(() =>
 // /alts carries its 3D scene specs too.
 const Alts = lazy(() => import("./pages/supply-chain/alts/Alts").then((m) => ({ default: m.Alts })));
 
-// /bom carries the three teardowns and their 3D scene specs.
+// /bom carries the four teardowns and their 3D scene specs.
 const Bom = lazy(() => import("./pages/supply-chain/bom/Bom").then((m) => ({ default: m.Bom })));
 
 // /metals/market brings d3-sankey, so it loads in its own chunk.

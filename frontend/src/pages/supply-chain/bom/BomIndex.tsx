@@ -27,7 +27,7 @@ function flowHeight(price: number, max: number): { height: number; valueMax: num
     return { height, valueMax: (max * height) / FLOW_H };
 }
 
-// /bom: the three teardowns side by side. #node=<id> (the link from a
+// /bom: the four teardowns side by side. #node=<id> (the link from a
 // /manufacturing step) forwards to the first case with that node, and
 // ?company=<id> (the company drawer's link) to the first node it makes.
 export function BomIndex({ menuOpen }: { menuOpen: boolean }) {
@@ -56,7 +56,7 @@ export function BomIndex({ menuOpen }: { menuOpen: boolean }) {
                 <header className="tool-head bm-head">
                     <p className="tool-kicker">Supply chain · Bill of materials · as of {BOM_AS_OF}</p>
                     <h1>{TITLE}</h1>
-                    <p className="tool-lede">Three actuators, part by part: cost, metal, maker.</p>
+                    <p className="tool-lede">Four actuators, part by part: cost, metal, maker.</p>
                     <a className="bm-cta cta-primary" href="/api/v1/bom">Get the data</a>
                 </header>
                 <ol className="bm-grid">

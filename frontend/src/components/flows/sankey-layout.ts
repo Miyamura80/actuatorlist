@@ -82,7 +82,9 @@ function curve(x0: number, y0: number, x1: number, y1: number, vertical: boolean
         : `M${f(x0)},${f(y0)}C${f(m)},${f(y0)} ${f(m)},${f(y1)} ${f(x1)},${f(y1)}`;
 }
 
-// Columns' totals and node counts, to scale a fixed-value chart.
+// The largest column total and the most nodes in a column (which may be
+// different columns), to scale a fixed-value chart and still leave every
+// column its padding.
 function densest(nodes: SNode[]): { total: number; count: number } {
     const cols = new Map<number, { total: number; count: number }>();
     for (const n of nodes) {
@@ -91,7 +93,8 @@ function densest(nodes: SNode[]): { total: number; count: number } {
         c.count += 1;
         cols.set(n.depth ?? 0, c);
     }
-    return [...cols.values()].sort((a, b) => b.total - a.total)[0] ?? { total: 0, count: 0 };
+    const all = [...cols.values()];
+    return { total: Math.max(0, ...all.map((c) => c.total)), count: Math.max(0, ...all.map((c) => c.count)) };
 }
 
 export function layoutSankey(ids: readonly string[], links: readonly FlowLink[], opts: LayoutOptions): SankeyLayout {

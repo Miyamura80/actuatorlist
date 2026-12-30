@@ -117,7 +117,7 @@ describe("MCP BOM tools", () => {
         const list = BomListSchema.parse(
             (await callTool("list_bom_cases", {})).structuredContent,
         );
-        expect(list.cases).toHaveLength(3);
+        expect(list.cases).toHaveLength(4);
         const one = BomCaseSchema.parse(
             (await callTool("get_bom", { slug: "unitree-qdd" })).structuredContent,
         );

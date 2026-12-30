@@ -8,7 +8,7 @@ import type { Sourced } from "../sourced";
 // band the /china company records use. Densities turn modeled part volumes
 // into grams.
 
-const CNY_PER_USD = 7.2;
+export const CNY_PER_USD = 7.2;
 const CNY_BAND: [number, number] = [7.3, 7.1];
 
 const round = (n: number, d = 3) => Math.round(n * 10 ** d) / 10 ** d;

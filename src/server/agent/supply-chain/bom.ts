@@ -24,7 +24,7 @@ import { mdTable, mdText } from "../md";
 import type { Page } from "../page-types";
 import { type Footnotes, footnotes } from "./footnotes";
 
-// Markdown twins of /bom and /bom/<slug>: the comparison of the three cases,
+// Markdown twins of /bom and /bom/<slug>: the comparison of the four cases,
 // and per case the BOM table (node, qty, mass, cost, idiot index, maker,
 // margin), raw materials, margin capture and method; plus Dataset JSON-LD,
 // with a Product link when the actuator is in the catalog.
@@ -256,11 +256,11 @@ ${margins}
 
 ## Method
 
-- Costs: ${c.slug === "unitree-qdd" ? "Unitree makes the parts itself and publishes no internal costs, so only the shelf price, the chips it buys in (distributor prices for comparable parts) and raw materials are known; what is left shows at the motor as Unitree's labour and overhead and its gross profit." : c.slug === "optimus-linear" ? "the assembler keeps its gross margin, and a published share of each part in an actuator of this type splits the rest, so every part cost is a model." : "the price is split by a published share of each part in an actuator of this type, so every part cost is a model."}
+- Costs: ${c.slug === "unitree-qdd" ? "Unitree makes the parts itself and publishes no internal costs, so only the shelf price, the chips it buys in (distributor prices for comparable parts) and raw materials are known; what is left shows at the motor as Unitree's labour and overhead and its gross profit." : c.slug === "xiaomi-cybergear" ? "Xiaomi publishes no internal costs, so only its launch price, distributor prices for the chips two teardowns read off the board (a comparable part for the MOSFET) and raw materials are known; labour, overhead and any profit are the rest." : c.slug === "optimus-linear" ? "the assembler keeps its gross margin, and a published share of each part in an actuator of this type splits the rest, so every part cost is a model." : "the price is split by a published share of each part in an actuator of this type, so every part cost is a model."}
 - Bought-in chips and bearings: distributor or marketplace listings for the same or a comparable part, never the actuator maker's contract price.
 - Raw material: grams from our part geometry times cited densities, priced with /metals for rare earths and cited commodity readings for the rest.
 - Magnets: an SH-grade recipe with grain-boundary diffused Dy, from /metals.
-- See [/manufacturing](${absoluteUrl("/manufacturing.md")}) for how the magnet is made, and [/bom](${absoluteUrl(`${BOM_PATH}.md`)}) for all three cases.
+- See [/manufacturing](${absoluteUrl("/manufacturing.md")}) for how the magnet is made, and [/bom](${absoluteUrl(`${BOM_PATH}.md`)}) for all four cases.
 
 ${fn.section()}`;
 }

@@ -4,6 +4,7 @@ import { sceneProblems } from "../scenes/check";
 import { HARMONIC_FRAMELESS } from "./cases/harmonic-frameless";
 import { OPTIMUS_LINEAR } from "./cases/optimus-linear";
 import { UNITREE_QDD } from "./cases/unitree-qdd";
+import { XIAOMI_CYBERGEAR } from "./cases/xiaomi-cybergear";
 import { COMMODITIES, NDFEB_DENSITY, isMaterialSeries } from "./commodities";
 import { flatten } from "./metrics";
 import { caseScene } from "./scene";
@@ -21,9 +22,9 @@ export {
     isBomSlug,
     type BomSlug,
 } from "./path";
-export const BOM_AS_OF = "November 2026";
+export const BOM_AS_OF = "December 2026";
 // ISO date the BOM data last changed (Dataset dateModified).
-export const BOM_UPDATED = "2026-11-07";
+export const BOM_UPDATED = "2026-12-30";
 
 export * from "./types";
 
@@ -32,6 +33,7 @@ export const BOM_CASES: readonly BomCase[] = [
     OPTIMUS_LINEAR,
     UNITREE_QDD,
     HARMONIC_FRAMELESS,
+    XIAOMI_CYBERGEAR,
 ];
 
 export function getBomCase(slug: string): BomCase | undefined {
