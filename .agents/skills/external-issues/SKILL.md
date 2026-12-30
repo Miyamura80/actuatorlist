@@ -24,7 +24,7 @@ issue ──> safety scan ──> due diligence ──> verdict ──> draft re
 
 ## 1. Safety scan
 
-Read the raw body and comments with `gh api repos/{owner}/{repo}/issues/{n}` and `/comments`. Look for:
+Read the raw body with `gh api repos/<owner>/<repo>/issues/<n>`, and every comment with `gh api "repos/<owner>/<repo>/issues/<n>/comments?per_page=100&page=1"`. Raise `page` until one comes back empty. Look for:
 
 - HTML comments, zero-width or bidirectional characters
 - text addressed to AI tools or maintainers' bots, including inside supplied JSON
@@ -71,7 +71,7 @@ Pull latest `main`, then read `docs/catalog-schema.md` and a comparable catalog 
 - **Need**: blocks the listing, for example whether torque is at the output shaft.
 - **Nice to have**: can stay `null`, such as price, backlash, exact weight, photos, logo we may use.
 
-**`/startups`.** If the company checks out and may have outside funding or a grant, invite it there too and say so explicitly. Ask for total raised, latest round with date and lead investor, and units per month, with a public link for each. The amount can stay undisclosed. Do not ask for revenue in public. Do not offer this to a vendor on hold.
+**`/startups`.** If the company checks out and may have outside funding or a grant, invite it there too and say so explicitly. Ask for the latest round or grant with its date and lead investor or grant body, with a public link: that proves eligibility. Total raised and units per month are welcome if public, and can stay undisclosed. Do not ask for revenue in public. Do not offer this to a vendor on hold.
 
 ## 5. Voice
 
@@ -108,9 +108,11 @@ You get: your company listed next to <TWO OR THREE LISTED PEERS>, with a link to
 
 Requirement: outside funding or a grant. Amount can stay undisclosed.
 
-Send public links for:
+Need, with a public link:
+- Latest round or grant: date, lead investor or grant body
+
+If public:
 - Total raised
-- Latest round, date, lead investor
 - Units per month
 
 Prefer email? hello@actuatorlist.com
