@@ -111,6 +111,27 @@ describe("robot side panel", () => {
         expect(document.activeElement).toBe(link(YAM));
     });
 
+    test("Tab stays in the panel at both ends", () => {
+        const { dialog, panel } = open(`/robots?sel=${YAM}`);
+        const first = panel().getByRole("button", { name: "Copy link to YAM" });
+        const last = [...(dialog()?.querySelectorAll("summary") ?? [])].at(-1) as HTMLElement;
+        first.focus();
+        fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+        expect(document.activeElement).toBe(last);
+        fireEvent.keyDown(last, { key: "Tab" });
+        expect(document.activeElement).toBe(first);
+    });
+
+    test("an Escape that search has taken leaves the panel open", () => {
+        const { dialog } = open(`/robots?sel=${YAM}`);
+        const taken = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+        taken.preventDefault();
+        act(() => void document.dispatchEvent(taken));
+        expect(dialog()).not.toBeNull();
+        fireEvent.keyDown(document, { key: "Escape" });
+        expect(dialog()).toBeNull();
+    });
+
     test("a robot under Used in opens in the motor panel's place", () => {
         const { dialog, panel } = open(`/robots?sel=${YAM}`);
         fireEvent.click(motorIn(dialog()));

@@ -25,6 +25,23 @@ interface Props {
     children: ReactNode;
 }
 
+const STOPS = 'a[href], button:not(:disabled), input, select, textarea, summary, [tabindex="0"]';
+
+// Keeps Tab inside the panel, wrapping at both ends: the scrim hides the page
+// behind from the mouse only. Another dialog on top, such as search, is left be.
+function wrapTab(e: KeyboardEvent, panel: HTMLElement) {
+    const at = document.activeElement;
+    const inside = panel.contains(at);
+    if (!inside && at?.closest('[role="dialog"]')) return;
+    const stops = [...panel.querySelectorAll<HTMLElement>(STOPS)].filter(
+        (el) => el.matches("summary") || !el.closest("details:not([open])"),
+    );
+    const [from, to] = e.shiftKey ? [stops[0], stops.at(-1)] : [stops.at(-1), stops[0]];
+    if (inside && at !== from) return;
+    e.preventDefault();
+    to?.focus();
+}
+
 // The side panel shell: slides in over a scrim, closes on Escape, the button or
 // a click outside, and hands focus back to whatever opened it.
 export function Drawer({ id, name, chip, maker, path, onClose, back, still, focusHref, children }: Props) {
@@ -42,7 +59,9 @@ export function Drawer({ id, name, chip, maker, path, onClose, back, still, focu
         if (link) link.focus();
         else closeRef.current?.focus({ preventScroll: true });
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") latest.current.onClose();
+            // Search, opened on top, takes its own Escape.
+            if (e.key === "Escape" && !e.defaultPrevented) latest.current.onClose();
+            if (e.key === "Tab" && panelRef.current) wrapTab(e, panelRef.current);
         };
         document.addEventListener("keydown", onKey);
         return () => {
@@ -52,7 +71,7 @@ export function Drawer({ id, name, chip, maker, path, onClose, back, still, focu
     }, [id]);
     return (
         <div className="drawer-scrim" data-still={still || undefined} onClick={onClose}>
-            <aside ref={panelRef} className="drawer" role="dialog" aria-label={`${name} details`} onClick={(e) => e.stopPropagation()}>
+            <aside ref={panelRef} className="drawer" role="dialog" aria-modal="true" aria-label={`${name} details`} onClick={(e) => e.stopPropagation()}>
                 {back && (
                     <button type="button" className="drawer-back" onClick={back.onClick} aria-label={`Back to ${back.label}`}>
                         ← {back.label}
