@@ -41,6 +41,9 @@ export interface SankeyLayout {
     height: number;
 }
 
+// Pixels between the nodes of a horizontal chart's column.
+export const NODE_PADDING = 18;
+
 export interface LayoutOptions {
     width: number;
     height: number;
@@ -50,6 +53,9 @@ export interface LayoutOptions {
     // Fix the value scale (the column total that fills the chart), so several
     // Sankeys compare at one scale. Defaults to the chart's own largest column.
     valueMax?: number;
+    // Or fix it as pixels per unit of value, whatever the padding takes; the
+    // caller leaves enough height. Wins over valueMax.
+    pxPerValue?: number;
     // Keep each column in the order of `ids` instead of untangling it, so
     // nodes stay put while their values change.
     keepOrder?: boolean;
@@ -82,7 +88,9 @@ function curve(x0: number, y0: number, x1: number, y1: number, vertical: boolean
         : `M${f(x0)},${f(y0)}C${f(m)},${f(y0)} ${f(m)},${f(y1)} ${f(x1)},${f(y1)}`;
 }
 
-// Columns' totals and node counts, to scale a fixed-value chart.
+// The largest column total and the most nodes in a column (which may be
+// different columns), to scale a fixed-value chart and still leave every
+// column its padding.
 function densest(nodes: SNode[]): { total: number; count: number } {
     const cols = new Map<number, { total: number; count: number }>();
     for (const n of nodes) {
@@ -91,21 +99,22 @@ function densest(nodes: SNode[]): { total: number; count: number } {
         c.count += 1;
         cols.set(n.depth ?? 0, c);
     }
-    return [...cols.values()].sort((a, b) => b.total - a.total)[0] ?? { total: 0, count: 0 };
+    const all = [...cols.values()];
+    return { total: Math.max(0, ...all.map((c) => c.total)), count: Math.max(0, ...all.map((c) => c.count)) };
 }
 
 export function layoutSankey(ids: readonly string[], links: readonly FlowLink[], opts: LayoutOptions): SankeyLayout {
-    const { width, height, vertical = false, nodeWidth = 10, nodePadding = 14, valueMax, keepOrder = false } = opts;
+    const { width, height, vertical = false, nodeWidth = 10, nodePadding = 14, valueMax, pxPerValue, keepOrder = false } = opts;
     const length = vertical ? height : width;
     let breadth = vertical ? width : height;
     const usable = links.filter((l) => l.value > 0 && ids.includes(l.source) && ids.includes(l.target));
     let g: ReturnType<typeof run>;
     try {
         g = run(ids, usable, length, breadth, nodeWidth, nodePadding, keepOrder);
-        if (valueMax && valueMax > 0) {
+        if (pxPerValue || (valueMax && valueMax > 0)) {
             const { total, count } = densest(g.nodes);
             const pad = nodePadding * Math.max(0, count - 1);
-            breadth = pad + (breadth - pad) * Math.min(1, total / valueMax);
+            breadth = pad + (pxPerValue ? total * pxPerValue : (breadth - pad) * Math.min(1, total / (valueMax ?? total)));
             g = run(ids, usable, length, breadth, nodeWidth, nodePadding, keepOrder);
         }
     } catch {

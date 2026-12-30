@@ -2,7 +2,7 @@ import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useStat
 import { formatValue } from "../../../../src/supply-chain/format";
 import { NodeBadge, type NodeBadgeProps } from "./NodeBadge";
 import { ProcessStepChip } from "./ProcessStepChip";
-import { type FlowLink, type LaidNode, flowPath, layoutSankey, valueAdded } from "./sankey-layout";
+import { NODE_PADDING, type FlowLink, type LaidNode, flowPath, layoutSankey, valueAdded } from "./sankey-layout";
 import { useWidth } from "./use-width";
 import "./flows.css";
 
@@ -48,6 +48,8 @@ export interface ValueSankeyProps {
     renderNode?: (node: FlowNode, laid: LaidNode) => ReactNode;
     // Shared value scale across several Sankeys (see layoutSankey).
     valueMax?: number;
+    // The same scale as pixels per unit, horizontal charts only.
+    pxPerValue?: number;
     // Nodes stay in the given order, for charts whose values move.
     keepOrder?: boolean;
     orientation?: "auto" | "horizontal" | "vertical";
@@ -72,7 +74,7 @@ function usdFormat(unit: string) {
 // Value-added Sankey: band width is the value that flows, left to right
 // (top to bottom on narrow screens). Hover or focus a node to light its
 // upstream and downstream paths; click to select it (`onSelectNode`).
-export function ValueSankey({ nodes, links, label, caption = label, unit = "USD", format, linkText, nodeValue, headline, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, keepOrder, orientation = "auto", height = 400 }: ValueSankeyProps) {
+export function ValueSankey({ nodes, links, label, caption = label, unit = "USD", format, linkText, nodeValue, headline, selectedId, onSelectNode, onHoverNode, renderNode, valueMax, pxPerValue, keepOrder, orientation = "auto", height = 400 }: ValueSankeyProps) {
     const { ref, width } = useWidth<HTMLElement>(720);
     const fmt = format ?? usdFormat(unit);
     const text = (n: LaidNode) => nodeValue?.(n.id, n.value) ?? fmt(n.value);
@@ -103,10 +105,11 @@ export function ValueSankey({ nodes, links, label, caption = label, unit = "USD"
         height: vertical ? h - SINK_LABEL : h,
         vertical,
         nodeWidth: vertical ? 8 : 10,
-        nodePadding: vertical ? 10 : 18,
+        nodePadding: vertical ? 10 : NODE_PADDING,
         valueMax,
+        pxPerValue: vertical ? undefined : pxPerValue,
         keepOrder,
-    }), [ids, links, width, h, vertical, valueMax, keepOrder]);
+    }), [ids, links, width, h, vertical, valueMax, pxPerValue, keepOrder]);
     const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
     const [hoverLink, setHoverLink] = useState<string | null>(null);
     const [pickedLink, setPickedLink] = useState<string | null>(null);

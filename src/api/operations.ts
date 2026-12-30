@@ -412,7 +412,7 @@ export const OPERATIONS: Operation[] = [
         path: "/api/v1/bom",
         summary: "List actuator BOM teardowns",
         description:
-            "The three teardowns on /bom (Optimus roller-screw linear actuator, Unitree GO-M8010-6 joint motor, strain-wave cobot joint) with price, raw-material content, idiot index and each tier's gross profit as a share of the price.",
+            "The four teardowns on /bom (Optimus roller-screw linear actuator, Unitree GO-M8010-6 joint motor, strain-wave cobot joint, Xiaomi CyberGear planetary joint) with price, raw-material content, idiot index and each tier's gross profit as a share of the price.",
         response: BomListSchema,
         errors: [],
         example: "/api/v1/bom",
@@ -428,7 +428,7 @@ export const OPERATIONS: Operation[] = [
         pathParam: {
             name: "slug",
             description:
-                "Case slug: optimus-linear, unitree-qdd or harmonic-frameless.",
+                "Case slug: optimus-linear, unitree-qdd, harmonic-frameless or xiaomi-cybergear.",
             example: "unitree-qdd",
         },
         response: BomCaseSchema,

@@ -385,3 +385,12 @@ test("SupplyGraph layers suppliers before buyers; badges and step chips render",
     act(() => { fireEvent.focus(c.querySelector(".fk-card-main") as Element); });
     expect(c.querySelector(".fk-graph")?.classList.contains("has-focus")).toBe(true);
 });
+
+test("a chart scaled far below valueMax still spaces its nodes", () => {
+    const parts = ["a", "b", "c", "d"];
+    const { nodes } = layoutSankey([...parts, "sum"], parts.map((source) => ({ source, target: "sum", value: 1 })), {
+        width: 600, height: 150, nodePadding: 18, valueMax: 1000,
+    });
+    const tops = nodes.filter((n) => n.id !== "sum").map((n) => n.y0).sort((x, y) => x - y);
+    for (let i = 1; i < tops.length; i++) expect((tops[i] as number) - (tops[i - 1] as number)).toBeGreaterThanOrEqual(17.9);
+});

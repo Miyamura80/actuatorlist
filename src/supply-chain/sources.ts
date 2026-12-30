@@ -761,6 +761,10 @@ export const FACTS_ALLOWLIST: ReuseAllowlist<SourceId> = {
         "One list of the Optimus linear actuator's components, cited by each /bom node it names; costs and geometry are ours.",
     "simplexity-go2-motor":
         "One teardown's layout of the Go2 joint motor, cited by each /bom node it describes; sizes and masses are our model.",
+    "zhihu-cybergear-teardown":
+        "One teardown's layout of the CyberGear joint, cited by each /bom node it describes; sizes and masses are our model.",
+    "chargerlab-cybergear":
+        "One teardown's chip markings and housing measurements for the CyberGear, cited by each /bom node it names; costs are from distributors.",
     "rcdrone-erob80":
         "One shop listing for the eRob 80 joint (price, brake, encoder), cited by each /bom node of that joint; geometry is ours.",
 };

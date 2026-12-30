@@ -12,22 +12,12 @@ import { Fold } from "../../../components/ui/Fold";
 import { readSelection } from "../../../lib/supply-chain-selection";
 import { BomHeroImage, CardUsedIn, CaseLogo } from "./BomUses";
 import { MarginBar } from "./MarginBar";
-import { caseModel, topSankey } from "./model";
+import { caseModel, compareSize, topSankey } from "./model";
 import { money, usdText } from "./PartPanel";
 
 const TITLE = "What an actuator is really made of";
 
-// Compare sankeys share one scale: the priciest case gets FLOW_H pixels and
-// the rest shrink with their price, down to a floor that keeps labels legible.
-// Below the floor, valueMax shrinks the bands to the same pixels per dollar.
-const FLOW_H = 320;
-const FLOW_MIN_H = 150;
-function flowHeight(price: number, max: number): { height: number; valueMax: number } {
-    const height = Math.round(Math.max(FLOW_MIN_H, (FLOW_H * price) / max));
-    return { height, valueMax: (max * height) / FLOW_H };
-}
-
-// /bom: the three teardowns side by side. #node=<id> (the link from a
+// /bom: the four teardowns side by side. #node=<id> (the link from a
 // /manufacturing step) forwards to the first case with that node, and
 // ?company=<id> (the company drawer's link) to the first node it makes.
 export function BomIndex({ menuOpen }: { menuOpen: boolean }) {
@@ -56,7 +46,7 @@ export function BomIndex({ menuOpen }: { menuOpen: boolean }) {
                 <header className="tool-head bm-head">
                     <p className="tool-kicker">Supply chain · Bill of materials · as of {BOM_AS_OF}</p>
                     <h1>{TITLE}</h1>
-                    <p className="tool-lede">Three actuators, part by part: cost, metal, maker.</p>
+                    <p className="tool-lede">Four actuators, part by part: cost, metal, maker.</p>
                     <a className="bm-cta cta-primary" href="/api/v1/bom">Get the data</a>
                 </header>
                 <ol className="bm-grid">
@@ -93,11 +83,11 @@ export function BomIndex({ menuOpen }: { menuOpen: boolean }) {
                     <div className="bm-compare" id="bm-compare">
                         {models.map((m) => {
                             const f = topSankey(m);
-                            const size = flowHeight(m.c.price.value, max);
+                            const size = compareSize(m, max);
                             return <div key={m.c.slug} className="bm-compare-one">
                                 <h3><a href={bomCasePath(m.c.slug)}>{m.c.short}</a></h3>
                                 <ValueSankey nodes={f.nodes} links={f.links} label={m.c.name} format={money}
-                                    valueMax={size.valueMax} height={size.height} orientation="horizontal" />
+                                    pxPerValue={size.pxPerValue} height={size.height} orientation="horizontal" />
                             </div>;
                         })}
                     </div>

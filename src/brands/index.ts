@@ -248,6 +248,11 @@ const SUPPLY_CHAIN: Row[] = [
     ["magnomatics", "Magnomatics", "magnomatics.com"],
     // /bom (#76): part makers the teardowns add.
     ["cmsemicon", "Cmsemicon", null],
+    ["gigadevice", "GigaDevice", null],
+    ["novosense", "NOVOSENSE", "novosns.com"],
+    ["jiejie-micro", "JieJie Microelectronics", null, ["JieJie"]],
+    ["infineon", "Infineon", null],
+    ["ams-osram", "ams OSRAM", "ams-osram.com"],
     // /china (#80): Chinese companies and partners. Domains only where a
     // source in the dataset is the company's own site; the rest stay null.
     ["baotou-steel", "Baotou Steel", null],
