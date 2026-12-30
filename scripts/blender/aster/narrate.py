@@ -12,7 +12,9 @@ import soundfile as sf
 from kokoro_onnx import Kokoro
 
 RATE, LEAD, GAP = 24000, 0.5, 0.28
-TAIL = {"hero": 0.3, "wrap": 1.8, "curve": 1.6, "metals": 1.8, "explode": 0.9, "plates": 1.2, "make": 0.9, "heat": 1.0, "alu": 1.6, "loss": 1.0, "joints": 1.4, "coating": 1.6, "tooling": 1.4, "layout": 1.0, "warm": 1.0, "verdict": 2.0, "close": 5.5}
+TAIL = {"hero": 0.3, "wrap": 1.8, "curve": 1.6, "metals": 1.8, "explode": 0.9, "plates": 1.2, "make": 0.9, "heat": 1.0, "alu": 1.6, "loss": 0.8, "joints": 1.2, "coating": 1.4, "tooling": 1.4, "layout": 1.0, "warm": 0.8,
+    "loss_use": 1.0, "joints_use": 1.0, "coating_use": 1.0, "tooling_use": 1.2, "layout_use": 1.2, "warm_use": 1.0,
+    "verdict": 2.0, "close": 5.5}
 
 model, voices, out = sys.argv[1], sys.argv[2], pathlib.Path(sys.argv[3])
 script = json.loads((pathlib.Path(__file__).parent / "narration.json").read_text())

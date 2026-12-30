@@ -14,36 +14,16 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import skia
+from canvas import ALUMINIUM, COPPER, CUES, CYAN, FPS, GREY, LINE, WHITE, H, W, cue, ease, font, label, paint, panel, run, text
+from catch import CATCH, CHARTS, OVERLAYS, TRACE, catch_source
 
-W, H, FPS = 1920, 1080, 24
-WHITE, GREY, CYAN, BLACK, LINE = 0xFFF9F9F9, 0xFF9BA4A6, 0xFFC3FFFD, 0xF20A0A0A, 0xFF383838
-COPPER, ALUMINIUM = 0xFFE8925F, 0xFFDDE1E4
-FONTS = {
-    "sans": "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",
-    "text": "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
-    "mono": "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Regular.ttf",
-}
-CHAPTERS = {
+CHAPTERS = CATCH | {
     "drone": "THE DRONE", "hero": "THE MOTOR", "explode": "EXPLODED VIEW", "wrap": "TWO WAYS TO MAKE A COIL", "round": "ROUND WIRE", "plates": "ASTER COIL",
     "make": "HOW IT IS BUILT", "heat": "HEAT PATH", "curve": "HOW LONG IT CAN RUN",
     "alu": "WHY ALUMINIUM", "metals": "COPPER OR ALUMINIUM",
-    "loss": "CATCH 1 OF 6: HIGH SPEED", "joints": "CATCH 2 OF 6: JOINTS", "coating": "CATCH 3 OF 6: INSULATION", "tooling": "CATCH 4 OF 6: COST",
-    "layout": "CATCH 5 OF 6: MOTOR SHAPE", "warm": "CATCH 6 OF 6: THE HOUSING", "verdict": "WHERE IT FITS",
 }  # fmt: skip
-CATCH = ("loss", "joints", "coating", "tooling", "layout", "warm", "verdict")
-HOT = 0xFFFF8A4C
 CUTS = 0.4  # seconds of dissolve between beats
-FRAMES = AUDIO = CUES = None
-
-
-def ease(t, a, b):
-    t = min(1, max(0, (t - a) / (b - a)))
-    return t * t * (3 - 2 * t)
-
-
-@functools.lru_cache(None)
-def font(kind, size):
-    return skia.Font(skia.Typeface.MakeFromFile(FONTS[kind]), size)
+FRAMES = AUDIO = None
 
 
 @functools.lru_cache(6)
@@ -54,16 +34,6 @@ def picture(clip, index):
 @functools.lru_cache(400)
 def points(clip, index):
     return json.loads((FRAMES / clip / f"{index:04d}.json").read_text())
-
-
-def cue(beat, line, end=False):
-    return CUES[beat]["lines"][line][1 if end else 0]
-
-
-def run(t, start, first, last):
-    """Frame index for a clip that starts playing at `start` seconds."""
-    step = 1 if last >= first else -1
-    return first + step * min(abs(last - first), max(0, int((t - start) * FPS)))
 
 
 def source(beat, t):
@@ -100,75 +70,6 @@ def source(beat, t):
     if back:
         return "explode", back, 1, None
     return "hero", int((t - 0.3) * FPS - 95) % 24, 1, None
-
-
-def catch_source(beat, t):
-    if beat == "loss":
-        return "loss", run(t, cue("loss", 2) + 0.6, 0, 95)
-    if beat == "verdict":
-        return "drone", int(t * FPS) % 8  # eight frames are close to half a propeller turn
-    if beat == "layout":
-        return "layout", run(t, cue("layout", 2) - 1.2, 0, 71)
-    if beat == "warm":
-        # Both clips turn the hub a quarter turn a second, so they join on a whole second.
-        start = math.ceil(cue("warm", 1))
-        n = int((t - start) * FPS)
-        return ("hero", int(t * FPS) % 24) if t < start else ("warm", n if n < 48 else 24 + n % 24)
-    # The rest play a first part with line 1 and a second part with line 2.
-    split, last, wait = {"joints": (78, 119, 1.6), "coating": (47, 71, 0.6), "tooling": (46, 95, 0.2)}[beat]
-    if t < cue(beat, 2):
-        return beat, run(t, cue(beat, 1) + wait, 0, split)
-    n = split + int((t - cue(beat, 2)) * FPS)
-    if beat == "coating" and n > last:
-        return beat, 60 + n % 12  # keep the arc flickering
-    return beat, min(n, last)
-
-
-def fade(color, alpha):
-    return (int((color >> 24) * alpha) << 24) | (color & 0xFFFFFF)
-
-
-def paint(color, alpha=1.0, stroke=0.0):
-    p = skia.Paint(AntiAlias=True, Color=fade(color, alpha))
-    if stroke:
-        p.setStyle(skia.Paint.kStroke_Style)
-        p.setStrokeWidth(stroke)
-    return p
-
-
-def text(c, s, x, y, kind, size, color, alpha=1.0, align=0.0):
-    f = font(kind, size)
-    c.drawString(s, x - f.measureText(s) * align, y, f, paint(color, alpha))
-
-
-def label(c, spot, offset, title, note, alpha, hot=False):
-    """A boxed label joined to a tracked point by a thin leader."""
-    if alpha <= 0:
-        return
-    x, y = spot[0] * W, spot[1] * H
-    bx, by = x + offset[0], y + offset[1]
-    wide = max(font("sans", 30).measureText(title), font("text", 23).measureText(note)) + 40
-    tall = 92 if note else 58
-    left = bx - wide / 2
-    top = by - tall if offset[1] < 0 else by
-    # Keep the box on screen while its part is still moving.
-    shift = max(40 - left, 0) + min(W - 40 - wide - left, 0)
-    drop = max(30 - top, 0) + min(H - 30 - tall - top, 0)
-    left, top, bx, by = left + shift, top + drop, bx + shift, by + drop
-    edge = CYAN if hot else LINE
-    c.drawLine(x, y, bx, by, paint(CYAN if hot else GREY, alpha, 2))
-    c.drawCircle(x, y, 5, paint(CYAN if hot else WHITE, alpha))
-    box = skia.Rect.MakeXYWH(left, top, wide, tall)
-    c.drawRect(box, paint(BLACK, alpha))
-    c.drawRect(box, paint(edge, alpha, 1.5))
-    text(c, title, left + 20, top + 39, "sans", 30, CYAN if hot else WHITE, alpha)
-    text(c, note, left + 20, top + 73, "text", 23, GREY, alpha)
-
-
-def panel(c, x, y, w, h, alpha):
-    box = skia.Rect.MakeXYWH(x, y, w, h)
-    c.drawRect(box, paint(BLACK, alpha))
-    c.drawRect(box, paint(LINE, alpha, 1.5))
 
 
 def meter(c, value, title, alpha):
@@ -444,80 +345,6 @@ def draw_metals(c, t, p):
     text(c, "ASTER / NEDO resistivity and density. World Bank prices, Aug 2026.", 90, 1030, "text", 22, GREY, ease(t, 1, 1.5))
 
 
-def card(c, title, note, alpha, color=WHITE):
-    """Bottom-left caption for shots with no part to pin a label to."""
-    wide = max(font("sans", 38).measureText(title), font("text", 26).measureText(note)) + 56
-    panel(c, 90, 880, wide, 122, alpha)
-    text(c, title, 118, 934, "sans", 38, color, alpha)
-    text(c, note, 118, 976, "text", 26, GREY, alpha)
-
-
-def foot(c, spot, title, note, alpha, color=WHITE):
-    text(c, title, spot[0] * W, 985, "sans", 36, color, alpha, 0.5)
-    text(c, note, spot[0] * W, 1025, "text", 25, GREY, alpha, 0.5)
-
-
-def draw_loss(c, t, p):
-    s, e = cue("loss", 3), cue("loss", 4)
-    swap = ease(t, e, e + 0.4)
-    card(c, "Most extra heat at the tooth tip", "glow: our estimate at 1 kHz, for this drawing", ease(t, s, s + 0.4) * (1 - swap), HOT)
-    card(c, "Eddy current loss", "dominant in large coil sections: ASTER, in a JMAG interview", swap)
-
-
-def draw_joints(c, t, p):
-    s, e = cue("joints", 1) + 1.6, cue("joints", 2) + 1.4
-    lit = round(24 * min(1, max(0, (t - s) * FPS / 119 - 0.08) / 0.5))
-    swap = ease(t, e, e + 0.4)
-    a = ease(t, s, s + 0.4) * (1 - swap)
-    card(c, f"{lit} joints", "in one coil, as drawn", a)
-    card(c, "One bad joint, one hot spot", "every joint carries the full current", swap, HOT)
-
-
-def draw_coating(c, t, p):
-    s = cue("coating", 1) + 3.4
-    a = ease(t, s, s + 0.4)
-    label(c, p["edge"], (330, -150), "Thin at the edge", "", a, True)
-    s = cue("coating", 2) + 0.8
-    card(c, "Two turns shorted", "drawn far larger than life", ease(t, s, s + 0.4), HOT)
-
-
-def draw_tooling(c, t, p):
-    s, e = cue("tooling", 1), cue("tooling", 2)
-    foot(c, p["spool_foot"], "Spool of wire", "winds many motors", ease(t, s, s + 0.4), COPPER)
-    # The new set rises through this spot, so leave it empty while that happens.
-    swap = ease(t, e - 0.2, e + 0.1)
-    foot(c, p["kit_foot"], "Plate set", "fits one motor", ease(t, s + 2.4, s + 2.8) * (1 - swap), ALUMINIUM)
-    foot(c, p["kit_foot"], "Fewer turns", "a new plate set", ease(t, e + 1.4, e + 1.8), ALUMINIUM)
-
-
-def draw_layout(c, t, p):
-    s = cue("layout", 1)
-    label(c, p["tip"], (-190, -90), "Flared tip", "", ease(t, s + 0.6, s + 1) * (1 - ease(t, cue("layout", 2) - 1.4, cue("layout", 2) - 1)))
-    s = cue("layout", 2) + 0.8
-    foot(c, p["wide_foot"], "Blocked", "coil can't pass the tip", ease(t, s, s + 0.4), HOT)
-    s = cue("layout", 3)
-    foot(c, p["straight_foot"], "Straight tooth", "fits, but can add ripple", ease(t, s, s + 0.4), CYAN)
-
-
-def draw_warm(c, t, p):
-    s, e = cue("warm", 1) + 1.8, cue("warm", 2)
-    swap = ease(t, e, e + 0.4)
-    card(c, "Same housing, same cooling", "the heat still ends up here", ease(t, s, s + 0.4) * (1 - swap), HOT)
-    card(c, "Short bursts gain most", "long full-power runs gain less", swap)
-
-
-def draw_verdict(c, t, p):
-    for x, s, title, rows, color in (
-        (90, cue("verdict", 0) + 1.6, "Good fit", ("low to medium speed", "high torque", "must be light"), CYAN),
-        (1370, cue("verdict", 1), "Weaker fit", ("very high speed", "high voltage, many turns", "lowest price"), HOT),
-    ):  # fmt: skip
-        a = ease(t, s, s + 0.4)
-        panel(c, x, 770, 460, 230, a)
-        text(c, title, x + 28, 824, "sans", 38, color, a)
-        for i, row in enumerate(rows):
-            text(c, row, x + 28, 874 + i * 44, "text", 28, WHITE, ease(t, s + 0.5 * i, s + 0.5 * i + 0.4))
-
-
 def draw_close(c, t, p):
     s = cue("close", 1, True)
     a = ease(t, s - 0.2, s + 0.5)
@@ -533,8 +360,9 @@ def draw_close(c, t, p):
 
 def draw_beat(c, beat, t):
     clip, index, zoom, second = source(beat, t)
-    if beat == "curve":
-        draw_curve(c, t, None)
+    chart = CHARTS.get(beat) or (draw_curve if beat == "curve" else None)
+    if chart:
+        chart(c, t, None)
         clip = None
     if clip:
         draw_shot(c, beat, t, clip, index, zoom, second)
@@ -561,7 +389,7 @@ def draw_shot(c, beat, t, clip, index, zoom, second):
         c.drawImage(picture(*second[:2]), 0, 0, sampling, skia.Paint(Alphaf=second[2]))
     c.restore()
     p = {n: (0.5 + (x - 0.5) * zoom, 0.5 + (y - 0.5) * zoom) for n, (x, y) in points(clip, index).items()}
-    draw = globals().get(f"draw_{beat}")
+    draw = OVERLAYS.get(beat) or globals().get(f"draw_{beat}")
     if draw:
         draw(c, t, p)
 
@@ -596,9 +424,11 @@ def pixels(n):
 
 
 def setup(frames, audio):
-    global FRAMES, AUDIO, CUES
+    global FRAMES, AUDIO
     FRAMES, AUDIO = pathlib.Path(frames), pathlib.Path(audio)
-    CUES = json.loads((AUDIO / "cues.json").read_text())
+    CUES.clear()
+    CUES.update(json.loads((AUDIO / "cues.json").read_text()))
+    TRACE["ripple"] = [json.loads(f.read_text())["tip"] for f in sorted((FRAMES / "ripple").glob("*.json"))]
 
 
 def subtitles(path):

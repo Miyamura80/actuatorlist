@@ -1,6 +1,6 @@
 # Aster coil explainer
 
-A five minute exploded-view film of how Aster's stacked-plate motor coil works, from drone to motor to coil, and where it falls short. Built in Blender.
+An eight minute exploded-view film of how Aster's stacked-plate motor coil works, from drone to motor to coil, where it falls short, and what that does to a drone or a robot. Built in Blender.
 
 ```
 narration.json -> narrate.py -> voice.wav + cues.json --+
@@ -11,6 +11,9 @@ parts.py -> scene.py (Blender) -> frames + label points -+
 - `parts.py`: meshes and materials. Plate sizes are solved so every turn has equal area.
 - `scene.py`: one pose function per clip. `--blend FILE` writes a keyframed `.blend` instead of rendering.
 - `tradeoffs.py`: the six drawback clips, mixed into the film class in `scene.py`.
+- `outcomes.py`: the "so what?" clips, with the robot arm and the failing drone.
+- `catch.py`: overlays, charts and clip timing for the drawbacks.
+- `canvas.py`: colours, fonts and drawing helpers.
 - `compose.py`: cuts clips to the narration, then draws labels, gauges, heat dots and the two charts.
 
 ## Run
@@ -18,12 +21,12 @@ parts.py -> scene.py (Blender) -> frames + label points -+
 Needs Python 3.11 with `bpy`, and Python 3.12 with `kokoro-onnx`, `soundfile`, `skia-python` and `numpy`, plus `ffmpeg` and the Inter and JetBrains Mono fonts. The voice files are on the `kokoro-onnx` GitHub releases page.
 
 ```bash
-for clip in drone hero explode wrap dive gaps swap make heat alu metals loss joints coating tooling layout warm; do python scene.py frames $clip; done
+for clip in drone hero explode wrap dive gaps swap make heat alu metals loss joints coating tooling layout warm crash fail ripple lift; do python scene.py frames $clip; done
 python narrate.py kokoro-v1.0.int8.onnx voices-v1.0.bin audio
 python compose.py frames audio film.mp4
 ```
 
-Rendering takes about two and a half hours on 4 CPU cores. Finished frames are skipped, so it can be stopped and resumed.
+Rendering takes about three hours on 4 CPU cores. Finished frames are skipped, so it can be stopped and resumed.
 
 ## Where each claim comes from
 
@@ -53,4 +56,15 @@ Our choices, not published by Aster: the motor's internal layout, 12 teeth and 1
 
 ## The drawbacks section
 
-Apart from the JMAG remark on eddy current loss, the six drawbacks and the "where it fits" card are our own engineering judgement. Aster hasn't published them and we found no independent tests. Every shot in that section says so on screen. The 24 joints are counted from our drawing, and the coating is drawn far thicker than life.
+Apart from the JMAG remark on eddy current loss, the six drawbacks, what they lead to, and the "where it fits" card are our own engineering judgement. Aster hasn't published them and we found no independent tests. Every shot in that section says so on screen. The 24 joints are counted from our drawing, and the coating is drawn far thicker than life. The robot arm is our own design and shows no real product.
+
+Each drawback has two beats: the coil, then the effect on a machine. The numbers in the second beat are worked examples:
+
+| On screen | How it is worked out |
+|---|---|
+| 30:00 falls to 28:34 | A 90% efficient motor, half its loss in the coil. Doubling the coil loss raises input power by 5% |
+| 71% pull | Coil heat goes with current squared, so twice the resistance allows 1/sqrt(2) of the current at the same temperature |
+| 1,152 joints, 1 drone in 90 | 24 x 12 x 4, and 1 - (1 - 1/100,000)^1152 = 1.15% |
+| +$5,850 and +$207 a robot | 30 motors. Wire: $10,000 tooling and $15 a motor. Plates: $200,000 and $20. None of these is a quote |
+| 0.1 degrees is 1.2 mm | 700 mm x tan(0.1 degrees). The ripple itself is an example, not a measurement |
+| 3.7x to 1.6x, 2.0x to 1.0x | Coil to housing to air, two heat masses, values in `catch.py`. Copper in both, 1.8x the metal in the plate coil |

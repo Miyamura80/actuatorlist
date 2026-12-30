@@ -68,26 +68,51 @@
         "So pick aluminium when it has to fly. Pick copper when you need the most power from a small space."
     ],
     "loss": [
-        "So what's the catch? In our view, there are six.",
+        "So what's the catch? In our view, there are six. And each one shows up in the finished machine.",
         "First, extra heat at high speed.",
         "The faster the motor spins, the faster the current reverses, and thick metal stops sharing it evenly.",
-        "The plates are thickest at the tooth tip, where the stray field is strongest. So that's where the extra heat builds.",
+        "So extra heat builds at the tooth tip, where the plates are thickest.",
         "Aster's own engineers have said this loss dominates in coils with a large cross-section."
+    ],
+    "loss_use": [
+        "So what? That heat is battery power that never reaches the propeller.",
+        "Say the heat in the coils doubles. A thirty minute flight gets about a minute and a half shorter.",
+        "The bigger cost is strength. To stay cool at that speed, the motor has to pull about thirty percent less.",
+        "So the drone carries less. And a robot that runs its motors fast, through gears, moves slower, or stops to cool."
     ],
     "joints": [
         "Second, the joints.",
         "Round wire is one unbroken length. This coil, as we've drawn it, has twenty-four joints.",
         "All the current goes through every one of them, so a single bad joint becomes a hot spot."
     ],
+    "joints_use": [
+        "So what? A hot spot cooks the coating around it. If the joint burns open, the motor loses power.",
+        "On a four-motor drone, losing one motor usually means it falls.",
+        "And the count adds up. Twenty-four joints in a coil. Twelve coils in a motor. Four motors in a drone.",
+        "If just one joint in a hundred thousand were bad, about one drone in ninety would carry a fault. So every joint has to be checked."
+    ],
     "coating": [
         "Third, the insulation.",
         "It goes on last, so it has to reach into narrow gaps, and wrap around edges, where coatings run thin.",
         "One thin spot can short two turns together."
     ],
+    "coating_use": [
+        "So what? Shorted turns make a closed loop, and the spinning magnets drive current around it.",
+        "It can keep heating while the motor turns, even with the power cut, and burn the turns beside it.",
+        "On a robot arm, that joint can go weak without warning, and drop whatever it's holding.",
+        "Next to a person, that's a safety problem. So the arm needs brakes, and every coil needs a high-voltage test."
+    ],
     "tooling": [
         "Fourth, cost and flexibility.",
         "One spool of wire can wind many different motors. A set of plates fits only one.",
         "Change the number of turns, and you need a whole new set of shapes."
+    ],
+    "tooling_use": [
+        "Here's what that does to the price. These are example numbers, not quotes.",
+        "Wire needs little tooling, so each motor costs about the same, however many you make.",
+        "Plates need expensive tooling first. Make only a thousand motors, and each one carries a big share of it.",
+        "For a robot with thirty motors, that's almost six thousand dollars extra. At a hundred thousand motors, it's about two hundred.",
+        "And changing the design means paying for tooling again. So it suits a finished product, not a prototype."
     ],
     "layout": [
         "Fifth, the shape of the motor.",
@@ -95,14 +120,26 @@
         "A finished coil can't slide past that.",
         "So the teeth stay straight, which can add ripple, or the steel ring has to be built in pieces."
     ],
+    "layout_use": [
+        "So what? As the magnets pass those straight teeth, they tug at each one, so the motor turns in tiny steps.",
+        "At high speed, you'd never notice. At low speed, the steps can reach the robot's hand.",
+        "A tenth of a degree at the shoulder moves the hand of a seventy centimetre arm by more than a millimetre.",
+        "That's enough to miss a small connector. So engineers angle the magnets, or cancel the steps in software."
+    ],
     "warm": [
         "And sixth, the housing.",
-        "The coil gets its heat out faster, but the housing still has to shed it.",
-        "So expect the biggest gain in short bursts, not in running flat out all day."
+        "The coil gets its heat out faster, but the housing still has to shed it."
+    ],
+    "warm_use": [
+        "So what? It decides what a robot can lift all day, not just once.",
+        "In our simple model, this coil pulls nearly twice as hard as round wire, for a one-minute lift.",
+        "But keep going, and the housing fills up with heat. By the end of a shift, more than half of that strength is gone.",
+        "Round wire fades too, so this coil stays ahead. But plan around the one-minute number, and the robot slows down mid-shift.",
+        "More cooling helps, but it adds weight, or needs vents that let dust in."
     ],
     "verdict": [
-        "So where does it fit? Motors that turn slowly, push hard, and have to stay light. Like the ones on this drone.",
-        "For very high speed, high voltage, or the lowest price, other windings may still win."
+        "So, where does it fit? In machines that move slowly, push hard, have to stay light, and get made in large numbers.",
+        "It's a weaker fit for very high speed, early prototypes, or slow, delicate work, unless you design around it."
     ],
     "close": [
         "Same parts. Same slots.",
