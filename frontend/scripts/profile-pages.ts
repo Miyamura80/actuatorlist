@@ -93,7 +93,7 @@ function observe() {
 }
 
 const QUIET_MS = 2500;
-const LIMIT_MS = 25_000;
+const LIMIT_MS = 60_000;
 
 async function load(browser: Browser, url: string, device: (typeof DEVICES)[keyof typeof DEVICES]): Promise<Load> {
     const context = await browser.newContext(device.context);
@@ -117,21 +117,33 @@ async function load(browser: Browser, url: string, device: (typeof DEVICES)[keyo
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: device.cpu });
     const urls = new Map<string, string>();
     const sizes: { url: string; bytes: number }[] = [];
-    cdp.on("Network.responseReceived", (e) => urls.set(e.requestId, e.response.url));
-    cdp.on("Network.loadingFinished", (e) =>
-        sizes.push({ url: urls.get(e.requestId) ?? "", bytes: e.encodedDataLength }),
-    );
+    const inFlight = new Set<string>();
+    cdp.on("Network.requestWillBeSent", (e) => {
+        inFlight.add(e.requestId);
+        urls.set(e.requestId, e.request.url);
+    });
+    cdp.on("Network.loadingFailed", (e) => inFlight.delete(e.requestId));
+    cdp.on("Network.loadingFinished", (e) => {
+        inFlight.delete(e.requestId);
+        sizes.push({ url: urls.get(e.requestId) ?? "", bytes: e.encodedDataLength });
+    });
     const answer = await page.goto(url, { waitUntil: "load" });
     if (!answer?.ok()) throw new Error(`${new URL(url).pathname} answered ${answer?.status()}`);
+    const { pathname } = new URL(url);
     const started = Date.now();
     let seen = -1;
-    // Settled: no new response and no long task for QUIET_MS.
-    while (Date.now() - started < LIMIT_MS) {
+    // Settled: nothing in flight, and no new response or long task for QUIET_MS.
+    for (;;) {
         const before = sizes.length;
         await page.waitForTimeout(QUIET_MS);
         const long = await page.evaluate(() => (window as unknown as { __long: unknown[] }).__long.length);
-        if (long === seen && sizes.length === before) break;
+        if (!inFlight.size && long === seen && sizes.length === before) break;
         seen = long;
+        if (Date.now() - started < LIMIT_MS) continue;
+        // A half-loaded page would look faster than it is.
+        if (inFlight.size) throw new Error(`${pathname} was still downloading after ${LIMIT_MS / 1000} s`);
+        console.error(`${pathname} was still busy after ${LIMIT_MS / 1000} s: its blocking time is a lower bound`);
+        break;
     }
     const { p, long } = await page.evaluate(() => {
         const w = window as unknown as { __p: Record<string, number>; __long: [number, number][] };
