@@ -2,6 +2,10 @@
 // Colors live only on data marks; the UI chrome stays cyan/grey.
 
 const CANON: [string, string][] = [
+    // First match wins, so names that contain another maker's come first:
+    // "Suzhou Leader Harmonic Drive" and "RoboDrive" (which holds "odrive").
+    ["leaderdrive", "Leaderdrive"],
+    ["tq-systems", "TQ-Systems"],
     ["cubemars", "CubeMars"],
     ["t-motor", "CubeMars"],
     ["unitree", "Unitree"],
@@ -15,7 +19,6 @@ const CANON: [string, string][] = [
     ["harmonic drive", "Harmonic Drive"],
     ["mjbots", "mjbots"],
     ["odrive", "ODrive"],
-    ["leaderdrive", "Leaderdrive"],
     ["damiao", "DAMIAO"],
     ["nidec", "Nidec"],
     ["xiaomi", "Xiaomi"],
@@ -25,7 +28,6 @@ const CANON: [string, string][] = [
     ["nabtesco", "Nabtesco"],
     ["spinea", "Spinea"],
     ["maxon", "maxon"],
-    ["tq-systems", "TQ-Systems"],
     ["allied", "Allied Motion"],
     ["trampa", "VESC / Trampa"],
     ["vesc", "VESC / Trampa"],
@@ -41,6 +43,19 @@ const CANON: [string, string][] = [
     ["energize lab", "Energize Lab"],
     ["yahboom", "Yahboom"],
 ];
+
+// Catalog brand names since merged into another. Saved API and MCP brand
+// filters still use them.
+const RETIRED_BRANDS: Readonly<Record<string, string>> = {
+    "unitree robotics": "unitree",
+    "harmonic drive llc": "harmonic drive",
+    "harmonic drive (harmonic drive se / llc)": "harmonic drive",
+};
+
+export function brandFilterKey(brand: string): string {
+    const key = brand.trim().toLowerCase();
+    return RETIRED_BRANDS[key] ?? key;
+}
 
 export function canonicalBrand(brand: string): string {
     const b = brand.toLowerCase();
