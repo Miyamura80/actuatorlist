@@ -118,6 +118,7 @@ export const DATA_SURFACES: readonly DataSurface[] = [
         mcp: "list_bom_cases, get_bom",
         rest: "/api/v1/bom",
     },
+    { label: "Idiot index of the actuator chain", page: "/idiot" },
     {
         label: "Manufacturing processes",
         page: "/manufacturing",

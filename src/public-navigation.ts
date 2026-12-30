@@ -31,6 +31,7 @@ export const HEADER_ICON_PATHS: Readonly<Record<string, string | undefined>> = {
         "M12 4c4 0 7 1.3 7 3s-3 3-7 3-7-1.3-7-3 3-3 7-3ZM5 7v5c0 1.7 3 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3 3 7 3s7-1.3 7-3v-5",
     "/policy": "M4 9l8-5 8 5H4Zm2 3v5m4-5v5m4-5v5m4-5v5M4 20h16",
     "/bom": "M9 6h11M9 12h11M9 18h11M4 6h1m-1 6h1m-1 6h1",
+    "/idiot": "M3 4h18l-7 12h-4L3 4Zm7 14h4v3h-4v-3Z",
     "/manufacturing": "M3 20V9l6 4V9l6 4V4h5v16H3Zm5-3h1m4 0h1",
     "/alts": "M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4",
     search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4",
@@ -64,6 +65,7 @@ export const SUPPLY_CHAIN_GROUPS = [
             ["/metals/investors", "Metal investors"],
             ["/policy", "Policy"],
             ["/bom", "Bill of materials"],
+            ["/idiot", "Idiot index"],
             ["/manufacturing", "Manufacturing"],
             ["/alts", "Alternatives"],
         ],
@@ -89,6 +91,7 @@ export const SUPPLY_CHAIN_PAGES_LIVE: ReadonlySet<string> = new Set<string>([
     "/manufacturing",
     "/alts",
     "/bom",
+    "/idiot",
     // Country pages go live when their dataset passes the coverage gate.
     ...LIVE_COUNTRY_PATHS,
 ]);

@@ -86,6 +86,8 @@
 /* Element tiles (Metals): all but the light rare earths filled. */
 .hub-tile { fill: #000; stroke: var(--cyan-dim); stroke-width: 1; }
 .hub-tile-on { fill: var(--cyan); stroke: var(--cyan); }
+.hub-cost { fill: #4a5153; }
+.hub-cost-metal { fill: var(--cyan); }
 .hub-tile-sym { font: 600 24px var(--sans); fill: var(--text); }
 .hub-tile-sym-on { fill: #000; }
 .hub-tile-name { font: 7px var(--mono); fill: var(--muted); }

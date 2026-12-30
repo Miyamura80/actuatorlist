@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { BOM_AS_OF, BOM_CASES, BOM_PATH, bomCasePath, caseWithMaker, caseWithNode } from "../../../../../src/supply-chain/bom";
 import { idiotText } from "../../../../../src/supply-chain/bom/format";
+import { IDIOT_PATH } from "../../../../../src/supply-chain/idiot/path";
 import { heroOf, usesOf } from "../../../../../src/supply-chain/bom/used-in";
 import { ValueSankey } from "../../../components/flows/ValueSankey";
 import { PublicFooter } from "../../../components/PublicFooter";
@@ -101,7 +102,7 @@ export function BomIndex({ menuOpen }: { menuOpen: boolean }) {
                         <li><b>Pictures</b> The actuator's own catalog photo where the site has one, else our 3D model of it. Robots that use it are named, with a photo where the catalog has one.</li>
                     </ul>
                 </details>
-                <p className="bm-foot"><a href={`${BOM_PATH}.md`}>Read as a table</a></p>
+                <p className="bm-foot"><a href={IDIOT_PATH}>Where the markup goes</a> · <a href={`${BOM_PATH}.md`}>Read as a table</a></p>
                 <SourcesSection />
             </main>
         </FootnotesProvider>

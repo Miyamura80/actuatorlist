@@ -155,6 +155,7 @@ const PAGE_PATHS = [
     "/manufacturing",
     "/alts",
     "/bom",
+    "/idiot",
     "/bom/:slug",
     ...LIVE_COUNTRY_PATHS,
     "/sdk",
