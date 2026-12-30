@@ -24,7 +24,7 @@ DISSOLVE = 0.4
 CARD_TOP, CARD_H = 874, 136
 SHIFT = -250  # the picture slides left to make room for a side chart
 DROP = {"versus": 110, "cut": 110, "explode": 70}  # shots framed high, moved down on black
-KEEP = {"explode": 3, "magnetising": 1, "coating": 3, "fit-motor": 1, "fit-gear": 1, "fit-back": 2}  # labels on screen at once; the rest fade
+KEEP = {"explode": 3, "magnetising": 1, "coating": 3, "fit-motor": 1, "fit-gear": 1, "fit-back": 1}  # labels on screen at once; the rest fade
 PICKS_AT = {"trade-gear": (1180, 180)}  # choice cards placed under the part they name
 # Clips whose action should wait for a sentence, as (beat, sentence index).
 WAIT = {"grating-lithography": 2, "cut": 0, "takeapart": 0, "coating": 2, "magnetising": 4, "sintering": 0, "field-pressing": 1, "grain-boundary-diffusion": 4}
@@ -235,7 +235,6 @@ def draw_labels(c, n, t):
     for j, (at, shot, name, title, note, left, top, w, h) in enumerate(marks):
         a = ease(t, at, at + 0.35)
         later = marks[j + keep][0] if j + keep < len(marks) else 1e9
-        later = min([later] + [m[0] for m in marks[j + 1 :] if m[2] == "cover"])  # the cover hides whatever is behind it
         a *= 1 - ease(t, later - 0.1, later + 0.3)
         a *= 1 - ease(t, shot[1] - 0.35, shot[1]) if shot[1] < SHEET[n]["length"] else 1
         if a <= 0:

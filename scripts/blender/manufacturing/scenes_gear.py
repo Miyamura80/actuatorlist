@@ -257,7 +257,7 @@ def spline(s):
     rng, chip = random.Random(1), rock(0.035, s.steel, 2, sub=1)
     chips = [(copy(chip), rng.random(), rng.uniform(-0.4, 0.4), rng.uniform(-0.3, 0.3)) for _ in range(36)]
     chip.hide_render = True
-    s.mark("cutter", (0.3, -0.62, 0.2), cutter)
+    s.mark("cutter", (0, 0, 0.8), cutter)  # on its axis, so the ring never hides it
     s.mark("teeth", (-1.3, 1.5, 0.35))
     s.light(O, 8.5, (13, 20, 20, 7))
     at = math.radians(-50)
