@@ -23,6 +23,7 @@ CARD_TOP, CARD_H = 874, 136
 SHIFT = -250  # the picture slides left to make room for a side chart
 DROP = {"versus": 110, "cut": 110, "explode": 70}  # shots framed high, moved down on black
 KEEP = {"explode": 3}  # labels on screen at once; the rest fade
+PICKS_AT = {"trade-gear": (1180, 180)}  # choice cards placed under the part they name
 # Clips whose action should wait for a sentence, as (beat, sentence index).
 WAIT = {"grating-lithography": 2, "cut": 0, "takeapart": 0, "coating": 2, "magnetising": 4, "sintering": 0, "field-pressing": 1, "grain-boundary-diffusion": 4}
 PUBLISHER = {
@@ -33,7 +34,7 @@ PUBLISHER = {
 }  # fmt: skip
 # Units and names that read better on screen than the raw catalogue label.
 SHOWN = {
-    ("flexspline-forming", 0): ("under 1 mm", "Wall thickness"), ("screw-hardening", 0): ("56 HRC", "Surface, at least"), ("screw-thread-grinding", 0): ("under 2 \u00b5m", "Turn-to-turn error"),
+    ("flexspline-forming", 0): ("under 1 mm", "Wall thickness"), ("flexspline-forming", 1): ("0.6%", "Wall, share of diameter"), ("screw-hardening", 0): ("56 HRC", "Surface, at least"), ("screw-thread-grinding", 0): ("under 2 \u00b5m", "Turn-to-turn error"),
     ("electrolysis", 1): ("8 kWh/kg", "Energy, per kg Nd"), ("scrap-recycling", 1): ("about 1%", "Of that scrap, recycled"), ("strip-casting", 0): ("~10,000 K/s", "Cooling rate"), ("strain-wave-testing", 0): ("under 1 arc-min", "Transmission error"),
     ("strain-wave-assembly", 0): ("50 to 160 : 1", "Single-stage ratio"), ("magnetic-pole-writing", 1): ("\u00b10.16\u00b0", "Ring error"), ("encoder-calibration", 0): ("\u00b11.9 arc-sec", "550 mm ring, installed"), ("sintering", 1): ("400 to 600 \u00b0C", "Second hold"),
     ("open-pit-mining", 0): ("7.06%", "Oxide in the ore, Mountain Pass"), ("open-pit-mining", 1): ("390,000 t", "World output, as oxide"), ("beneficiation", 0): ("60%", "Oxide in the concentrate"), ("ionic-clay-leaching", 0): ("0.05 to 0.3%", "Rare earth in the clay"),
@@ -126,9 +127,14 @@ def slide(n, t):
     return SHIFT * ease(t, when[0] - 0.9, when[0] + 0.1) if when else 0.0
 
 
+def drop(n):
+    beat = SHEET[n]
+    return 0 if beat["id"] in PICKS_AT else DROP.get(beat["clip"], 0)
+
+
 def to_screen(n, t, x, y):
     z = zoom_at(n, t)
-    return W / 2 + (x - 0.5) * W * z + slide(n, t), H / 2 + DROP.get(SHEET[n]["clip"], 0) + (y - 0.5) * H * z
+    return W / 2 + (x - 0.5) * W * z + slide(n, t), H / 2 + drop(n) + (y - 0.5) * H * z
 
 
 # ------------------------------------------------------------------- labels
@@ -181,7 +187,7 @@ def layout(n):
                     continue
                 hit = sum(max(0, min(right + 16, b[2]) - max(left - 16, b[0])) * max(0, min(foot + 14, b[3]) - max(top - 14, b[1])) for b in taken)
                 m = masks[shot[2], i]
-                dx, dy = slide(n, look), DROP.get(beat["clip"], 0)
+                dx, dy = slide(n, look), drop(n)
                 patch = m[int(max(0, (top - dy) / 12)) : int(foot / 12) + 1, int(max(0, (left - dx) / 12)) : int(max(0, (right - dx) / 12)) + 1]
                 cost = reach + 2200 * (patch.mean() if patch.size else 0) + (5000 + hit if hit > 0 else 0)
                 cost += 2500 * sum(crosses((x, y, cx, cy), b) for b in taken[1:]) + 2500 * sum(crosses(s, (left, top, right, foot)) for s in leads)
@@ -211,6 +217,10 @@ def draw_labels(c, n, t):
         if top < y < top + h:
             ex = left if x < left else left + w
             ey = min(max(y, top + 14), top + h - 14)
+        # A part that leaves the picture takes its label with it.
+        a *= 1 - max(0.0, min(1.0, max(-x, x - W, -y, y - H) / 60))
+        if a <= 0:
+            continue
         c.drawLine(x, y, ex, ey, paint(BLACK, 0.55 * a, 5))
         c.drawLine(x, y, ex, ey, paint(GREY, a, 2))
         c.drawCircle(x, y, 7, paint(BLACK, a))
@@ -250,7 +260,8 @@ def draw_cards(c, n, t):
         x += w + 24
     x = 90
     picks = [q for q in SHEET[n]["cues"] if q[1] == "P"]
-    for at, _, (title, use) in picks:
+    for k, (at, _, (title, use)) in enumerate(picks):
+        x = PICKS_AT.get(SHEET[n]["id"], {k: x})[k]
         a = ease(t, at, at + 0.4)
         w = max(width(title, "sans", 34), width(use, "text", 28)) + 60
         w = max(w, 560)
@@ -321,7 +332,7 @@ def draw_picture(c, n, t):
     sampling = skia.SamplingOptions(skia.CubicResampler.Mitchell())
     c.save()
     k = W / 1600 * zoom_at(n, t)
-    c.translate(W / 2 + slide(n, t), H / 2 + DROP.get(beat["clip"], 0))
+    c.translate(W / 2 + slide(n, t), H / 2 + drop(n))
     c.scale(k, k)
     c.translate(-800, -450)
     live = [s for s in shots(n) if s[0] <= t < s[1] + DISSOLVE]

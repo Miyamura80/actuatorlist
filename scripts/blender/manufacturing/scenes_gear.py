@@ -186,7 +186,7 @@ def hobbing(s):
     chips = [(copy(chip), rng.random(), rng.uniform(-0.6, 0.6), rng.uniform(0.6, 1.6)) for _ in range(40)]
     chip.hide_render = True
     s.mark("hob", (0.8, 0, -0.6), slide)
-    s.mark("teeth", (R * math.sin(0.55), -R * math.cos(0.55), 1.05))
+    s.mark("teeth", (R * math.sin(1.1), -R * math.cos(1.1), 0.9))
     s.light(O, 8.5, (13, 20, 20, 7))
 
     def pose(i):

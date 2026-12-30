@@ -33,10 +33,11 @@ def lap(s):
     drip = [(copy(drop), rng.random()) for _ in range(12)]
     drop.hide_render = True
     pipe([(-3.4, 2.6, 2.6), (-1.2, 1.0, 2.6), (-0.5, -0.9, 2.1), (-0.5, -1.0, 1.6)], 0.09, s.steel)
-    s.mark("glass", (1.6, -1.2, 0.2))
     s.mark("plate", (-2.6, -2.2, 0))
     s.light(O, 10, (13, 19, 19, 7))
-    s.mark("steel", (2.15 * math.cos(0.3), 2.15 * math.sin(0.3) - 0.4, 0.2))
+    s.mark("steel", (2.15 * math.cos(0.3), 2.15 * math.sin(0.3) - 0.7, 0.2))
+    a = TAU * 2 / 3 + 0.3
+    s.mark("glass", (2.15 * math.cos(a) + 0.7, 2.15 * math.sin(a), 0.2))
 
     def pose(i):
         table.rotation_euler.z = TAU / 24 * 4 * i / 48
@@ -87,7 +88,7 @@ def litho(s):
         rays.append(rod((2.0 * math.cos(a), 2.0 * math.sin(a), 3.4), (2.0 * math.cos(a), 2.0 * math.sin(a), 0.52), 0.011, s.beam, None, 8))
         rays.append(rod((2.0 * math.cos(a), 2.0 * math.sin(a), 0.48), (2.0 * math.cos(a), 2.0 * math.sin(a), -1.24), 0.006, s.beam, None, 8))
     s.mark("lamp", (1.6, -1.2, 3.8))
-    s.mark("mask", (2.2, -1.8, 0.5))
+    s.mark("mask", (2.0, -1.65, 0.05), mask)
     s.mark("disc", (1.6, -1.75, -1.25))
     s.light((0, 0, 0.6), 10, (12, 18, 18, 6))
 
@@ -125,7 +126,7 @@ def poles(s):
     box((0.06, 0.26, 0.6), (2.6, 0, 0), s.cyan, head, 0)
     ref = empty("ref", rot=(0, 0, math.radians(200)))
     box((0.9, 0.8, 0.9), (3.1, 0, 0), s.frame, ref, 0.08)
-    s.mark("head", (3.2, -0.4, 0.3), head)
+    s.mark("head", (4.4, -0.45, 0.2), head)
     s.mark("ref", (3.1, 0, 0.45), ref)
     s.mark("poles", (-1.0, -2.3, 0.2))
     s.light(O, 9, (13, 20, 20, 9))

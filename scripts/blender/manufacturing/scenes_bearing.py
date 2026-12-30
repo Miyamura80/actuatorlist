@@ -70,8 +70,9 @@ def roll(s):
     box((10, 6.4, 0.3), (0.8, 0, -1.6), s.frame, None, 0.06)
     # A dab of scale on the ring shows that it turns.
     marks = [rock(0.1, s.graphite, k, sub=1) for k in range(7)]
-    s.mark("ring", (-1.0, -1.6, 0.55))
-    s.mark("roll", (4.4, -1.6, 0.4))
+    spot = empty("spot")
+    s.mark("ring", O, spot)
+    s.mark("roll", (3.3, -1.0, 0.9))
     s.light((1, 0, 0), 10, (12, 18, 18, 7))
     verts = [(math.hypot(v.co.x, v.co.y) > 0.9995, math.atan2(v.co.y, v.co.x), v.co.z) for v in ring.data.vertices]
 
@@ -85,6 +86,8 @@ def roll(s):
             v.co = (r * math.cos(a), r * math.sin(a), z)
         ring.data.update()
         ring.location.x = cx
+        a, r = math.radians(-105), (ro + ri) / 2
+        spot.location = (cx + r * math.cos(a), r * math.sin(a), 0.5)
         turn = -TAU * i / 48
         drive.rotation_euler.z = TAU * 1.5 * i / 48
         pin.location.x = cx + ri - 0.42
@@ -130,7 +133,7 @@ def quench(s):
 
     def pose(i):
         for k, (e, a, b) in enumerate(rings):
-            u = (k + i / 48) / 6
+            u = (k + i / 48) % 6 / 6
             x = mix(-6.6, 3.4, u / 0.8)
             if u < 0.68:
                 e.location, e.rotation_euler = (x, 0, -0.47), (0, 0, 0)
@@ -303,7 +306,7 @@ class CrossedRoller:
 def cross(s):
     root = empty("root")
     b = CrossedRoller(s, root)
-    s.mark("roller", (0.6, -2.3, 0.3))
+    s.mark("roller", (0.82, -2.45, 0.1))
     s.mark("outer", (2.9, -0.6, 0.6), b.top)
     s.mark("inner", (-1.5, 0.3, 0.6), b.inner)
     s.light(O, 9, (13, 20, 20, 8))
@@ -359,6 +362,6 @@ def noise(s):
         pick.location.z = 0.03 * math.sin(TAU * 8 * i / 48)
         for k, w in enumerate(waves):
             w.hide_render = (i // 4) % 4 < k
-        s.orbit(ease(i, 0, 60), ((-0.9, 0, 0.6), 20, 58, 18), ((-0.6, 0, 0.7), 16, 48, 14), 50)
+        s.orbit(ease(i, 0, 60), ((-0.9, 0, 0.6), 20, 58, 18), ((-0.6, 0, 0.95), 18, 48, 14), 50)
 
     return pose
