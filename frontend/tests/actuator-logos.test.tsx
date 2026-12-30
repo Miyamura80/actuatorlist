@@ -60,7 +60,7 @@ test("/benchmarks: one logo per row, curve button, legend entry and run", () => 
     expect(legends.every((l) => logoIn(l) === 1)).toBe(true);
 });
 
-test("/prices: a logo per brand row, none per country, one beside the picker", () => {
+test("/prices: a logo per brand row, none per country, one per model and in the panel", () => {
     setURL("/prices?view=compare");
     const view = render(<Prices />);
     const labels = () => [...view.container.querySelectorAll(".pr-box-label")];
@@ -69,8 +69,12 @@ test("/prices: a logo per brand row, none per country, one beside the picker", (
     expect(labels().length).toBeGreaterThan(1);
     expect(labels().every((l) => logoIn(l) === 1)).toBe(true);
     cleanup();
-    setURL("/prices?actuator=robstride-04");
-    expect(logoIn(render(<Prices />).container.querySelector(".pr-pick"))).toBe(1);
+    setURL("/prices?type=integrated-joint&actuator=robstride-04");
+    const list = render(<Prices />).container;
+    const models = [...list.querySelectorAll(".pr-model")];
+    expect(models.length).toBeGreaterThan(1);
+    expect(models.every((m) => logoIn(m) === 1)).toBe(true);
+    expect(logoIn(list.querySelector("dialog header"))).toBe(1);
 });
 
 test("/sdk scores each vendor's software, so a reseller keeps its own logo", () => {

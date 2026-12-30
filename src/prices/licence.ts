@@ -1,6 +1,7 @@
 import { getActuator } from "../catalog";
 import { type Citation, licenceErrors } from "../supply-chain/licence";
 import { HISTORY_RECORDS } from "./history";
+import { pageOf } from "./page-of";
 import { PRICE_METHODS, type PriceRecord, pointKey } from "./types";
 
 // Audit of data/prices/history.json (the /trends seed points are audited with
@@ -16,15 +17,6 @@ const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 // A real calendar day: the pattern, and no 2026-02-31.
 const isDay = (d: string) =>
     DAY.test(d) && new Date(`${d}T00:00:00Z`).toISOString().slice(0, 10) === d;
-
-// The page behind a record: an archived copy counts as the original page.
-export function pageOf(url: unknown): string {
-    if (typeof url !== "string") return "";
-    const original = /^https?:\/\/web\.archive\.org\/web\/\d+[a-z_]*\/(.+)$/.exec(
-        url,
-    )?.[1];
-    return (original ?? url).replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "");
-}
 
 function recordErrors(r: PriceRecord, i: number, today: string): string[] {
     const where = `data/prices/history.json #${i} (${r.actuatorId}@${r.date})`;

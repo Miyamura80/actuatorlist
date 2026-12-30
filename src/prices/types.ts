@@ -39,7 +39,7 @@ export interface PriceRecord {
     url: string;
     method: PriceMethod;
     // The page showed the item as out of stock. The listed price is kept but
-    // flagged points are left out of fits and the index.
+    // flagged points are left out of comparisons and the index.
     outOfStock?: boolean;
     // Variant title picked when the page lists several.
     variant?: string;

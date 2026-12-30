@@ -1,6 +1,8 @@
 export * from "./types";
 export * from "./history";
-export * from "./learning-curve";
+export * from "./changes";
+export * from "./board";
+export * from "./words";
 export * from "./distribution";
 export * from "./metals-index";
 
