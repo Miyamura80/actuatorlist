@@ -23,7 +23,7 @@ DISSOLVE = 0.4
 CARD_TOP, CARD_H = 874, 136
 SHIFT = -250  # the picture slides left to make room for a side chart
 DROP = {"versus": 110, "cut": 110, "explode": 70}  # shots framed high, moved down on black
-KEEP = {"explode": 3, "fit-motor": 1, "fit-gear": 1, "fit-back": 2}  # labels on screen at once; the rest fade
+KEEP = {"explode": 3, "magnetising": 1, "coating": 3, "fit-motor": 1, "fit-gear": 1, "fit-back": 2}  # labels on screen at once; the rest fade
 PICKS_AT = {"trade-gear": (1180, 180)}  # choice cards placed under the part they name
 # Clips whose action should wait for a sentence, as (beat, sentence index).
 WAIT = {"grating-lithography": 2, "cut": 0, "takeapart": 0, "coating": 2, "magnetising": 4, "sintering": 0, "field-pressing": 1, "grain-boundary-diffusion": 4}

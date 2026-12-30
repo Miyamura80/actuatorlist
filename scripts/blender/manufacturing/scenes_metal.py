@@ -30,7 +30,7 @@ def cell(s):
     s.mark("anode", (1.75, -0.3, 1.5))
     s.mark("cathode", (0.1, -0.2, 1.4))
     s.mark("pool", (0.4, -0.7, -1.3))
-    s.mark("salt", (2.1, -1.3, 0.4))
+    s.mark("salt", (1.6, -1.0, 0.4))
     s.light(O, 9, (10, 17, 17, 5))
 
     def pose(i):
@@ -69,7 +69,7 @@ def reduction(s):
         k.hide_render = True
     s.mark("slag", (0.9, -0.6, -0.1))
     s.mark("metal", (0.7, -0.6, -1.25))
-    s.mark("coil", (-2.45, 0, 0.6))
+    s.mark("coil", (-2.45, -0.1, 0.4))
     s.light(O, 8.5, (12, 18, 18, 6))
 
     def pose(i):

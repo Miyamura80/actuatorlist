@@ -121,7 +121,7 @@ def froth(s):
             copy(grain, f, (0.03, -0.1, 0.09))
     seed.hide_render = grain.hide_render = True
     s.mark("froth", (1.2, -1.4, 1.95))
-    s.mark("bubble", (-1.0, -0.5, 0.2))
+    s.mark("bubble", (-0.45, -0.8, 0.2))
     s.mark("rotor", (0.6, -0.3, -1.3))
     s.light(O, 9, (13, 17, 17, 7))
 

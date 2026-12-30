@@ -175,7 +175,8 @@ def sinter(s):
 def diffuse(s):
     """A slice of magnet: the coating's cyan front works in along the gaps between grains."""
     grain = material("grain", (0.33, 0.34, 0.35), 0.85, 0.38, ("noise", 30, 0.1))
-    for c, poly in cells(8.4, 4.8, 13, 8, 11, 0.085):
+    tiles = cells(8.4, 4.8, 13, 8, 11, 0.085)
+    for c, poly in tiles:
         prism(poly, -0.5, 0.18, grain, None, tuple(c), 0.02)
     bare = material("boundary", (0.02, 0.02, 0.02), 0, 0.6)
     lit = material("dysprosium path", (0, 0, 0), 0, 1, None, 0, (0.2, 0.79, 0.76), 3.2)
@@ -185,8 +186,11 @@ def diffuse(s):
     box((8.4, 2.4, 0.4), (0, -1.2, -0.3), low.mat, None, 0)
     coat = [box((8.5, 0.2, 0.75), (0, y, -0.14), s.enamel, None, 0.03) for y in (2.5, -2.5)]
     s.mark("coat", (2.6, -2.55, 0.2))
-    s.mark("grain", (0.3, 0.1, 0.2))
-    s.mark("path", (-2.2, -1.6, 0.05))
+    core, _ = min(tiles, key=lambda t: math.dist(t[0], (0.3, 0.1)))
+    near, poly = min(tiles, key=lambda t: math.dist(t[0], (-2.2, -1.6)))
+    tip = max(poly, key=lambda p: math.dist(p, near))
+    s.mark("grain", (*core, 0.2))
+    s.mark("path", (*(tip + 0.05 * (tip - near) / math.dist(tip, near)), -0.05))
     s.light(O, 9, (12, 19, 19, 5))
 
     def pose(i):
@@ -228,10 +232,17 @@ def saw(s):
     web = box((1.83, n * 0.32, 1.51), (0, 0, 0.82), s.magnet, holder, 0.012)
     rng, chip = random.Random(3), rock(0.03, s.satin, 1, sub=1)
     dust = [(copy(chip), rng.uniform(-1.2, 1.2), rng.uniform(-1.4, 1.4), rng.random()) for _ in range(120)]
-    chip.hide_render = True
+    flake, heap = rock(0.055, s.satin, 2, sub=1), []
+    for _ in range(700):  # what the wire took, piling up in a tray
+        r, a = math.sqrt(rng.random()), rng.uniform(0, TAU)
+        heap.append(copy(flake, None, (1.35 * r * math.cos(a), 1.25 * r * math.sin(a), -2.3 + 0.42 * (1 - r) * rng.random())))
+        heap[-1].rotation_euler = (rng.random() * 6, rng.random() * 6, 0)
+    heap.sort(key=lambda g: g.location.z)
+    box((3.4, 3.2, 0.08), (0, 0, -2.38), s.dark, None, 0.02)
+    flake.hide_render = chip.hide_render = True
     s.mark("wire", (-1.9, -1.44, -0.49))
     s.mark("block", (0.5, -1.45, 1.0), holder)
-    s.mark("dust", (0.8, -1.2, -1.5))
+    s.mark("dust", (0.5, -0.75, -2.2))
     s.light(O, 9, (13, 19, 19, 7))
 
     def pose(i):
@@ -253,7 +264,9 @@ def saw(s):
             u = (i / 24 + ph) % 1
             g.location = (x, y, -0.55 - 1.7 * u * u)
             g.hide_render = not 0.05 < cut < 0.98
-        s.orbit(ease(i, 0, 110), ((0, 0, 0.1), 15.5, -40, 22), ((0, 0, 0.1), 13, -24, 14), 50)
+        for k, g in enumerate(heap):
+            g.hide_render = k >= cut * len(heap)
+        s.orbit(ease(i, 0, 110), ((0, 0, -0.2), 16, -40, 22), ((0, 0, -0.35), 14, -24, 16), 50)
 
     return pose
 
@@ -269,10 +282,10 @@ def plate(s):
         e = empty("skin", root)
         lathe(tube(4.0 - t, 4.55 + t, -1.5 - t, 1.5 + t, 0.05), mat, e, 24, (-0.42 - t / 4, reach))
         skins.append(e)
-    s.mark("ni", (4.62, 4.6 * math.sin(0.14), 1.0), root)
+    s.mark("ni", (4.62, 4.6 * math.sin(0.09), 1.0), root)
     s.mark("cu", (4.66, 4.6 * math.sin(-0.08), 1.0), root)
     s.mark("ni2", (4.7, 4.6 * math.sin(-0.32), 1.0), root)
-    s.mark("bare", (4.55, 4.55 * math.sin(0.34), 1.0), root)
+    s.mark("bare", (4.55 * math.cos(0.38), 4.55 * math.sin(0.38), 1.0), root)
     s.light((0, 0, 4.2), 7.5, (14, 20, 20, 7))
 
     def pose(i):
