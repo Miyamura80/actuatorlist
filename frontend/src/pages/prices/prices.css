@@ -1,42 +1,152 @@
-/* /prices: builds on the /trends tokens (trends.css). Cyan marks the pressed
-   control and the single-series marks (the one-actuator step line and the
-   box plots); multi-series charts take the data palette. */
+/* /prices: builds on the /trends tokens (trends.css). Each actuator type keeps
+   one colour (--type, set in parts.tsx); cyan marks controls and single-series
+   charts. */
 
-/* Announces the view after a tab or actuator change; visually hidden. */
-.pr-status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
+.pr-page .tool-main { padding-bottom: 40px; }
+.pr-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pr-page :is(button, a, [tabindex]):focus-visible, .pr-panel :is(button, a):focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+.pr-head { padding: 14px 0 20px; }
+.pr-head h1 { margin: 0; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.pr-answer p { max-width: 74ch; margin: 10px 0 0; color: var(--muted); font-size: 17px; line-height: 1.5; }
+.pr-answer b { color: var(--text); font-weight: 600; }
+
+.pr-back { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-bottom: 4px; color: var(--muted); font-size: 14px; }
+.pr-back:hover { color: var(--cyan); }
+.pr-head h1:focus-visible { outline: none; }
+
+/* A type's name after a square of its colour. */
+.pr-head .pr-type::before { width: 14px; height: 14px; margin-right: 12px; }
+.pr-type::before { content: ""; display: inline-block; flex: none; width: 9px; height: 9px; margin-right: 7px; background: var(--type); }
+.pr-delta { color: var(--text); font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-delta i { margin-right: 4px; font-size: 0.75em; font-style: normal; }
+.pr-delta.is-down i { color: var(--cyan); }
+.pr-delta.is-same { color: var(--muted); font-family: var(--sans); }
+.pr-nil { color: var(--tr-faint); font-family: var(--sans); font-size: 12px; }
+
+.pr-more { margin-top: 36px; border-bottom: 1px solid var(--line); }
+.pr-more .fold-title { color: var(--muted); font-size: 14px; }
+.pr-asof { margin: 14px 0 0; color: var(--tr-faint); font-size: 12px; }
+
+/* ---- Every type ---- */
+.pr-rows-head, .pr-row, .pr-calendar { display: grid; grid-template-columns: 64px 176px 118px minmax(0, 1fr) 168px 92px; column-gap: 18px; align-items: center; }
+.pr-rows-head { padding: 0 0 8px; color: var(--tr-faint); font-size: 12px; }
+.pr-rows-head span:first-child { grid-column: 1 / span 2; }
+.pr-rows { margin: 0; padding: 0; border-top: 1px solid var(--line-strong); list-style: none; }
+.pr-row { min-height: 102px; padding: 9px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.pr-row:hover { background: #0f1516; }
+.pr-go { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.pr-row:hover .pr-go { color: var(--cyan); }
+.pr-photo { width: 64px; height: 64px; overflow: hidden; background: #c9cfd1; }
+.pr-photo .actuator-photo { object-fit: contain; mix-blend-mode: multiply; }
+.pr-what h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.pr-what h2 a { color: var(--text); }
+.pr-row:hover h2 a { color: var(--cyan); }
+.pr-what p { margin: 3px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.pr-price, .pr-change { margin: 0; }
+.pr-price b { display: block; font: 600 22px var(--sans); }
+.pr-price small, .pr-change small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+.pr-price .pr-phone { display: none; }
+.pr-change .pr-delta { font-size: 19px; font-weight: 600; }
+.pr-change > span { font-size: 15px; }
+.pr-quiet { color: var(--muted); }
+.pr-line { position: relative; min-width: 0; height: 84px; touch-action: pan-y; }
+.pr-line svg { display: block; overflow: visible; }
+.pr-line-none { height: 1px; border-top: 1px dashed var(--line-strong); }
+.pr-tag { position: absolute; color: var(--text); font: 500 12px var(--mono); white-space: nowrap; pointer-events: none; }
+.pr-tag.is-first { transform: translate(-4px, 9px); }
+.pr-tag.is-above { transform: translate(-4px, -25px); }
+.pr-tag.is-last { transform: translate(calc(-100% + 5px), -25px); }
+.pr-hair { stroke: var(--line-strong); }
+.pr-read { position: absolute; top: 0; padding: 2px 7px; background: var(--panel-2); color: var(--muted); font-size: 12px; white-space: nowrap; pointer-events: none; transform: translateX(8px); }
+.pr-read.is-left { transform: translateX(calc(-100% - 8px)); }
+.pr-read b { color: var(--text); font-family: var(--mono); }
+.pr-calendar span { position: relative; grid-column: 4; height: 24px; }
+.pr-calendar i { position: absolute; top: 6px; color: var(--tr-faint); font: normal 11px var(--mono); }
+
+/* ---- One type's models ---- */
+.pr-board { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pr-board :is(th, td) { padding: 6px 12px; border-bottom: 1px solid #191919; font-weight: 400; text-align: right; vertical-align: middle; }
+.pr-board :is(th, td):first-child { padding-left: 0; }
+.pr-board :is(th, td):last-child { padding-right: 0; }
+.pr-board td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.pr-board .is-name { text-align: left; }
+.pr-board .is-price { font-size: 16px; font-weight: 600; }
+.pr-board .is-spark { width: 144px; color: var(--type); text-align: left; }
+.pr-board thead th { border-bottom-color: var(--line-strong); color: var(--muted); font-size: 12.5px; }
+.pr-board thead .is-spark { color: var(--muted); }
+.pr-board thead th > span { display: inline-flex; align-items: center; gap: 2px; }
+.pr-board thead th button { font: inherit; }
+.pr-board thead th > span > button { min-height: 36px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.pr-board thead th > span > button:hover, .pr-board thead [aria-sort] { color: var(--text); }
+.pr-board thead th > span > button { position: relative; }
+.pr-board thead i { position: absolute; right: 100%; width: 14px; color: var(--cyan); font-style: normal; text-align: center; }
+.pr-board thead .info-tip-text { font-weight: 400; }
+.pr-board .pr-model { height: 47px; cursor: pointer; }
+.pr-board .pr-model:hover > * { background: #0f1516; }
+.pr-board tbody .is-name > span { display: flex; align-items: center; gap: 11px; }
+.pr-board tbody .is-name a { color: var(--text); font-weight: 500; }
+.pr-board:not(.has-changes) { max-width: 720px; }
+.pr-board .is-go { width: 12px; color: var(--tr-faint); }
+.pr-board .is-go svg { display: block; }
+.pr-board thead .is-go { border-bottom-color: var(--line-strong); }
+.pr-board .pr-model:hover :is(a, .is-go) { color: var(--cyan); }
+.pr-board .is-early th[scope="rowgroup"] { padding-top: 22px; color: var(--tr-faint); font-size: 12px; text-align: left; }
+.pr-board .is-early .pr-nil { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.pr-board td small { display: block; margin-top: 1px; color: var(--muted); font: 11.5px var(--sans); }
+.pr-mini { display: block; }
+
+/* ---- History panel ---- */
+.pr-panel { --tr-faint: #737c7e; width: min(480px, 100%); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0; border: 0; border-left: 1px solid var(--line-strong); background: var(--panel); color: var(--text); overscroll-behavior: contain; }
+.pr-panel::backdrop { background: rgba(0, 0, 0, 0.6); }
+.pr-panel-body { padding: 22px; }
+.pr-panel header { display: flex; align-items: flex-start; gap: 12px; }
+.pr-panel header .drawer-close { flex: none; width: 40px; height: 40px; margin-left: auto; }
+.pr-panel h2 { margin: 0; font-size: 20px; line-height: 1.2; }
+.pr-panel header p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+.pr-panel-price { margin: 18px 0 0; color: var(--muted); font-size: 14px; }
+.pr-panel-price b { margin-right: 6px; color: var(--text); font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
+.pr-panel-change { margin: 4px 0 16px; font-size: 15px; line-height: 1.45; }
+.pr-note { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+.pr-sources { width: 100%; margin-top: 18px; border-collapse: collapse; font-size: 13px; }
+.pr-sources caption { padding-bottom: 6px; color: var(--muted); font-size: 12px; text-align: left; }
+.pr-sources :is(th, td) { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); font-weight: 400; text-align: left; }
+.pr-sources thead th { color: var(--muted); font-size: 12px; }
+.pr-sources tbody th, .pr-sources td:nth-child(2) { font-family: var(--mono); }
+.pr-sources a { margin-right: 8px; color: var(--text); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.pr-sources small { color: var(--muted); font-family: var(--sans); }
+.pr-specs { display: inline-block; margin-top: 16px; padding: 9px 14px; border: 1px solid var(--line-strong); border-radius: 2px; font-size: 13px; }
+
+@media (max-width: 860px) {
+    .pr-rows-head, .pr-calendar { display: none; }
+    .pr-row { min-height: 0; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px 12px; padding: 14px 0; }
+    .pr-photo { grid-row: 1; width: 52px; height: 52px; }
+    .pr-price { text-align: right; }
+    .pr-price .pr-phone { display: block; }
+    .pr-line, .pr-line-none { grid-column: 1 / -1; }
+    .pr-line-none { display: none; }
+    .pr-change { grid-column: 1 / 3; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+    .pr-board.has-changes .is-torque, .pr-board .is-year { display: none; }
+    .pr-go { grid-column: 3; min-height: 32px; }
+}
+@media (max-width: 640px) {
+    .pr-page .tool-main { padding-inline: 16px; }
+    .pr-answer p { font-size: 15.5px; }
+    .pr-board :is(th, td) { padding-inline: 5px; }
+    .pr-board .is-spark { display: none; }
+    .pr-board tbody .is-name a { font-size: 13px; }
+    .pr-board .is-price { font-size: 14px; }
+    .pr-board td small { white-space: nowrap; }
+    .pr-line { margin-bottom: -16px; }
 }
 
-.pr-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; }
-.pr-tabs button {
-    min-height: 34px;
-    padding: 0 12px;
-    border: 1px solid var(--line-strong);
-    border-radius: 2px;
-    background: var(--panel);
-    color: var(--muted);
-    font: 500 13px var(--sans);
-    cursor: pointer;
-}
-.pr-tabs button[aria-pressed="true"] { color: var(--cyan); border-color: var(--cyan); }
-.pr-tabs button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-
-.pr-panel { margin-top: 14px; border: 1px solid var(--line); }
+/* ---- The folded charts ---- */
 .pr-view { padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .pr-view-title { margin: 0; font-size: 16px; }
 .pr-unit { margin: 0; font: 11px var(--mono); color: var(--tr-faint); }
 .pr-chart { width: 100%; min-width: 0; }
 .pr-svg { display: block; overflow: visible; }
-.pr-fit { color: var(--tr-faint); font: 11px var(--mono); }
-.pr-fit-line { stroke-width: 2; stroke-dasharray: 6 4; }
+.pr-step-dot { stroke-width: 1.5; color: var(--cyan-dim); }
 .pr-controls { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .pr-years { flex-wrap: wrap; }
 
@@ -56,30 +166,7 @@
 .pr-axis-strip span:first-child { transform: none; }
 .pr-axis-strip span:last-child { transform: translateX(-100%); }
 
-/* One actuator */
-.pr-pick { display: flex; flex-direction: column; gap: 4px; max-width: 420px; }
-.pr-pick-label { font: 600 10px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.pr-pick select {
-    flex: 1;
-    min-width: 0;
-    min-height: 34px;
-    padding: 0 8px;
-    border: 1px solid var(--line-strong);
-    border-radius: 2px;
-    background: var(--panel);
-    color: var(--text);
-    font: 13px var(--sans);
-}
-.pr-pick select:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.pr-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
-.pr-stats div { border: 1px solid var(--line); padding: 8px 10px; min-width: 0; }
-.pr-stats dt { font: 10px var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-.pr-stats dd { margin: 2px 0 0; font: 600 16px var(--mono); }
-.pr-step-dot { stroke-width: 1.5; color: var(--cyan-dim); }
-.pr-src { margin-right: 6px; color: var(--text); }
-.pr-detail-link { font-size: 13px; color: var(--muted); }
-
-/* vs NdPr */
+/* Magnet metal prices */
 .pr-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; }
 .pr-key li { display: inline-flex; align-items: center; gap: 6px; }
 .pr-lags { border-collapse: collapse; font-size: 12px; max-width: 360px; }
@@ -90,6 +177,5 @@
 
 @media (max-width: 640px) {
     .pr-view { padding: 12px; }
-    .pr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .pr-box-label { max-width: 120px; }
 }

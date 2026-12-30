@@ -85,7 +85,7 @@ function trendsBody(): string {
     );
     return `How key actuator, robotics and AI quantities have moved over time, mostly the last decade and as far back as cited data goes (the AI comparisons reach 1892): ${TREND_CHARTS.length} charts of dated points, each with its sources, a confidence (reported, estimated or modeled) and notes on gaps. As of ${TRENDS_AS_OF}.
 
-Weekly price snapshots for the whole catalog are planned for /prices (issue #95); this page is a curated sample. Same data as JSON: ${mdLink("/api/v1/trends", absoluteUrl("/api/v1/trends"))}, or MCP get_trends.
+Weekly price snapshots for the whole catalog are on ${mdLink("/prices", absoluteUrl("/prices"))}; this page is a curated sample. Same data as JSON: ${mdLink("/api/v1/trends", absoluteUrl("/api/v1/trends"))}, or MCP get_trends.
 
 ${sections.join("\n\n")}`;
 }

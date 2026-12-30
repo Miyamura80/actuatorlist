@@ -1,7 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import { PriceHistorySchema } from "@/api/prices";
 import { ActuatorSchema } from "@/api/schemas";
-import { actuatorsWithHistory, historyFor, yearChange } from "@/prices";
+import {
+    TYPE_NAME,
+    actuatorsWithHistory,
+    historyFor,
+    priceBoard,
+    typeFinding,
+    verdictText,
+    yearChange,
+} from "@/prices";
 import { get as getShared } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
 
@@ -32,24 +40,29 @@ describe("/prices", () => {
         expect((await get("/prices?actuator=robstride-04")).status).toBe(200);
     });
 
-    test("the .md twin has the class fits, latest prices, 1-year change and metals note", async () => {
+    test("the .md twin says what the page says: verdict, types, models and metals", async () => {
         for (const res of [await get("/prices.md"), await getMarkdown("/prices")]) {
             expect(res.headers.get("content-type")).toBe(
                 "text/markdown; charset=utf-8",
             );
             const md = await res.text();
             expect(md).toContain('title: "Actuator prices"');
-            expect(md).toContain("## $/N·m over time by class");
+            const v = verdictText(priceBoard().verdict);
+            expect(md).toContain(`${v.lead} ${v.rest}`);
             expect(md).toContain(
-                "| Class | Points | Fitted points (actuators) | Fitted change | R² |",
+                "| Type | Models | Typical price now | Range | Change |",
             );
-            expect(md).toContain("one intercept per actuator");
-            expect(md).toContain("## Latest price per actuator");
+            for (const t of priceBoard().types) {
+                const f = typeFinding(t);
+                expect(md).toContain(
+                    `### ${TYPE_NAME[t.category]}\n\n${f.lead} ${f.rest}`,
+                );
+            }
             expect(md).toContain(
-                "| Actuator | Points | First | Latest | $/N·m | 1-year change | Methods | History |",
+                "| Model | Price now | Past year | Since first price | Price per N·m | History |",
             );
             expect(md).toContain("(/actuators/dynamixel-xm430-w350-t)");
-            expect(md).toContain("## Price index vs NdPr oxide");
+            expect(md).toContain("## Actuator prices and magnet metal (NdPr oxide)");
             expect(md).toContain("Correlation is not causation");
             expect(md).toContain("web.archive.org");
             expect(md).not.toContain(String.fromCharCode(0x2014));

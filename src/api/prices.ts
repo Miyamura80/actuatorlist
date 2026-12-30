@@ -37,7 +37,7 @@ const pointOut = z.object({
     method: z.enum(PRICE_METHODS),
     out_of_stock: z
         .boolean()
-        .describe("Listed but out of stock; left out of fits and the index."),
+        .describe("Listed but out of stock; left out of comparisons and the index."),
     torque_nm: z.number().nullable().describe("Peak torque of the unit priced."),
     usd_per_nm: z.number().nullable(),
     range: z.tuple([z.number(), z.number()]).optional(),
@@ -62,7 +62,9 @@ const priceHistoryOut = z.object({
                 .describe("Latest price over the price a year earlier, minus 1."),
         })
         .nullable()
-        .describe("Null without a price a year before the latest."),
+        .describe(
+            "Latest price against the last one a year earlier, whatever the shop or version; null without one. /prices compares only like for like, so it can differ.",
+        ),
     note: z
         .string()
         .optional()

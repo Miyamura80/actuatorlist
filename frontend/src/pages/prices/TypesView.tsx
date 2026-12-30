@@ -1,36 +1,42 @@
 import { type KeyboardEvent, type PointerEvent, useState } from "react";
-import { getActuator } from "../../../../../src/catalog";
-import { ActuatorThumb } from "../../../components/ActuatorThumb";
-import { useWidth } from "../chart";
-import { type IndexPoint, NOW, TYPES, type TypeRow } from "./calc";
-import { TYPE, monthOf, usd } from "./format";
-import { ChangeTip, Chip, Delta, type Open, Shell, swatch, useOpenActuator } from "./shared";
-import { verdictText } from "./verdict";
+import { type CategorySlug, getActuator } from "../../../../src/catalog";
+import { type IndexPoint, PRICES_NOW, TYPE_GLOSS, TYPE_NAME, type TypeRow, dollars, monthOf, priceBoard } from "../../../../src/prices";
+import { ActuatorThumb } from "../../components/ActuatorThumb";
+import { clickThrough, isPlainClick } from "../../lib/click";
+import { useWidth } from "./chart";
+import { pricesHref } from "./location";
+import { Delta, swatch } from "./parts";
 
 const H = 84;
-const FROM = Math.floor(Math.min(NOW, ...TYPES.flatMap((t) => t.index.map((p) => p.t))));
-const SPAN = NOW - FROM;
-// One vertical scale for every row, so equal steepness is an equal change.
-const ALL = [100, ...TYPES.flatMap((t) => t.index.map((p) => p.v))];
-const LO = Math.min(...ALL);
-const HI = Math.max(...ALL);
 
-const at = (t: number) => ((t - FROM) / SPAN) * 100;
+// Every row shares the calendar and one vertical scale, so equal steepness is
+// an equal change.
+interface Scale {
+    from: number;
+    lo: number;
+    hi: number;
+}
+
+function scaleOf(types: readonly TypeRow[]): Scale {
+    const points = types.flatMap((t) => t.index);
+    const vs = [100, ...points.map((p) => p.v)];
+    return { from: Math.floor(Math.min(PRICES_NOW, ...points.map((p) => p.t))), lo: Math.min(...vs), hi: Math.max(...vs) };
+}
 
 // What $100 of this type bought at the start costs each month. Move over it,
 // or focus it and use the arrow keys, to read a month.
-function TypeLine({ row }: { row: TypeRow }) {
+function TypeLine({ row, scale }: { row: TypeRow; scale: Scale }) {
     const [ref, width] = useWidth(480);
     const [i, setI] = useState<number | null>(null);
     const pts = row.index;
     const last = pts.length - 1;
-    const x = (p: IndexPoint) => 5 + ((p.t - FROM) / SPAN) * (width - 10);
-    const y = (p: IndexPoint) => H - 26 - ((p.v - LO) / (HI - LO || 1)) * (H - 48);
+    const x = (p: IndexPoint) => 5 + ((p.t - scale.from) / (PRICES_NOW - scale.from)) * (width - 10);
+    const y = (p: IndexPoint) => H - 26 - ((p.v - scale.lo) / (scale.hi - scale.lo || 1)) * (H - 48);
     const d = pts.map((p, n) => (n === 0 ? `M${x(p)},${y(p)}` : `H${x(p)}V${y(p)}`)).join("");
     const first = pts[0] as IndexPoint;
     const end = pts[last] as IndexPoint;
     const shown = i === null ? null : (pts[i] ?? null);
-    const say = (p: IndexPoint) => `${monthOf(p.t)}: ${usd(Math.round(p.v))}`;
+    const say = (p: IndexPoint) => `${monthOf(p.t)}: ${dollars(Math.round(p.v))}`;
     const onMove = (e: PointerEvent) => {
         const left = e.currentTarget.getBoundingClientRect().left;
         const px = e.clientX - left;
@@ -45,18 +51,18 @@ function TypeLine({ row }: { row: TypeRow }) {
         setI(Math.max(0, Math.min(last, (i ?? last) + by)));
     };
     const label = (p: IndexPoint, extra: string) => (
-        <span className={`pv-tag ${extra}`} style={{ left: x(p), top: y(p) }}>
-            {usd(Math.round(p.v))}
+        <span className={`pr-tag ${extra}`} style={{ left: x(p), top: y(p) }}>
+            {dollars(Math.round(p.v))}
         </span>
     );
     return (
         <div
             ref={ref}
-            className="pv-line"
+            className="pr-line"
             style={swatch(row.category)}
             role="slider"
             tabIndex={0}
-            aria-label={`${TYPE[row.category].name}: what cost $100 in ${monthOf(first.t)}`}
+            aria-label={`${TYPE_NAME[row.category]}: what cost $100 in ${monthOf(first.t)}`}
             aria-valuemin={0}
             aria-valuemax={last}
             aria-valuenow={i ?? last}
@@ -74,7 +80,7 @@ function TypeLine({ row }: { row: TypeRow }) {
                 <circle cx={x(end)} cy={y(end)} r="4" fill="var(--type)" />
                 {shown && (
                     <>
-                        <line x1={x(shown)} x2={x(shown)} y1="0" y2={H - 16} className="pv-hair" />
+                        <line x1={x(shown)} x2={x(shown)} y1="0" y2={H - 16} className="pr-hair" />
                         <circle cx={x(shown)} cy={y(shown)} r="4" fill="var(--text)" />
                     </>
                 )}
@@ -83,8 +89,8 @@ function TypeLine({ row }: { row: TypeRow }) {
             {!shown && row.change !== null && label(first, pts.some((p) => p.v < 99) ? "is-first is-above" : "is-first")}
             {!shown && row.change !== null && label(end, "is-last")}
             {shown && (
-                <span className={`pv-read${x(shown) > width / 2 ? " is-left" : ""}`} style={{ left: x(shown) }}>
-                    <b>{usd(Math.round(shown.v))}</b> {monthOf(shown.t)}
+                <span className={`pr-read${x(shown) > width / 2 ? " is-left" : ""}`} style={{ left: x(shown) }}>
+                    <b>{dollars(Math.round(shown.v))}</b> {monthOf(shown.t)}
                 </span>
             )}
         </div>
@@ -96,8 +102,8 @@ function TypeChange({ row }: { row: TypeRow }) {
     const first = row.index[0];
     if (!first)
         return (
-            <p className="pv-change">
-                <span className="pv-quiet">Too early to tell</span>
+            <p className="pr-change">
+                <span className="pr-quiet">Too early to tell</span>
                 <small>Too few comparable prices</small>
             </p>
         );
@@ -105,7 +111,7 @@ function TypeChange({ row }: { row: TypeRow }) {
     const since = `since ${monthOf(first.t)}`;
     if (row.change === null)
         return (
-            <p className="pv-change">
+            <p className="pr-change">
                 <span>{row.moved.length ? "Mostly unchanged" : "Unchanged"}</span>
                 <small>
                     {row.moved.length ? `${row.moved.length} of ${n} moved` : `${n} compared`} {since}
@@ -113,7 +119,7 @@ function TypeChange({ row }: { row: TypeRow }) {
             </p>
         );
     return (
-        <p className="pv-change">
+        <p className="pr-change">
             <Delta change={row.change} />
             <small>
                 {since}, {n} compared
@@ -122,9 +128,7 @@ function TypeChange({ row }: { row: TypeRow }) {
     );
 }
 
-function TypeRowView({ row, onOpen }: { row: TypeRow; onOpen: Open }) {
-    const [open, setOpen] = useState(false);
-    const meta = TYPE[row.category];
+function TypeRowView({ row, scale, onPick }: { row: TypeRow; scale: Scale; onPick: (c: CategorySlug) => void }) {
     // The photo of the actuator nearest the middle price that has one.
     const photo = [...row.rows]
         .sort((a, b) => Math.abs(a.now.priceUsd - row.median) - Math.abs(b.now.priceUsd - row.median))
@@ -132,86 +136,74 @@ function TypeRowView({ row, onOpen }: { row: TypeRow; onOpen: Open }) {
         .find((a) => a?.image_url);
     const lo = row.rows[0]?.now.priceUsd ?? 0;
     const hi = row.rows.at(-1)?.now.priceUsd ?? 0;
-    const listId = `pv-list-${row.category}`;
     return (
-        <li className="pv-row" style={swatch(row.category)}>
-            <span className="pv-photo" aria-hidden="true">
+        <li className="pr-row" style={swatch(row.category)} onClick={clickThrough}>
+            <span className="pr-photo" aria-hidden="true">
                 {photo && <ActuatorThumb actuator={photo} />}
             </span>
-            <div className="pv-what">
-                <h2 className="pv-type">{meta.name}</h2>
-                <p>{meta.gloss}</p>
+            <div className="pr-what">
+                <h2 className="pr-type">
+                    <a
+                        href={pricesHref(row.category)}
+                        data-panel-link=""
+                        data-type={row.category}
+                        onClick={(e) => {
+                            if (!isPlainClick(e)) return;
+                            e.preventDefault();
+                            onPick(row.category);
+                        }}
+                    >
+                        {TYPE_NAME[row.category]}
+                    </a>
+                </h2>
+                <p>{TYPE_GLOSS[row.category]}</p>
             </div>
-            <p className="pv-price">
-                <small className="pv-phone">Typical price now</small>
-                <b>{usd(row.median)}</b>
+            <p className="pr-price">
+                <small className="pr-phone">Typical price now</small>
+                <b>{dollars(row.median)}</b>
                 <small>
-                    {usd(lo)} to {usd(hi)}
+                    {dollars(lo)} to {dollars(hi)}
                 </small>
             </p>
-            {row.index.length ? <TypeLine row={row} /> : <span className="pv-line-none" aria-hidden="true" />}
+            {row.index.length ? <TypeLine row={row} scale={scale} /> : <span className="pr-line-none" aria-hidden="true" />}
             <TypeChange row={row} />
-            <button type="button" className="pv-expand" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
-                {row.rows.length}
-                <span className="pv-sr"> {meta.name}</span>
+            <span className="pr-go">
+                {row.rows.length} models
                 <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                    <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                    <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
                 </svg>
-            </button>
-            <div className="pv-chips" id={listId} hidden={!open}>
-                {open &&
-                    row.rows.map((r) => (
-                        <Chip key={r.id} row={r} onOpen={onOpen}>
-                            {r.all && <Delta change={r.all.change} />}
-                        </Chip>
-                    ))}
-            </div>
+            </span>
         </li>
     );
 }
 
-// Design 1: the finding in words, then one line per actuator type.
-export function AnswerFirst({ menuOpen }: { menuOpen: boolean }) {
-    const [id, setId] = useOpenActuator();
-    const v = verdictText();
-    const years = Array.from({ length: Math.floor(NOW) - FROM + 1 }, (_, i) => FROM + i);
+// The opening view: one row per actuator type; a row opens the type's list.
+export function TypesView({ onPick }: { onPick: (c: CategorySlug) => void }) {
+    const { types } = priceBoard();
+    const scale = scaleOf(types);
+    const years = Array.from({ length: Math.floor(PRICES_NOW) - scale.from + 1 }, (_, i) => scale.from + i);
     return (
-        <Shell
-            design={1}
-            menuOpen={menuOpen}
-            title="Are robot actuators getting cheaper?"
-            openId={id}
-            onClose={() => setId(null)}
-            answer={
-                <p>
-                    <b>{v.lead}</b> {v.rest}{" "}
-                    <ChangeTip>
-                        <span>The typical price is the middle one of each type. Its line averages the moves of the actuators we can compare.</span>
-                    </ChangeTip>
-                </p>
-            }
-        >
-            <div className="pv-rows-head" aria-hidden="true">
+        <>
+            <div className="pr-rows-head" aria-hidden="true">
                 <span>Actuator type</span>
                 <span>Typical price now</span>
                 <span>What a $100 price became</span>
                 <span>Change</span>
             </div>
-            <ul className="pv-rows">
-                {TYPES.map((row) => (
-                    <TypeRowView key={row.category} row={row} onOpen={setId} />
+            <ul className="pr-rows">
+                {types.map((row) => (
+                    <TypeRowView key={row.category} row={row} scale={scale} onPick={onPick} />
                 ))}
             </ul>
-            <div className="pv-years" aria-hidden="true">
+            <div className="pr-calendar" aria-hidden="true">
                 <span>
                     {years.map((y) => (
-                        <i key={y} style={{ left: `${at(y)}%` }}>
+                        <i key={y} style={{ left: `${((y - scale.from) / (PRICES_NOW - scale.from)) * 100}%` }}>
                             {y}
                         </i>
                     ))}
                 </span>
             </div>
-        </Shell>
+        </>
     );
 }
-
