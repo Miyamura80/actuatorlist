@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 import { type FxTable, fetchFx } from "./currency";
 import { readPage } from "./extract";
-import { PoliteFetcher, RateLimited, RobotsDenied, RobotsUnreachable } from "./fetch";
+import { failureOf } from "./failure";
+import { PoliteFetcher } from "./fetch";
 import {
     acceptedVariant,
     lastPrices,
@@ -9,9 +10,8 @@ import {
     readHistory,
     writeHistory,
 } from "./history-file";
-import { AddressRefused } from "./public-url";
-import { toOutcome } from "./record";
-import { type RunReport, renderReport } from "./report";
+import { type Outcome, toOutcome } from "./record";
+import { type RunReport, fileOutcome, renderReport } from "./report";
 import { NO_PRICE_PAGES, type Target, targets } from "./targets";
 
 // Weekly price snapshot (.github/workflows/price-snapshot.yaml): reads every
@@ -51,17 +51,6 @@ export function parseArgs(argv: string[]): CliArgs {
     };
 }
 
-function failureReason(e: unknown): string {
-    if (
-        e instanceof RobotsUnreachable ||
-        e instanceof RateLimited ||
-        e instanceof AddressRefused
-    )
-        return e.message;
-    if (e instanceof RobotsDenied) return "robots.txt disallows the page";
-    return String(e);
-}
-
 async function readTarget(
     fetcher: PoliteFetcher,
     t: Target,
@@ -69,7 +58,7 @@ async function readTarget(
     date: string,
     reference: number | null,
     accepted?: string,
-) {
+): Promise<Outcome> {
     try {
         const read = await readPage(
             fetcher,
@@ -87,7 +76,7 @@ async function readTarget(
             acceptedVariant: accepted,
         });
     } catch (e) {
-        return { kind: "failure" as const, reason: failureReason(e) };
+        return failureOf(e);
     }
 }
 
@@ -123,14 +112,7 @@ export async function runSnapshot(
             refs.get(t.actuatorId) ?? t.catalogUsd,
             acceptedVariant(history, t),
         );
-        if (out.kind === "point") report.added.push(out.record);
-        else if (out.kind === "review") report.review.push(out);
-        else
-            report.failures.push({
-                actuatorId: t.actuatorId,
-                url: t.url,
-                reason: out.reason,
-            });
+        fileOutcome(report, t, out);
     }
     if (!args.dryRun) await writeHistory(mergePoints(history, report.added));
     return report;

@@ -1,0 +1,66 @@
+import { describe, expect, test } from "bun:test";
+import type { PageRead } from "../../scripts/price-snapshot/extract";
+import { type Failure, failure } from "../../scripts/price-snapshot/failure";
+import type { Override } from "../../scripts/price-snapshot/targets";
+import type { PricedOffer } from "../../scripts/price-snapshot/variant";
+import type { PriceRecord } from "../../src/prices/types";
+
+// States the types must refuse. `make typecheck` covers this file: an expected
+// error that no longer happens is itself an error, so a type loosened by
+// mistake shows up here. The values are never used.
+
+const never = (..._: unknown[]) => expect(_.length).toBeGreaterThan(0);
+
+describe("price snapshot", () => {
+    const gone = failure("dead", "HTTP 404");
+    const read = { method: "jsonld" as const, offers: [] };
+
+    test("a page read has offers or a failure, not both and not neither", () => {
+        // @ts-expect-error nothing found, and no reason given
+        const silent: PageRead = { extraction: null };
+        // @ts-expect-error offers and a failure at once
+        const both: PageRead = { extraction: read, pageCurrency: null, failure: gone };
+        never(silent, both);
+    });
+
+    test("a failure names a known cause", () => {
+        // @ts-expect-error no cause: it would be guessed from the text
+        const uncaused: Failure = { kind: "failure", reason: "HTTP 404" };
+        // @ts-expect-error not a cause the report has a row for
+        const unknown = failure("gone", "HTTP 404");
+        never(uncaused, unknown);
+    });
+
+    test("an override reads a page one way", () => {
+        const option = { group: "Driver Board", label: "CAN" };
+        // @ts-expect-error the selector would be ignored
+        const ignored: Override = { option, selector: ".price" };
+        // @ts-expect-error a skipped page has no variant
+        const skipped: Override = { skip: "quote only", variant: "V2" };
+        never(ignored, skipped);
+    });
+
+    test("a priced offer has a currency", () => {
+        // @ts-expect-error the page gave none, so there is no US price either
+        const free: PricedOffer = { price: 1, priceUsd: 1, currency: null };
+        never(free);
+    });
+});
+
+describe("price history", () => {
+    const base = {
+        actuatorId: "a",
+        date: "2026-12-30",
+        priceUsd: 1,
+        currency: "USD",
+        originalPrice: 1,
+        fxRate: 1,
+        url: "https://shop.example.com",
+        method: "manual" as const,
+    };
+    test("a price for another option says why", () => {
+        // @ts-expect-error otherOption without a note
+        const silent: PriceRecord = { ...base, otherOption: true };
+        never(silent);
+    });
+});

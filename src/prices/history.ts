@@ -1,7 +1,7 @@
 import historyFile from "../../data/prices/history.json";
 import { ACTUATORS, type Actuator, getActuator } from "../catalog";
 import { CATALOG_PRICE_DATE, getTrendChart, sourceOf } from "../trends";
-import type { HistoryFile, PricePoint, PriceRecord } from "./types";
+import { type HistoryFile, type PricePoint, type PriceRecord, isPriced } from "./types";
 
 // Every dated price point per catalog actuator, merged from three places:
 // 1. the curated /trends sample (its archived pages, papers and forum posts
@@ -178,11 +178,6 @@ export function actuatorsWithHistory(): string[] {
             (byActuator.get(b)?.length ?? 0) - (byActuator.get(a)?.length ?? 0) ||
             a.localeCompare(b),
     );
-}
-
-// A listed price that counts: in stock, and for the option the catalog has.
-export function isPriced(p: PricePoint): boolean {
-    return !p.outOfStock && !p.otherOption;
 }
 
 // "YYYY", "YYYY-MM" or "YYYY-MM-DD" as a fractional year (mid-month or

@@ -1,4 +1,6 @@
 import type { PriceRecord } from "../../src/prices/types";
+import { CAUSE_LABEL, type FailureCause } from "./failure";
+import type { Outcome } from "./record";
 
 // The bot PR body: what was added, what failed and why, and what needs a
 // person before it goes in. Nothing is skipped silently.
@@ -12,8 +14,39 @@ export interface RunReport {
         reason: string;
         options?: { title: string; priceUsd: number }[];
     }[];
-    failures: { actuatorId: string; url: string; reason: string }[];
+    failures: {
+        actuatorId: string;
+        url: string;
+        cause: FailureCause;
+        reason: string;
+    }[];
     skipped: { actuatorId: string; reason: string }[];
+}
+
+// Puts one page's outcome in its list.
+export function fileOutcome(
+    report: RunReport,
+    page: { actuatorId: string; url: string },
+    out: Outcome,
+): void {
+    switch (out.kind) {
+        case "point":
+            report.added.push(out.record);
+            return;
+        case "review":
+            report.review.push(out);
+            return;
+        case "failure":
+            report.failures.push({
+                actuatorId: page.actuatorId,
+                url: page.url,
+                cause: out.cause,
+                reason: out.reason,
+            });
+            return;
+        default:
+            out satisfies never;
+    }
 }
 
 const money = (r: PriceRecord) =>
@@ -33,28 +66,10 @@ function table(head: string[], rows: string[][]): string {
 const count = (n: number, one: string, many = `${one}s`) =>
     `${n} ${n === 1 ? one : many}`;
 
-// What a failure means for the reader: wait, find another source, fix a link
-// or look at the extractor. The first match wins.
-const CAUSES: [RegExp, string][] = [
-    [/^request not sent to/, "Unsafe address (request not sent)"],
-    [
-        /bot challenge|HTTP 40[13]\b|robots\.txt disallows/,
-        "Refused by the site (do not work around)",
-    ],
-    [/^pinned option/, "Pinned option not readable (check the page by hand)"],
-    [/HTTP 429/, "Rate limited (may pass next week)"],
-    [/HTTP 404|HTTP 410/, "Dead link (fix product_url)"],
-    [/no price|no offers/, "Page read, no price found"],
-    [/no currency|no FX rate/, "Price found, not convertible to USD"],
-];
-
-export const causeOf = (reason: string): string =>
-    CAUSES.find(([re]) => re.test(reason))?.[1] ?? "Site or network error";
-
 function causeTable(failures: RunReport["failures"]): string {
     const counts = new Map<string, number>();
     for (const f of failures) {
-        const cause = causeOf(f.reason);
+        const cause = CAUSE_LABEL[f.cause];
         counts.set(cause, (counts.get(cause) ?? 0) + 1);
     }
     return table(
