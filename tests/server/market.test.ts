@@ -39,7 +39,7 @@ describe("/market", () => {
         expect(md).toContain("not priced");
         expect(md).toContain("Hands and drive wheels are left out");
         expect(md).toContain("our estimate");
-        expect(md.match(/our estimate, projected\)/g)).toHaveLength(4);
+        expect(md.match(/^### .+our estimate, projected\)/gm)).toHaveLength(5);
         expect(md.match(/our estimate, already happened\)/g)).toHaveLength(1);
         expect(md).not.toContain(String.fromCharCode(0x2014));
         const api = await (await get("/api/v1/market.md")).text();
@@ -58,16 +58,31 @@ describe("/market", () => {
         expect(md).toContain(AI_ARMS_NOTE);
         expect(md).toContain("| H1 2025 | H1 2026 | actual | 5,100 | 19,100 | 3.7 |");
         const json = MarketSchema.parse(await (await get("/api/v1/market")).json());
-        expect(json.ai_robotics.robots).toEqual(["Humanoids", "Quadrupeds", "Cobots"]);
+        expect(json.ai_robotics.robots).toEqual([
+            "Humanoids",
+            "Quadrupeds",
+            "Cobots",
+            "Industrial arms",
+        ]);
         expect(json.robot_growth.steps[0]).toMatchObject({
             times: 3.75,
             projected: false,
         });
         const today = json.joint_flows.views[0]?.robots ?? [];
         expect(today.filter((r) => !r.ai_robotics).map((r) => r.robot)).toEqual([
-            "Industrial arms",
             "Mobile robots",
         ]);
+        const race = json.arms_vs_humanoids.forecasts;
+        expect(race.map((f) => f.arm_share_needed_by_usd < 1)).toEqual([
+            true,
+            true,
+            true,
+            false,
+            false,
+        ]);
+        expect(md).toContain(
+            "ahead of humanoids in 3 of 5 forecasts by dollars and 1 of 5",
+        );
     });
 
     test("is in llms.txt, the sitemap and the navigation", async () => {

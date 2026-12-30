@@ -10,6 +10,7 @@ export * from "./charts";
 export { FACTS } from "./facts";
 export * from "./flows";
 export * from "./ai-robotics";
+export * from "./arms";
 export * from "./growth";
 export { SOURCES, sourceNumber } from "./sources";
 export { MARKET_SPLITS, type MarketSplit } from "./splits";
