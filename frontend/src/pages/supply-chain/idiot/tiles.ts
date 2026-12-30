@@ -128,11 +128,14 @@ function mountainTiles(m: Mountain, centre: number, ground: number, pitch: numbe
     return tiles;
 }
 
+// Below this the tiles run together.
+const MIN_PITCH = 1.4;
+
 // One scale for every mountain: the largest at which they all fit.
 export function layout(mountains: readonly Mountain[], options: LayoutOptions): Scene {
     const o = { gap: 24, maxPitch: 14, headroom: 0, maxLines: 9, ...options };
-    let pitch = 2;
-    for (let p = 2; p <= o.maxPitch; p += 0.1) if (fits(mountains, p, o)) pitch = p;
+    let pitch = MIN_PITCH;
+    for (let p = MIN_PITCH; p <= o.maxPitch; p += 0.1) if (fits(mountains, p, o)) pitch = p;
     const tiles: Tile[] = [];
     const cells: Cell[] = [];
     let y = 0;

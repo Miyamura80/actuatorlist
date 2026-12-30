@@ -78,7 +78,7 @@ The idiot index is Elon Musk's name for a part's price divided by the cost of it
 
 ${jointTable(fn)}
 
-"${BAND_LABEL.unknown}" is what is left over: labour, machines, slow grinding, rejected parts and unnamed margins. Some is real work and some is waste, and nobody has published the split. Metal cut away is our sum: each part's metal, times the lost share below, divided by the share kept. Copper wire, boards, screws and pressed gears have no published loss rate and count as zero.
+"${BAND_LABEL.unknown}" is what is left over: labour, machines, slow grinding, rejected parts and unnamed margins. Some is real work and some is waste, and nobody has published the split. Metal cut away is our sum: each part's metal, times the lost share below, divided by the share kept. Copper wire, boards, forged bearing rings, screws and pressed gears have no published loss rate and count as zero.
 
 ## Price for every $1 of metal
 

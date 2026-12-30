@@ -152,7 +152,7 @@ export function Story() {
     const view = useMemo(() => layout(scene === 1 ? fairMountains : priceMountains, {
         width: size.width,
         height: size.height,
-        minCell: narrow ? (scene === 1 ? 74 : 150) : scene === 1 ? 118 : 150,
+        minCell: narrow ? (scene === 1 ? Math.min(74, (size.width - 40) / 4) : Math.min(150, (size.width - 12) / 2)) : scene === 1 ? 118 : 150,
         labelHeight: scene === 2 ? 64 : scene === 1 ? (narrow ? 122 : 112) : 92,
         headroom: narrow ? 8 : 0,
         gap: narrow || scene === 1 ? 10 : 24,

@@ -34,10 +34,10 @@ const mountain = (id: string, metal: number, total: number): Mountain => ({
 
 test("a mountain stands on its metal and shows every dollar", () => {
     expect(rowsOf(mountain("a", 2, 10))).toEqual([2, 3, 4, 1]);
-    for (const width of [358, 1072]) {
-        const scene = layout([mountain("a", 2, 69), mountain("b", 5, 1440)], { width, height: 600, minCell: 100, labelHeight: 90 });
+    for (const [width, height, minCell] of [[288, 330, 138], [358, 600, 100], [1072, 600, 100]] as const) {
+        const scene = layout([mountain("a", 2, 69), mountain("b", 5, 1440)], { width, height, minCell, labelHeight: 90 });
         expect(scene.tiles).toHaveLength(1509);
-        expect(scene.height).toBeLessThanOrEqual(600);
+        expect(scene.height).toBeLessThanOrEqual(height);
         for (const t of scene.tiles) {
             expect(t.x).toBeGreaterThanOrEqual(-0.01);
             expect(t.x + t.size).toBeLessThanOrEqual(width);

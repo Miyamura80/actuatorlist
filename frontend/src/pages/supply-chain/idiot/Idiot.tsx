@@ -53,7 +53,7 @@ function Method() {
     return <Fold title="How we worked it out">
         <ul className="ix-method">
             <li><b>Index</b> Price divided by the raw metal in the joint, the same sums as the <a href={BOM_PATH}>bill of materials</a>. Metal is at September 2026 prices.</li>
-            <li><b>Metal cut away</b> For each part: its metal, times lost share, divided by the share kept. Loss rates are the ones under "Metal lost at other steps". Copper wire, boards, screws and pressed gears have no published rate, so they count as zero. We count the lost metal at full price, though some is sold as scrap.</li>
+            <li><b>Metal cut away</b> For each part: its metal, times lost share, divided by the share kept. Loss rates are the ones under "Metal lost at other steps". Copper wire, boards, forged bearing rings, screws and pressed gears have no published rate, so they count as zero. We count the lost metal at full price, though some is sold as scrap.</li>
             <li><b>Profit</b> Price times the maker's published gross margin, where a maker is known or a typical one stands in.</li>
             <li><b>Chips and connectors</b> Distributor prices for the parts we can name. Real work, with almost no metal in it.</li>
             <li><b>Nobody publishes this</b> What is left over. It is not a measure of waste.</li>

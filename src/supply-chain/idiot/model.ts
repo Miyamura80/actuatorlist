@@ -53,14 +53,16 @@ export const BAND_KIND: Record<Band, string> = {
 };
 
 // How a /bom part throws metal away, read from its usual making route there.
-// Copper wire, circuit boards, screws, springs and pressed powder gears have
+// Copper wire, circuit boards, forged bearing rings, screws, springs and pressed powder gears have
 // no published loss we could open, so none is counted for them.
 export function lossOfPart(node: BomNode): LossId | undefined {
     if (node.id === "flexspline") return "cup";
     if (/-magnet$/.test(node.id)) return "magnet";
     const route = node.route ?? [];
+    // The turned-ring rate is for rings cut from bar or tube. Forged rings that
+    // are then turned have no rate of their own, so they count none.
     if (route.some((step) => /^Fit (balls|crossed rollers)$/.test(step)))
-        return "bearing";
+        return /^(Cut|Turn)/.test(route[0] ?? "") ? "bearing" : undefined;
     if (route.some((step) => /^Stamp( sheets)?$/.test(step)))
         return route.includes("Harden") ? undefined : "stamped";
     if (route[0] === "Die-cast") return "cast";

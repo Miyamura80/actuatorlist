@@ -68,7 +68,7 @@ describe("the split of each price", () => {
         };
         expect(loss("harmonic-frameless", "flexspline")).toBe("cup");
         expect(loss("harmonic-frameless", "stator-core")).toBe("stamped");
-        expect(loss("harmonic-frameless", "crossed-roller-bearing")).toBe("bearing");
+        expect(loss("harmonic-frameless", "crossed-roller-bearing")).toBeUndefined();
         expect(loss("optimus-linear", "rotor-magnet")).toBe("magnet");
         expect(loss("optimus-linear", "screw-shaft")).toBe("machined");
         expect(loss("unitree-qdd", "housing-shell")).toBe("cast");
