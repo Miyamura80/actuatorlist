@@ -54,7 +54,7 @@ for (const [name, build] of Object.entries(CARDS)) {
                 <div className="brand">
                     <BrandMark size={34} />
                     actuatorlist.com
-                    <small>alpha</small>
+                    <small>beta</small>
                 </div>
                 {body}
             </body>
