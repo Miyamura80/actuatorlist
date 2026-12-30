@@ -2,17 +2,16 @@ import type { ReactNode } from "react";
 import { Link } from "../../lib/router";
 import { BrandGlyph } from "../BrandGlyph";
 
-// A full-width home page highlight: a chart from another page, under a heading
-// that leads to that page.
-export function WideHighlight({ to, title, sub, className, children }: {
+// A home page highlight from another page, under a heading that leads there.
+export function LinkedHighlight({ to, title, sub, className = "", children }: {
     to: string;
     title: string;
     sub: ReactNode;
-    className: string;
+    className?: string;
     children: ReactNode;
 }) {
     return (
-        <section className={`hi-card hi-wide ${className}`}>
+        <section className={`hi-card hi-linked ${className}`.trimEnd()}>
             <Link to={to} className="hi-head">
                 <BrandGlyph className="hi-tag" />
                 <div>
