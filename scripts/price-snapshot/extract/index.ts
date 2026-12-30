@@ -1,5 +1,6 @@
 import { type PoliteFetcher, RateLimited } from "../fetch";
 import { AddressRefused } from "../public-url";
+import { type PinnedOption, readOptions } from "./cubemars";
 import { extractJsonLd } from "./jsonld";
 import { extractSelector } from "./selector";
 import {
@@ -18,6 +19,7 @@ import {
 } from "./woocommerce";
 
 export type { Extraction, Offer } from "./types";
+export type { PinnedOption } from "./cubemars";
 export { extractJsonLd, extractSelector, extractShopify, extractWooCommerce };
 
 // Offers from a page's HTML alone (no extra requests), in the order the
@@ -97,6 +99,7 @@ export async function readPage(
     fetcher: PoliteFetcher,
     url: string,
     selector?: string,
+    option?: PinnedOption,
 ): Promise<PageRead> {
     const res = await fetcher.get(url);
     if (res.status === 404 || res.status === 410)
@@ -109,6 +112,12 @@ export async function readPage(
         return { extraction: null, pageCurrency: null, error: `HTTP ${res.status}` };
     const html = await res.text();
     const pageCurrency = shopifyCurrency(html);
+    if (option) {
+        const e = await readOptions(fetcher, url, html, option);
+        return typeof e === "string"
+            ? { extraction: null, pageCurrency, error: e }
+            : { extraction: e, pageCurrency };
+    }
     if (isShopifyPage(html)) {
         const e = await optional(() => shopify(fetcher, url, html));
         if (e) return { extraction: e, pageCurrency };

@@ -38,6 +38,19 @@ const point = (
     usdPerNm: priceUsd / torqueNm,
 });
 
+// The day a catalog price without an in-stock reading has: the catalog month, or
+// later when a sold-out listing first showed it then.
+function firstShown(id: string, usd: number | null): string {
+    const day = HISTORY_RECORDS.find(
+        (r) =>
+            r.actuatorId === id &&
+            r.outOfStock &&
+            r.priceUsd === usd &&
+            r.date >= CATALOG_PRICE_DATE,
+    )?.date;
+    return !day || day.startsWith(CATALOG_PRICE_DATE) ? CATALOG_PRICE_DATE : day;
+}
+
 describe("merged history", () => {
     test("every /trends price point is a history point with its sources", () => {
         const chart = getTrendChart("actuator-prices");
@@ -71,6 +84,9 @@ describe("merged history", () => {
                 (r) =>
                     r.actuatorId === a.id &&
                     !r.outOfStock &&
+                    points.some(
+                        (p) => isPriced(p) && p.sources[0] === `url:${p.url}`,
+                    ) &&
                     r.date.startsWith(CATALOG_PRICE_DATE),
             );
             const catalog = points.filter((p) => p.sources[0] === `catalog:${a.id}`);
@@ -80,6 +96,7 @@ describe("merged history", () => {
                 (r) =>
                     r.actuatorId === a.id &&
                     !r.outOfStock &&
+                    !r.otherOption &&
                     r.date.slice(0, CATALOG_PRICE_DATE.length) >= CATALOG_PRICE_DATE,
             )
                 .map((r) => r.date)
@@ -102,7 +119,7 @@ describe("merged history", () => {
                 expect(last?.sources[0]).toStartWith("url:");
                 expect(last?.date).toBe(latestSnap);
             } else {
-                expect(last?.date).toBe(CATALOG_PRICE_DATE);
+                expect(last?.date).toBe(firstShown(a.id, a.price_usd));
                 expect(last?.priceUsd).toBe(a.price_usd as number);
                 expect(last?.sources).toEqual([`catalog:${a.id}`]);
             }
@@ -160,7 +177,7 @@ describe("merged history", () => {
         // Expected values come from the history itself, so the test holds as
         // weekly snapshots and back-fills add points.
         for (const id of actuatorsWithHistory()) {
-            const priced = historyFor(id).filter((p) => !p.outOfStock);
+            const priced = historyFor(id).filter(isPriced);
             const to = priced.at(-1);
             const yc = yearChange(id);
             if (!to) {

@@ -1,5 +1,6 @@
 import type { PriceMethod, PriceRecord } from "../../src/prices/types";
 import { type FxTable, toUsd } from "./currency";
+import { optionTitle } from "./extract/cubemars";
 import type { Extraction } from "./extract/types";
 import type { Target } from "./targets";
 import { type PricedOffer, pickOffer } from "./variant";
@@ -69,11 +70,14 @@ export function toOutcome(input: ReadInput): Outcome {
         return { kind: "failure", reason: input.error ?? "no price found" };
     const offers = priced(input);
     if (typeof offers === "string") return { kind: "failure", reason: offers };
+    // A pinned option is matched by its whole title: "CAN" is not "CAN FD".
+    const { option } = input.target.override;
+    const accepted = option ? optionTitle(option) : input.acceptedVariant;
     const pick = pickOffer(offers, {
         name: input.target.name,
         referenceUsd: input.referenceUsd,
         variant: input.target.override.variant,
-        accepted: input.acceptedVariant,
+        accepted,
     });
     if (!pick) return { kind: "failure", reason: "no offers" };
     const o = pick.offer;
@@ -88,7 +92,7 @@ export function toOutcome(input: ReadInput): Outcome {
         url: input.url,
         method: input.method ?? input.extraction.method,
         ...(o.inStock === false ? { outOfStock: true } : {}),
-        ...variantOf(o, offers.length > 1 || input.acceptedVariant !== undefined),
+        ...variantOf(o, offers.length > 1 || accepted !== undefined),
     };
     if (input.extraction.incomplete)
         return { kind: "review", record, reason: input.extraction.incomplete };

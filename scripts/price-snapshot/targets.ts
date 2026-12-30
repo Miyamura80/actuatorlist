@@ -1,4 +1,5 @@
 import { ACTUATORS } from "../../src/catalog";
+import type { PinnedOption } from "./extract";
 
 // What the snapshot reads: every catalog actuator with a product_url. An
 // override can point at another page, pin a variant (a substring of the
@@ -10,10 +11,25 @@ export interface Override {
     url?: string;
     variant?: string;
     selector?: string;
+    // A CubeMars option button; the price is read for that choice only.
+    option?: PinnedOption;
     skip?: string;
     // Older product URLs for the Wayback back-fill.
     oldUrls?: string[];
 }
+
+// CubeMars sells its AK motors with and without the driver board, and the
+// headline price is often the one without. The catalog entries are for the
+// motor with its driver on a CAN bus, so the CAN board is pinned. The V3.0
+// AK10-9 and AK80-9 are out of CAN boards (2026-12-30), so the CAN FD board is pinned:
+// it costs the same and also speaks CAN.
+const driver = (label: string): Override => ({
+    option: { group: "Driver Board", label },
+});
+// The catalog prices these motor kits without the Hall sensors.
+const NO_HALL: Override = {
+    option: { group: "Style", label: "without hall sensor" },
+};
 
 // Seeed Studio lists the same actuator once per warehouse at different prices.
 // The hints are whole titles, so a renamed offer goes to review.
@@ -45,6 +61,13 @@ export const OVERRIDES: Record<string, Override> = {
         url: "https://aifitlab.com/products/feetech-sts3215-servo-motor",
         variant: "ST-3215-C018(12V30KG)",
     },
+    "cubemars-ak60-6": driver("CAN"),
+    "cubemars-ak70-10": driver("CAN"),
+    "cubemars-ak80-6": driver("CAN"),
+    "cubemars-ak10-9": driver("CAN FD"),
+    "cubemars-ak80-9": driver("CAN FD"),
+    "cubemars-ri60-kv120": NO_HALL,
+    "cubemars-ri80-v2-kv75": NO_HALL,
     // First row of the quantity table: 1 to 4 pieces.
     "maxon-ec-frameless-90-flat-260w": {
         selector: "tbody tr:first-child td.unitPrice",

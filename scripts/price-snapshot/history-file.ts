@@ -44,7 +44,8 @@ export function lastPrices(file: HistoryFile): Map<string, number> {
     const sorted = [...file.points].sort(
         (a, b) => a.date.localeCompare(b.date) || trust(a.method) - trust(b.method),
     );
-    for (const r of sorted) if (!r.outOfStock) out.set(r.actuatorId, r.priceUsd);
+    for (const r of sorted)
+        if (!r.outOfStock && !r.otherOption) out.set(r.actuatorId, r.priceUsd);
     return out;
 }
 
