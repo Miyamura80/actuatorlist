@@ -4,10 +4,8 @@ import { SDK_DIMENSIONS, SDK_PRESETS, type SdkDimension, type SdkPreset } from "
 // brand (from badges and the leaderboard), #brand=<id>&dim=<dimension> opens
 // one heatmap cell's evidence.
 
-export interface Focus {
-    brand: string | null;
-    dim: SdkDimension | null;
-}
+// A cell belongs to a brand, so there is no dimension without one.
+export type Focus = { brand: string; dim: SdkDimension | null } | null;
 
 export function readPreset(search = window.location.search): SdkPreset {
     const p = new URLSearchParams(search).get("preset");
@@ -16,9 +14,11 @@ export function readPreset(search = window.location.search): SdkPreset {
 
 export function readFocus(hash = window.location.hash): Focus {
     const q = new URLSearchParams(hash.replace(/^#/, ""));
+    const brand = q.get("brand");
     const dim = q.get("dim");
+    if (!brand) return null;
     return {
-        brand: q.get("brand"),
+        brand,
         dim: (SDK_DIMENSIONS as readonly string[]).includes(dim ?? "") ? (dim as SdkDimension) : null,
     };
 }
@@ -29,13 +29,13 @@ export function writeState(preset: SdkPreset, focus: Focus): void {
     else q.set("preset", preset);
     const search = q.toString();
     const h = new URLSearchParams();
-    if (focus.brand) h.set("brand", focus.brand);
-    if (focus.brand && focus.dim) h.set("dim", focus.dim);
+    if (focus) h.set("brand", focus.brand);
+    if (focus?.dim) h.set("dim", focus.dim);
     // With no focus, leave a non-SDK fragment (footnote #sc-source-*, a section
     // anchor) in place; only an SDK fragment is cleared.
     const current = window.location.hash.replace(/^#/, "");
     const ours = /^(brand|dim)=/.test(current);
-    const hash = focus.brand || ours ? h.toString() : current;
+    const hash = focus || ours ? h.toString() : current;
     const url = `${window.location.pathname}${search ? `?${search}` : ""}${hash ? `#${hash}` : ""}`;
     window.history.replaceState(window.history.state, "", url);
 }

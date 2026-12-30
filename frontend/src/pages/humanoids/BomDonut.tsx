@@ -64,10 +64,16 @@ function arc(cx: number, cy: number, r0: number, r1: number, a0: number, a1: num
     return `M${p(r1, a0)} A${r1} ${r1} 0 ${large} 1 ${p(r1, end)} L${p(r0, end)} A${r0} ${r0} 0 ${large} 0 ${p(r0, a0)} Z`;
 }
 
+// The picked slice and the joints it lights on the figure.
+export interface Highlight {
+    key: string;
+    joints: CanonicalJoint[];
+}
+
 interface Props {
     robot: Humanoid;
     highlight: string | null;
-    onHighlight: (key: string | null, joints: CanonicalJoint[] | null) => void;
+    onHighlight: (slice: Highlight | null) => void;
 }
 
 export function BomDonut({ robot, highlight, onHighlight }: Props) {
@@ -80,7 +86,7 @@ export function BomDonut({ robot, highlight, onHighlight }: Props) {
     const hatch = `hm-hatch-${robot.id}`;
     const fill = colors(bom.slices, hatch);
     const dim = (s: BomSlice) => (focus && focus !== s.key ? "is-dim" : undefined);
-    const pick = (s: BomSlice) => (highlight === s.key ? onHighlight(null, null) : onHighlight(s.key, s.joints));
+    const pick = (s: BomSlice) => (highlight === s.key ? onHighlight(null) : onHighlight({ key: s.key, joints: s.joints }));
     const total = bom.total;
     const actShare = bom.rest && total.value ? bom.actuators.value / total.value : null;
 
@@ -109,7 +115,7 @@ export function BomDonut({ robot, highlight, onHighlight }: Props) {
                             aria-pressed={metric === m.id}
                             onClick={() => {
                                 setMetric(m.id);
-                                onHighlight(null, null);
+                                onHighlight(null);
                             }}
                         >
                             {m.label}

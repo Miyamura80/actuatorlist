@@ -79,14 +79,14 @@ const page: Handler = async (req) => {
     if (wantsMarkdown(req))
         return comparisonRobots(twinResponse(selected), found.path, url);
     const html =
-        found.kind === "spa"
+        selected.kind === "spa"
             ? await renderSpaPage(
                   selected,
                   found.path === "/compare" ? compareVisual(url.search) : undefined,
                   (found.noindex ?? false) ||
                       (found.path === "/compare" && url.searchParams.has("compare")),
               )
-            : renderStaticPage(found);
+            : renderStaticPage(selected);
     return comparisonRobots(
         htmlResponse(measurementHtml(html, found.path)),
         found.path,

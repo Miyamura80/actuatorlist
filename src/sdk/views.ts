@@ -232,7 +232,7 @@ export function sdkListView(
         unscored: UNSCORED_BRANDS.map((b) => ({
             id: b.id,
             name: b.name,
-            reason: b.noneReason ?? "",
+            reason: b.noneReason,
         })),
     };
 }

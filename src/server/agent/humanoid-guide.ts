@@ -125,10 +125,12 @@ export const HUMANOID_GUIDE: Page = {
     // The joint map is a React figure drawn by the /robots renderer; the
     // guide text from "How to read this guide" on stays below it.
     kind: "spa",
-    persistentFrom: "\n\n## How to read this guide",
-    persistentLabel: "Method, joint estimates and shortlists",
-    headingIds: true,
-    persistentHtml: guideHtml,
+    persistent: {
+        from: "\n\n## How to read this guide",
+        label: "Method, joint estimates and shortlists",
+        headingIds: true,
+        html: guideHtml,
+    },
     title: TITLE,
     description: DESCRIPTION,
     ogType: "article",

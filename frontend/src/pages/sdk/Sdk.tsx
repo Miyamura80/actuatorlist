@@ -60,13 +60,15 @@ export function Sdk({ menuOpen = false }: { menuOpen?: boolean }) {
         };
     }, []);
     useEffect(() => writeState(preset, focus), [preset, focus]);
+    const brandId = focus?.brand;
+    const dim = focus?.dim;
     // Bring the focused brand's row, or the open cell's evidence, into view
     // (deep links, badges and hash changes as well as clicks).
     useEffect(() => {
-        if (!focus.brand) return;
-        if (focus.dim) document.getElementById(EVIDENCE_PANEL_ID)?.scrollIntoView?.({ block: "nearest" });
-        else document.getElementById(`sdk-brand-${focus.brand}`)?.scrollIntoView?.({ block: "nearest" });
-    }, [focus.brand, focus.dim]);
+        if (!brandId) return;
+        if (dim) document.getElementById(EVIDENCE_PANEL_ID)?.scrollIntoView?.({ block: "nearest" });
+        else document.getElementById(`sdk-brand-${brandId}`)?.scrollIntoView?.({ block: "nearest" });
+    }, [brandId, dim]);
 
     const toggleCompare = (id: string) =>
         setSlots((s) => {
@@ -76,9 +78,9 @@ export function Sdk({ menuOpen = false }: { menuOpen?: boolean }) {
         });
     const colorOf = (id: string) => SLOT_COLORS[Math.max(0, slots.indexOf(id))] ?? SLOT_COLORS[0];
     const toggleOpen = (id: string) =>
-        setFocus((f) => (f.brand === id ? { brand: null, dim: null } : { brand: id, dim: null }));
+        setFocus((f) => (f?.brand === id ? null : { brand: id, dim: null }));
     const openCell = (brand: string, dim: SdkDimension) =>
-        setFocus((f) => (f.brand === brand && f.dim === dim ? { brand, dim: null } : { brand, dim }));
+        setFocus((f) => (f?.brand === brand && f.dim === dim ? { brand, dim: null } : { brand, dim }));
     const compared = compare.map((id) => rows.find((r) => r.brand.id === id)).filter((r) => r !== undefined);
     const agreement = SDK_METHOD.gold.agreement;
 
@@ -102,8 +104,8 @@ export function Sdk({ menuOpen = false }: { menuOpen?: boolean }) {
 
                 <Section id="sdk-board" title="Leaderboard">
                     <SdkLeaderboard rows={rows} compare={compare} toggleCompare={toggleCompare}
-                        open={focus.brand} toggleOpen={toggleOpen}
-                        profile={(s) => <SdkProfile brand={s} dim={focus.brand === s.brand.id ? focus.dim : null}
+                        open={brandId ?? null} toggleOpen={toggleOpen}
+                        profile={(s) => <SdkProfile brand={s} dim={focus?.brand === s.brand.id ? focus.dim : null}
                             onDim={(d) => openCell(s.brand.id, d)} />} />
                 </Section>
 

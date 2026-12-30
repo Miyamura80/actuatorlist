@@ -1,13 +1,14 @@
 #!/usr/bin/env bun
 import { historyFor, yearFraction } from "../../src/prices/history";
-import type { PriceRecord } from "../../src/prices/types";
+import { type PriceRecord, isPriced } from "../../src/prices/types";
 import { type FxTable, fetchFx } from "./currency";
-import { extractFromHtml } from "./extract";
+import { type PageRead, extractFromHtml, unread } from "./extract";
 import { shopifyCurrency } from "./extract/shopify";
+import { ReadFailed, failure, failureOf, statusCause } from "./failure";
 import { PoliteFetcher } from "./fetch";
 import { mergePoints, readHistory, writeHistory } from "./history-file";
 import { toOutcome } from "./record";
-import { type RunReport, renderReport } from "./report";
+import { type RunReport, fileOutcome, renderReport } from "./report";
 import { argOf, limitArg } from "./snapshot";
 import { type Target, targets } from "./targets";
 
@@ -78,7 +79,11 @@ async function captures(
     const rows: CdxRow[] = [];
     for (const url of [t.url, ...(t.override.oldUrls ?? [])]) {
         const res = await fetcher.get(cdxUrl(url, since), "application/json");
-        if (!res.ok) throw new Error(`CDX lookup for ${url}: HTTP ${res.status}`);
+        if (!res.ok)
+            throw new ReadFailed(
+                statusCause(res.status, "network"),
+                `CDX lookup for ${url}: HTTP ${res.status}`,
+            );
         rows.push(...parseCdx((await res.json()) as string[][]));
     }
     return monthly(rows);
@@ -102,13 +107,28 @@ export function referenceAt(
 ): number | null {
     const at = yearFraction(date);
     const known = [...historyFor(t.actuatorId), ...added]
-        .filter((p) => p.actuatorId === t.actuatorId && !p.outOfStock && !p.otherOption)
+        .filter((p) => p.actuatorId === t.actuatorId && isPriced(p))
         .sort(
             (a, b) =>
                 Math.abs(yearFraction(a.date) - at) -
                 Math.abs(yearFraction(b.date) - at),
         );
     return known[0]?.priceUsd ?? t.catalogUsd;
+}
+
+async function readHtml(res: Response, selector?: string): Promise<PageRead> {
+    if (!res.ok)
+        return unread(
+            failure(
+                statusCause(res.status, "no-capture"),
+                `capture HTTP ${res.status}`,
+            ),
+        );
+    const html = await res.text();
+    const extraction = extractFromHtml(html, selector);
+    return extraction
+        ? { extraction, pageCurrency: shopifyCurrency(html) }
+        : unread(failure("no-price", "no price in the capture"));
 }
 
 async function readCapture(
@@ -120,26 +140,20 @@ async function readCapture(
 ): Promise<void> {
     const date = captureDate(row.timestamp);
     const res = await fetcher.get(rawArchivedUrl(row));
-    const html = res.ok ? await res.text() : "";
+    const read = await readHtml(res, t.override.selector);
+    const page = { actuatorId: t.actuatorId, url: archivedUrl(row) };
+    // Without an offer there is nothing to convert, so no rate is asked for.
+    if (!read.extraction) return fileOutcome(report, page, read.failure);
     const out = toOutcome({
         target: t,
-        extraction: html ? extractFromHtml(html, t.override.selector) : null,
-        pageCurrency: html ? shopifyCurrency(html) : null,
-        error: res.ok ? "no price in the capture" : `capture HTTP ${res.status}`,
+        ...read,
         fx: await fxOn(fxCache, date),
         date,
-        url: archivedUrl(row),
+        url: page.url,
         method: "wayback",
         referenceUsd: referenceAt(t, date, report.added),
     });
-    if (out.kind === "point") report.added.push(out.record);
-    else if (out.kind === "review") report.review.push(out);
-    else
-        report.failures.push({
-            actuatorId: t.actuatorId,
-            url: archivedUrl(row),
-            reason: out.reason,
-        });
+    fileOutcome(report, page, out);
 }
 
 async function backfillTarget(
@@ -157,21 +171,13 @@ async function backfillTarget(
             ),
     );
     if (rows.length === 0)
-        report.failures.push({
-            actuatorId: t.actuatorId,
-            url: t.url,
-            reason: "no new monthly captures",
-        });
+        fileOutcome(report, t, failure("no-capture", "no new monthly captures"));
     // One capture failing (Wayback timeouts are common) skips only that one.
     for (const row of rows) {
         try {
             await readCapture(fetcher, t, row, fxCache, report);
         } catch (e) {
-            report.failures.push({
-                actuatorId: t.actuatorId,
-                url: archivedUrl(row),
-                reason: String(e),
-            });
+            fileOutcome(report, { ...t, url: archivedUrl(row) }, failureOf(e));
         }
     }
 }
@@ -211,11 +217,7 @@ export async function runBackfill(
         try {
             await backfillTarget(fetcher, t, since, have, fxCache, report);
         } catch (e) {
-            report.failures.push({
-                actuatorId: t.actuatorId,
-                url: t.url,
-                reason: String(e),
-            });
+            fileOutcome(report, t, failureOf(e));
         }
         if (!argv.includes("--dry-run") && report.added.length > before) {
             history = mergePoints(history, report.added.slice(before));

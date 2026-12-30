@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { makerOf, resolveBrand } from "../../../../../src/brands";
 import { CompanyLogo } from "../../../components/CompanyLogo";
+import { useImage } from "../../../lib/use-image";
 import type { BomHero, BomUse } from "../../../../../src/supply-chain/bom/used-in";
 
 // A case's hero image and its "Used in" line. Every image sits on the same
@@ -18,8 +18,8 @@ export function CaseLogo({ name, size }: { name: string; size: number }) {
 }
 
 export function BomHeroImage({ hero, size = "card" }: { hero: BomHero; size?: "card" | "head" }) {
-    const [failed, setFailed] = useState(false);
-    const img = failed ? null : <img src={hero.src} alt={hero.alt} decoding="async" onError={() => setFailed(true)} />;
+    const photo = useImage(hero.src);
+    const img = photo && <img {...photo} alt={hero.alt} decoding="async" />;
     const body = <>
         <span className="bm-hero-img">{img}</span>
         <span className="bm-hero-cap">{hero.caption}</span>

@@ -97,7 +97,7 @@ function copyThenOpen(e: ReactMouseEvent<HTMLAnchorElement>, href: string) {
 }
 
 function Panel({ client }: { client: AgentClient }) {
-    if (client.installUrl) {
+    if (client.installUrl !== null) {
         const pageOnly = client.effort === "page-only";
         const href = client.installUrl;
         return (
@@ -123,15 +123,11 @@ function Panel({ client }: { client: AgentClient }) {
     }
     return (
         <div className="cw-panel">
-            {client.snippet && (
-                <>
-                    <p className="cw-note">{snippetHint(client)}</p>
-                    <div className="cw-code">
-                        <pre>{client.snippet}</pre>
-                        <CopyButton text={client.snippet} label={`Copy the ${client.name} setup`} />
-                    </div>
-                </>
-            )}
+            <p className="cw-note">{snippetHint(client)}</p>
+            <div className="cw-code">
+                <pre>{client.snippet}</pre>
+                <CopyButton text={client.snippet} label={`Copy the ${client.name} setup`} />
+            </div>
             {client.note && <p className="cw-note">{client.note}</p>}
             {client.steps && <Steps steps={client.steps} label="Or by hand" />}
         </div>

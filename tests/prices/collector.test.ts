@@ -2,6 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { fxFromUsdRates } from "../../scripts/price-snapshot/currency";
 import { readPage } from "../../scripts/price-snapshot/extract";
 import {
+    CAUSE_LABEL,
+    failure,
+    failureOf,
+    statusCause,
+} from "../../scripts/price-snapshot/failure";
+import {
     PoliteFetcher,
     RateLimited,
     RobotsUnreachable,
@@ -9,7 +15,7 @@ import {
 } from "../../scripts/price-snapshot/fetch";
 import { acceptedVariant } from "../../scripts/price-snapshot/history-file";
 import { toOutcome } from "../../scripts/price-snapshot/record";
-import { causeOf, renderReport } from "../../scripts/price-snapshot/report";
+import { renderReport } from "../../scripts/price-snapshot/report";
 import { runSnapshot } from "../../scripts/price-snapshot/snapshot";
 import { NO_PRICE_PAGES, OVERRIDES } from "../../scripts/price-snapshot/targets";
 import { pickOffer } from "../../scripts/price-snapshot/variant";
@@ -97,10 +103,15 @@ describe("HTTP 429", () => {
         const { fetcher, asked, waits } = scripted({
             [PAGE]: [() => limited({ "cf-mitigated": "challenge" })],
         });
-        await expect(fetcher.get(PAGE)).rejects.toThrow("HTTP 429 (bot challenge)");
+        const error = await fetcher.get(PAGE).catch((e: unknown) => e);
+        expect(failureOf(error)).toEqual(
+            failure("refused", "HTTP 429 (bot challenge)"),
+        );
+        // The site stays refused, not "may pass next week", when asked again.
+        const again = await fetcher.get(PAGE).catch((e: unknown) => e);
+        expect(failureOf(again).cause).toBe("refused");
         expect(waits).toEqual([]);
         expect(asked.filter((u) => u === PAGE)).toHaveLength(1);
-        expect(causeOf("HTTP 429 (bot challenge)")).toStartWith("Refused");
     });
 
     test("the waits of one run stay within 30 minutes", async () => {
@@ -185,7 +196,7 @@ describe("robots.txt", () => {
             "robots.txt could not be read (HTTP 503)",
         );
         expect(asked).not.toContain(PAGE);
-        expect(causeOf((error as Error).message)).toBe("Site or network error");
+        expect(failureOf(error).cause).toBe("network");
     });
 
     test("www and the bare domain share one delay", async () => {
@@ -317,7 +328,7 @@ describe("accepted variants", () => {
         { price: 289, priceUsd: 289, currency: "USD", title: "RobStride 04 US" },
     ];
     const name = "RobStride 04";
-    const point = (over: Partial<PriceRecord>): PriceRecord => ({
+    const point = (over: Partial<Omit<PriceRecord, "otherOption">>): PriceRecord => ({
         actuatorId: "robstride-04",
         date: "2026-12-07",
         priceUsd: 289,
@@ -441,28 +452,32 @@ describe("pages with no price by nature", () => {
     });
 
     test("failures are counted by cause", () => {
-        const reasons = {
-            "HTTP 403": "Refused by the site (do not work around)",
-            "robots.txt disallows the page": "Refused by the site (do not work around)",
-            "HTTP 429 (rate limited after 2 retries, no Retry-After)":
-                "Rate limited (may pass next week)",
-            "product removed (HTTP 404)": "Dead link (fix product_url)",
-            "no price found (page changed?)": "Page read, no price found",
-            "no FX rate for EGP": "Price found, not convertible to USD",
-            "HTTP 503": "Site or network error",
-        };
-        for (const [reason, cause] of Object.entries(reasons))
-            expect(causeOf(reason)).toBe(cause);
-        const failure = (reason: string) => ({ actuatorId: "a", url: PAGE, reason });
+        const causes = [401, 403, 404, 410, 500, 503].map((n) =>
+            statusCause(n, "dead"),
+        );
+        expect(causes).toEqual([
+            "refused",
+            "refused",
+            "dead",
+            "dead",
+            "network",
+            "network",
+        ]);
+        const row = (status: number) => ({
+            actuatorId: "a",
+            url: PAGE,
+            cause: statusCause(status, "dead"),
+            reason: `HTTP ${status}`,
+        });
         const md = renderReport({
             title: "t",
             date: "2026-12-28",
             added: [],
             review: [],
-            failures: [failure("HTTP 503"), failure("HTTP 403"), failure("HTTP 403")],
+            failures: [row(503), row(403), row(403)],
             skipped: [],
         });
-        expect(md).toContain("| Refused by the site (do not work around) | 2 |");
-        expect(md).toContain("| Site or network error | 1 |");
+        expect(md).toContain(`| ${CAUSE_LABEL.refused} | 2 |`);
+        expect(md).toContain(`| ${CAUSE_LABEL.network} | 1 |`);
     });
 });

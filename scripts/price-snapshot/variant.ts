@@ -10,7 +10,9 @@ import type { Offer } from "./extract/types";
 // is matched by its whole title; if the page no longer lists it, the pick is
 // flagged, so a series never moves to another variant unseen.
 
-export interface PricedOffer extends Offer {
+// An offer whose currency is known and has a rate.
+export interface PricedOffer extends Omit<Offer, "currency" | "currencyHint"> {
+    currency: string;
     priceUsd: number;
 }
 

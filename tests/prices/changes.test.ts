@@ -20,7 +20,7 @@ import { sourceOf } from "@/trends";
 const point = (
     date: string,
     priceUsd: number,
-    more: Partial<PricePoint> = {},
+    more: Partial<Omit<PricePoint, "otherOption">> = {},
 ): PricePoint => ({
     actuatorId: "x",
     date,
@@ -37,7 +37,7 @@ const point = (
 });
 const NOW = 2027;
 const old = [point("2025-01-10", 100), point("2025-03-10", 100)];
-const recent = (price: number, more: Partial<PricePoint> = {}) => [
+const recent = (price: number, more: Partial<Omit<PricePoint, "otherOption">> = {}) => [
     point("2026-11-10", price, more),
     point("2026-12-10", price, more),
 ];
@@ -72,7 +72,11 @@ describe("a price change is claimed only between comparable readings", () => {
         expect(comparable(points, new Set())).toHaveLength(4);
     });
     test("a reading of another option ends the series, even at the same price", () => {
-        const other = point("2026-01-10", 80, { otherOption: true });
+        const other: PricePoint = {
+            ...point("2026-01-10", 80),
+            otherOption: true,
+            note: "The price of the motor alone.",
+        };
         const points = [...old, other, ...recent(100, { variant: "With driver" })];
         expect(comparable(points).map((p) => p.date)).toEqual([
             "2026-11-10",

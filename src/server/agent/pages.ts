@@ -71,14 +71,14 @@ import type { Page } from "./page-types";
 
 const HOME: ld.Crumb = { name: "Home", path: "/" };
 
-function sub(
+function sub<K extends Page["kind"]>(
     path: string,
-    kind: Page["kind"],
+    kind: K,
     title: string,
     description: string,
     body: () => string,
     pageType = "CollectionPage",
-): Page {
+) {
     return {
         path,
         kind,
@@ -276,7 +276,11 @@ function actuatorPage(id: string): Page | null {
         image: a.image_url ?? undefined,
         body: () => actuatorBody(a),
         // The page above shows the figures; the full record opens on tap.
-        persistentHtml: foldSections,
+        persistent: {
+            from: "\n\n## Specifications",
+            label: "Specifications and catalog details",
+            html: foldSections,
+        },
         jsonLd: () => [
             ld.webPage("ItemPage", path, title),
             ld.product(a),
