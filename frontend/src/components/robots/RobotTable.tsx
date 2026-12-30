@@ -1,17 +1,16 @@
-import { Fragment, type ReactNode, useState } from "react";
+import { type ReactNode, useState } from "react";
+import { clickThrough } from "../../lib/click";
 import { num } from "../../lib/format";
-import { KIND_COLOR, liftRatio, motorCount, payloadNote, runtimeHours, totalPeakTorque } from "../../lib/robots";
-import type { Robot, RobotKind, SortDir } from "../../types";
+import { KIND_COLOR, KIND_NAME, liftRatio, motorCount, payloadNote, robotPanelHref, runtimeHours, totalPeakTorque } from "../../lib/robots";
+import type { Robot, SortDir } from "../../types";
 import { CompanyLogo } from "../CompanyLogo";
 import { CountryFlag } from "../CountryFlag";
 import { RobotArt } from "../RobotArt";
+import { PanelLink } from "../ui/PanelLink";
 import { Level, PRICE_CUTS, priceLabel, runtimeLabel, TORQUE_CUTS, WEIGHT_CUTS } from "./figures";
 import { AVAILABILITY, OpenParts } from "./RobotFacts";
-import { MotorList } from "./RobotLoadout";
 import "../ui/spec-table.css";
 import "./robot-table.css";
-
-const KIND_NAME: Record<RobotKind, string> = { humanoid: "Humanoid", robot_arm: "Robot arm", quadruped: "Quadruped" };
 
 interface Column {
     key: string;
@@ -91,8 +90,13 @@ function Tile({ robot }: { robot: Robot }) {
         <span className="ac-tile rt-tile" aria-hidden="true">
             {robot.image_url && !failed ? (
                 <img src={robot.image_url} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
+            ) : robot.image_fallback === "blank" ? (
+                <svg className="rt-no-photo" viewBox="0 0 44 44" fill="none" stroke="currentColor" strokeWidth="1.4">
+                    <path d="M11 16h6l2-3h6l2 3h6v15H11zM11 34 33 10" />
+                    <circle cx="22" cy="23" r="4.500" />
+                </svg>
             ) : (
-                robot.image_fallback !== "blank" && <RobotArt kind={robot.kind} />
+                <RobotArt kind={robot.kind} />
             )}
         </span>
     );
@@ -102,14 +106,15 @@ interface Props {
     robots: Robot[];
     // The robot a link points at, briefly highlighted.
     active: string | null;
+    // The robot in the side panel.
+    selected: string | null;
     raw: boolean;
-    onOpen: (actuatorId: string) => void;
+    onRobot: (robotId: string) => void;
 }
 
-// Every robot as a row. Opening one shows its motors and notes underneath.
-export function RobotTable({ robots, active, raw, onOpen }: Props) {
+// Every robot as a row; clicking one opens it in the side panel.
+export function RobotTable({ robots, active, selected, raw, onRobot }: Props) {
     const [sort, setSort] = useState<{ key: string; dir: SortDir } | null>(null);
-    const [open, setOpen] = useState<string | null>(null);
     // Height means nothing for arms, nor top speed for humanoids: a column with
     // no figure in the robots shown is left out.
     const columns = COLUMNS.filter((c) => !c.value || robots.some((r) => c.value?.(r) != null));
@@ -139,41 +144,25 @@ export function RobotTable({ robots, active, raw, onOpen }: Props) {
                 </thead>
                 <tbody>
                     {sorted(robots, sort).map((r) => (
-                        <Fragment key={r.id}>
-                            <tr id={`robot-${r.id}`} data-hot={active === r.id || open === r.id || undefined}>
-                                <th scope="row" className="ac-part">
-                                    <button type="button" aria-expanded={open === r.id} onClick={() => setOpen(open === r.id ? null : r.id)}>
-                                        <Tile robot={r} />
-                                        <span>
-                                            <b>{r.name}</b>
-                                            <small><i className="ac-swatch" style={{ background: KIND_COLOR[r.kind] }} /><span>{KIND_NAME[r.kind]}</span></small>
-                                        </span>
-                                    </button>
-                                </th>
-                                <td className="ac-left">
-                                    <span className="ac-maker">
-                                        <CompanyLogo name={r.brand} size={24} />
-                                        <span>{r.brand}</span>
-                                        <CountryFlag country={r.country} />
+                        <tr key={r.id} id={`robot-${r.id}`} data-hot={active === r.id || selected === r.id || undefined} onClick={clickThrough}>
+                            <th scope="row" className="ac-part">
+                                <PanelLink data-panel-link href={robotPanelHref(r.id)} aria-haspopup="dialog" onOpen={() => onRobot(r.id)}>
+                                    <Tile robot={r} />
+                                    <span>
+                                        <b>{r.name}</b>
+                                        <small><i className="ac-swatch" style={{ background: KIND_COLOR[r.kind] }} /><span>{KIND_NAME[r.kind]}</span></small>
                                     </span>
-                                </td>
-                                {columns.map((c) => <td key={c.key} className={c.left ? "ac-left" : undefined}>{c.cell(r, raw) || <span className="ac-nil">–</span>}</td>)}
-                            </tr>
-                            {open === r.id && (
-                                <tr className="rt-more">
-                                    <td colSpan={columns.length + 2}>
-                                        <div>
-                                            <p>{r.summary}</p>
-                                            <MotorList robot={r} onOpen={onOpen} />
-                                            {r.lead_time && <p>Availability: {r.lead_time}</p>}
-                                            {r.runtime_note && <p>Runtime: {r.runtime_note}</p>}
-                                            {r.notes && <p>{r.notes}</p>}
-                                            {r.product_url && <a className="robot-link" href={r.product_url} target="_blank" rel="noopener noreferrer">Product page →</a>}
-                                        </div>
-                                    </td>
-                                </tr>
-                            )}
-                        </Fragment>
+                                </PanelLink>
+                            </th>
+                            <td className="ac-left">
+                                <span className="ac-maker">
+                                    <CompanyLogo name={r.brand} size={24} />
+                                    <span>{r.brand}</span>
+                                    <CountryFlag country={r.country} />
+                                </span>
+                            </td>
+                            {columns.map((c) => <td key={c.key} className={c.left ? "ac-left" : undefined}>{c.cell(r, raw) || <span className="ac-nil">–</span>}</td>)}
+                        </tr>
                     ))}
                 </tbody>
             </table>

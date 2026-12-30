@@ -38,11 +38,14 @@ export function motorCount(robot: Robot): number {
 }
 
 // Chart colour per robot type; same hues as the robot-type cards on the home page.
+export const KIND_HUE: Record<RobotKind, number> = { humanoid: 262, robot_arm: 210, quadruped: 152 };
 export const KIND_COLOR: Record<RobotKind, string> = {
     humanoid: "hsl(262 60% 66%)",
     robot_arm: "hsl(210 70% 62%)",
     quadruped: "hsl(152 55% 52%)",
 };
+
+export const KIND_NAME: Record<RobotKind, string> = { humanoid: "Humanoid", robot_arm: "Robot arm", quadruped: "Quadruped" };
 
 // Runtime per charge for battery robots, or null for mains power and for
 // unpublished figures. Every chart and card reads runtime through this.
@@ -82,3 +85,21 @@ export function totalPeakTorque(r: Robot): number | null {
 export function robotCardHref(id: string): string {
     return `${window.location.pathname}${window.location.search}#${id}`;
 }
+
+// The page's URL with some query values set (or cleared), keeping the rest.
+export function withQuery(patch: Record<string, string | null>, hash = ""): string {
+    const q = new URLSearchParams(window.location.search);
+    for (const [key, value] of Object.entries(patch)) {
+        if (value) q.set(key, value);
+        else q.delete(key);
+    }
+    const qs = q.toString();
+    return `${window.location.pathname}${qs ? `?${qs}` : ""}${hash}`;
+}
+
+// A robot's side panel over this view, scrolled to the robot behind it.
+export function robotPanelHref(id: string): string {
+    return withQuery({ sel: id, motor: null }, `#${encodeURIComponent(id)}`);
+}
+
+export const actuatorHref = (id: string) => `/actuators/${encodeURIComponent(id)}`;

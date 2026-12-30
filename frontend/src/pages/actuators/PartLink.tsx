@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import { PanelLink } from "../../components/ui/PanelLink";
 import type { Actuator } from "../../types";
 
 interface Props extends ComponentProps<"a"> {
@@ -6,18 +7,7 @@ interface Props extends ComponentProps<"a"> {
     onOpen: (a: Actuator) => void;
 }
 
-// A real link to the product page (for crawlers, new tabs and no JavaScript)
-// whose plain click opens the spec sheet over the catalog instead.
+// The product page, or the spec sheet over the catalog on a plain click.
 export function PartLink({ actuator, onOpen, ...rest }: Props) {
-    return (
-        <a
-            {...rest}
-            href={`/actuators/${encodeURIComponent(actuator.id)}`}
-            onClick={(e) => {
-                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                e.preventDefault();
-                onOpen(actuator);
-            }}
-        />
-    );
+    return <PanelLink {...rest} href={`/actuators/${encodeURIComponent(actuator.id)}`} onOpen={() => onOpen(actuator)} />;
 }

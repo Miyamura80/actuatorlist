@@ -2,10 +2,11 @@
 // `./happydom` must be imported first so the DOM globals exist before React
 // and testing-library are evaluated.
 import "./happydom";
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { RobotShowcase } from "../src/components/RobotShowcase";
 
+beforeEach(() => window.history.replaceState({}, "", "/robots?view=cards"));
 afterEach(cleanup);
 
 describe("RobotThumb fallback", () => {

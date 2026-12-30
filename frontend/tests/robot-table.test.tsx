@@ -1,4 +1,4 @@
-// The table view of /robots: ?view=table, sorting, and rows that open.
+// The table view of /robots: the default, sorting, and rows that open the side panel.
 import "./happydom";
 import { afterEach, describe, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
@@ -19,16 +19,17 @@ const rows = (c: HTMLElement) => [...c.querySelectorAll("tbody tr[id]")].map((r)
 const heads = (c: HTMLElement) => [...c.querySelectorAll("thead th")].map((h) => h.firstChild?.textContent ?? "");
 
 describe("robots table", () => {
-    test("cards come first; the switch swaps in the table and keeps the filter", () => {
+    test("the table comes first; the switch swaps in the cards and keeps the filter", () => {
         const { container, getByRole } = open("/robots?kind=quadruped");
-        expect(container.querySelector(".rt-table")).toBeNull();
-        fireEvent.click(getByRole("button", { name: "Table" }));
-        expect(window.location.search).toBe("?kind=quadruped&view=table");
         expect(container.querySelector(".robot-card")).toBeNull();
         expect(rows(container)).toEqual(ROBOTS.filter((r) => r.kind === "quadruped").map((r) => r.id));
         fireEvent.click(getByRole("button", { name: "Cards" }));
-        expect(window.location.search).toBe("?kind=quadruped");
+        expect(window.location.search).toBe("?kind=quadruped&view=cards");
+        expect(container.querySelector(".rt-table")).toBeNull();
         expect(container.querySelector(".robot-card")).not.toBeNull();
+        fireEvent.click(getByRole("button", { name: "Table" }));
+        expect(window.location.search).toBe("?kind=quadruped");
+        expect(container.querySelector(".rt-table")).not.toBeNull();
     });
 
     test("lists every robot, and drops columns with no figure for the type shown", () => {
@@ -60,17 +61,6 @@ describe("robots table", () => {
         expect(rows(container)).toEqual(ROBOTS.map((r) => r.id));
     });
 
-    test("a row opens its motors, and a catalog motor opens the side panel", () => {
-        const { container, getByRole } = open("/robots?view=table&kind=robot_arm");
-        const button = container.querySelector("#robot-i2rt-yam button") as HTMLElement;
-        fireEvent.click(button);
-        expect(button.getAttribute("aria-expanded")).toBe("true");
-        fireEvent.click(container.querySelector('.rt-more .motor-name[data-catalog="true"]') as Element);
-        expect(getByRole("dialog")).toBeTruthy();
-        fireEvent.click(button);
-        expect(container.querySelector(".rt-more")).toBeNull();
-    });
-
     test("figures show as levels until Numbers is chosen", () => {
         const { container, getByRole } = open("/robots?view=table");
         expect(container.querySelectorAll("td .tier").length).toBeGreaterThan(0);
@@ -79,19 +69,21 @@ describe("robots table", () => {
         expect(container.querySelector("#robot-i2rt-yam")?.textContent).toContain("$2,999");
     });
 
-    test("a robot link in the side panel closes it", () => {
-        const { container, getByRole, queryByRole } = open("/robots?view=table&kind=robot_arm");
-        fireEvent.click(container.querySelector("#robot-i2rt-yam button") as Element);
-        fireEvent.click(container.querySelector('.rt-more .motor-name[data-catalog="true"]') as Element);
-        expect(getByRole("dialog")).toBeTruthy();
-        act(() => navigate("/robots#i2rt-yam-pro"));
-        expect(queryByRole("dialog")).toBeNull();
-    });
-
-    test("switching view keeps the linked robot", () => {
-        const { getByRole } = open("/robots#i2rt-yam");
-        fireEvent.click(getByRole("button", { name: "Table" }));
-        expect(window.location.search + window.location.hash).toBe("?view=table#i2rt-yam");
+    test("switching view keeps the linked robot and does not scroll to it again", () => {
+        const scrolled: string[] = [];
+        const original = Element.prototype.scrollIntoView;
+        Element.prototype.scrollIntoView = function () { scrolled.push(this.id); };
+        try {
+            const { getByRole } = open("/robots#i2rt-yam");
+            expect(scrolled).toEqual(["robot-i2rt-yam"]);
+            fireEvent.click(getByRole("button", { name: "Cards" }));
+            expect(window.location.search + window.location.hash).toBe("?view=cards#i2rt-yam");
+            expect(scrolled).toHaveLength(1);
+            act(() => navigate("/robots#i2rt-yam-pro"));
+            expect(scrolled).toEqual(["robot-i2rt-yam", "robot-i2rt-yam-pro"]);
+        } finally {
+            Element.prototype.scrollIntoView = original;
+        }
     });
 
     test("payload ratios say what the payload covers", () => {
@@ -100,8 +92,17 @@ describe("robots table", () => {
         expect(container.querySelector("#robot-1x-neo")?.children[col]?.textContent).toBe("0.83whole body");
     });
 
-    test("a link to a robot lights its row", () => {
-        const { container } = open("/robots?view=table#i2rt-yam");
-        expect(container.querySelector("#robot-i2rt-yam")?.getAttribute("data-hot")).toBe("true");
+    test("a link to a robot lights its row, with or without the robot- prefix", () => {
+        for (const url of ["/robots?view=table#i2rt-yam", "/robots#robot-i2rt-yam"]) {
+            const { container } = open(url);
+            expect(container.querySelector("#robot-i2rt-yam")?.getAttribute("data-hot")).toBe("true");
+            cleanup();
+        }
+    });
+
+    test("a robot with no photo and no fitting drawing gets a mark, not an empty square", () => {
+        const { container } = open("/robots");
+        for (const tile of container.querySelectorAll(".rt-tile")) expect(tile.children.length).toBe(1);
+        expect(container.querySelector("#robot-cobot-proxie .rt-no-photo")).not.toBeNull();
     });
 });
