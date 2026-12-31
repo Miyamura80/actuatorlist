@@ -63,7 +63,7 @@ function deferred(tag: string, own: boolean): string {
         .replace('rel="stylesheet"', 'rel="preload" as="style"')
         .replace(
             /\s*\/?>$/,
-            `${own ? " data-page-css" : ""} onload="this.onload=null;this.rel='stylesheet'">`,
+            `${own ? " data-page-css" : ""} onload="this.onload=null;this.rel='stylesheet'" onerror="this.dataset.failed=''">`,
         );
     return `${preload}<noscript>${tag}</noscript>`;
 }

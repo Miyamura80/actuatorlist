@@ -26,6 +26,7 @@ test("a known stylesheet no longer blocks, and still loads without scripts", asy
     const out = await withPageCss(html, Promise.resolve({ "/assets/a.css": SHEET }));
     expect(out).toContain("<style>:root{--a:1}.menu,.hero{gap:1px}</style>");
     expect(out).toContain('rel="preload" as="style" crossorigin href="/assets/a.css"');
+    expect(out).toContain("onerror=\"this.dataset.failed=''\"");
     expect(out).toContain(`<noscript>${LINK}</noscript>`);
 });
 
