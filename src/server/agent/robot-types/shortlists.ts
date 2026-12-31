@@ -97,8 +97,8 @@ export interface RobotShortlist {
     rows: Actuator[];
 }
 
-// The lightest buyable joint from each brand whose rated torque covers a load.
-export function lightestByBrand(
+// Every buyable joint whose rated torque covers a load, lightest first.
+export function ratedJoints(
     torqueNm: number,
     useCases: readonly string[],
     passes: (a: Actuator) => boolean = () => true,
@@ -111,14 +111,15 @@ export function lightestByBrand(
             a.weight_g !== null &&
             passes(a),
     );
-    const fits = shortlist(
-        buyable,
-        { torqueNm, useCases },
-        Number.POSITIVE_INFINITY,
-    ).rows.filter((r) => r.torque === "rated");
+    return shortlist(buyable, { torqueNm, useCases }, Number.POSITIVE_INFINITY)
+        .rows.filter((r) => r.torque === "rated")
+        .map((r) => r.actuator);
+}
+
+export function lightestByBrand(...args: Parameters<typeof ratedJoints>): Actuator[] {
     // Lightest first, so the first part seen from a brand is its lightest.
     const byBrand = new Map<string, Actuator>();
-    for (const { actuator } of fits)
+    for (const actuator of ratedJoints(...args))
         if (!byBrand.has(actuator.brand)) byBrand.set(actuator.brand, actuator);
     return [...byBrand.values()];
 }

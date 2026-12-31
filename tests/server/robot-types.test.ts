@@ -3,7 +3,7 @@ import { getActuator } from "@/catalog";
 import { partKind } from "@/catalog/part-kind";
 import { PRESETS } from "@/engineering/arm-torque";
 import { findPage } from "@/server/agent/pages";
-import { armJointLists } from "@/server/agent/robot-types/arm-guide";
+import { armJointLists } from "@/server/agent/robot-types/arm-picks";
 import { kneeWorkedExample } from "@/server/agent/robot-types/knee";
 import {
     ARM_GUIDE_PATH,
@@ -80,10 +80,23 @@ test("the arm guide lists only parts rated for each joint's load", async () => {
             for (const a of joint.rows)
                 expect(a.rated_torque_nm ?? 0).toBeGreaterThanOrEqual(joint.torqueNm);
         }
+    // The guide's rule: a servo up to about 1.5 N·m, a BLDC joint above it. Each
+    // pick also stays within the mass the example arm assumes at that joint.
+    for (const { arm } of PRESETS)
+        armJointLists(arm).forEach(({ cheapest, torqueNm }, i) => {
+            if (!cheapest) return;
+            expect(cheapest.category === "smart_servo").toBe(torqueNm <= 1.5);
+            if (i > 0)
+                expect(cheapest.weight_g ?? 0).toBeLessThanOrEqual(
+                    (arm.links[i - 1]?.actuatorMass ?? 0) * 1000,
+                );
+        });
+    const html = await (await get(ARM_GUIDE_PATH)).text();
+    expect(html.match(/name="ag-arm"/g)).toHaveLength(PRESETS.length);
     expect(findPage(ARM_GUIDE_PATH)?.description.length).toBeLessThanOrEqual(160);
     const md = await (await get(`${ARM_GUIDE_PATH}.md`)).text();
     expect(md).not.toContain("{{");
-    expect(md).toContain("### Shoulder: 33.9 N·m");
+    expect(md).toContain("### Mobile manipulator, 2 kg: shoulder, 33.9 N·m");
     expect(await (await get("/sitemap.xml")).text()).toContain(ARM_GUIDE_PATH);
     expect(await (await get("/llms.txt")).text()).toContain(`${ARM_GUIDE_PATH}.md`);
 });

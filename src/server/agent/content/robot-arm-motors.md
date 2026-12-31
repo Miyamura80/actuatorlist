@@ -3,7 +3,7 @@
 Pick by how much torque the joint has to hold:
 
 - **Up to about 1.5 N·m:** a smart servo. That covers most wrists and grippers, and every joint of a very short, light arm.
-- **Above that:** a BLDC joint actuator with the gearbox, encoder and drive built in.
+- **Above that:** a BLDC joint actuator with the gearbox, encoder and drive built in. Larger servos exist, but in our catalog they cost more than a BLDC joint rated for the same load.
 - **Slow arm, known load, tight budget:** a geared stepper, if you can carry the weight.
 
 Size each joint before you pick a brand. The shoulder and the wrist of one arm often need different motor types.
@@ -29,19 +29,11 @@ Payload and reach set the answer. These are holding torques with the arm straigh
 
 The figures are a floor. Moving the arm, friction and a safety margin add to them. [Size your own arm](/tools/robot-arm-torque-calculator) by changing the link lengths, masses and payload.
 
-## Desktop arm: motors for each joint
+## Motors for each joint
 
-Each table holds up to {{per_joint}} parts for the {{desktop}} example: the lightest complete joint from each brand whose **rated** torque covers the load, in production, with a public USD price.
+Up to {{per_joint}} parts per joint: the lightest complete joint from each brand whose **rated** torque covers the load, in production, with a public USD price. [Compare every robot arm actuator](/actuators).
 
-{{desktop_lists}}
-
-## 2 kg payload arm: motors for each joint
-
-The same rule, for the {{mobile}} example.
-
-{{mobile_lists}}
-
-[Compare every robot arm actuator](/actuators).
+{{picks}}
 
 ## Why a servo's headline torque is not its working torque
 
