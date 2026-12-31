@@ -94,7 +94,12 @@ function companyTable(p: CountryPage, fn: Footnotes): string {
         c.grossMargin ? fn.value(c.grossMargin) : "-",
         c.ownership?.ticker ?? c.ownership?.kind ?? "-",
     ]);
-    return mdTable(
+    const notes = countryCompanies(p.code).flatMap((c) =>
+        c.note
+            ? [`- ${mdText(c.name)}: ${mdText(c.note)}${fn.ref(c.sources ?? [])}`]
+            : [],
+    );
+    const table = mdTable(
         [
             "Company",
             "Segment",
@@ -106,6 +111,7 @@ function companyTable(p: CountryPage, fn: Footnotes): string {
         ],
         rows,
     );
+    return notes.length ? `${table}\n\n${notes.join("\n")}` : table;
 }
 
 // What the admin-1 column is called: the page's own word when it zooms by

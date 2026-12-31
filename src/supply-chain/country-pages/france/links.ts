@@ -36,10 +36,14 @@ export const FRANCE_LINKS: FranceLink[] = [
     {
         from: "caremag",
         to: "usa-rare-earth",
-        what: "Heavy rare earth oxides (15-year agreement)",
-        sources: ["usar-carester-definitive-2026", "usar-q3-2026-release"],
+        what: "Right to buy heavy rare earth oxides (15 years)",
+        sources: [
+            "usar-carester-definitive-2026",
+            "investingnews-usar-carester-2026",
+            "usar-q3-2026-release",
+        ],
         confidence: "reported",
-        note: "Caremag was still under construction in November 2026.",
+        note: "Up to half of the oxides, dysprosium and terbium included, made from feed USA Rare Earth contributes. Caremag was still being built in November 2026.",
     },
     {
         from: "usa-rare-earth",
@@ -48,7 +52,7 @@ export const FRANCE_LINKS: FranceLink[] = [
         kind: "investment",
         sources: ["usar-carester-definitive-2026", "mining-usar-carester-stake-2026"],
         confidence: "reported",
-        note: "Signed in July 2026; no report of closing was found.",
+        note: "Signed in July 2026, with funding due in the third quarter; no report of closing was found.",
     },
     {
         from: "carester",
@@ -79,7 +83,7 @@ export const FRANCE_LINKS: FranceLink[] = [
         what: "NdPr, dysprosium and terbium oxides",
         sources: ["solvay-noveon-2025"],
         confidence: "reported",
-        note: "Supply planned from 2026.",
+        note: "Signed in November 2025, with supply due from 2026; no shipment confirmed.",
     },
     {
         from: "stmicroelectronics",
@@ -101,9 +105,9 @@ export const FRANCE_LINKS: FranceLink[] = [
         from: "wandercraft",
         to: "renault-group",
         what: "Calvin humanoids for car plants",
-        sources: ["intelligentcio-wandercraft-2026"],
+        sources: ["renault-calvin-2026", "intelligentcio-wandercraft-2026"],
         confidence: "reported",
-        note: "Renault plans 350 robots by the end of 2027.",
+        note: "A plan: 350 robots in Renault's French and Spanish plants by the end of 2027. Calvin is being tested at Douai.",
     },
     {
         from: "renault-group",

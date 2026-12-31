@@ -8,7 +8,7 @@ export const FRANCE_PAGE: CountryContent = {
     asOf: "December 2026",
     fewShares: true,
     name: "France",
-    lede: "France separates magnet rare earths at La Rochelle and is building a second plant at Lacq, with feed and buyers mostly abroad. Renault owns part of Wandercraft and plans 350 of its humanoids; we found no source naming who makes their actuators.",
+    lede: "France separates magnet rare earths at La Rochelle and is building a second plant at Lacq, with feed and buyers mostly abroad. Renault owns part of Wandercraft and plans to use 350 of its humanoids; we found no source naming who makes their actuators.",
     // Below the shared target. Link counts include the other links of foreign
     // groups with a French plant (SKF, Schaeffler), as on every country page.
     gate: { companies: 25, sites: 31, links: 36, supplyLinks: 20 },

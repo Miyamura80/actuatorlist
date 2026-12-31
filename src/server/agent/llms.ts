@@ -90,11 +90,11 @@ ${link("Agent skill", PATHS.skill, "SKILL.md teaching an agent to use the API an
 ## Catalog pages (markdown)
 
 ${link("Home", "/index.md", "overview, top actuators by torque density, FAQ")}
-${link("Actuators", "/actuators.md", "every actuator in one table, plus categories")}
+${link("Actuators", "/actuators.md", "cross-brand shortlists for quadruped legs, humanoid joints and robot arms, then every actuator in one table")}
 ${link("Robots", "/robots.md", "humanoids, robot arms and quadrupeds with per-joint motors")}
 ${link("Humanoid joint map", "/humanoids.md", "humanoids mapped joint by joint onto one canonical joint set: actuator type, motor, peak torque or force, and estimated magnet and rare-earth content per robot; MCP get_humanoid_joints, REST /api/v1/humanoids")}
 ${link("Trends", "/trends.md", "actuator list prices and $/N·m over time, humanoid shipments by company, roller screw cost, the price of AI against electricity and batteries (Epoch AI, Tadepalli) and humanoid battery runtime, every point dated and cited; MCP get_trends, REST /api/v1/trends")}
-${link("Robot actuator market", "/market.md", "the actuator market for AI robotics (humanoids, quadrupeds, robot arms): humanoid shipments year on year, published market sizes and forecasts per publisher, our estimate of robot joints shipped by drive and robot type for 2025 and around 2030, and demand by region and industry; MCP get_market, REST /api/v1/market")}
+${link("Robot actuator market", "/market.md", "the actuator market for AI robotics (robot arms, humanoids, quadrupeds): humanoid shipments year on year, published market sizes and forecasts per publisher, our estimate of robot joints shipped by drive and robot type for 2025 and around 2030, and demand by region and industry; MCP get_market, REST /api/v1/market")}
 ${link("Actuator prices", "/prices.md", "whether robot actuators are getting cheaper: typical price and change per actuator type, every model's price now and before, and dated list prices per actuator (weekly snapshots, Wayback, curated); MCP get_price_history, REST /api/v1/prices/{actuatorId}")}
 ${link("Actuator patents", "/patents.md", "patent families since 2010 per technology (robot joints, strain-wave, cycloidal and planetary gears, roller and ball screws, NdFeB and rare-earth-free magnets, reluctance and axial-flux motors, artificial muscles, electrohydrostatic actuators): families per priority year by applicant country, top assignees with 3-year CAGR, largest families; MCP get_patent_landscape, REST /api/v1/patents/{technology}")}
 ${link("Open-source robots", "/open-source.md", "robots you can build from published designs: openness matrix with links, licences, BOM cost, actuators per joint and lineage; MCP list_open_robots, REST /api/v1/open-robots")}
@@ -102,6 +102,7 @@ ${link("Open-source robots", "/open-source.md", "robots you can build from publi
 ## Engineering guides and tools (markdown)
 
 ${link("Humanoid robot actuators", "/guides/humanoid-robot-actuators.md", "static torque per joint (pose and arithmetic shown) and catalog actuators that reach it; same data from the MCP tool humanoid_joint_requirements and, on the page, WebMCP tools get_humanoid_joint_requirements and show_humanoid_joint")}
+${link("QDD actuators for quadruped legs", "/guides/qdd-actuators.md", "CyberGear, AK80-9 V3.0 and GIM8108-8 by rated torque, mass, price, supply and CAN, unknown rating conditions, and a cross-brand shortlist for a 15 kg robot")}
 ${link("Robot actuator selection guide", "/guides/robot-actuator-selection.md", "efficiency, thermal duty, precision and sim2real checks")}
 ${link("Motor torque calculator", "/tools/motor-torque-calculator.md", "torque, power and speed relation, units and worked examples")}
 ${link("Robot arm torque calculator", "/tools/robot-arm-torque-calculator.md", "static holding torque per joint; same model from the MCP tool arm_holding_torque and, on the page, WebMCP tools calculate_arm_holding_torque, set_arm_model and select_arm_joint")}

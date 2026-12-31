@@ -2,6 +2,9 @@ import {
     AI_ARMS_NOTE,
     AI_ROBOTICS_DEFINITION,
     AI_ROBOTS,
+    ARM_PRICE_NOTE,
+    ARM_RACE,
+    ARM_SHARE_NOTE,
     BOTTOM_UP_FORMULA,
     CROSS_CHECK,
     FACTORY,
@@ -24,8 +27,11 @@ import {
     QUADRUPED_YEAR_ON_YEAR,
     SIZE_CHECK,
     SOURCES,
+    armShareNeeded,
+    armsTotal,
     bottomUp,
     dollarTotal,
+    humanoidTotal,
     isAiRobot,
     jointFlows,
     jointLabel,
@@ -58,7 +64,7 @@ const marketOut = z.object({
             arms_note: z.string(),
         })
         .describe(
-            "The robots this market view follows. Listed side by side, never summed.",
+            "The kinds of robot this market view follows. Nobody publishes how many of them run AI.",
         ),
     robot_growth: z.object({
         estimated_by_us: z.literal(true),
@@ -189,7 +195,9 @@ const marketOut = z.object({
                         robot: z.string(),
                         ai_robotics: z
                             .boolean()
-                            .describe("False for robots shown only for scale."),
+                            .describe(
+                                "True for the kinds of robot this view follows, whether or not each one runs AI; false for robots shown only for scale.",
+                            ),
                         units: z.number(),
                         joints: z.number(),
                         usd: z.number().nullable(),
@@ -210,6 +218,28 @@ const marketOut = z.object({
             }),
         ),
     }),
+    arms_vs_humanoids: z
+        .object({
+            estimated_by_us: z.literal(true),
+            projected,
+            note: z.string(),
+            forecasts: z.array(
+                z.object({
+                    humanoid_count_by: z.string(),
+                    arms_usd: z.number(),
+                    humanoids_usd: z.number(),
+                    arm_share_needed_by_usd: z
+                        .number()
+                        .describe(
+                            "Share of arms that must run AI for those alone to match the humanoids. Above 1, not even all of them would.",
+                        ),
+                    arms_joints: z.number(),
+                    humanoids_joints: z.number(),
+                    arm_share_needed_by_joints: z.number(),
+                }),
+            ),
+        })
+        .describe("Every robot arm around 2030 against each humanoid forecast."),
     splits: z.array(
         z.object({
             id: z.string(),
@@ -378,6 +408,22 @@ export function marketView(): z.infer<typeof marketOut> {
                     joints: f.joints,
                     usd: whole(f.usd),
                 })),
+            })),
+        },
+        arms_vs_humanoids: {
+            estimated_by_us: true,
+            projected: true,
+            note: `${ARM_PRICE_NOTE} ${ARM_SHARE_NOTE} ${AI_ARMS_NOTE}`,
+            forecasts: ARM_RACE.map((v) => ({
+                humanoid_count_by: v.publisher,
+                arms_usd: Math.round(armsTotal(v, "usd")),
+                humanoids_usd: Math.round(humanoidTotal(v, "usd")),
+                arm_share_needed_by_usd: Number(armShareNeeded(v, "usd").toFixed(3)),
+                arms_joints: armsTotal(v, "joints"),
+                humanoids_joints: humanoidTotal(v, "joints"),
+                arm_share_needed_by_joints: Number(
+                    armShareNeeded(v, "joints").toFixed(3),
+                ),
             })),
         },
         splits: MARKET_SPLITS.map((s) => ({

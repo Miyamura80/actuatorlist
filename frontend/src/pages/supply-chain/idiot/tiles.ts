@@ -50,19 +50,33 @@ export function bandTiles(amounts: Record<Band, number>, total: number): Band[] 
     return BANDS.flatMap((b, i) => new Array<Band>(counts[i] ?? 0).fill(b));
 }
 
-const baseOf = (m: Mountain) =>
-    m.sliver !== undefined ? 1 : Math.max(1, m.bands.filter((b) => b === "metal").length);
+interface Shape {
+    // Tiles in the bottom row.
+    base: number;
+    // Tiles per row, bottom first.
+    rows: readonly number[];
+}
 
-// Tiles per row, bottom first.
-export function rowsOf(m: Mountain): number[] {
+// layout() asks for the same shapes at every scale it tries.
+const shapes = new WeakMap<Mountain, Shape>();
+
+function shapeOf(m: Mountain): Shape {
+    const known = shapes.get(m);
+    if (known) return known;
+    const base = m.sliver !== undefined ? 1 : Math.max(1, m.bands.filter((b) => b === "metal").length);
     const rows: number[] = [];
     let left = m.bands.length;
-    for (let width = baseOf(m); left > 0; width += 1) {
+    for (let width = base; left > 0; width += 1) {
         rows.push(Math.min(width, left));
         left -= width;
     }
-    return rows;
+    const shape = { base, rows };
+    shapes.set(m, shape);
+    return shape;
 }
+
+const baseOf = (m: Mountain) => shapeOf(m).base;
+export const rowsOf = (m: Mountain) => shapeOf(m).rows;
 
 export interface LayoutOptions {
     width: number;
@@ -78,7 +92,7 @@ export interface LayoutOptions {
     maxLines?: number;
 }
 
-const colsOf = (m: Mountain) => Math.max(1, ...rowsOf(m).map((_, i) => baseOf(m) + i));
+const colsOf = (m: Mountain) => Math.max(1, baseOf(m) + rowsOf(m).length - 1);
 
 // Mountains in reading order, wrapped into lines that fit the width.
 function wrap(ms: readonly Mountain[], pitch: number, o: Required<LayoutOptions>): Mountain[][] {

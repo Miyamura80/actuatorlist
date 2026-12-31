@@ -147,7 +147,13 @@ export const FRANCE_COMPANIES: Company[] = [
         ownership: { kind: "subsidiary", parent: "Hugging Face" },
         products: ["Reachy 2 humanoid", "Reachy Mini"],
         url: "https://www.pollen-robotics.com/",
-        sources: ["maxon-reachy-2", "hf-pollen-2025"],
+        note: "Nvidia agreed in September 2026 to buy Hugging Face; closing is expected in the first half of 2027.",
+        sources: [
+            "maxon-reachy-2",
+            "hf-pollen-2025",
+            "nvidia-hugging-face-2026",
+            "adweek-nvidia-hugging-face-2026",
+        ],
     },
     {
         id: "niryo",

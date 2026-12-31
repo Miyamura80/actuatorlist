@@ -16,6 +16,7 @@ import {
 } from "./body";
 import { type HeadMeta, documentTitle, esc, headTags } from "./head";
 import { pageChunkTags } from "./page-chunks";
+import { withPageCss } from "./page-css";
 import { PAGE_CSS } from "./style";
 import { withToolCards } from "./tool-cards";
 
@@ -93,19 +94,28 @@ function persistentSection(part: PersistentPart, content: string): string {
 }
 
 // The page as the frontend's own React tree draws it, written by the frontend
-// build; no React dependency at runtime. An actuator's page is long, so a short
-// stand-in would let its record show on the first screen and then jump away
-// when React mounts. Null on bare checkouts, which keep the catalog fallback.
+// build; no React dependency at runtime. The visitor sees the page itself at
+// once, and nothing jumps when React mounts. Null on bare checkouts, which keep
+// the catalog fallback, and on /compare, whose picture depends on the query.
 async function builtHtml(page: SpaPage): Promise<string | null> {
     const name =
         page.path === "/actuators"
             ? "actuators"
             : page.ogType === "product"
               ? page.path.replace("/actuators/", "actuator-pages/")
-              : null;
-    if (name === null) return null;
+              : `pages${page.path === "/" ? "/index" : page.path}`;
     const file = Bun.file(`${DIST_DIR}/${name}.html`);
     return (await file.exists()) ? file.text() : null;
+}
+
+// The drawn page folds many facts away until someone opens them. Readers that
+// run no scripts, such as crawlers, still get the full text: it follows the
+// drawn page and goes when React mounts, before anyone scrolls that far.
+// /actuators and the part pages keep theirs in a section of their own.
+function recordBelow(page: SpaPage, body: string): string {
+    if (page.path === "/actuators" || page.ogType === "product") return "";
+    const text = body.replace(/<h1\b[^>]*>[\s\S]*?<\/h1>/, "");
+    return `<div class="ga-page" style="content-visibility:auto">${text}</div>`;
 }
 
 // React owns #root: only the built /actuators page is hydrated; other fallbacks mount.
@@ -127,7 +137,9 @@ export async function renderSpaPage(
     const fallbackHtml = `<div class="ga-page">${withPicture(page, fallbackBody)}</div>`;
     const built = await builtHtml(page);
     const galleryHtml = page.path === "/actuators" ? built : null;
-    const prerender = built ?? visual ?? fallbackHtml;
+    const prerender = built
+        ? built + recordBelow(page, fallbackBody)
+        : (visual ?? fallbackHtml);
     const persistent = part && content ? persistentSection(part, content) : "";
     const chunks = await pageChunkTags(page.path);
     const rewriter = new HTMLRewriter()
@@ -172,7 +184,7 @@ export async function renderSpaPage(
                 el.append(chunks.bodyEnd, { html: true });
             },
         });
-    return rewriter.transform(await loadShell());
+    return withPageCss(rewriter.transform(await loadShell()));
 }
 
 export interface StandaloneDoc {

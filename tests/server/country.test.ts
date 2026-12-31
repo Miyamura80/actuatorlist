@@ -196,6 +196,17 @@ describe("/germany, /switzerland, /uk and /france pages and twins", () => {
         });
     }
 
+    test("Pollen Robotics keeps its owner and notes the pending sale on every surface", async () => {
+        const note = "Nvidia agreed in September 2026 to buy Hugging Face";
+        expect(await (await get("/france.md")).text()).toContain(note);
+        const body = CountrySchema.parse(
+            await (await get("/api/v1/countries/FR")).json(),
+        );
+        const pollen = body.companies.find((c) => c.id === "pollen");
+        expect(pollen?.ownership?.parent).toBe("Hugging Face");
+        expect(pollen?.note).toContain(note);
+    });
+
     test("the withdrawn GSA claims are nowhere: not Rollvis's owner, not an Optimus supplier", async () => {
         expect(SUPPLY_LINKS.some((l) => l.from === "gsa" || l.to === "gsa")).toBe(
             false,

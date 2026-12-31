@@ -410,4 +410,32 @@ export const FRANCE_SOURCES: FranceSource[] = [
         "https://www.universite-paris-saclay.fr/en/news/kalysta-actuation-towards-first-european-electrohydraulic-humanoid-robot",
         "reference",
     ),
+    src(
+        "renault-calvin-2026",
+        "Renault Group",
+        "Calvin, a new-generation robot in our plants",
+        "https://www.renaultgroup.com/en/magazine/technology/calvin-a-new-generation-robot-is-born/",
+        "company-site",
+    ),
+    src(
+        "investingnews-usar-carester-2026",
+        "Investing News Network",
+        "USA Rare Earth and InfraVia deal with Carester",
+        "https://investingnews.com/usa-rare-earth-infravia-deal/",
+        "press",
+    ),
+    src(
+        "nvidia-hugging-face-2026",
+        "NVIDIA",
+        "NVIDIA to acquire Hugging Face",
+        "https://blogs.nvidia.com/blog/nvidia-to-acquire-hugging-face/",
+        "company-site",
+    ),
+    src(
+        "adweek-nvidia-hugging-face-2026",
+        "Adweek",
+        "Nvidia confirms purchase of Hugging Face",
+        "https://www.adweek.com/dealroom/nvidia-confirms-purchase-of-hugging-face-for-nearly-13-billion/",
+        "press",
+    ),
 ].map((s) => (OPENED.has(s.id) ? { ...s, accessed: "2026-12-30" } : s));

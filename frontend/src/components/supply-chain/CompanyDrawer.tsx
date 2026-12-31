@@ -95,6 +95,7 @@ export function CompanyCard({ companyId, siteId = null, country, onSelectSite, o
         ["Ownership", c.ownership ? [OWNERSHIP[c.ownership.kind], c.ownership.ticker, c.ownership.parent ? `of ${c.ownership.parent}` : null].filter(Boolean).join(" · ") : null],
         ["Role", c.stages.map((s) => STAGE_LABEL[s]).join(", ")],
         ["Products", c.products?.length ? c.products.join(", ") : null],
+        ["Note", c.note ?? null],
     ];
     const bom = SUPPLY_CHAIN_PAGES_LIVE.has("/bom") ? `/bom?company=${encodeURIComponent(c.id)}` : null;
     return <div className="sc-company" data-company={c.id}>
