@@ -435,6 +435,9 @@ describe("country filter", () => {
     test("a company's flag is the country of its head office", () => {
         // companyAnchor is the group head office; a regional one (Minth's in
         // Jiaxing) does not set the flag.
+        // 1X has no head office site on file, only its Hayward plant; it moved
+        // from Norway to Palo Alto in 2025.
+        expect(getCompany("1x")?.hqCountry).toBe("US");
         for (const c of COMPANIES) {
             const at = companyAnchor(c.id);
             if (at?.kind === "hq") expect(at.country, c.id).toBe(c.hqCountry);

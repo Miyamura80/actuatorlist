@@ -53,7 +53,7 @@ export const SWITZERLAND_COMPANIES: Company[] = [
         ownership: { kind: "listed", ticker: "NYSE: STM" },
         products: ["Motor control microcontrollers and power chips"],
         url: "https://www.st.com/",
-        note: "Incorporated in the Netherlands; run from its head office in Geneva.",
+        note: "Incorporated in the Netherlands, with its legal seat in Amsterdam; run from headquarters near Geneva.",
         sources: ["st-investor-faq", "st-governance-2022", "st-synapticon"],
     },
     // Gears, screws, bearings and the machines that make them

@@ -352,12 +352,18 @@ export const US_COMPANIES: Company[] = [
         url: "https://apptronik.com/",
         sources: ["people-dallas-innovates-apptronik-2026", "sc247-apptronik-2025"],
     }),
-    co("1x", "1X Technologies", "NO", OEM, {
+    co("1x", "1X Technologies", "US", OEM, {
         stages: ["actuator", "robot"],
         ownership: { kind: "private" },
         products: ["NEO home humanoid"],
         url: "https://www.1x.tech/",
-        sources: ["people-businesswire-1x-neo-2025", "robotreport-1x-hayward-2026"],
+        note: "Moved its head office from Norway to Palo Alto, California, in summer 2025.",
+        sources: [
+            "1x-palo-alto-hq",
+            "tu-1x-hq-2025",
+            "people-businesswire-1x-neo-2025",
+            "robotreport-1x-hayward-2026",
+        ],
     }),
     co("persona-ai", "Persona AI", "US", OEM, {
         stages: ["robot"],
