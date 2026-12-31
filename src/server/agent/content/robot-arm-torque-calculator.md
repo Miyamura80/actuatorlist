@@ -50,7 +50,7 @@ Adding 0.5 kg to the wrist actuator raises the shoulder requirement by 0.5 × 9.
 
 ## From requirement to actuator
 
-Select a joint on the diagram or in the results to screen the catalog at its holding torque. Each candidate shows rated and peak torque, maximum speed and mass, with undocumented values marked "n/d". Use a candidate's mass at that joint to see how it loads the joints behind it, then open the shortlist in [Compare](/compare). For humanoid arms, the [humanoid actuator guide](/guides/humanoid-robot-actuators) gives worked shoulder, elbow and wrist estimates, and the [actuator selection guide](/guides/robot-actuator-selection) covers efficiency, thermal duty and precision.
+Select a joint on the diagram or in the results to screen the catalog at its holding torque. Each candidate shows rated and peak torque, maximum speed and mass, with undocumented values marked "n/d". Use a candidate's mass at that joint to see how it loads the joints behind it, then open the shortlist in [Compare](/compare). To choose between servos, steppers and BLDC joints, read the [robot arm motor guide](/guides/robot-arm-motors). For humanoid arms, the [humanoid actuator guide](/guides/humanoid-robot-actuators) gives worked shoulder, elbow and wrist estimates, and the [actuator selection guide](/guides/robot-actuator-selection) covers efficiency, thermal duty and precision.
 
 ## Questions
 

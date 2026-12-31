@@ -251,6 +251,7 @@ export const FOOTER_MORE: readonly FooterGroup[] = [
             ["/guides/robot-actuator-selection", "Actuator selection"],
             ["/guides/humanoid-robot-actuators", "Humanoid actuators"],
             ["/guides/qdd-actuators", "QDD actuators"],
+            ["/guides/robot-arm-motors", "Robot arm motors"],
             ["/tools/robot-arm-torque-calculator", "Arm torque calculator"],
             ["/comparisons/cubemars-ak80-9-vs-xiaomi-cybergear", "AK80-9 vs CyberGear"],
             ["/faq", "FAQ"],

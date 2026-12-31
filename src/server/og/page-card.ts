@@ -30,6 +30,7 @@ const LOOKS: Record<string, Look> = {
     "/guides": poster("roller-vs-ball-screw"),
     "/guides/robot-actuator-selection": poster("axial-flux-explode"),
     "/guides/humanoid-robot-actuators": poster("robot-humanoid"),
+    "/guides/robot-arm-motors": poster("robot-arm"),
     "/tools/motor-torque-calculator": poster("magnet-rotor"),
     "/tools/robot-arm-torque-calculator": poster("robot-arm"),
     "/benchmarks": poster("strain-wave-test-loop"),
