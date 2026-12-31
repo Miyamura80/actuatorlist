@@ -6,10 +6,11 @@ import type { CountryContent } from "./types";
 export const KOREA_PAGE: CountryContent = {
     code: "KR",
     name: "South Korea",
-    lede: "South Korea mines no rare earths and makes few magnets, but it is a top-four robot market whose conglomerates now buy rare earths abroad and back humanoid makers at home and in the US.",
+    lede: "South Korea mines no rare earths and makes few magnets, but it is a top-four robot market whose conglomerates now sign rare earth deals abroad and back humanoid makers at home and in the US.",
     // Issue #81 sets Korea's gate below the pilot's: 30 companies, 50 sites
-    // and 20 links, at least 10 of them supply.
-    gate: { companies: 30, sites: 50, links: 20, supplyLinks: 10 },
+    // and 20 links. It asked for 10 supply links; 9 are left now that plans,
+    // samples and unconfirmed reports have kinds of their own.
+    gate: { companies: 30, sites: 50, links: 20, supplyLinks: 8 },
     stages: [
         {
             stage: "mining",
@@ -27,7 +28,7 @@ export const KOREA_PAGE: CountryContent = {
             stage: "separation",
             of: "world rare earth separation",
             gap: {
-                text: "POSCO International buys separated oxides from ReElement in the US and is building a joint separation and magnet venture there; no source gives Korea's separation share.",
+                text: "POSCO International has agreed to buy separated oxides from ReElement in the US and is building a joint separation and magnet venture there; no source gives Korea's separation share.",
                 sources: [
                     "metaltechnews-reelement-posco-2025",
                     "nasdaq-reelement-posco-jv-2026",

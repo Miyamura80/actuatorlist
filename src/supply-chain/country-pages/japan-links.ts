@@ -1,25 +1,14 @@
-import type { Confidence } from "../sourced";
+import type { SupplyLink } from "../link-kinds";
 
 // Supply links that touch Japanese companies: rare earth offtake and
 // funding, magnet supply, gears for robot makers and robot arms for
-// integrators. Structural copy of SupplyLink: importing it from ../links
-// would make an import cycle, since ../links spreads this list.
-
-interface JapanLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: string[];
-    confidence: Confidence;
-    note?: string;
-    kind?: "investment" | "partnership";
-}
+// integrators.
 
 const LYNAS_2026 = ["miningweekly-lynas-japan-2026", "smm-lynas-jare-2026"];
 const LYNAS_2023 = ["argus-lynas-japan-2023"];
 
 // JARE buys for Japan's magnet makers, per one market analysis.
-const viaJare = (to: string): JapanLink => ({
+const viaJare = (to: string): SupplyLink => ({
     from: "jare",
     to,
     what: "Lynas rare earth oxides bought on its behalf",
@@ -29,7 +18,7 @@ const viaJare = (to: string): JapanLink => ({
 });
 
 // Robot makers whose arms run on MujinController.
-const mujinArm = (from: string, sources: string[]): JapanLink => ({
+const mujinArm = (from: string, sources: string[]): SupplyLink => ({
     from,
     to: "mujin",
     what: "Robot arms driven by MujinController in Mujin systems",
@@ -39,7 +28,7 @@ const mujinArm = (from: string, sources: string[]): JapanLink => ({
 });
 
 // Nabtesco's main robot customers as named by the trade press.
-const rvGears = (to: string): JapanLink => ({
+const rvGears = (to: string): SupplyLink => ({
     from: "nabtesco",
     to,
     what: "RV precision reduction gears",
@@ -47,7 +36,7 @@ const rvGears = (to: string): JapanLink => ({
     confidence: "reported",
 });
 
-export const JAPAN_LINKS: JapanLink[] = [
+export const JAPAN_LINKS: SupplyLink[] = [
     // Rare earths into Japan
     {
         from: "lynas",
@@ -97,6 +86,7 @@ export const JAPAN_LINKS: JapanLink[] = [
         from: "caremag",
         to: "iwatani",
         what: "Dysprosium and terbium oxides (about half of output)",
+        kind: "planned",
         sources: ["argus-caremag-2025"],
         confidence: "reported",
         note: "Long-term offtake; deliveries expected from 2027.",
@@ -153,24 +143,29 @@ export const JAPAN_LINKS: JapanLink[] = [
         from: "noveon-magnetics",
         to: "nidec",
         what: "Sintered NdFeB magnets made in the US (five-year offtake)",
-        sources: ["noveon-nidec-2025"],
+        kind: "planned",
+        sources: ["noveon-nidec-2025", "magneticsmag-noveon-nidec-2025"],
         confidence: "reported",
-        note: "Signed in February 2025 with Nidec Motor Corporation; potential volume above 1,000 t.",
+        note: "Signed in February 2025 with Nidec Motor Corporation for more than 1,000 t, with deliveries due from that year; none found.",
     },
     // Joints and robots
     {
         from: "tamagawa-seiki",
         to: "toyota-motor",
         what: "Torque servo modules for the T-HR3 humanoid (co-developed)",
+        kind: "unconfirmed",
         sources: ["toyota-thr3-2017"],
         confidence: "reported",
+        note: "Parts for a research prototype shown in 2017; no volume supply found.",
     },
     {
         from: "nidec",
         to: "toyota-motor",
         what: "Torque servo modules for the T-HR3 humanoid (Nidec Copal Electronics, co-developed)",
+        kind: "unconfirmed",
         sources: ["toyota-thr3-2017"],
         confidence: "reported",
+        note: "Parts for a research prototype shown in 2017; no volume supply found.",
     },
     rvGears("kawasaki-heavy"),
     rvGears("kuka"),

@@ -1,4 +1,4 @@
-import type { ChinaLink } from "./china-more-links";
+import type { SupplyLink } from "../link-kinds";
 
 // Links for the fourth /china batch (#80): Leaderdrive's reducers in Unitree
 // arms, Joyson's robot parts for AgiBot and Galbot, and Zhaowei's dexterous
@@ -7,11 +7,12 @@ import type { ChinaLink } from "./china-more-links";
 
 const JOYSON_H1 = ["gasgoo-joyson-h1-2025"];
 
-export const CHINA_THIRD_LINKS: ChinaLink[] = [
+export const CHINA_THIRD_LINKS: SupplyLink[] = [
     {
         from: "leaderdrive",
         to: "unitree",
         what: "Harmonic reducers",
+        kind: "unconfirmed",
         sources: ["36kr-leaderdrive-hk-ipo-2026"],
         confidence: "estimated",
         note: "Unitree is named among Leaderdrive's humanoid customers in an article citing unnamed industry data; no volumes or contract are given.",

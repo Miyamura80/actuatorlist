@@ -197,7 +197,8 @@ test("arc chips word the relation by link kind", () => {
     expect(partner.getAttribute("aria-label")).toStartWith("Partners with United States: Toyota Motor and Boston Dynamics");
     expect(partner.querySelector(".mk-chip-dir")?.getAttribute("class")).toContain("is-both");
     expect(chip("jare--lynas").getAttribute("aria-label")).toStartWith("Invests in Australia");
-    expect(chip("hyundai-mobis--boston-dynamics").getAttribute("aria-label")).toStartWith("Supplies to United States");
+    expect(chip("agility--toyota-motor").getAttribute("aria-label")).toStartWith("Supplied from United States");
+    expect(chip("hyundai-mobis--boston-dynamics").getAttribute("aria-label")).toStartWith("Planned supply to United States");
     expect(chip("hota--tesla").getAttribute("aria-label")).toStartWith("Samples or unconfirmed to United States");
 });
 
@@ -213,6 +214,35 @@ test("samples and unconfirmed links draw and read apart from supply", () => {
     const key = render(<ArcLegend arcs={arcs} />).container;
     expect([...key.querySelectorAll("li")].map((l) => l.textContent)).toEqual(["Supply", "Samples or unconfirmed"]);
     expect(render(<ArcLegend arcs={arcs.filter((a) => a.kind === "supply")} />).container.innerHTML).toBe("");
+});
+
+test("planned links have a line, a key entry and a chip of their own", () => {
+    const ids = ["hota--tesla", "hiwin--boston-dynamics", "hyundai-mobis--boston-dynamics", "jare--tdk"];
+    const arcs = supplyArcs().filter((a) => ids.includes(a.id));
+    const c = render(<WorldMap label="Links" topology={WORLD}><Arcs arcs={arcs} /></WorldMap>).container;
+    expect(c.querySelector(".mk-arc-kind-planned [marker-end]")?.getAttribute("marker-end")).toMatch(/open\)$/);
+    expect([...c.querySelectorAll(".mk-sr td")].map((t) => t.textContent)).toContain("Planned");
+    const key = render(<ArcLegend arcs={arcs} />).container;
+    expect([...key.querySelectorAll("li")].map((l) => l.textContent)).toEqual(["Supply", "Estimated supply", "Planned", "Samples or unconfirmed"]);
+    // No two entries share a line style.
+    expect(new Set([...key.querySelectorAll("svg")].map((s) => s.getAttribute("class"))).size).toBe(4);
+});
+
+test("supply and unconfirmed links on one route draw apart", () => {
+    const arcs = supplyArcs().filter((a) => ["jl-mag--tesla", "tuopu-group--tesla"].includes(a.id));
+    expect(arcs.map((a) => a.kind).sort()).toEqual(["supply", "unconfirmed"]);
+    const c = render(<CountryMap code="JP" topology={JP}><Arcs arcs={arcs.map((a) => ({ ...a, to: { ...a.to, lon: 139.7, lat: 35.7 } }))} /></CountryMap>).container;
+    const paths = [...c.querySelectorAll(".mk-arc-line")].map((p) => p.getAttribute("d"));
+    expect(paths).toHaveLength(2);
+    expect(new Set(paths).size).toBe(2);
+});
+
+test("a chip carries the company's own country, as its card does", () => {
+    // ASM is Australian; its only site on file is the Korean plant.
+    const arcs = supplyArcs().filter((a) => a.id === "asm--noveon-magnetics");
+    const c = render(<CountryMap code="JP" topology={JP}><Arcs arcs={arcs} /></CountryMap>).container;
+    expect(arcs[0]?.from).toMatchObject({ country: "KR", hqCountry: "AU" });
+    for (const chip of c.querySelectorAll(".mk-chip")) expect(chip.getAttribute("aria-label")).not.toContain("South Korea");
 });
 
 test("arc geometry: clip at the frame and drop floating runs", () => {

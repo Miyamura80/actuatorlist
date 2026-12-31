@@ -1,30 +1,19 @@
-import type { Confidence } from "../sourced";
+import type { SupplyLink } from "../link-kinds";
 
 // Supply links that touch Korean companies: rare earths and magnets bought
 // abroad, motor cores and reducers sold to robot and car makers, and the
-// stakes Korean groups hold in robot makers. Structural copy of SupplyLink:
-// importing it from ../links would make an import cycle, since ../links
-// spreads this list.
+// stakes Korean groups hold in robot makers.
 
-interface KoreaLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: string[];
-    confidence: Confidence;
-    note?: string;
-    kind?: "investment" | "partnership";
-}
-
-export const KOREA_LINKS: KoreaLink[] = [
+export const KOREA_LINKS: SupplyLink[] = [
     // Rare earths and magnets into Korean groups
     {
         from: "reelement",
         to: "posco-international",
         what: "Separated rare earth oxides (NdPr, Dy, Tb, Y) under a long-term offtake",
+        kind: "planned",
         sources: ["metaltechnews-reelement-posco-2025"],
         confidence: "reported",
-        note: "Signed September 2025 with POSCO International America; volumes are planned to pass 3,000 t a year by 2030.",
+        note: "Signed in September 2025 with POSCO International America; no delivery found. Volumes are meant to pass 3,000 t a year by 2030.",
     },
     {
         from: "posco-international",
@@ -47,6 +36,7 @@ export const KOREA_LINKS: KoreaLink[] = [
         from: "arafura",
         to: "hyundai-motor",
         what: "NdPr oxide or metal from Nolans (binding offtake with Hyundai and Kia)",
+        kind: "planned",
         sources: ["kitco-arafura-hyundai-2022"],
         confidence: "reported",
         note: "Seven-year deal signed November 2022, 600 t in year one rising to 1,500 t; deliveries wait on Nolans production.",
@@ -128,6 +118,7 @@ export const KOREA_LINKS: KoreaLink[] = [
         from: "lg-innotek",
         to: "figure",
         what: "Camera modules for Figure's humanoid robots",
+        kind: "unconfirmed",
         sources: ["koreaherald-lg-innotek-figure-2025", "donga-lg-innotek-ces-2026"],
         confidence: "estimated",
         note: "Talks on volume and price were reported in June 2025, with mass production expected from early 2026; in January 2026 Dong-A Ilbo named Figure an LG Innotek client. Neither company has published contract terms.",
@@ -136,6 +127,7 @@ export const KOREA_LINKS: KoreaLink[] = [
         from: "samsung-electro-mechanics",
         to: "tesla",
         what: "Camera modules for the Optimus humanoid",
+        kind: "unconfirmed",
         sources: ["investing-semco-optimus-2025"],
         confidence: "estimated",
         note: "Single source: an August 2025 Investing.com summary of an Electronic Times report. Neither company has confirmed it.",
@@ -153,6 +145,7 @@ export const KOREA_LINKS: KoreaLink[] = [
         from: "spg",
         to: "kimm",
         what: "Precision reducers for the KAIROS humanoid's standard drive modules (waist, hip and ankle joints)",
+        kind: "unconfirmed",
         sources: ["biggo-spg-kimm-2026", "kalpha-spg-kairos-2026"],
         confidence: "reported",
         note: "SPG announced the installation in September 2026, about a year after an October 2025 actuator development MoU. KAIROS is a state research platform, so this is a prototype supply, not a volume order.",
@@ -161,6 +154,7 @@ export const KOREA_LINKS: KoreaLink[] = [
         from: "woorim-pts",
         to: "boston-dynamics",
         what: "Precision robot reducers",
+        kind: "unconfirmed",
         sources: ["asiae-woorim-pts-2025"],
         confidence: "estimated",
         note: "Reported by one market column; neither company has confirmed it.",

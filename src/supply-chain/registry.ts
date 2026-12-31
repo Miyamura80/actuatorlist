@@ -1,6 +1,7 @@
 import { COMPANIES, type Company, type Segment } from "./companies";
 import type { CountryCode } from "./countries";
-import { SUPPLY_LINKS, type SupplyLink } from "./links";
+import type { SupplyLink } from "./link-kinds";
+import { SUPPLY_LINKS } from "./links";
 import { SITES, type Site } from "./sites";
 import type { Stage } from "./stages";
 

@@ -130,7 +130,10 @@ export const JAPAN_COMPANIES: Company[] = [
         stages: ["separation"],
         segment: "ree-mining-refining",
         ownership: { kind: "listed", ticker: "TYO: 8088" },
-        products: ["Heavy rare earth imports (Caremag offtake)", "Industrial gases"],
+        products: [
+            "Heavy rare earth imports (Caremag offtake, planned)",
+            "Industrial gases",
+        ],
         url: "https://www.iwatani.co.jp/eng/",
         sources: ["iwatani-site", "argus-caremag-2025"],
     },

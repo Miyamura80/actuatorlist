@@ -1,28 +1,17 @@
-import type { Confidence } from "../../sourced";
+import type { SupplyLink } from "../../link-kinds";
 
 // Supply links that touch Italian companies: whose drives, motors and reducers
 // move their robots, who buys from them, and who owns whom.
-// Structural copy of SupplyLink: importing it from ../../links would make an
-// import cycle, since ../../links spreads this list.
 
-interface ItalyLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: string[];
-    confidence: Confidence;
-    note?: string;
-    kind?: "investment" | "partnership";
-}
-
-export const ITALY_LINKS: ItalyLink[] = [
+export const ITALY_LINKS: SupplyLink[] = [
     {
         from: "synapticon",
         to: "generative-bionics",
         what: "Joint drives for humanoids",
+        kind: "planned",
         sources: ["synapticon-generative-bionics", "ca-generative-bionics"],
         confidence: "reported",
-        note: "Strategic partnership signed in June 2026; delivery volumes are unverified.",
+        note: "Strategic partnership signed in June 2026; no delivery found.",
     },
     {
         from: "synapticon",
@@ -73,6 +62,7 @@ export const ITALY_LINKS: ItalyLink[] = [
         from: "seco",
         to: "neura-robotics",
         what: "Computer modules for its robots",
+        kind: "planned",
         sources: ["roboticstomorrow-neura-seco", "tnw-neura-seco"],
         confidence: "reported",
         note: "Design and manufacturing partnership of September 2026; no deliveries or volumes are public.",

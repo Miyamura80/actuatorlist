@@ -47,12 +47,13 @@ export const SWITZERLAND_COMPANIES: Company[] = [
     {
         id: "stmicroelectronics",
         name: "STMicroelectronics",
-        hqCountry: "NL",
+        hqCountry: "CH",
         stages: ["electronics"],
         segment: "magnets-motors",
         ownership: { kind: "listed", ticker: "NYSE: STM" },
         products: ["Motor control microcontrollers and power chips"],
         url: "https://www.st.com/",
+        note: "Incorporated in the Netherlands; run from its head office in Geneva.",
         sources: ["st-investor-faq", "st-governance-2022", "st-synapticon"],
     },
     // Gears, screws, bearings and the machines that make them

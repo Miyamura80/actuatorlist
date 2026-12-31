@@ -418,7 +418,7 @@ export const US_COMPANIES: Company[] = [
     co("jabil", "Jabil", "US", OEM, {
         stages: ["robot"],
         ownership: { kind: "listed", ticker: "NYSE: JBL" },
-        products: ["Contract manufacturing", "Apollo humanoid production"],
+        products: ["Contract manufacturing", "Apollo humanoid production (planned)"],
         url: "https://www.businesswire.com/news/home/20250225753929/en/Apptronik-and-Jabil-Collaborate-to-Scale-Production-of-Apollo-Humanoid-Robots-and-Deploy-in-Manufacturing-Operations",
         sources: ["bw-apptronik-jabil-2025"],
     }),

@@ -1,26 +1,15 @@
-import type { Confidence } from "../../sourced";
+import type { SupplyLink } from "../../link-kinds";
 
 // Supply links that touch French companies and plants: ore and scrap into Lacq
 // and La Rochelle, oxides out, and drives and money into French robot makers.
 // The Iwatani and JOGMEC links with Caremag are in ../japan-links.
-// Structural copy of SupplyLink: importing it from ../../links would make an
-// import cycle, since ../../links spreads this list.
 
-interface FranceLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: string[];
-    confidence: Confidence;
-    note?: string;
-    kind?: "investment" | "partnership";
-}
-
-export const FRANCE_LINKS: FranceLink[] = [
+export const FRANCE_LINKS: SupplyLink[] = [
     {
         from: "brazilian-rare-earths",
         to: "carester",
         what: "Heavy rare earth feed (10-year offtake)",
+        kind: "planned",
         sources: ["aap-bre-carester-2025"],
         confidence: "reported",
         note: "Agreed for up to 150 t a year of contained dysprosium and terbium; no delivery found.",
@@ -29,6 +18,7 @@ export const FRANCE_LINKS: FranceLink[] = [
         from: "lindian-resources",
         to: "carester",
         what: "Heavy rare earth products (offtake)",
+        kind: "planned",
         sources: ["argus-lindian-carester-2026", "miningweekly-lindian-carester-2026"],
         confidence: "reported",
         note: "Signed in September 2026; it depends on a plant that is still proposed.",
@@ -37,6 +27,7 @@ export const FRANCE_LINKS: FranceLink[] = [
         from: "caremag",
         to: "usa-rare-earth",
         what: "Right to buy heavy rare earth oxides (15 years)",
+        kind: "planned",
         sources: [
             "usar-carester-definitive-2026",
             "investingnews-usar-carester-2026",
@@ -66,6 +57,7 @@ export const FRANCE_LINKS: FranceLink[] = [
         from: "viridis",
         to: "solvay",
         what: "Mixed rare earth carbonate for La Rochelle",
+        kind: "planned",
         sources: ["solvay-viridis-2026", "miningtech-viridis-solvay-2026"],
         confidence: "reported",
         note: "Binding deal; deliveries are planned from 2028.",
@@ -75,6 +67,7 @@ export const FRANCE_LINKS: FranceLink[] = [
         from: "solvay",
         to: "noveon-magnetics",
         what: "NdPr, dysprosium and terbium oxides",
+        kind: "planned",
         sources: ["solvay-noveon-2025"],
         confidence: "reported",
         note: "Signed in November 2025, with supply due from 2026; no shipment confirmed.",
@@ -83,9 +76,10 @@ export const FRANCE_LINKS: FranceLink[] = [
         from: "stmicroelectronics",
         to: "renault-group",
         what: "Silicon carbide power modules for EV motor drives",
+        kind: "planned",
         sources: ["euronext-ampere-st-2024"],
         confidence: "reported",
-        note: "Agreed in 2024 with Renault's Ampere unit, for supply from 2026.",
+        note: "Agreed in 2024 with Renault's Ampere unit, for supply from 2026; no delivery found.",
     },
     {
         from: "nidec",
@@ -99,6 +93,7 @@ export const FRANCE_LINKS: FranceLink[] = [
         from: "wandercraft",
         to: "renault-group",
         what: "Calvin humanoids for car plants",
+        kind: "planned",
         sources: ["renault-calvin-2026", "intelligentcio-wandercraft-2026"],
         confidence: "reported",
         note: "A plan: 350 robots in Renault's French and Spanish plants by the end of 2027. Calvin is being tested at Douai.",
