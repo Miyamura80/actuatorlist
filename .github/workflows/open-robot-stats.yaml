@@ -1,0 +1,79 @@
+name: Open robot stats
+
+# Monthly (and on demand): refreshes the GitHub stars and last-commit dates on
+# /open-source and opens a bot pull request when a figure moved. It never
+# pushes to main. Like the price snapshot, the pull request is opened with
+# GITHUB_TOKEN, so close and reopen it to run CI on it.
+on:
+  schedule:
+    # The 2nd of each month, 05:41 UTC.
+    - cron: "41 5 2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: open-robot-stats
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FILE: src/open-source/repo-stats.json
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Read the repositories
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bun run scripts/open-robot-stats.ts | tee refresh.log
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git show "HEAD:$FILE" > before.json
+          # A new date alone is not worth a pull request.
+          if [ "$(jq -S .repos before.json)" = "$(jq -S .repos "$FILE")" ]; then
+            echo "No figure moved." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          {
+            echo "Monthly refresh of the GitHub figures on /open-source."
+            echo
+            echo "| Repository | Stars | Last commit |"
+            echo "| --- | --- | --- |"
+            jq -r --slurpfile old before.json '
+              .repos | to_entries[]
+              | ($old[0].repos[.key] // {}) as $was
+              | select(.value != $was)
+              | "| \(.key) | \($was.stars // "none") to \(.value.stars // "none") | \($was.lastCommit // "none") to \(.value.lastCommit // "none") |"
+            ' "$FILE"
+            echo
+            echo '```'
+            cat refresh.log
+            echo '```'
+          } > pr-body.md
+          cat pr-body.md >> "$GITHUB_STEP_SUMMARY"
+          branch="bot/open-robot-stats-$(date -u +%F)-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "$FILE"
+          git commit -m "🔨 Refresh open-source robot stats: $(date -u +%F)"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Open robot stats: $(date -u +%F)" --body-file pr-body.md
