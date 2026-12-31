@@ -26,6 +26,7 @@ export const ADMIN1_COUNTRIES = [
     "CH",
     "GB",
     "TW",
+    "CA",
 ] as const;
 export type Admin1Country = (typeof ADMIN1_COUNTRIES)[number];
 
@@ -47,6 +48,7 @@ export const COUNTRY_PAGE: Partial<Record<CountryCode, string>> = {
     CH: "/switzerland",
     GB: "/uk",
     TW: "/taiwan",
+    CA: "/canada",
 };
 
 export interface LonLat {
@@ -197,6 +199,11 @@ export const REFERENCE_CITIES: Record<Admin1Country, readonly RefCity[]> = {
         { name: "Taichung", lat: 24.1477, lon: 120.6736 },
         { name: "Tainan", lat: 22.9999, lon: 120.227 },
         { name: "Kaohsiung", lat: 22.6273, lon: 120.3014 },
+    ],
+    CA: [
+        { name: "Ottawa", lat: 45.4215, lon: -75.6972, capital: true },
+        { name: "Calgary", lat: 51.0447, lon: -114.0719 },
+        { name: "Winnipeg", lat: 49.8951, lon: -97.1384 },
     ],
 };
 

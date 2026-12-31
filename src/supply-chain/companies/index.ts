@@ -1,5 +1,6 @@
 import { ALT_COMPANIES } from "./alts";
 import { BOM_COMPANIES, BOM_MARGINS } from "./bom";
+import { CANADA_COMPANIES } from "./canada";
 import { CHINA_COMPANIES, UNITREE_REVENUE } from "./china";
 import { GERMANY_COMPANIES } from "./germany";
 import { JAPAN_COMPANIES, grossMargin, yenRevenue } from "./japan";
@@ -345,4 +346,5 @@ export const COMPANIES: Company[] = [
     ...SWITZERLAND_COMPANIES,
     ...UK_COMPANIES,
     ...TAIWAN_COMPANIES,
+    ...CANADA_COMPANIES,
 ];

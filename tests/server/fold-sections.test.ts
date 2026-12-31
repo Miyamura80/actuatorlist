@@ -84,6 +84,7 @@ describe("folded persistent content", () => {
             "/switzerland",
             "/uk",
             "/taiwan",
+            "/canada",
         ]) {
             const html = await (await get(path)).text();
             const persistent = persistentOf(html);

@@ -15,6 +15,7 @@ TopoJSON for the map kit (`frontend/src/components/maps/`). Each file is under
 | `ch-admin1.json` | Switzerland, 26 cantons | 1:10m admin-1, 30% | `code`, `name` |
 | `gb-admin1.json` | United Kingdom, 9 English regions, Scotland, Wales and Northern Ireland, merged from counties | 1:10m admin-1, 10% | `code`, `name` |
 | `tw-admin1.json` | Taiwan, 21 counties and cities | 1:10m admin-1, 30% | `code`, `name` |
+| `ca-admin1.json` | Canada, 13 provinces and territories | 1:10m admin-1, 20% | `code`, `name` |
 
 English regions have no ISO 3166-2 code, so theirs is `GB-` plus the ONS code
 (`GB-E12000005`). Natural Earth has no separate outline for Lienchiang County
@@ -68,4 +69,10 @@ mapshaper -i ne_10m_admin_1_states_provinces.geojson -filter "iso_a2 == 'TW'" \
   -each 'code=iso_3166_2, name=({"TW-HSQ":"Hsinchu County","TW-HSZ":"Hsinchu City","TW-CYQ":"Chiayi County","TW-CYI":"Chiayi City"})[iso_3166_2]||name.replace(" City","")' \
   -filter-fields code,name -rename-layers admin1 \
   -o tw-admin1.json format=topojson quantization=1e5
+# Canada
+mapshaper -i ne_10m_admin_1_states_provinces.geojson -filter "iso_a2 == 'CA'" \
+  -simplify 20% keep-shapes \
+  -each 'code=iso_3166_2, name=({"CA-QC":"Quebec"})[iso_3166_2]||name' \
+  -filter-fields code,name -rename-layers admin1 \
+  -o ca-admin1.json format=topojson quantization=1e5
 ```

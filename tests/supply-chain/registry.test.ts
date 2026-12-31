@@ -27,7 +27,7 @@ describe("supply-chain registry", () => {
     test("seed covers four segments and every atlas country", () => {
         expect(new Set(COMPANIES.map((c) => c.segment))).toEqual(new Set(SEGMENTS));
         const countries = new Set(COMPANIES.map((c) => c.hqCountry));
-        for (const c of ["JP", "CN", "KR", "US", "DE", "CH", "GB", "TW"])
+        for (const c of ["JP", "CN", "KR", "US", "DE", "CH", "GB", "TW", "CA"])
             expect(countries.has(c as never)).toBe(true);
         expect(COMPANIES.length).toBeGreaterThanOrEqual(15);
         expect(SITES.length).toBeGreaterThanOrEqual(25);
@@ -117,6 +117,7 @@ describe("accessors", () => {
         expect(findSites({ kind: "mine" }).map((s) => s.id)).toEqual([
             "arafura-nolans",
             "baotou-steel-bayan-obo",
+            "defense-wicheeda",
             "halleck-creek",
             "lynas-mt-weld",
             "maoniuping-mine",
@@ -124,6 +125,8 @@ describe("accessors", () => {
             "niocorp-elk-creek",
             "ramaco-brook-mine",
             "round-top",
+            "torngat-strange-lake",
+            "vital-nechalacho",
         ]);
     });
 });

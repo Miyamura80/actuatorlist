@@ -67,6 +67,7 @@ describe("/japan page and twin", () => {
             "/switzerland",
             "/uk",
             "/taiwan",
+            "/canada",
         ])
             expect((await get(path)).status).toBe(200);
         expect((await get("/france")).status).toBe(404);
@@ -158,12 +159,13 @@ describe("/korea page and twin", () => {
     });
 });
 
-describe("/germany, /switzerland, /uk and /taiwan pages and twins", () => {
+describe("/germany, /switzerland, /uk, /taiwan and /canada pages and twins", () => {
     const pages = [
         ["germany", "DE", "Germany", "Schaeffler", "State"],
         ["switzerland", "CH", "Switzerland", "maxon", "Canton"],
         ["uk", "GB", "United Kingdom", "Renishaw", "Region"],
         ["taiwan", "TW", "Taiwan", "HIWIN", "County or city"],
+        ["canada", "CA", "Canada", "Kinova", "Province"],
     ] as const;
     for (const [slug, code, name, company, region] of pages) {
         test(`/${slug} is routed, linked and listed for agents`, async () => {
@@ -357,6 +359,7 @@ describe("REST /api/v1/countries", () => {
             "CH",
             "GB",
             "TW",
+            "CA",
         ]);
         const cov = body.results[0]?.coverage;
         expect(cov?.companies).toBeGreaterThanOrEqual(COVERAGE_TARGET.companies);
@@ -441,5 +444,22 @@ describe("samples and unconfirmed links", () => {
         const [firm, loosePart] = hota.split("## Samples or unconfirmed");
         expect(loosePart).toContain("[Tesla]");
         expect(firm).not.toContain("[Tesla]");
+    });
+});
+
+describe("/canada says what is really in Canada", () => {
+    test("companies that work abroad have no Canadian plant and the page says so", async () => {
+        const md = await (await get("/canada.md")).text();
+        const rows = siteRows(md).join("\n");
+        for (const abroad of ["Louisiana", "Narva", "Mesa"])
+            expect(rows).not.toContain(abroad);
+        expect(md).toContain("Ucore plans its commercial plant in Louisiana");
+        expect(md).toContain("makes its sintered magnets in Estonia");
+        // Head office in Lima, so not one of the Canadian companies.
+        expect(md).not.toContain("Aclara");
+        expect(md).toContain("being commissioned");
+        expect(md).toContain("No Canada measure is on file yet");
+        // "CA" is Canada here; California's sites stay on /us.
+        expect(countrySites("CA").some((s) => s.admin1 === "California")).toBe(false);
     });
 });

@@ -60,6 +60,7 @@ describe("geo assets", () => {
             CH: 26,
             GB: 12,
             TW: 21,
+            CA: 13,
         } as const;
         for (const code of ADMIN1_COUNTRIES) {
             const regions = features(admin1File(code));

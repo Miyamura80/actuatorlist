@@ -473,6 +473,27 @@ const SUPPLY_CHAIN: Row[] = [
     ["shadow-robot", "Shadow Robot", "shadowrobot.com", ["Shadow"]],
     ["cmr-surgical", "CMR Surgical", "cmrsurgical.com"],
     ["engineered-arts", "Engineered Arts", null],
+    // /canada
+    ["saskatchewan-research-council", "Saskatchewan Research Council", "src.sk.ca"],
+    ["torngat-metals", "Torngat Metals", null],
+    ["defense-metals", "Defense Metals", null],
+    ["geomega", "Geomega Resources", "ressourcesgeomega.ca", ["Geomega"]],
+    ["vital-metals", "Vital Metals", null],
+    ["realloys", "REalloys", "realloys.com"],
+    ["ontario-drive-gear", "Ontario Drive & Gear", null],
+    ["robust-gear", "Robust Gear & Industries", null],
+    ["imsystems", "IMSystems", null],
+    ["exonetik", "Exonetik", null],
+    ["zaber", "Zaber Technologies", "zaber.com", ["Zaber"]],
+    ["forcen", "Forcen", null],
+    ["haply-robotics", "Haply Robotics", "haply.co"],
+    ["linamar", "Linamar", "linamar.com"],
+    ["kinova", "Kinova", "kinovarobotics.com"],
+    ["mecademic", "Mecademic", "mecademic.com"],
+    ["vention", "Vention", null],
+    ["clearpath", "Clearpath Robotics", "clearpathrobotics.com", ["Clearpath"]],
+    ["axibo", "Axibo", null],
+    ["mirsee", "Mirsee Robotics", null],
 ];
 
 // Companies behind the /investors deals (src/investors.ts COMPANIES).

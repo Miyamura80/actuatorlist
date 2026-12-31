@@ -12,6 +12,7 @@ export const COUNTRY_SLUGS = [
     "switzerland",
     "uk",
     "taiwan",
+    "canada",
 ] as const;
 export type CountrySlug = (typeof COUNTRY_SLUGS)[number];
 
@@ -24,6 +25,7 @@ export const COUNTRY_OF: Record<CountrySlug, Admin1Country> = {
     switzerland: "CH",
     uk: "GB",
     taiwan: "TW",
+    canada: "CA",
 };
 
 export const countryPath = (slug: CountrySlug) => `/${slug}`;
@@ -40,6 +42,7 @@ export const LIVE_COUNTRIES: readonly { slug: CountrySlug; name: string }[] = [
     { slug: "switzerland", name: "Switzerland" },
     { slug: "uk", name: "United Kingdom" },
     { slug: "taiwan", name: "Taiwan" },
+    { slug: "canada", name: "Canada" },
 ];
 
 export const LIVE_COUNTRY_PATHS: readonly string[] = LIVE_COUNTRIES.map((c) =>
