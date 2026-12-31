@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { brotliCompressSync } from "node:zlib";
 import { get } from "./agent-helpers";
 
 // A real server over a small build, in its own process because DIST_DIR is read
@@ -31,6 +32,10 @@ beforeAll(async () => {
         await mkdir(join(dist, path, ".."), { recursive: true });
         await writeFile(join(dist, path), `content of ${path}`);
     }
+    await writeFile(
+        join(dist, `${HASHED[0]}.br`),
+        brotliCompressSync(`content of ${HASHED[0]}`),
+    );
     server = Bun.spawn(
         [
             process.execPath,
@@ -132,6 +137,32 @@ describe("static file caching", () => {
         expect(changed.status).toBe(200);
         expect(await changed.text()).toBe("a new photo");
         expect(changed.headers.get("etag")).not.toBe(before);
+    });
+
+    test("a script goes out as brotli only to a client that takes it", async () => {
+        const path = HASHED[0] as string;
+        const get = (accept: string, more: Record<string, string> = {}) =>
+            ask(path, { "accept-encoding": accept, ...more });
+        const [plain, packed] = [await get("gzip"), await get("gzip, br")];
+        expect(packed.headers.get("content-encoding")).toBe("br");
+        expect(packed.headers.get("content-type")).toBe(
+            plain.headers.get("content-type"),
+        );
+        expect(packed.headers.get("etag")).not.toBe(plain.headers.get("etag"));
+        for (const res of [
+            plain,
+            await get("br;q=0"),
+            await get("br", { range: "bytes=0-" }),
+        ])
+            expect(res.headers.get("content-encoding")).toBeNull();
+        for (const res of [plain, packed]) {
+            expect(await res.text()).toBe(`content of ${path}`);
+            expect(res.headers.get("vary")).toBe("Accept-Encoding");
+        }
+        // No .br next to it.
+        const other = await ask(HASHED[1] as string, { "accept-encoding": "br" });
+        expect(other.headers.get("content-encoding")).toBeNull();
+        expect(await other.text()).toBe(`content of ${HASHED[1]}`);
     });
 
     test("a missing file is a 404 that no cache keeps", async () => {
