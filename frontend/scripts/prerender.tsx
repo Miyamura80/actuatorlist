@@ -1,5 +1,6 @@
 import { renderToString } from "react-dom/server";
 import { PAGE_PATHS } from "../../src/page-routes";
+import { BOM_SLUGS, bomCasePath } from "../../src/supply-chain/bom/path";
 import { METAL_REGIONS, metalRegionPath } from "../../src/supply-chain/metals/regions";
 import { GalleryRoot } from "../src/GalleryRoot";
 import { ACTUATORS } from "../src/lib/data";
@@ -32,7 +33,7 @@ console.log(`Prerendered ${ACTUATORS.length} actuator pages`);
 // Pages read their first state (a chart, a filter) from the address. Here that
 // is the plain path, with no query or hash. /compare is left to the server,
 // which draws the actuators named in the query.
-const paths = [...PAGE_PATHS, ...METAL_REGIONS.map((r) => metalRegionPath(r.slug))].filter(
+const paths = [...PAGE_PATHS, ...BOM_SLUGS.map(bomCasePath), ...METAL_REGIONS.map((r) => metalRegionPath(r.slug))].filter(
     (path) => path !== "/actuators" && path !== "/compare" && !path.endsWith(".html"),
 );
 const browserless = globalThis as { window?: unknown };
