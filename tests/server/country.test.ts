@@ -66,6 +66,7 @@ describe("/japan page and twin", () => {
             "/germany",
             "/switzerland",
             "/uk",
+            "/canada",
         ])
             expect((await get(path)).status).toBe(200);
         expect((await get("/france")).status).toBe(404);
@@ -157,11 +158,12 @@ describe("/korea page and twin", () => {
     });
 });
 
-describe("/germany, /switzerland and /uk pages and twins", () => {
+describe("/germany, /switzerland, /uk and /canada pages and twins", () => {
     const pages = [
         ["germany", "DE", "Germany", "Schaeffler", "State"],
         ["switzerland", "CH", "Switzerland", "maxon", "Canton"],
         ["uk", "GB", "United Kingdom", "Renishaw", "Region"],
+        ["canada", "CA", "Canada", "Kinova", "Province"],
     ] as const;
     for (const [slug, code, name, company, region] of pages) {
         test(`/${slug} is routed, linked and listed for agents`, async () => {
@@ -353,6 +355,7 @@ describe("REST /api/v1/countries", () => {
             "DE",
             "CH",
             "GB",
+            "CA",
         ]);
         const cov = body.results[0]?.coverage;
         expect(cov?.companies).toBeGreaterThanOrEqual(COVERAGE_TARGET.companies);
@@ -405,5 +408,21 @@ describe("MCP get_country", () => {
         expect(out.name).toBe("Japan");
         expect(out.links.some((l) => l.from === "lynas" && l.to === "jare")).toBe(true);
         expect((await callTool("get_country", { code: "ZZ" })).isError).toBe(true);
+    });
+});
+
+describe("/canada says what is really in Canada", () => {
+    test("companies that work abroad have no Canadian plant and the page says so", async () => {
+        const md = await (await get("/canada.md")).text();
+        const rows = siteRows(md).join("\n");
+        for (const abroad of ["Louisiana", "Narva", "Mesa"])
+            expect(rows).not.toContain(abroad);
+        expect(md).toContain(
+            "Ucore and Aclara plan their commercial plants in Louisiana",
+        );
+        expect(md).toContain("makes its sintered magnets in Estonia");
+        expect(md).toContain("No Canada measure is on file yet");
+        // "CA" is Canada here; California's sites stay on /us.
+        expect(countrySites("CA").some((s) => s.admin1 === "California")).toBe(false);
     });
 });

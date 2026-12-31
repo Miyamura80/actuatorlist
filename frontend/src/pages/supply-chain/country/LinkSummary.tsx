@@ -9,6 +9,9 @@ interface Entry {
     in: number;
     // Flag for a country, region code for a domestic partner.
     country: string | null;
+    // The short code shown: "CA" for California as for Canada, told apart by
+    // the flag.
+    code: string;
     name: string;
 }
 
@@ -33,12 +36,13 @@ export function LinkSummary({ arcs, keyOf, inside, region, regionOf, active, pin
         const far = out ? a.to : a.from;
         const domestic = key === "within" || !!regionOf(far);
         const name = key === "within" ? `Within ${region.name}` : domestic ? (far.admin1 ?? key) : countryName(far.country);
-        const e = by.get(key) ?? { key, out: 0, in: 0, country: domestic ? null : far.country, name };
+        const e = by.get(key) ?? { key, out: 0, in: 0, country: domestic ? null : far.country, code: key === "within" ? region.code : (regionOf(far) ?? far.country), name };
         if (key === "within" || out) e.out += 1;
         else e.in += 1;
         by.set(key, e);
     }
-    const entries = [...by.values()].sort((a, b) => b.out + b.in - (a.out + a.in) || a.key.localeCompare(b.key));
+    const order = (e: Entry) => (e.key === "within" ? e.key : e.code);
+    const entries = [...by.values()].sort((a, b) => b.out + b.in - (a.out + a.in) || order(a).localeCompare(order(b)));
     return <div className="cp-links" role="group" aria-label={`Links in and out of ${region.name}`}>
         <span className="cp-links-label">Links</span>
         {entries.map((e) => {
@@ -51,7 +55,7 @@ export function LinkSummary({ arcs, keyOf, inside, region, regionOf, active, pin
                 onPointerEnter={() => onHover(e.key)} onPointerLeave={() => onHover(null)}
                 onFocus={() => onHover(e.key)} onBlur={() => onHover(null)} onClick={() => onPin(e.key)}>
                 {e.country ? <Flag code={e.country} decorative /> : null}
-                <span>{e.key === "within" ? region.code : e.key}</span>
+                <span>{e.code}</span>
                 {e.key === "within" ? <i aria-hidden="true">{e.out}</i> : <>
                     {e.out ? <i aria-hidden="true">→{e.out}</i> : null}
                     {e.in ? <i aria-hidden="true">←{e.in}</i> : null}

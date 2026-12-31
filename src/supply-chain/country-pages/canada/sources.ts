@@ -1,0 +1,493 @@
+import type { SourceReuse } from "../../reuse";
+
+// Sources behind the /canada dataset. Most company and trade press pages were
+// read from search results only, so just the opened ones carry an `accessed`
+// date (see SourceRef in ../sources).
+
+// Structural copy of SourceRef: importing the type from ../sources would make
+// an import cycle, since ../sources spreads this list into SOURCES.
+interface CanadaSource {
+    id: string;
+    title: string;
+    publisher: string;
+    url: string;
+    kind:
+        | "government"
+        | "filing"
+        | "industry-report"
+        | "press"
+        | "company-site"
+        | "reference";
+    reuse: SourceReuse;
+    accessed?: string;
+}
+
+const src = (
+    id: string,
+    publisher: string,
+    title: string,
+    url: string,
+    kind: CanadaSource["kind"],
+    reuse: SourceReuse = "facts",
+): CanadaSource => ({ id, publisher, title, url, kind, reuse });
+
+// Pages opened and read on the date below; the rest were seen only in search.
+const OPENED: ReadonlySet<string> = new Set(["ifr-world-robotics-2026"]);
+
+export const CANADA_SOURCES: CanadaSource[] = [
+    src(
+        "src-ree-facility",
+        "Saskatchewan Research Council",
+        "Rare Earth Processing Facility",
+        "https://www.src.sk.ca/campaigns/rare-earth-processing-facility",
+        "government",
+    ),
+    src(
+        "src-first-metal-2024",
+        "Saskatchewan Research Council",
+        "Saskatchewan Research Council produces rare earth metals at commercial scale",
+        "https://www.src.sk.ca/node/1803",
+        "government",
+    ),
+    src(
+        "sk-realloys-2025",
+        "Government of Saskatchewan",
+        "Saskatchewan Research Council and REalloys sign rare earth partnership agreements",
+        "https://www.saskatchewan.ca/government/news-and-media/2025/december/08/saskatchewan-research-council-and-realloys-sign-historic-rare-earth-partnership-agreements-advancing",
+        "government",
+    ),
+    src(
+        "realloys-src-progress-2026",
+        "REalloys",
+        "REalloys reports progress on commercial agreements with the Saskatchewan Research Council",
+        "https://realloys.com/realloys-press-release/realloys-reports-progress-on-commercial-agreements-with-the-saskatchewan-research-council-exclusive-heavy-rare-earth-supply-chain-on-track-ahead-of-2027-statutory-deadline/",
+        "company-site",
+    ),
+    src(
+        "cbc-vital-src-2024",
+        "CBC News",
+        "Saskatchewan Research Council buys Nechalacho rare earth stockpile",
+        "https://www.cbc.ca/1.7240507",
+        "press",
+    ),
+    src(
+        "electricautonomy-ree-deals-2024",
+        "Electric Autonomy",
+        "Cyclic Materials, Saskatchewan Research Council announce separate rare earth deals",
+        "https://electricautonomy.ca/ev-supply-chain/2024-06-20/rare-earth-supply-deals-cyclic-materials-saskatchewan-research-council/",
+        "press",
+    ),
+    src(
+        "miningnewsnorth-tardiff-2026",
+        "North of 60 Mining News",
+        "Vital expands NWT rare earths at Tardiff",
+        "https://www.miningnewsnorth.com/story/2026/07/31/northern-neighbors/vital-expands-nwt-rare-earths-at-tardiff/9799.html",
+        "press",
+    ),
+    src(
+        "asx-vital-2026",
+        "Vital Metals (ASX)",
+        "Company announcement, 12 March 2026",
+        "https://announcements.asx.com.au/asxpdf/20260312/pdf/06xby7265rdgm1.pdf",
+        "filing",
+    ),
+    src(
+        "torngat-factsheet-2023",
+        "Torngat Metals",
+        "Torngat Metals fact sheet, June 2023",
+        "https://minedocs.com/25/Torngat-Fact-Sheet-June-2023.pdf",
+        "company-site",
+    ),
+    src(
+        "miningweekly-strange-lake-2026",
+        "Mining Weekly",
+        "Strange Lake mine and concentrator project, Canada: update",
+        "https://www.miningweekly.com/article/strange-lake-mine-and-concentrator-project-canada-update-2026-10-23",
+        "press",
+    ),
+    src(
+        "edc-torngat",
+        "Export Development Canada",
+        "Financing for Torngat Metals",
+        "https://www.edc.ca/en/about-us/news/edc-financing-torngat-metals.html",
+        "government",
+    ),
+    src(
+        "cmj-torngat-vac-2025",
+        "Canadian Mining Journal",
+        "Torngat and VAC forge strategic rare earth alliance",
+        "https://www.canadianminingjournal.com/news/torngat-and-vac-forge-strategic-rare-earth-alliance",
+        "press",
+    ),
+    src(
+        "miningweekly-wicheeda-2026",
+        "Mining Weekly",
+        "Wicheeda rare earth element project, Canada: update",
+        "https://www.miningweekly.com/article/wicheeda-rare-earth-element-project-canada-update-2026-05-22",
+        "press",
+    ),
+    src(
+        "barchart-defense-metals-2026",
+        "Barchart",
+        "Defense Metals provides update on Wicheeda project development",
+        "https://www.barchart.com/story/news/505600/defense-metals-provides-update-on-wicheeda-project-development",
+        "press",
+    ),
+    src(
+        "otcmarkets-ucore",
+        "OTC Markets",
+        "Ucore Rare Metals company profile",
+        "https://www.otcmarkets.com/stock/UURAF/profile",
+        "reference",
+    ),
+    src(
+        "miningweekly-ucore-ndpr-2026",
+        "Mining Weekly",
+        "Rare earths refiner Ucore demonstrates NdPr recovery from different feedstocks",
+        "https://www.miningweekly.com/article/canadian-rare-earths-refiner-ucore-demonstrates-ndpr-recovery-from-different-feedstocks-2026-08-21",
+        "press",
+    ),
+    src(
+        "ree-ucore-kingston",
+        "Rare Earth Exchanges",
+        "Ucore Kingston demonstration facility",
+        "https://rareearthexchanges.com/facilities/ucore-kingston-demonstration-facility/",
+        "reference",
+    ),
+    src(
+        "barchart-ucore-vac-2025",
+        "Barchart",
+        "Ucore announces alliance with Vacuumschmelze and eVAC Magnetics",
+        "https://www.barchart.com/story/news/31684777/ucore-announces-strategic-alliance-with-vacuumschmelze-and-evac-magnetics-llc-for-the-supply-of-rare-earth-oxides",
+        "press",
+    ),
+    src(
+        "bw-cyclic-hub100-2024",
+        "Business Wire",
+        "Cyclic Materials opens Hub100 facility for recycled mixed rare earth oxide",
+        "https://www.businesswire.com/news/home/20240606009976/en",
+        "press",
+    ),
+    src(
+        "electricautonomy-cyclic-2025",
+        "Electric Autonomy",
+        "Cyclic Materials announces US$25-million rare earth element hub",
+        "https://electricautonomy.ca/ev-supply-chain/2025-06-11/cyclic-materials-kingston-rare-earth-element-hub/",
+        "press",
+    ),
+    src(
+        "solvay-cyclic-2024",
+        "Solvay",
+        "Solvay and Cyclic Materials sign supply agreement for recycled mixed rare earth oxide",
+        "https://www.solvay.com/en/press-release/solvay-and-cyclic-materials-sign-supply-agreement-recycled-mixed-rare-earth-oxide",
+        "company-site",
+    ),
+    src(
+        "smm-neo-cyclic-2026",
+        "SMM",
+        "Neo and Cyclic Materials partner on rare earth recycling",
+        "https://news.metal.com/en/newscontent/103788974-Canadian-Neo-and-Cyclic-Materials-Partner-on-Rare-Earth-Recycling-to-Boost-EU-Processing-Capacity",
+        "press",
+    ),
+    src(
+        "nasdaq-geomega-2026",
+        "Nasdaq",
+        "Geomega corporate update, 2 September 2026",
+        "https://www.nasdaq.com/press-release/geomega-corporate-update-2026-09-02",
+        "press",
+    ),
+    src(
+        "miningweekly-neo-narva-2026",
+        "Mining Weekly",
+        "Neo starts commercial production of rare earth magnets in Europe",
+        "https://www.miningweekly.com/article/canadas-neo-performance-materials-starts-commercial-production-of-rare-earth-magnets-in-europe-2026-09-15",
+        "press",
+    ),
+    src(
+        "miningcom-neo-narva-2025",
+        "Mining.com",
+        "Neo Performance opens Europe's first rare earth magnet plant",
+        "https://www.mining.com/?p=1188700",
+        "press",
+    ),
+    src(
+        "ontariomade-odg",
+        "Support Ontario Made",
+        "Ontario Drive and Gear Limited",
+        "https://supportontariomade.ca/fabricant/new-hamburg/ontario-drive-and-gear-limited",
+        "reference",
+    ),
+    src(
+        "thomasnet-odg",
+        "Thomasnet",
+        "ODG Gear company profile",
+        "https://www.thomasnet.com/company/odg-gear-30440748/profile",
+        "reference",
+    ),
+    src(
+        "gearsolutions-robust",
+        "Gear Solutions",
+        "Company profile: Robust Gear",
+        "https://gearsolutions.com/company-profile/company-profile-robust-gear/",
+        "press",
+    ),
+    src(
+        "yesdelft-imsystems",
+        "YES!Delft",
+        "IMSystems",
+        "https://yesdelft.com/startups/im-systems/",
+        "reference",
+    ),
+    src(
+        "newswire-linamar-imsystems-2021",
+        "Newswire.ca",
+        "Linamar announces manufacturing agreement and investment in gearbox maker IMSystems",
+        "https://www.newswire.ca/news-releases/linamar-announces-global-exclusive-manufacturing-agreement-and-investment-in-automation-amp-robotics-gearbox-leader-imsystems-899047036.html",
+        "press",
+    ),
+    src(
+        "linamar-company",
+        "Linamar",
+        "Our company",
+        "https://www.linamar.com/our-company/",
+        "company-site",
+    ),
+    src(
+        "marklines-linamar-2026",
+        "MarkLines",
+        "Linamar builds collaborative robots in-house",
+        "https://www.marklines.com/en/news/345506",
+        "press",
+    ),
+    src(
+        "mitacs-exonetik",
+        "Mitacs",
+        "Modular magnetorheological actuators controls",
+        "https://www.mitacs.ca/our-projects/modular-magnetorheological-actuators-controls/",
+        "reference",
+    ),
+    src(
+        "zaber-about",
+        "Zaber Technologies",
+        "About Zaber",
+        "https://www.zaber.com/about",
+        "company-site",
+    ),
+    src(
+        "robotreport-forcen-funding",
+        "The Robot Report",
+        "Forcen closes funding to develop robotic manipulation",
+        "https://www.therobotreport.com/forcen-closes-funding-to-develop-superhuman-robotic-manipulation/",
+        "press",
+    ),
+    src(
+        "robotreport-forcen-2026",
+        "The Robot Report",
+        "Forcen on force and torque sensing for humanoids at RoboBusiness 2026",
+        "https://www.therobotreport.com/forcen-gives-crash-course-force-torque-sensing-humanoids-robobusiness-2026/",
+        "press",
+    ),
+    src(
+        "robotiq-about",
+        "Robotiq",
+        "About Robotiq",
+        "https://robotiq.com/about",
+        "company-site",
+    ),
+    src(
+        "raan-robotiq-2fc-2026",
+        "Robotics & Automation News",
+        "Robotiq launches the 2FC gripper",
+        "https://roboticsandautomationnews.com/2026/10/22/robotiq-launches-the-2fc-physical-ai-gripper/106191/",
+        "press",
+    ),
+    src(
+        "robotiq-palletizing",
+        "Robotiq",
+        "Palletizing solutions",
+        "https://robotiq.com/solutions/palletizing-0",
+        "company-site",
+    ),
+    src(
+        "ur-robotiq-2f85",
+        "Universal Robots",
+        "Robotiq 2F-85 on UR+",
+        "https://www.universal-robots.com/plus/products/robotiq/robotiq-2f-85/",
+        "company-site",
+    ),
+    src(
+        "ur-robotiq-ces-2026",
+        "Universal Robots",
+        "Universal Robots and Robotiq show a palletizing cell at CES 2026",
+        "https://www.universal-robots.com/news-and-media/news-center/universal-robots-robotiq-unveil-next-generation-palletizing-solution--ces-2026-collaboration-with-siemens/",
+        "company-site",
+    ),
+    src(
+        "betakit-haply-2026",
+        "BetaKit",
+        "Haply Robotics raises $16 million",
+        "https://betakit.com/haply-robotics-raises-16-million-to-build-the-steering-wheels-for-physical-ai/",
+        "press",
+    ),
+    src(
+        "kinova-actuators",
+        "Kinova",
+        "Actuator series",
+        "https://www.kinovarobotics.com/medical/actuator-series",
+        "company-site",
+    ),
+    src(
+        "kinova-about",
+        "Kinova",
+        "About Kinova",
+        "https://www.kinovarobotics.com/medical/about-kinova",
+        "company-site",
+    ),
+    src(
+        "robotreport-kima-2026",
+        "The Robot Report",
+        "Kinova launches KIMA medical robotic arm",
+        "https://www.therobotreport.com/kinova-launches-kima-medical-robotic-arm/",
+        "press",
+    ),
+    src(
+        "clearpath-husky-kinova",
+        "Clearpath Robotics",
+        "Husky mobile manipulation",
+        "https://clearpathrobotics.com/husky-ugv-mobile-manipulation",
+        "company-site",
+    ),
+    src(
+        "rockwell-clearpath-2023",
+        "Rockwell Automation",
+        "Rockwell Automation completes acquisition of Clearpath Robotics and OTTO Motors",
+        "https://www.rockwellautomation.com/en-us/company/news/press-releases/Rockwell-Automation-completes-acquisition-of-autonomous-robotics-leader-Clearpath-Robotics-and-its-industrial-offering-OTTO-Motors.html",
+        "company-site",
+    ),
+    src(
+        "rockwell-otto-milwaukee-2025",
+        "Rockwell Automation",
+        "First autonomous mobile robots roll off the line at Rockwell's Milwaukee headquarters",
+        "https://www.rockwellautomation.com/en-ca/company/news/press-releases/First-Autonomous-Mobile-Robots-Roll-Off-the-Line-at-Rockwell-Automations-Milwaukee-Headquarters.html",
+        "company-site",
+    ),
+    src(
+        "a3-mecademic-2026",
+        "Association for Advancing Automation",
+        "Mecademic secures strategic funding",
+        "https://www.automate.org/robotics/news/mecademic-secures-strategic-funding-to-drive-global-expansion-mecademic",
+        "press",
+    ),
+    src(
+        "mecademic-maxon",
+        "Mecademic",
+        "maxon and Mecademic case study",
+        "https://mecademic.com/case-studies/powering-robotics-maxon-mecademic-success-story/",
+        "company-site",
+    ),
+    src(
+        "robotreport-vention-2026",
+        "The Robot Report",
+        "Vention raises $110M",
+        "https://www.therobotreport.com/vention-raises-110m-to-accelerate-physical-ai-deployments-in-manufacturing/",
+        "press",
+    ),
+    src(
+        "robotreport-vention-arms-2026",
+        "The Robot Report",
+        "Vention works with FANUC and Universal Robots",
+        "https://www.therobotreport.com/vention-collaborates-with-fanuc-universal-robots-software-defined-automation/",
+        "press",
+    ),
+    src(
+        "originofbots-axibo-2026",
+        "Origin of Bots",
+        "AXIBO unveils Junior, a research humanoid planned for January 2027",
+        "https://www.originofbots.com/news/axibo-unveils-junior-a-modular-canadian-research-humanoid-planned-for-january-2027",
+        "press",
+    ),
+    src(
+        "newswire-axibo-2025",
+        "Newswire",
+        "Waterloo startup Axibo secures $12M",
+        "https://www.newswire.com/news/waterloo-startup-axibo-ai-secures-12m-to-pioneer-made-in-canada-22560576",
+        "press",
+    ),
+    src(
+        "ctv-mirsee",
+        "CTV News",
+        "Canadian firm Mirsee builds humanoid robots",
+        "https://www.ctvnews.ca/sci-tech/article/more-robots-than-cars-canadian-firm-gears-up-for-the-next-industrial-revolution/",
+        "press",
+    ),
+    src(
+        "ie-mirsee",
+        "Interesting Engineering",
+        "Canadian firm's humanoid robot for hazardous work",
+        "https://interestingengineering.com/ai-robotics/canada-firms-humanoid-robot-hazardous",
+        "press",
+    ),
+    src(
+        "bw-sanctuary-2026",
+        "Business Wire",
+        "Sanctuary AI brings its control software to industrial robots, June 2026",
+        "https://www.businesswire.com/news/home/20260617330329/en/",
+        "press",
+    ),
+    src(
+        "sanctuary-hand",
+        "Sanctuary AI",
+        "In-hand manipulation with hydraulic hands",
+        "https://sanctuary.ai/news/sanctuary-ai-demonstrates-in-hand-manipulation-capabilities-for-improved-general-purpose-robot-dexterity",
+        "company-site",
+    ),
+    src(
+        "robotreport-sanctuary-magna-2024",
+        "The Robot Report",
+        "Sanctuary AI enters relationship with Magna",
+        "https://www.therobotreport.com/sanctuary-ai-enters-strategic-relationship-with-magna-to-build-embodied-ai-robots/",
+        "press",
+    ),
+    src(
+        "hydroquebec-tm4-2025",
+        "Hydro-Québec",
+        "Repositioning of TM4 to target mass transit",
+        "https://news.hydroquebec.com/news/press-releases/all-quebec/repositioning-of-tm4-company-to-target-mass-transit-and-focus-on-asian-market.html",
+        "press",
+    ),
+    src(
+        "ero-schaeffler-auto-2025",
+        "Environmental Registry of Ontario",
+        "Schaeffler Canada, Stratford: environmental approval 025-0968",
+        "https://ero.ontario.ca/notice/025-0968",
+        "government",
+    ),
+    src(
+        "ero-schaeffler-aero",
+        "Environmental Registry of Ontario",
+        "Schaeffler Aerospace Canada: environmental approval",
+        "https://ero.ontario.ca/node/11920",
+        "government",
+    ),
+    src(
+        "moog-focal-2021",
+        "Moog",
+        "Focal grows capabilities for renewable energy",
+        "https://www.moog.com/news/operating-group-news/2021/focal-grows-capabilities-for-renewable-energy.html",
+        "company-site",
+    ),
+    src(
+        "techcrunch-toyota-digit-2026",
+        "TechCrunch",
+        "Toyota hires seven Agility humanoid robots for Canadian factory",
+        "https://techcrunch.com/2026/02/19/toyota-hires-seven-agility-humanoid-robots-for-canadian-factory/",
+        "press",
+    ),
+    src(
+        "ifr-world-robotics-2026",
+        "International Federation of Robotics",
+        "Five million robots now operate in factories globally",
+        "https://ifr.org/ifr-press-releases/news/five-million-robots-now-operate-in-factories-globally",
+        "industry-report",
+    ),
+].map((s) => (OPENED.has(s.id) ? { ...s, accessed: "2026-12-30" } : s));

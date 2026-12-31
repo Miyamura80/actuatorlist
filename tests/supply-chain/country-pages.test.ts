@@ -32,6 +32,7 @@ describe("coverage gate", () => {
             "/germany",
             "/switzerland",
             "/uk",
+            "/canada",
         ]);
         // The list is written by hand so the header stays free of the registry.
         expect(LIVE_COUNTRY_PATHS).toEqual(LIVE_COUNTRY_PAGES.map((p) => p.path));
@@ -54,6 +55,7 @@ describe("coverage gate", () => {
             "DE",
             "CH",
             "GB",
+            "CA",
         ]);
     });
 
@@ -74,8 +76,9 @@ describe("coverage gate", () => {
             investment: count("investment"),
             partnership: count("partnership"),
         }).toEqual({
-            // JAKA's cobots to Toyota (from /china) and one /us link are among these.
-            supply: 23,
+            // JAKA's cobots to Toyota (from /china) and one /us link are among these, and
+            // FANUC's arms to Vention (from /canada).
+            supply: 24,
             // THK's stake in Samick THK (from /korea) is one of these.
             // SoftBank's agreed purchase of ABB Robotics (from /switzerland) is another.
             investment: 10,
@@ -303,8 +306,8 @@ describe("country filter", () => {
         expect(status("lynas-seadrift")).toBe("announced");
     });
 
-    test("Germany, Switzerland and the UK clear their own gates with sites in named regions", () => {
-        for (const slug of ["germany", "switzerland", "uk"]) {
+    test("Germany, Switzerland, the UK and Canada clear their own gates with sites in named regions", () => {
+        for (const slug of ["germany", "switzerland", "uk", "canada"]) {
             const page = getCountryPage(slug);
             if (!page?.gate) throw new Error(`${slug} has no page or gate`);
             expect(passesGate(coverage(page.code), gateOf(page))).toBe(true);

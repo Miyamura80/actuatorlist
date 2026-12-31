@@ -28,6 +28,7 @@ import { CompanyTable } from "../../../components/supply-chain/CompanyTable";
 import { FootnotesProvider } from "../../../components/supply-chain/footnotes";
 import { SourcesSection } from "../../../components/supply-chain/SourcesSection";
 import { LinkSummary } from "./LinkSummary";
+import { partnerKey } from "./partner-key";
 import { RegionPicker } from "./RegionPicker";
 import { StageStrip } from "./StageStrip";
 import { drillLevel, popPatch, useCountryState } from "./url-state";
@@ -49,7 +50,7 @@ import "./country.css";
 //
 // A page with regions (/us: states) zooms to one when its outline or its
 // entry in the picker is chosen: the map, links and table narrow to it.
-const BUSY_LINKS = 45;
+const BUSY_LINKS = 60;
 const BUSY_SITES = 100;
 export function CountryPage({ page, menuOpen = false, topology }: {
     page: CountryPageData;
@@ -121,12 +122,12 @@ export function CountryPage({ page, menuOpen = false, topology }: {
     const linkPin = here?.pin ?? null;
     const setLinkKey = (hover: string | null) => region && setLink({ region: region.code, hover, pin: linkPin });
     const setLinkPin = (pin: string | null) => region && setLink({ region: region.code, hover: linkKey, pin });
-    const partnerKey = (a: MapArc) => {
+    const partnerOf = (a: MapArc) => {
         const inFrom = inside(a.from);
         const inTo = inside(a.to);
         if (inFrom && inTo) return "within";
         const far = inFrom ? a.to : a.from;
-        return regionOf(far) ?? far.country;
+        return partnerKey(far.country, regionOf(far));
     };
     const linkFocus = linkKey ?? linkPin;
     const cluster = page.clusters.find((c) => c.id === state.cluster) ?? null;
@@ -140,7 +141,7 @@ export function CountryPage({ page, menuOpen = false, topology }: {
     const crumbCluster = cluster
         ?? (companyId ? page.clusters.find((c) => (site && site.country === page.code ? [site] : companySites).some((s) => insideCluster(c, s))) ?? null : null);
     const arcs = companyId ? touches((id) => id === companyId)
-        : inRegion ? (linkFocus ? regionArcs.filter((a) => partnerKey(a) === linkFocus) : [])
+        : inRegion ? (linkFocus ? regionArcs.filter((a) => partnerOf(a) === linkFocus) : [])
             : cluster ? touches((id) => members.includes(id))
                 : [];
     const selectedPin = shown.find((p) => p.id === site?.id)?.id ?? shown.find((p) => p.companyId === companyId)?.id ?? null;
@@ -271,7 +272,7 @@ export function CountryPage({ page, menuOpen = false, topology }: {
 
                 {region && inRegion && !companyId && regionArcs.length ? <LinkSummary
                     arcs={regionArcs}
-                    keyOf={partnerKey}
+                    keyOf={partnerOf}
                     inside={inside}
                     region={region}
                     regionOf={regionOf}

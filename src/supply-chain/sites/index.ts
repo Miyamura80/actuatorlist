@@ -1,5 +1,6 @@
 import { ALT_SITES } from "./alts";
 import { BOM_SITES } from "./bom";
+import { CANADA_SITES } from "./canada";
 import { CHINA_SITES } from "./china";
 import { CHINA_PLANTS } from "./china-plants";
 import { GERMANY_SITES } from "./germany";
@@ -397,4 +398,5 @@ export const SITES: Site[] = [
     ...UK_SITES,
     ...GERMANY_SITES,
     ...SWITZERLAND_SITES,
+    ...CANADA_SITES,
 ];

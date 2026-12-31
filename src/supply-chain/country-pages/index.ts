@@ -6,6 +6,7 @@ import { METAL_STAGES, type MetalStage, STAGE_SHARES } from "../metals/stage-sha
 import { activeLinks } from "../registry";
 import { SITES, type Site } from "../sites";
 import type { Sourced } from "../sourced";
+import { CANADA_PAGE } from "./canada/page";
 import { CHINA_PAGE } from "./china";
 import { GERMANY_PAGE } from "./germany";
 import { JAPAN_PAGE } from "./japan";
@@ -42,6 +43,7 @@ const CONTENT: Partial<Record<CountrySlug, CountryContent>> = {
     germany: GERMANY_PAGE,
     switzerland: SWITZERLAND_PAGE,
     uk: UK_PAGE,
+    canada: CANADA_PAGE,
 };
 
 // A country page ships once its dataset reaches these counts. `links` counts
