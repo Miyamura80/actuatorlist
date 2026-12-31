@@ -11,7 +11,7 @@ import {
 import { type MapArc, type MapArcEnd, SEGMENT_SHORT, segmentMix } from "../../../../../src/supply-chain/map";
 import { sitePins, supplyArcs } from "../../../../../src/supply-chain/map-pins";
 import { getCompany, sitesOf } from "../../../../../src/supply-chain/registry";
-import { Arcs } from "../../../components/maps/Arcs";
+import { ArcLegend, Arcs } from "../../../components/maps/Arcs";
 import { ClusterZoom } from "../../../components/maps/ClusterZoom";
 import { insideCluster } from "../../../components/maps/cluster";
 import { MapDrawer } from "../../../components/maps/MapDrawer";
@@ -268,6 +268,7 @@ export function CountryPage({ page, menuOpen = false, topology }: {
                         </div>
                     </MapDrawer> : null}
                 </section>
+                <ArcLegend arcs={arcs} />
 
                 {region && inRegion && !companyId && regionArcs.length ? <LinkSummary
                     arcs={regionArcs}

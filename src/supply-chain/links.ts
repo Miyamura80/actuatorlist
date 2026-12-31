@@ -3,6 +3,7 @@ import { GERMANY_LINKS } from "./country-pages/germany-links";
 import { JAPAN_LINKS } from "./country-pages/japan-links";
 import { KOREA_LINKS } from "./country-pages/korea-links";
 import { SWITZERLAND_LINKS } from "./country-pages/switzerland-links";
+import { TAIWAN_LINKS } from "./country-pages/taiwan/links";
 import { UK_LINKS } from "./country-pages/uk-links";
 import { US_LINKS } from "./country-pages/us-links";
 import type { Confidence, SourceId } from "./sourced";
@@ -12,9 +13,16 @@ import type { Confidence, SourceId } from "./sourced";
 // `ended` is historical: kept for the record, never drawn as a current flow.
 // `kind` says what flows: parts or materials (supply, the default), money
 // (investment: equity or loans) or neither (partnership: joint research or a
-// product integration). Only supply links count as supply on the maps.
+// product integration). `unconfirmed` is samples, trials and press reports the
+// companies have not confirmed: possible supply, shown apart from it. Only
+// supply links count as supply on the maps and in the coverage gate.
 
-export const LINK_KINDS = ["supply", "investment", "partnership"] as const;
+export const LINK_KINDS = [
+    "supply",
+    "investment",
+    "partnership",
+    "unconfirmed",
+] as const;
 export type LinkKind = (typeof LINK_KINDS)[number];
 
 export interface SupplyLink {
@@ -106,4 +114,5 @@ export const SUPPLY_LINKS: SupplyLink[] = [
     ...GERMANY_LINKS,
     ...SWITZERLAND_LINKS,
     ...UK_LINKS,
+    ...TAIWAN_LINKS,
 ];

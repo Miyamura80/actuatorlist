@@ -23,7 +23,7 @@ import { admin1File } from "@/supply-chain/map";
 import { getCompany } from "@/supply-chain/registry";
 
 describe("coverage gate", () => {
-    test("Japan, China, Korea, the US, Germany, Switzerland and the UK pass", () => {
+    test("Japan, China, Korea, the US, Germany, Switzerland, the UK and Taiwan pass", () => {
         expect(LIVE_COUNTRY_PATHS).toEqual([
             "/japan",
             "/china",
@@ -32,6 +32,7 @@ describe("coverage gate", () => {
             "/germany",
             "/switzerland",
             "/uk",
+            "/taiwan",
         ]);
         // The list is written by hand so the header stays free of the registry.
         expect(LIVE_COUNTRY_PATHS).toEqual(LIVE_COUNTRY_PAGES.map((p) => p.path));
@@ -54,6 +55,7 @@ describe("coverage gate", () => {
             "DE",
             "CH",
             "GB",
+            "TW",
         ]);
     });
 
@@ -78,8 +80,10 @@ describe("coverage gate", () => {
             supply: 23,
             // THK's stake in Samick THK (from /korea) is one of these.
             // SoftBank's agreed purchase of ABB Robotics (from /switzerland) is another.
-            investment: 10,
-            partnership: 8,
+            // NTN in TPI and Toyota Tsusho in Fukuta (from /taiwan) are two more.
+            investment: 12,
+            // Delta, Foxconn and MIRDC (from /taiwan) each signed with a Japanese firm.
+            partnership: 11,
         });
         expect(coverage("JP").supplyLinks).toBeGreaterThanOrEqual(
             COVERAGE_TARGET.supplyLinks,
@@ -303,8 +307,29 @@ describe("country filter", () => {
         expect(status("lynas-seadrift")).toBe("announced");
     });
 
-    test("Germany, Switzerland and the UK clear their own gates with sites in named regions", () => {
-        for (const slug of ["germany", "switzerland", "uk"]) {
+    test("Taiwan: reports Tesla has not confirmed stay estimated, and plans read as plans", () => {
+        const tw = countryLinks("TW");
+        const toTesla = tw.filter((l) => l.to === "tesla");
+        expect(toTesla.map((l) => l.from).sort()).toEqual(["hota", "main-drive"]);
+        for (const l of toTesla) expect(l.confidence).toBe("estimated");
+        // Samples and unconfirmed reports have their own kind and never count as supply.
+        const loose = tw.filter((l) => linkKind(l) === "unconfirmed");
+        expect(loose.map((l) => `${l.from}--${l.to}`).sort()).toEqual([
+            "hota--apptronik",
+            "hota--tesla",
+            "main-drive--tesla",
+        ]);
+        const supply = tw.filter((l) => linkKind(l) === "supply");
+        expect(coverage("TW").supplyLinks).toBe(supply.length);
+        for (const l of loose) expect(supply).not.toContain(l);
+        const venture = tw.find((l) => l.to === "kawasaki-heavy");
+        expect(venture?.what).toContain("Planned");
+        // Techman went public in September 2025.
+        expect(getCompany("techman-robot")?.ownership?.kind).toBe("listed");
+    });
+
+    test("Germany, Switzerland, the UK and Taiwan clear their own gates with sites in named regions", () => {
+        for (const slug of ["germany", "switzerland", "uk", "taiwan"]) {
             const page = getCountryPage(slug);
             if (!page?.gate) throw new Error(`${slug} has no page or gate`);
             expect(passesGate(coverage(page.code), gateOf(page))).toBe(true);

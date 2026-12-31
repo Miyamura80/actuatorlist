@@ -1,7 +1,7 @@
 # Supply-chain atlas: data and page recipe
 
 The supply-chain pages (`/metals`, `/policy`, `/bom`, `/manufacturing`, `/idiot`, `/alts`,
-`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland` and `/uk` are live; `/lab/supply-chain`
+`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland`, `/uk` and `/taiwan` are live; `/lab/supply-chain`
 is the hidden kit page) share one cited registry and one set of components.
 Pages hold content; numbers live in the registry and are referenced by id.
 
@@ -276,7 +276,7 @@ source references.
 
 ## Adding a country
 
-Country pages (`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland` and `/uk` are live)
+Country pages (`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland`, `/uk` and `/taiwan` are live)
 share one template, so a new country is data only:
 
 ```
@@ -342,13 +342,15 @@ share one template, so a new country is data only:
    `COVERAGE_TARGET`: 40 companies, 80 sites and 30 current links, of which at
    least 15 are supply (parts or materials). Tag a money link
    `kind: "investment"` and a research or integration tie
-   `kind: "partnership"`; untagged links are supply. Until
+   `kind: "partnership"`; untagged links are supply. Samples, trials and press
+   reports the companies have not confirmed get `kind: "unconfirmed"` (shown as
+   "Samples or unconfirmed"): they never count as supply. Until
    then nothing is routed, so the data can merge in steps. When a country's
    data issue sets a different bar, put it in the page's `gate` field
    (`/korea` uses a lower one: 30 companies, 50 sites and 20 links, 10 of
    them supply; `/china` a higher one: 150 sites and 60 links, with the
-   shared floor for companies and supply links; `/germany`, `/switzerland` and
-   `/uk` lower ones set just under their measured counts). Keep a raised gate at or
+   shared floor for companies and supply links; `/germany`, `/switzerland`,
+   `/uk` and `/taiwan` lower ones set just under their measured counts). Keep a raised gate at or
    below the measured counts so the page stays live.
 7. **Check.** `make citation_audit`, `bun test tests/supply-chain` and
    `bun test tests/server/country.test.ts`; update the page count in

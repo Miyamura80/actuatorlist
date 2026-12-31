@@ -12,6 +12,7 @@ import { JAPAN_PAGE } from "./japan";
 import { KOREA_PAGE } from "./korea";
 import { COUNTRY_OF, COUNTRY_SLUGS, type CountrySlug, countryPath } from "./path";
 import { SWITZERLAND_PAGE } from "./switzerland";
+import { TAIWAN_PAGE } from "./taiwan";
 import type { CountryContent, CountryRegion, CountryStage } from "./types";
 import { UK_PAGE } from "./uk";
 import { US_PAGE } from "./us";
@@ -42,6 +43,7 @@ const CONTENT: Partial<Record<CountrySlug, CountryContent>> = {
     germany: GERMANY_PAGE,
     switzerland: SWITZERLAND_PAGE,
     uk: UK_PAGE,
+    taiwan: TAIWAN_PAGE,
 };
 
 // A country page ships once its dataset reaches these counts. `links` counts

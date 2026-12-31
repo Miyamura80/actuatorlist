@@ -7,7 +7,7 @@ import {
     countrySites,
     coverage,
 } from "@/supply-chain/country-pages";
-import { SUPPLY_LINKS } from "@/supply-chain/links";
+import { SUPPLY_LINKS, linkKind } from "@/supply-chain/links";
 import { get, getMarkdown } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
 
@@ -66,6 +66,7 @@ describe("/japan page and twin", () => {
             "/germany",
             "/switzerland",
             "/uk",
+            "/taiwan",
         ])
             expect((await get(path)).status).toBe(200);
         expect((await get("/france")).status).toBe(404);
@@ -157,11 +158,12 @@ describe("/korea page and twin", () => {
     });
 });
 
-describe("/germany, /switzerland and /uk pages and twins", () => {
+describe("/germany, /switzerland, /uk and /taiwan pages and twins", () => {
     const pages = [
         ["germany", "DE", "Germany", "Schaeffler", "State"],
         ["switzerland", "CH", "Switzerland", "maxon", "Canton"],
         ["uk", "GB", "United Kingdom", "Renishaw", "Region"],
+        ["taiwan", "TW", "Taiwan", "HIWIN", "County or city"],
     ] as const;
     for (const [slug, code, name, company, region] of pages) {
         test(`/${slug} is routed, linked and listed for agents`, async () => {
@@ -208,13 +210,14 @@ describe("/germany, /switzerland and /uk pages and twins", () => {
         expect(ids).toContain("rollvis");
     });
 
-    test("Germany lists the EU's measures; the UK and Switzerland say they have none", async () => {
+    test("Germany lists the EU's measures; the UK, Switzerland and Taiwan say they have none", async () => {
         expect(await (await get("/germany.md")).text()).toContain(
             "/policy#measure=eu-",
         );
         for (const [slug, name] of [
             ["uk", "United Kingdom"],
             ["switzerland", "Switzerland"],
+            ["taiwan", "Taiwan"],
         ])
             expect(await (await get(`/${slug}.md`)).text()).toContain(
                 `No ${name} measure is on file yet`,
@@ -353,6 +356,7 @@ describe("REST /api/v1/countries", () => {
             "DE",
             "CH",
             "GB",
+            "TW",
         ]);
         const cov = body.results[0]?.coverage;
         expect(cov?.companies).toBeGreaterThanOrEqual(COVERAGE_TARGET.companies);
@@ -405,5 +409,37 @@ describe("MCP get_country", () => {
         expect(out.name).toBe("Japan");
         expect(out.links.some((l) => l.from === "lynas" && l.to === "jare")).toBe(true);
         expect((await callTool("get_country", { code: "ZZ" })).isError).toBe(true);
+    });
+});
+
+describe("samples and unconfirmed links", () => {
+    test("read apart from supply on the twin, the API and MCP", async () => {
+        const loose = countryLinks("TW").filter((l) => linkKind(l) === "unconfirmed");
+        const md = await (await get("/taiwan.md")).text();
+        expect(md).toContain(
+            `${coverage("TW").supplyLinks} supply, ${loose.length} samples or unconfirmed`,
+        );
+        expect(md).toContain("never counted as supply");
+        expect(await (await get("/japan.md")).text()).not.toContain(
+            "unconfirmed means",
+        );
+        const api = await (await get("/api/v1/countries/TW")).json();
+        const mcp = (await callTool("get_country", { code: "TW" })).structuredContent;
+        for (const body of [api, mcp] as {
+            links: { kind: string }[];
+            coverage: { supply_links: number };
+        }[]) {
+            expect(body.links.filter((l) => l.kind === "unconfirmed")).toHaveLength(
+                loose.length,
+            );
+            expect(body.links.filter((l) => l.kind === "supply")).toHaveLength(
+                body.coverage.supply_links,
+            );
+        }
+        // A company's own twin lists them under their own heading.
+        const hota = await (await getMarkdown("/api/v1/companies/hota")).text();
+        const [firm, loosePart] = hota.split("## Samples or unconfirmed");
+        expect(loosePart).toContain("[Tesla]");
+        expect(firm).not.toContain("[Tesla]");
     });
 });

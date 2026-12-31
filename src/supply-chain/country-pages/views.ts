@@ -38,7 +38,9 @@ const coverageOut = z.object({
     links: z.number().describe("Current links of any kind."),
     supply_links: z
         .number()
-        .describe("Current links where parts or materials change hands."),
+        .describe(
+            "Current links where parts or materials change hands; samples and unconfirmed reports are left out.",
+        ),
 });
 
 // Coverage on the wire, in the API's snake_case.
@@ -99,7 +101,7 @@ export const countryOut = z.object({
     links: z
         .array(linkOut)
         .describe(
-            "Current links (supply, investment or partnership) with at least one end among `companies`.",
+            "Current links (supply, investment, partnership, or unconfirmed: samples and unconfirmed reports) with at least one end among `companies`.",
         ),
 });
 

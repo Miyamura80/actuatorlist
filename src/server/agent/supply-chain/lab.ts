@@ -64,7 +64,7 @@ function kitSections(): string {
     const arcs = supplyArcs().map((a) => [
         `${mdText(a.from.label)} (${a.from.country})`,
         `${mdText(a.to.label)} (${a.to.country})`,
-        mdText(a.label),
+        `${mdText(a.label)}${a.kind === "unconfirmed" ? " (samples or unconfirmed)" : ""}`,
         a.confidence,
     ]);
     const flow = labRobotFlow();
