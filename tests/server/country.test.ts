@@ -8,8 +8,15 @@ import {
     coverage,
 } from "@/supply-chain/country-pages";
 import { SUPPLY_LINKS, linkKind } from "@/supply-chain/links";
-import { get, getMarkdown } from "./agent-helpers";
+import { get as getShared } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
+
+// A client key of its own, as in supply-chain-links.test.ts: this file asks the
+// API for every country, which would use up the shared per-client rate limit.
+const KEY = { "x-forwarded-for": "country-test" };
+const get = (path: string) => getShared(path, KEY);
+const getMarkdown = (path: string) =>
+    getShared(path, { ...KEY, accept: "text/markdown" });
 
 const ldNodes = (html: string) =>
     [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
