@@ -9,7 +9,7 @@ import {
     SHORTLIST_RULE,
 } from "./shortlists";
 
-// The /actuators shortlists as Markdown, for the .md twin and the QDD guide.
+// The /actuators shortlists as Markdown, for the .md twin and the guides.
 
 function caveats(rows: readonly Actuator[]): string {
     const notes = rows.flatMap((a) =>
@@ -21,7 +21,7 @@ function caveats(rows: readonly Actuator[]): string {
     return notes.length ? `\n\n${bullets(notes)}` : "";
 }
 
-export function shortlistTable({ rows }: RobotShortlist): string {
+export function shortlistTable(rows: readonly Actuator[]): string {
     const table = mdTable(
         ["Actuator", "Brand", "Rated torque", "Mass", "Price", "Reduction"],
         rows.map((a) => [
@@ -39,7 +39,7 @@ export function shortlistTable({ rows }: RobotShortlist): string {
 function section(list: RobotShortlist): string {
     const { type } = list;
     const rule = type.extraRule ? ` Also limited to a ${type.extraRule.text}.` : "";
-    return `### ${type.title}: ${num(type.torqueNm, "N·m")} rated or more\n\nLoad: ${type.load}. ${type.basis}${rule} [${type.more.label}](${type.more.path}).\n\n${shortlistTable(list)}`;
+    return `### ${type.title}: ${num(type.torqueNm, "N·m")} rated or more\n\nLoad: ${type.load}. ${type.basis}${rule} [${type.more.label}](${type.more.path}).\n\n${shortlistTable(list.rows)}`;
 }
 
 export function robotShortlistsSection(): string {

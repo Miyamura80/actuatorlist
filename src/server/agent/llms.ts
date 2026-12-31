@@ -103,6 +103,7 @@ ${link("Open-source robots", "/open-source.md", "robots you can build from publi
 
 ${link("Humanoid robot actuators", "/guides/humanoid-robot-actuators.md", "static torque per joint (pose and arithmetic shown) and catalog actuators that reach it; same data from the MCP tool humanoid_joint_requirements and, on the page, WebMCP tools get_humanoid_joint_requirements and show_humanoid_joint")}
 ${link("QDD actuators for quadruped legs", "/guides/qdd-actuators.md", "CyberGear, AK80-9 V3.0 and GIM8108-8 by rated torque, mass, price, supply and CAN, unknown rating conditions, and a cross-brand shortlist for a 15 kg robot")}
+${link("Best motor for a robot arm", "/guides/robot-arm-motors.md", "servo vs stepper vs BLDC joint, holding torque for three example arms, and priced catalog picks per joint by rated torque")}
 ${link("Robot actuator selection guide", "/guides/robot-actuator-selection.md", "efficiency, thermal duty, precision and sim2real checks")}
 ${link("Motor torque calculator", "/tools/motor-torque-calculator.md", "torque, power and speed relation, units and worked examples")}
 ${link("Robot arm torque calculator", "/tools/robot-arm-torque-calculator.md", "static holding torque per joint; same model from the MCP tool arm_holding_torque and, on the page, WebMCP tools calculate_arm_holding_torque, set_arm_model and select_arm_joint")}
