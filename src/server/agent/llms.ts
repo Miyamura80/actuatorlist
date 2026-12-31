@@ -90,7 +90,7 @@ ${link("Agent skill", PATHS.skill, "SKILL.md teaching an agent to use the API an
 ## Catalog pages (markdown)
 
 ${link("Home", "/index.md", "overview, top actuators by torque density, FAQ")}
-${link("Actuators", "/actuators.md", "every actuator in one table, plus categories")}
+${link("Actuators", "/actuators.md", "cross-brand shortlists for quadruped legs, humanoid joints and robot arms, then every actuator in one table")}
 ${link("Robots", "/robots.md", "humanoids, robot arms and quadrupeds with per-joint motors")}
 ${link("Humanoid joint map", "/humanoids.md", "humanoids mapped joint by joint onto one canonical joint set: actuator type, motor, peak torque or force, and estimated magnet and rare-earth content per robot; MCP get_humanoid_joints, REST /api/v1/humanoids")}
 ${link("Trends", "/trends.md", "actuator list prices and $/N·m over time, humanoid shipments by company, roller screw cost, the price of AI against electricity and batteries (Epoch AI, Tadepalli) and humanoid battery runtime, every point dated and cited; MCP get_trends, REST /api/v1/trends")}
@@ -102,6 +102,7 @@ ${link("Open-source robots", "/open-source.md", "robots you can build from publi
 ## Engineering guides and tools (markdown)
 
 ${link("Humanoid robot actuators", "/guides/humanoid-robot-actuators.md", "static torque per joint (pose and arithmetic shown) and catalog actuators that reach it; same data from the MCP tool humanoid_joint_requirements and, on the page, WebMCP tools get_humanoid_joint_requirements and show_humanoid_joint")}
+${link("QDD actuators for quadruped legs", "/guides/qdd-actuators.md", "CyberGear, AK80-9 V3.0 and GIM8108-8 by rated torque, mass, price, supply and CAN, unknown rating conditions, and a cross-brand shortlist for a 15 kg robot")}
 ${link("Robot actuator selection guide", "/guides/robot-actuator-selection.md", "efficiency, thermal duty, precision and sim2real checks")}
 ${link("Motor torque calculator", "/tools/motor-torque-calculator.md", "torque, power and speed relation, units and worked examples")}
 ${link("Robot arm torque calculator", "/tools/robot-arm-torque-calculator.md", "static holding torque per joint; same model from the MCP tool arm_holding_torque and, on the page, WebMCP tools calculate_arm_holding_torque, set_arm_model and select_arm_joint")}

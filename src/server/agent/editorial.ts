@@ -58,7 +58,7 @@ export const EDITORIAL_PAGES: Page[] = [
         kind: "static",
         layout: "editorial",
         title: "Robot actuator engineering guides",
-        updatedAt: "2026-10-01",
+        updatedAt: "2026-12-30",
         description:
             "Source-backed selection guides and actuator comparisons: efficiency, thermal duty, output precision and sim2real modeling, with explicit unknowns.",
         body: () => `# Robot actuator engineering guides
@@ -68,6 +68,12 @@ Choose a robot joint on more than peak torque. These guides separate manufacture
 ## Selection workflow
 
 [How to select a robot actuator](/guides/robot-actuator-selection): define the mission, measure complete bus-to-output efficiency, validate installed thermal duty, test loaded output repeatability and identify a model on held-out trajectories.
+
+## Actuators by robot type
+
+[QDD actuators for quadruped legs](/guides/qdd-actuators): CyberGear, AK80-9 V3.0 and GIM8108-8 by rated torque, mass, price, supply and bus.
+
+[Humanoid robot actuators](/guides/humanoid-robot-actuators): a torque estimate and shortlist for each joint, with a worked knee.
 
 ## Version-scoped comparison
 
@@ -85,7 +91,7 @@ Read family-level engineering notes for [Leaderdrive LCS](/actuators/leaderdrive
                     "/guides",
                     "Robot actuator engineering guides",
                 ),
-                dateModified: "2026-10-01",
+                dateModified: "2026-12-30",
             },
         ],
     },

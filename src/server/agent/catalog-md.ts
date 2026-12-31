@@ -7,6 +7,7 @@ import {
     type RobotKind,
 } from "@/catalog";
 import { evidenceFor, fieldCaveat } from "@/catalog/evidence";
+import { partKind } from "@/catalog/part-kind";
 import { payloadBasisLabel } from "@/catalog/payload";
 import { jointRows, robotsUsingActuator } from "@/catalog/query";
 import { humanoidLinks, patentLinks } from "@/related/actuator";
@@ -40,16 +41,6 @@ export function actuatorLabel(a: Actuator): string {
     return `${a.name} (${a.brand})`;
 }
 
-// Driver boards and controller chips share a category with frameless motors,
-// but have neither torque nor a gear ratio.
-function isMotorController(a: Actuator): boolean {
-    return (
-        a.category === "frameless_driver" &&
-        a.peak_torque_nm === null &&
-        a.gear_ratio === null
-    );
-}
-
 export function actuatorSummary(a: Actuator): string {
     const researched = productSummary(a.id);
     if (researched) return researched;
@@ -60,7 +51,7 @@ export function actuatorSummary(a: Actuator): string {
         return ` ${text[0]?.toUpperCase()}${text.slice(1)}.`;
     };
     const price = `price ${usd(a.price_usd)}`;
-    if (isMotorController(a)) {
+    if (partKind(a) === "drive_board") {
         return `Motor controller ${maker}. It drives a separate motor, so it has no torque rating.${list(
             [
                 a.voltage_v !== null && `supply ${a.voltage_v} V`,

@@ -88,6 +88,8 @@ function requiredPage(path: string) {
     return page;
 }
 
+// /guides was last edited to link the QDD guide.
+const reviewed: Record<string, string> = { "/guides": "2026-12-30" };
 const editorial = [
     "/guides",
     "/guides/robot-actuator-selection",
@@ -98,14 +100,15 @@ test("editorial freshness reflects the content review rather than the unchanged 
     const sitemap = await (await get("/sitemap.xml")).text();
     for (const path of editorial) {
         const md = await (await get(`${path}.md`)).text();
-        expect(md).toContain("last-updated: 2026-10-01");
-        expect(requiredPage(path).jsonLd()[0]?.dateModified).toBe("2026-10-01");
+        const date = reviewed[path] ?? "2026-10-01";
+        expect(md).toContain(`last-updated: ${date}`);
+        expect(requiredPage(path).jsonLd()[0]?.dateModified).toBe(date);
         const entry = sitemap
             .split("<url>")
             .find((value) =>
                 value.includes(`<loc>https://actuatorlist.com${path}</loc>`),
             );
-        expect(entry).toContain("<lastmod>2026-10-01</lastmod>");
+        expect(entry).toContain(`<lastmod>${date}</lastmod>`);
     }
 });
 

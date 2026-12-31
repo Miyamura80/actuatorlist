@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, within } from "@testing-library/react"
 import { StrictMode } from "react";
 import { ActuatorsPage } from "../src/pages/actuators/ActuatorsPage";
 import { ACTUATORS } from "../src/lib/data";
+import { ROBOT_SHORTLISTS } from "../../src/server/agent/robot-types/shortlists";
 import { axisOf, bestLine } from "../src/pages/actuators/axes";
 
 const ids = ACTUATORS.slice(0, 5).map(a => a.id);
@@ -27,7 +28,26 @@ test("the table lists every part, the line first", () => {
     const line = bestLine(ACTUATORS, axisOf("price")).map(a => a.id);
     expect(rows(view).slice(0, line.length)).toEqual(line);
     expect(view.container.querySelectorAll("tr[data-best]")).toHaveLength(line.length);
-    expect(view.getByRole("heading", { level: 1 }).textContent).toBe(`The ${line.length} actuators nothing beats`);
+    expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Robot actuators");
+    expect(view.getByRole("heading", { level: 2, name: `The ${line.length} actuators nothing beats` })).toBeTruthy();
+});
+
+test("shortlists show rated torque, mass and price per robot type, apart from incomplete parts", () => {
+    setURL("/actuators");
+    const view = render(<ActuatorsPage />);
+    for (const { type, rows: parts } of ROBOT_SHORTLISTS) {
+        const table = view.getByRole("table", { name: new RegExp(`^${type.title}`) });
+        expect(within(table).getAllByRole("row")).toHaveLength(parts.length + 1);
+        for (const a of parts) {
+            const row = within(table).getByRole("row", { name: new RegExp(a.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) });
+            expect(row.textContent).toContain(String(a.rated_torque_nm));
+            expect(row.textContent).toContain(`$${Math.round(a.price_usd!).toLocaleString("en-US")}`);
+        }
+    }
+    const incomplete = view.getByText("Parts that are not complete joints").closest("details")!;
+    expect(incomplete.querySelector('a[href="/actuators/nabtesco-rv-42n"]')).not.toBeNull();
+    fireEvent.click(view.container.querySelector(".rs-card tbody a")!);
+    expect(params().get("sel")).toBe(ROBOT_SHORTLISTS[0].rows[0].id);
 });
 
 test("filters live behind one button and write to the URL", () => {
@@ -63,14 +83,14 @@ test("On the line shortens the table without moving the line", () => {
 
 test("a search shortens the table without moving the line, and says so when nothing is left", () => {
     setURL("/actuators");
-    const plain = render(<ActuatorsPage />).getByRole("heading", { level: 1 }).textContent;
+    const plain = render(<ActuatorsPage />).getByRole("heading", { level: 2, name: /nothing beats/ }).textContent;
     cleanup();
     setURL(`/actuators?q=${encodeURIComponent(ACTUATORS[0].name)}`);
     const view = render(<ActuatorsPage />);
     expect((view.getByRole("searchbox") as HTMLInputElement).value).toBe(ACTUATORS[0].name);
     expect(rows(view)).toContain(ids[0]);
     expect(rows(view).length).toBeLessThan(ACTUATORS.length);
-    expect(view.getByRole("heading", { level: 1 }).textContent).toBe(plain);
+    expect(view.getByRole("heading", { level: 2, name: /nothing beats/ }).textContent).toBe(plain);
     act(() => {
         setURL("/actuators?q=zzzz-no-such-part");
         window.dispatchEvent(new PopStateEvent("popstate"));
