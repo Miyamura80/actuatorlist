@@ -102,7 +102,7 @@ function body(): string {
         conditions: conditionsTable(),
         load: String(LEG_KNEE_NM),
         working: LEG_WORKING,
-        shortlist: shortlistTable(legs),
+        shortlist: shortlistTable(legs.rows),
         all: actuatorTable(
             ACTUATORS.filter((a) => a.category === "qdd_proprioceptive").sort((a, b) =>
                 a.name.localeCompare(b.name),

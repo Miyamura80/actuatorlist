@@ -48,6 +48,20 @@ export const FACTS = {
         "ggii-cobots-2025",
         "GGII, over 190,000. Not used in the estimate; shows ours may lean low.",
     ),
+    armsInteract2030: fact(
+        761_303,
+        "units",
+        "Industrial robots shipped in 2030, Interact Analysis forecast",
+        "interact-robots-2026",
+        "Starts from about 550,000 in 2025, below IFR's count.",
+    ),
+    armsAbi2030: fact(
+        649_000,
+        "units",
+        "Industrial robots shipped in 2030, ABI Research forecast",
+        "abi-robots-2025",
+        "Made in early 2025 from a lower base than the others, so it may lean low.",
+    ),
     mobile2025: fact(
         117_000,
         "units",

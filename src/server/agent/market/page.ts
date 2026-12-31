@@ -5,6 +5,7 @@ import {
     AI_SIZE_NOTE,
     ARM_PRICE_NOTE,
     ARM_RACE,
+    ARM_RANGE_NOTE,
     ARM_SHARE_NOTE,
     type ArmMetric,
     BOTTOM_UP_FORMULA,
@@ -34,6 +35,7 @@ import {
     RV_NOTE,
     SIZE_CHECK,
     SOURCES,
+    armRange,
     armShareNeeded,
     armsAhead,
     armsTotal,
@@ -227,7 +229,13 @@ function armSection(): string {
     };
     return [
         "## Robot arms against humanoids around 2030 (our estimate, projected)",
-        `Counting every robot arm, arms are ahead of humanoids in ${armsAhead("usd")} of ${ARM_RACE.length} forecasts by dollars and ${armsAhead("joints")} of ${ARM_RACE.length} by joints. ${ARM_PRICE_NOTE} ${ARM_SHARE_NOTE}`,
+        `Forecasts of all robot arms: ${armRange("usd")
+            .map(
+                (p) =>
+                    `${p.publisher} ${exactCount(p.robots)} robots in ${p.year}, ${roughUsd(p.amount)} of actuators ${refs(p.sources)}`,
+            )
+            .join("; ")}. ${ARM_RANGE_NOTE}`,
+        `The table uses IFR's. Counting every robot arm, arms are ahead of humanoids in ${armsAhead("usd")} of ${ARM_RACE.length} forecasts by dollars and ${armsAhead("joints")} of ${ARM_RACE.length} by joints. ${ARM_PRICE_NOTE} ${ARM_SHARE_NOTE}`,
         mdTable(
             [
                 "Humanoid forecast",

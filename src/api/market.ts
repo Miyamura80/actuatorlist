@@ -4,6 +4,7 @@ import {
     AI_ROBOTS,
     ARM_PRICE_NOTE,
     ARM_RACE,
+    ARM_RANGE_NOTE,
     ARM_SHARE_NOTE,
     BOTTOM_UP_FORMULA,
     CROSS_CHECK,
@@ -27,6 +28,7 @@ import {
     QUADRUPED_YEAR_ON_YEAR,
     SIZE_CHECK,
     SOURCES,
+    armRange,
     armShareNeeded,
     armsTotal,
     bottomUp,
@@ -223,6 +225,20 @@ const marketOut = z.object({
             estimated_by_us: z.literal(true),
             projected,
             note: z.string(),
+            arm_forecasts: z
+                .array(
+                    z.object({
+                        publisher: z.string(),
+                        year: z.number().int(),
+                        robots: z.number(),
+                        usd: z.number(),
+                        joints: z.number(),
+                        source_ids: sourceIds,
+                    }),
+                )
+                .describe(
+                    "All factory robots, cobots included, lowest first. `forecasts` uses IFR's.",
+                ),
             forecasts: z.array(
                 z.object({
                     humanoid_count_by: z.string(),
@@ -413,7 +429,15 @@ export function marketView(): z.infer<typeof marketOut> {
         arms_vs_humanoids: {
             estimated_by_us: true,
             projected: true,
-            note: `${ARM_PRICE_NOTE} ${ARM_SHARE_NOTE} ${AI_ARMS_NOTE}`,
+            note: `${ARM_PRICE_NOTE} ${ARM_RANGE_NOTE} ${ARM_SHARE_NOTE} ${AI_ARMS_NOTE}`,
+            arm_forecasts: armRange("usd").map((p, i) => ({
+                publisher: p.publisher,
+                year: p.year,
+                robots: p.robots,
+                usd: Math.round(p.amount),
+                joints: Math.round(armRange("joints")[i]?.amount ?? 0),
+                source_ids: [...p.sources],
+            })),
             forecasts: ARM_RACE.map((v) => ({
                 humanoid_count_by: v.publisher,
                 arms_usd: Math.round(armsTotal(v, "usd")),
