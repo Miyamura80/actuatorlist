@@ -23,7 +23,7 @@ import { admin1File } from "@/supply-chain/map";
 import { getCompany } from "@/supply-chain/registry";
 
 describe("coverage gate", () => {
-    test("Japan, China, Korea, the US, Germany, Switzerland, the UK, Taiwan, Canada and France pass", () => {
+    test("Japan, China, Korea, the US, Germany, Switzerland, the UK, Taiwan, Canada, France and Italy pass", () => {
         expect(LIVE_COUNTRY_PATHS).toEqual([
             "/japan",
             "/china",
@@ -35,6 +35,7 @@ describe("coverage gate", () => {
             "/taiwan",
             "/canada",
             "/france",
+            "/italy",
         ]);
         // The list is written by hand so the header stays free of the registry.
         expect(LIVE_COUNTRY_PATHS).toEqual(LIVE_COUNTRY_PAGES.map((p) => p.path));
@@ -60,6 +61,7 @@ describe("coverage gate", () => {
             "TW",
             "CA",
             "FR",
+            "IT",
         ]);
     });
 
@@ -81,15 +83,16 @@ describe("coverage gate", () => {
             partnership: count("partnership"),
         }).toEqual({
             // JAKA's cobots to Toyota (from /china) and one /us link are among these, and
-            // FANUC's arms to Vention (from /canada).
-            supply: 24,
+            // FANUC's arms to Vention (from /canada), as are Harmonic Drive's reducers for IIT (from /italy).
+            supply: 25,
             // THK's stake in Samick THK (from /korea) is one of these.
             // SoftBank's agreed purchase of ABB Robotics (from /switzerland) is another.
             // NTN in TPI and Toyota Tsusho in Fukuta (from /taiwan) are two more.
             investment: 12,
             // Delta, Foxconn and MIRDC (from /taiwan) each signed with a Japanese firm.
-            // The Emotors venture with Stellantis (from /france) is another.
-            partnership: 12,
+            // The Emotors venture with Stellantis (from /france) is another,
+            // as is OMRON's tie-up with Comau (from /italy).
+            partnership: 13,
         });
         expect(coverage("JP").supplyLinks).toBeGreaterThanOrEqual(
             COVERAGE_TARGET.supplyLinks,
@@ -334,7 +337,7 @@ describe("country filter", () => {
         expect(getCompany("techman-robot")?.ownership?.kind).toBe("listed");
     });
 
-    test("Germany, Switzerland, the UK, Taiwan, Canada and France clear their own gates with sites in named regions", () => {
+    test("Germany, Switzerland, the UK, Taiwan, Canada, France and Italy clear their own gates with sites in named regions", () => {
         for (const slug of [
             "germany",
             "switzerland",
@@ -342,6 +345,7 @@ describe("country filter", () => {
             "taiwan",
             "canada",
             "france",
+            "italy",
         ]) {
             const page = getCountryPage(slug);
             if (!page?.gate) throw new Error(`${slug} has no page or gate`);
@@ -364,12 +368,14 @@ describe("country filter", () => {
             const ids = countryCompanies(page.code).map((c) => c.id);
             expect(new Set(ids).size).toBe(ids.length);
         }
-        const ids = (code: "DE" | "CH" | "GB" | "FR") =>
+        const ids = (code: "DE" | "CH" | "GB" | "FR" | "IT") =>
             countryCompanies(code).map((c) => c.id);
         // Plants of foreign owners join the page of the country they stand in.
         expect(ids("DE")).toContain("harmonic-drive-systems");
         expect(ids("CH")).toContain("stmicroelectronics");
         expect(ids("GB")).toContain("moog");
+        for (const id of ["timken", "allison-transmission", "sumitomo-heavy"])
+            expect(ids("IT")).toContain(id);
         expect(ids("FR")).toContain("solvay");
         // Plants in France that are not running yet are not shown as running.
         const status = (id: string) =>

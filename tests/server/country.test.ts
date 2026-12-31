@@ -76,6 +76,7 @@ describe("/japan page and twin", () => {
             "/taiwan",
             "/canada",
             "/france",
+            "/italy",
         ])
             expect((await get(path)).status).toBe(200);
         expect((await get("/spain")).status).toBe(404);
@@ -167,7 +168,7 @@ describe("/korea page and twin", () => {
     });
 });
 
-describe("/germany, /switzerland, /uk, /taiwan, /canada and /france pages and twins", () => {
+describe("/germany, /switzerland, /uk, /taiwan, /canada, /france and /italy pages and twins", () => {
     const pages = [
         ["germany", "DE", "Germany", "Schaeffler", "State"],
         ["switzerland", "CH", "Switzerland", "maxon", "Canton"],
@@ -175,6 +176,7 @@ describe("/germany, /switzerland, /uk, /taiwan, /canada and /france pages and tw
         ["taiwan", "TW", "Taiwan", "HIWIN", "County or city"],
         ["canada", "CA", "Canada", "Kinova", "Province"],
         ["france", "FR", "France", "Wandercraft", "Region"],
+        ["italy", "IT", "Italy", "Comau", "Region"],
     ] as const;
     for (const [slug, code, name, company, region] of pages) {
         test(`/${slug} is routed, linked and listed for agents`, async () => {
@@ -233,7 +235,7 @@ describe("/germany, /switzerland, /uk, /taiwan, /canada and /france pages and tw
     });
 
     test("Germany and France list the EU's measures; the UK, Switzerland and Taiwan say they have none", async () => {
-        for (const slug of ["germany", "france"])
+        for (const slug of ["germany", "france", "italy"])
             expect(await (await get(`/${slug}.md`)).text()).toContain(
                 "/policy#measure=eu-",
             );
@@ -382,6 +384,7 @@ describe("REST /api/v1/countries", () => {
             "TW",
             "CA",
             "FR",
+            "IT",
         ]);
         const cov = body.results[0]?.coverage;
         expect(cov?.companies).toBeGreaterThanOrEqual(COVERAGE_TARGET.companies);

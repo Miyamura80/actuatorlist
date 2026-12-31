@@ -27,7 +27,7 @@ export function fmtDate(d: string): string {
     return day ? `${Number(day)} ${month} ${y}` : `${month} ${y}`;
 }
 
-const COUNTRY_PAGE: Record<string, string> = { JP: "/japan", CN: "/china", KR: "/korea", US: "/us", DE: "/germany", CH: "/switzerland", GB: "/uk", TW: "/taiwan", CA: "/canada", FR: "/france" };
+const COUNTRY_PAGE: Record<string, string> = { JP: "/japan", CN: "/china", KR: "/korea", US: "/us", DE: "/germany", CH: "/switzerland", GB: "/uk", TW: "/taiwan", CA: "/canada", FR: "/france", IT: "/italy" };
 const METAL_STAGES: readonly Stage[] = ["mining", "separation", "metal-alloy", "magnet"];
 
 function metalsLink(m: PolicyMeasure): string | null {

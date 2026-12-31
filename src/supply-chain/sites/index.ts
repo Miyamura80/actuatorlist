@@ -5,6 +5,7 @@ import { CHINA_SITES } from "./china";
 import { CHINA_PLANTS } from "./china-plants";
 import { FRANCE_SITES } from "./france";
 import { GERMANY_SITES } from "./germany";
+import { ITALY_SITES } from "./italy";
 import { JAPAN_SITES } from "./japan";
 import { JAPAN_PLANTS } from "./japan-plants";
 import { KOREA_SITES } from "./korea";
@@ -400,6 +401,7 @@ export const SITES: Site[] = [
     // Birmingham, anchors its links.
     ...UK_SITES,
     ...TAIWAN_SITES,
+    ...ITALY_SITES,
     ...GERMANY_SITES,
     ...SWITZERLAND_SITES,
     ...CANADA_SITES,
