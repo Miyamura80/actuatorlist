@@ -34,6 +34,20 @@ export const FACTS = {
         "insidedeeptech-ifr",
         "IFR figure; part of the industrial robot count.",
     ),
+    cobotGrowth: fact(
+        0.173,
+        "fraction per year",
+        "Growth in cobot shipments per year, 2025 to 2030, forecast",
+        "interact-cobots-2026",
+        "Interact Analysis. We apply it to IFR's 2025 count; its own count starts lower and reaches about 129,000 in 2030.",
+    ),
+    cobotsChina2030: fact(
+        190_000,
+        "units",
+        "Cobots sold in China in 2030, forecast",
+        "ggii-cobots-2025",
+        "GGII, over 190,000. Not used in the estimate; shows ours may lean low.",
+    ),
     mobile2025: fact(
         117_000,
         "units",

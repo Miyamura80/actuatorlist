@@ -44,6 +44,8 @@ The knee usually needs the most torque in the leg: rising from a crouch or landi
 
 {{joint:knee}}
 
+{{knee-example}}
+
 ## Ankle
 
 The ankle balances the body over the foot, so its torque grows with how far the center of pressure moves from the ankle axis. Its actuator is the most distal mass in the leg, which is why many designs place the ankle motors higher on the shank and drive the ankle through linkages; with a linkage, the motor-side torque differs from the joint torque by the linkage ratio.

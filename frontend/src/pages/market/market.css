@@ -111,7 +111,7 @@
 .ma-seg b { display: block; font-weight: 600; }
 .ma-seg i { font-style: normal; }
 .is-projected .ma-seg { border: 1px dashed var(--hue); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--hue) 40%, transparent) 0 2px, transparent 2px 7px), color-mix(in srgb, var(--hue) 20%, var(--black)); color: var(--text); text-shadow: 0 0 3px var(--black), 0 0 3px var(--black), 0 0 3px var(--black); }
-.ma-bar-name { min-height: 34px; padding-top: 6px; border-top: 1px solid var(--line-strong); color: var(--muted); }
+.ma-bar-name { min-height: 42px; padding-top: 6px; border-top: 1px solid var(--line-strong); color: var(--muted); }
 .ma-bars button[aria-pressed="true"] .ma-bar-name { border-top-color: var(--cyan); color: var(--text); }
 .ma-key { width: 100%; border-collapse: collapse; }
 .ma-key caption { padding-bottom: 8px; font-size: 13px; text-align: left; color: var(--muted); }
@@ -121,6 +121,22 @@
 .ma-key td { font-size: 12px; text-align: right; color: var(--muted); }
 .ma-key td b { font: 600 15px/1.3 var(--mono); color: var(--text); }
 .ma-key small { display: block; font: 11px/1.4 var(--mono); color: var(--muted); }
+.ma-key .is-part th { padding-left: 38px; }
+.ma-key .is-part th i { left: 16px; }
+.ma-race { margin: 0 0 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.ma-race h3 { margin: 0; font-size: 18px; }
+.ma-race label { display: block; font-size: 14px; }
+.ma-race output { margin-left: 8px; font: 600 18px var(--mono); color: var(--cyan); }
+.ma-race .ma-track { padding-bottom: 8px; }
+.ma-race ul { margin: 0 0 12px; padding: 0; list-style: none; }
+.ma-race li { display: grid; grid-template-columns: 230px minmax(0, 1fr) 64px 250px; gap: 4px 14px; align-items: center; padding: 6px 0; font-size: 13px; }
+.ma-race li > span:first-child, .ma-race small { color: var(--muted); }
+.ma-race li:first-child > span:first-child { color: var(--text); }
+.ma-race li b { font: 600 14px var(--mono); text-align: right; }
+.ma-race small { font: 12px var(--mono); }
+.ma-race .is-passed small { color: var(--text); }
+.ma-race .is-passed small::before { content: "✓ " / ""; color: var(--cyan); }
+.ma-race-bar .ma-seg { height: 18px; padding: 0; }
 .ma-key .is-context th, .ma-key .is-context b { color: var(--muted); }
 
 /* Shipments per year beside their growth. */
@@ -145,6 +161,9 @@
 .ma-sources li:target { background: var(--panel); }
 
 @media (max-width: 860px) {
+    .ma-race li { grid-template-columns: minmax(0, 1fr) auto; }
+    .ma-race-bar { grid-column: 1 / -1; grid-row: 2; }
+    .ma-race small { grid-column: 1 / -1; }
     .ma-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ma-second i { display: none; }
     .ma-track { padding-bottom: 34px; }
@@ -157,8 +176,9 @@
     .ma-ship { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
 @media (max-width: 640px) {
-    .ma-bars, .ma-bars ul { gap: 14px 6px; }
-    .ma-bars button > b { font-size: 14px; }
+    .ma-bars { grid-template-columns: minmax(0, 1fr) minmax(0, 5fr); }
+    .ma-bars, .ma-bars ul { gap: 14px 4px; }
+    .ma-bars button > b { font-size: 13px; }
     .ma-bars button > small { font-size: 11px; }
     .ma-bars button { font-size: 11px; }
     .ma-seg { padding: 0 4px; font-size: 11px; }
