@@ -72,6 +72,9 @@ describe("/market", () => {
         expect(today.filter((r) => !r.ai_robotics).map((r) => r.robot)).toEqual([
             "Mobile robots",
         ]);
+        expect(json.arms_vs_humanoids.arm_forecasts.map((f) => f.robots)).toEqual([
+            649_000, 761_303, 806_000,
+        ]);
         const race = json.arms_vs_humanoids.forecasts;
         expect(race.map((f) => f.arm_share_needed_by_usd < 1)).toEqual([
             true,

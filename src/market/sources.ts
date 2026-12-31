@@ -91,6 +91,22 @@ export const SOURCES = {
         asOf: "2026-06",
         confidence: "medium",
     },
+    "interact-robots-2026": {
+        publisher: "Interact Analysis",
+        title: "Industrial robot shipments: forecast to 2030",
+        url: "https://interactanalysis.com/annual-industrial-robot-shipments/",
+        reuse: "restricted",
+        asOf: "2026",
+        confidence: "medium",
+    },
+    "abi-robots-2025": {
+        publisher: "ABI Research",
+        title: "Industrial robot shipments: forecast to 2030",
+        url: "https://www.prnewswire.com/news-releases/chinese-industrial-robot-makers-challenge-giants-as-market-rockets-to-649-000-units-by-2030--302397589.html",
+        reuse: "restricted",
+        asOf: "2025-03",
+        confidence: "medium",
+    },
     "ggii-cobots-2025": {
         publisher: "GGII",
         title: "Cobots sold in China: 2025 ranking and 2030 forecast",

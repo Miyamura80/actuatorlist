@@ -58,7 +58,7 @@ export const EDITORIAL_PAGES: Page[] = [
         kind: "static",
         layout: "editorial",
         title: "Robot actuator engineering guides",
-        updatedAt: "2026-12-30",
+        updatedAt: "2026-12-31",
         description:
             "Source-backed selection guides and actuator comparisons: efficiency, thermal duty, output precision and sim2real modeling, with explicit unknowns.",
         body: () => `# Robot actuator engineering guides
@@ -72,6 +72,8 @@ Choose a robot joint on more than peak torque. These guides separate manufacture
 ## Actuators by robot type
 
 [QDD actuators for quadruped legs](/guides/qdd-actuators): CyberGear, AK80-9 V3.0 and GIM8108-8 by rated torque, mass, price, supply and bus.
+
+[Best motor for a robot arm](/guides/robot-arm-motors): servo, stepper or BLDC joint, with priced picks for the shoulder, elbow and wrist.
 
 [Humanoid robot actuators](/guides/humanoid-robot-actuators): a torque estimate and shortlist for each joint, with a worked knee.
 
@@ -91,7 +93,7 @@ Read family-level engineering notes for [Leaderdrive LCS](/actuators/leaderdrive
                     "/guides",
                     "Robot actuator engineering guides",
                 ),
-                dateModified: "2026-12-30",
+                dateModified: "2026-12-31",
             },
         ],
     },

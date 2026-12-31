@@ -41,7 +41,7 @@ export function ArmRace({ metric }: { metric: Metric }) {
             </div>
             <ul aria-labelledby="ma-race">
                 <li>
-                    <span>AI robot arms</span>
+                    <span>AI robot arms, IFR</span>
                     {bar(arms, FILL.cobot)}
                     <b>{text(arms)}</b>
                     <small>{result}</small>

@@ -39,6 +39,7 @@ import {
 import { PATENTS_PAGE } from "./patents/page";
 import { PEOPLE_PAGE } from "./people/page";
 import { PRICES_PAGE } from "./prices/page";
+import { ARM_GUIDE } from "./robot-types/arm-guide";
 import { QDD_GUIDE } from "./robot-types/qdd-guide";
 import { SDK_PAGE } from "./sdk";
 import { actuatorSeoTitle } from "./seo-titles";
@@ -119,6 +120,7 @@ const STATIC_PAGES: Page[] = [
     ...GENERATED_COMPARISON_PAGES,
     HUMANOID_GUIDE,
     QDD_GUIDE,
+    ARM_GUIDE,
     ...TOOL_PAGES,
     {
         path: "/",

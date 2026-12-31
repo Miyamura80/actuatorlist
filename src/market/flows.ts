@@ -144,7 +144,44 @@ export interface FlowView {
     inputs: readonly RobotInput[];
 }
 
-function factory(installs: number, cobots: number, year: string): RobotInput[] {
+export interface ArmForecast {
+    publisher: string;
+    year: number;
+    units: number;
+    sources: readonly MarketSourceId[];
+}
+
+// Forecasts of all factory robots, cobots included, lowest first.
+const ARMS_LATER = {
+    abi: {
+        publisher: "ABI Research",
+        year: 2030,
+        units: FACTS.armsAbi2030.value,
+        sources: FACTS.armsAbi2030.sources,
+    },
+    interact: {
+        publisher: "Interact Analysis",
+        year: 2030,
+        units: FACTS.armsInteract2030.value,
+        sources: FACTS.armsInteract2030.sources,
+    },
+    ifr: {
+        publisher: "IFR",
+        year: 2029,
+        units: INSTALLS.later,
+        sources: ["ifr-industrial-2026"],
+    },
+} as const satisfies Record<string, ArmForecast>;
+export const ARM_FORECASTS: readonly ArmForecast[] = Object.values(ARMS_LATER).sort(
+    (a, b) => a.units - b.units,
+);
+
+function factory(
+    installs: number,
+    cobots: number,
+    year: string,
+    counted: readonly MarketSourceId[] = ["ifr-industrial-2026"],
+): RobotInput[] {
     const rv = FACTS.armGearedJoints.value;
     return [
         {
@@ -154,7 +191,7 @@ function factory(installs: number, cobots: number, year: string): RobotInput[] {
             unitsNote: `${year} industrial robots less cobots.`,
             jointsNote:
                 "Six axes: three RV, three strain-wave. SCARA and delta robots have fewer, so this leans high.",
-            sources: ["ifr-industrial-2026", "insidedeeptech-ifr", "evst-arm-anatomy"],
+            sources: [...counted, "insidedeeptech-ifr", "evst-arm-anatomy"],
             price: { ...FACTORY_PRICE, note: `${FACTORY_PRICE.note} ${RV_NOTE}` },
         },
         {
@@ -272,6 +309,9 @@ const forecast = (id: string, publisher: string, source: MarketSourceId): FlowVi
     ],
 });
 
+const middleOf = <T>(sorted: readonly T[]): T =>
+    sorted[Math.floor((sorted.length - 1) / 2)] as T;
+
 // 2025, then each publisher's 2030 forecast of humanoids, lowest first.
 export const FLOW_VIEWS: readonly FlowView[] = [
     TODAY,
@@ -281,6 +321,22 @@ export const FLOW_VIEWS: readonly FlowView[] = [
     forecast("goldman", "Goldman Sachs", "goldman-humanoid-2026"),
     forecast("bofa", "Bank of America", "bofa-physical-ai"),
 ];
+
+// 2030 at the middle forecast of the arms and of the humanoids.
+export const MIDDLE_VIEW: FlowView = (() => {
+    const humanoids = middleOf(FLOW_VIEWS.slice(1));
+    const arms = middleOf(ARM_FORECASTS);
+    return {
+        ...humanoids,
+        id: "2030-middle",
+        publisher: "middle forecasts",
+        title: "Robot joints shipped around 2030, middle forecasts",
+        inputs: [
+            ...factory(arms.units, COBOTS_2030, String(arms.year), arms.sources),
+            ...humanoids.inputs.filter((i) => i.robot !== "arm" && i.robot !== "cobot"),
+        ],
+    };
+})();
 
 // A year in which `humanoids` ship and every other robot stays at 2025.
 export const scenario = (humanoids: number): FlowView => ({

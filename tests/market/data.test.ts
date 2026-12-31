@@ -3,6 +3,7 @@ import { ACTUATORS } from "@/catalog";
 import { HUMANOIDS } from "@/humanoids";
 import {
     AI_ROBOTS,
+    ARM_FORECASTS,
     ARM_RACE,
     CROSS_CHECK,
     DEFAULT_HUMANOIDS,
@@ -22,8 +23,10 @@ import {
     INSTALLS,
     MARKET_CHARTS,
     MARKET_SPLITS,
+    MIDDLE_VIEW,
     OVERTAKE,
     QUADRUPED_YEAR_ON_YEAR,
+    armRange,
     armShareNeeded,
     armsAhead,
     armsTotal,
@@ -144,6 +147,20 @@ describe("/market arms against humanoids", () => {
             expect(cobots?.units).toBe(Math.round(66_000 * 1.173 ** 5));
             expect(cobots?.sources).toContain("interact-cobots-2026");
         }
+    });
+
+    test("the middle view uses the middle forecast of arms and of humanoids", () => {
+        const units = (r: string) =>
+            MIDDLE_VIEW.inputs.find((i) => i.robot === r)?.units ?? 0;
+        expect(ARM_FORECASTS.map((f) => f.units)).toEqual([649_000, 761_303, 806_000]);
+        expect(units("arm") + units("cobot")).toBe(761_303);
+        expect(units("humanoid")).toBe(750_000);
+        // IFR's row matches the arms every other forecast view uses.
+        for (const metric of ["usd", "joints"] as const)
+            expect(armRange(metric).at(-1)?.amount).toBeCloseTo(
+                armsTotal(ARM_RACE[0] as (typeof ARM_RACE)[number], metric),
+                0,
+            );
     });
 
     test("the arms are the same in every forecast, and the needed share makes them level", () => {

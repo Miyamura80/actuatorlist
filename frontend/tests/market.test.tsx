@@ -3,9 +3,11 @@ import { afterEach, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { mountApp } from "../src/startup";
 import { Market } from "../src/pages/market/Market";
-import { ARM_RACE, ARMS, armsTotal, armShareNeeded, bottomUp, DEFAULT_HUMANOIDS, dollarTotal, DRIVER_CHARTS, FLOW_VIEWS, formatCount, HUMANOID_GROWTH, HUMANOID_POINTS, HUMANOID_SHIPMENT_CHART, HUMANOID_STOPS, humanoidTotal, jointTotal, MARKET_SCOPES, MARKET_SPLITS, type RobotType, roughUsd, SOURCES } from "../../src/market";
+import { ARM_FORECASTS, ARM_RACE, ARMS, armRange, armsTotal, armShareNeeded, bottomUp, DEFAULT_HUMANOIDS, dollarTotal, DRIVER_CHARTS, FLOW_VIEWS, formatCount, HUMANOID_GROWTH, HUMANOID_POINTS, HUMANOID_SHIPMENT_CHART, HUMANOID_STOPS, humanoidRange, humanoidTotal, jointTotal, MARKET_SCOPES, MARKET_SPLITS, MIDDLE_VIEW, type RobotType, roughUsd, SOURCES } from "../../src/market";
 
 afterEach(cleanup);
+
+const BARS = [FLOW_VIEWS[0]!, MIDDLE_VIEW];
 
 test("the app routes /market to the market page", async () => {
     (window as unknown as { happyDOM: { setURL: (url: string) => void } }).happyDOM.setURL("http://localhost:1/market");
@@ -83,11 +85,11 @@ test("one switch moves the drive chart and the bars from dollars to joints", () 
     const drivers = part(view, "ma-drivers");
     const totals = () => [...part(view, "ma-bars").querySelectorAll(".ma-bars button > b")].map((b) => b.textContent);
     for (const b of view.getAllByRole("button", { name: "Dollars" })) expect(b.getAttribute("aria-pressed")).toBe("true");
-    expect(totals()).toEqual(FLOW_VIEWS.map((v) => roughUsd(dollarTotal(v)!)));
+    expect(totals()).toEqual(BARS.map((v) => roughUsd(dollarTotal(v)!)));
     expect(drivers.querySelector(".ma-drives")?.textContent).toContain("Not priced, so left out of these dollars: mobile robots (234k joints) and quadrupeds (552k joints)");
     expect(drivers.querySelector(".fk-node-hit[aria-label^='Quadrupeds']")).toBeNull();
     fireEvent.click(within(part(view, "ma-bars")).getByRole("button", { name: "Joints" }));
-    expect(totals()).toEqual(FLOW_VIEWS.map((v) => formatCount(jointTotal(v))));
+    expect(totals()).toEqual(BARS.map((v) => formatCount(jointTotal(v))));
     expect(drivers.querySelector(".fk-node-hit[aria-label^='Quadrupeds']")).toBeTruthy();
 });
 
@@ -98,18 +100,18 @@ test("a focused band shows dollars and joints", () => {
     expect(drives.querySelector(".fk-readout")?.textContent).toMatch(/^Humanoids to .+\$.+ joints$/);
 });
 
-test("2025 and every 2030 forecast are stacked bars on one scale, in dollars and in joints", () => {
+test("2025 and 2030 at the middle forecasts are stacked bars on one scale, in dollars and in joints", () => {
     const view = render(<Market />);
     const section = part(view, "ma-bars");
     const check = (value: (v: (typeof FLOW_VIEWS)[number], r: RobotType) => number | null) => {
-        const bars = [...section.querySelectorAll(".ma-bars button")];
-        expect(bars).toHaveLength(FLOW_VIEWS.length);
-        const rates = FLOW_VIEWS.flatMap((v, i) =>
+        const bars = [...section.querySelectorAll(".ma-bars button:not(.ma-whisker)")];
+        expect(bars).toHaveLength(BARS.length);
+        const rates = BARS.flatMap((v, i) =>
             [...bars[i]!.querySelectorAll<HTMLElement>(".ma-seg")].map((s) => Number.parseFloat(s.style.height) / value(v, s.dataset.robot as RobotType)!),
         );
         for (const r of rates) expect(r / rates[0]!).toBeCloseTo(1, 5);
         // Every robot with an amount is drawn, robot arms at the bottom.
-        for (const [i, v] of FLOW_VIEWS.entries()) {
+        for (const [i, v] of BARS.entries()) {
             const drawn = [...bars[i]!.querySelectorAll<HTMLElement>(".ma-seg")].map((s) => s.dataset.robot as RobotType);
             expect([...drawn].sort()).toEqual(v.inputs.map((r) => r.robot).filter((r) => value(v, r)).sort());
             expect(drawn.slice(-ARMS.length)).toEqual([...ARMS]);
@@ -124,13 +126,42 @@ test("the lead sets robot arms against humanoids, in the chosen metric", () => {
     const view = render(<Market />);
     const section = part(view, "ma-bars");
     const today = FLOW_VIEWS[0]!;
-    const later = ARM_RACE[0]!;
     const lead = () => section.querySelector(".ma-lead")?.textContent;
     expect(lead()).toContain(`Robot arms take ${roughUsd(armsTotal(today, "usd"))} of actuators today, humanoids ${roughUsd(humanoidTotal(today, "usd"))}.`);
-    expect(lead()).toContain(`a projected ${roughUsd(armsTotal(later, "usd"))}, ahead of humanoids in 3 of 5 forecasts`);
+    expect(lead()).toContain("forecasts put arms at $5.5B to $6.8B and humanoids at $1.2B to $10B.");
     fireEvent.click(within(section).getByRole("button", { name: "Joints" }));
     expect(lead()).toContain(`${formatCount(armsTotal(today, "joints"))} joints today`);
-    expect(lead()).toContain("ahead of humanoids in 1 of 5 forecasts");
+    expect(lead()).toContain("arms at 3.89M to 4.84M and humanoids at 3.33M to 29.4M.");
+});
+
+test("each error bar runs from the lowest to the highest forecast, and names its forecasters", () => {
+    const view = render(<Market />);
+    const section = part(view, "ma-bars");
+    const px = (e: HTMLElement, name: string) => Number.parseFloat(e.style.getPropertyValue(name));
+    const top = (r: RobotType[]) => [...section.querySelectorAll<HTMLElement>(".ma-bars-later .ma-seg")].filter((s) => r.includes(s.dataset.robot as RobotType)).reduce((n, s) => n + Number.parseFloat(s.style.height), 0);
+    for (const metric of ["usd", "joints"] as const) {
+        fireEvent.click(within(section).getByRole("button", { name: metric === "usd" ? "Dollars" : "Joints" }));
+        for (const [label, points, base, own] of [
+            ["Robot arms", armRange(metric), 0, top([...ARMS])],
+            ["Humanoids", humanoidRange(metric), top(["quadruped", ...ARMS]), top(["humanoid"])],
+        ] as const) {
+            const bar = section.querySelector<HTMLElement>(`.ma-whisker[aria-label^="${label}"]`)!;
+            const middle = points[Math.floor((points.length - 1) / 2)]!.amount;
+            // The middle dot lands on the end of the drawn segment.
+            const scale = own / middle;
+            expect(px(bar, "--from")).toBeCloseTo(base + points[0]!.amount * scale, 1);
+            expect(px(bar, "--span")).toBeCloseTo((points.at(-1)!.amount - points[0]!.amount) * scale, 1);
+            expect(bar.querySelectorAll("i")).toHaveLength(points.length);
+            fireEvent.click(bar);
+            expect(bar.getAttribute("aria-pressed")).toBe("true");
+            const rows = [...section.querySelectorAll(".ma-who li")];
+            expect(rows.map((r) => r.querySelector("span")?.textContent)).toEqual(points.map((p) => p.publisher));
+            for (const r of rows) expect(r.querySelector(".ma-refs a")).toBeTruthy();
+        }
+    }
+    fireEvent.click(section.querySelector('.ma-whisker[aria-label^="Robot arms"]')!);
+    expect(section.querySelector(".ma-who")?.textContent).toContain("806k robots, 2029");
+    expect(ARM_FORECASTS.map((f) => f.publisher)).toEqual(["ABI Research", "Interact Analysis", "IFR"]);
 });
 
 test("the AI share slider moves the arms past the forecasts, and is marked as a what-if", () => {
@@ -169,13 +200,17 @@ test("the key reads out the picked bar, and says what has no price or forecast",
     const key = part(view, "ma-bars").querySelector(".ma-key") as HTMLElement;
     const names = [...key.querySelectorAll("th")].map((t) => [...t.childNodes].find((n) => n.nodeType === Node.TEXT_NODE)?.textContent);
     expect(names).toEqual(["Humanoids", "Quadrupeds", "Transport robots", "Robot arms", "Cobots", "Other factory arms"]);
+    expect(key.querySelector("caption")?.textContent).toBe("2030 projected, middle forecasts");
+    fireEvent.focus(view.getByRole("button", { name: /^2025, shipped/ }));
     expect(key.querySelector("caption")?.textContent).toBe("2025, shipped");
     const row = (i: number) => key.querySelectorAll("tr")[i]?.textContent;
     expect(row(1)).toContain("46k robots");
     expect(row(1)).toContain("not priced");
-    fireEvent.focus(view.getByRole("button", { name: /^2030 projected, Bank of America/ }));
-    expect(key.querySelector("caption")?.textContent).toBe("2030 projected, Bank of America");
-    expect(row(0)).toContain("1.2M robots");
+    fireEvent.focus(view.getByRole("button", { name: /^2030 projected, middle forecasts/ }));
+    expect(key.querySelector("caption")?.textContent).toBe("2030 projected, middle forecasts");
+    expect(row(0)).toContain("750k robots");
+    expect(row(0)).toContain("$1.2B to $10B");
+    expect(row(3)).toContain("$5.5B to $6.8B");
     expect(row(2)).toContain("no forecast");
     expect(part(view, "ma-bars").querySelector(".info-tip-text")?.textContent).toContain("no published count of robot arms that run AI");
 });
@@ -205,11 +240,11 @@ test("the factory robot treemaps draw every tile and tag ours", () => {
     expect(splits[0]!.querySelector(".ma-note")?.textContent).toContain("our estimate Rest of Asia, Rest of Americas, Elsewhere.");
 });
 
-test("every 2030 bar is marked and named as projected, and 2025 is not", () => {
+test("the 2030 bar is marked and named as projected, and 2025 is not", () => {
     const view = render(<Market />);
-    const bars = [...part(view, "ma-bars").querySelectorAll(".ma-bars button")];
-    expect(bars.map((b) => b.classList.contains("is-projected"))).toEqual(FLOW_VIEWS.map((v) => v.projected));
-    expect(bars.map((b) => b.getAttribute("aria-label")?.includes("projected"))).toEqual(FLOW_VIEWS.map((v) => v.projected));
+    const bars = [...part(view, "ma-bars").querySelectorAll(".ma-bars button:not(.ma-whisker)")];
+    expect(bars.map((b) => b.classList.contains("is-projected"))).toEqual(BARS.map((v) => v.projected));
+    expect(bars.map((b) => b.getAttribute("aria-label")?.includes("projected"))).toEqual(BARS.map((v) => v.projected));
     expect([...part(view, "ma-bars").querySelectorAll(".ma-bars h3")].map((h) => h.textContent)).toEqual(["2025", "2030 Projected"]);
 });
 
