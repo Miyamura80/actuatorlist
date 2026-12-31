@@ -10,7 +10,7 @@ export const TAIWAN_PAGE: CountryContent = {
     name: "Taiwan",
     lede: "Taichung makes the screws, guides and gears. In the north, electronics groups such as Delta, TECO and Foxconn are adding motors, joints and robots.",
     // Set just under the measured counts: depth of evidence, not size.
-    gate: { companies: 22, sites: 28, links: 18, supplyLinks: 7 },
+    gate: { companies: 22, sites: 28, links: 18, supplyLinks: 4 },
     stages: [
         {
             stage: "mining",

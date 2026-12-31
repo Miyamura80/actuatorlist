@@ -14,7 +14,7 @@ import { Pins } from "../src/components/maps/Pins";
 import { readSelection, useMapSelection, withSelection } from "../src/components/maps/use-map-selection";
 import { WorldMap } from "../src/components/maps/WorldMap";
 import { CountryMap } from "../src/components/maps/CountryMap";
-import { Arcs } from "../src/components/maps/Arcs";
+import { ArcLegend, Arcs } from "../src/components/maps/Arcs";
 import { layers, monogram } from "../src/components/flows/graph-layout";
 import { NodeBadge } from "../src/components/flows/NodeBadge";
 import { ProcessStepChip, stepHref } from "../src/components/flows/ProcessStepChip";
@@ -198,6 +198,21 @@ test("arc chips word the relation by link kind", () => {
     expect(partner.querySelector(".mk-chip-dir")?.getAttribute("class")).toContain("is-both");
     expect(chip("jare--lynas").getAttribute("aria-label")).toStartWith("Invests in Australia");
     expect(chip("hyundai-mobis--boston-dynamics").getAttribute("aria-label")).toStartWith("Supplies to United States");
+    expect(chip("hota--tesla").getAttribute("aria-label")).toStartWith("Samples or unconfirmed to United States");
+});
+
+test("samples and unconfirmed links draw and read apart from supply", () => {
+    const arcs = supplyArcs().filter((a) => a.id === "hota--tesla" || a.id === "hiwin--boston-dynamics");
+    const c = render(<WorldMap label="Links" topology={WORLD}><Arcs arcs={arcs} /></WorldMap>).container;
+    const head = (kind: string) => c.querySelector(`.mk-arc-kind-${kind} [marker-end]`)?.getAttribute("marker-end") ?? "";
+    expect(head("supply")).toMatch(/^url\(#/);
+    expect(head("unconfirmed")).toMatch(/open\)$/);
+    expect(head("supply")).not.toBe(head("unconfirmed"));
+    expect([...c.querySelectorAll(".mk-sr td")].map((t) => t.textContent)).toContain("Samples or unconfirmed");
+    // The line key shows only when such a link is on the map.
+    const key = render(<ArcLegend arcs={arcs} />).container;
+    expect([...key.querySelectorAll("li")].map((l) => l.textContent)).toEqual(["Supply", "Samples or unconfirmed"]);
+    expect(render(<ArcLegend arcs={arcs.filter((a) => a.kind === "supply")} />).container.innerHTML).toBe("");
 });
 
 test("arc geometry: clip at the frame and drop floating runs", () => {

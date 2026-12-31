@@ -88,6 +88,7 @@ export const PAGE_CSS = `
 .ga-page p,.ga-page li,.ga-page td{color:#9ba4a6}
 .ga-page table{border-collapse:collapse;width:100%;font-size:.85rem}
 .ga-page th,.ga-page td{border:1px solid #242424;padding:.35rem .5rem;text-align:left}
+.ga-page .ga-col-photo{display:block;width:120px;height:120px;margin-bottom:.5rem;object-fit:contain;background:#fff}
 .ga-page code,.ga-page pre{font-family:"JetBrains Mono",monospace;background:#0a0a0a}
 .ga-page pre{padding:1rem;overflow-x:auto}
 .ga-page blockquote{border-left:2px solid #c3fffd;margin-left:0;padding-left:1rem}

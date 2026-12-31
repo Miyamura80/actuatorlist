@@ -83,6 +83,9 @@ const PAGES = new Map<string, PageKey>([
     ...LIVE_COUNTRY_PATHS.map((path): [string, PageKey] => [path, "country"]),
 ]);
 
+// Every page with a path of its own; the build draws each one (frontend/scripts/prerender.tsx).
+export const PAGE_PATHS: readonly string[] = [...PAGES.keys()];
+
 // Null when the path is not a page of the app (a server-rendered page, a file).
 export function pageKeyOf(path: string): PageKey | null {
     const page = PAGES.get(path);

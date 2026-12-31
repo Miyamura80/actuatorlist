@@ -1,8 +1,8 @@
 import type { Confidence } from "../../sourced";
 
 // Links that touch Taiwanese companies: parts and cobots sold, who owns whom,
-// and signed partnerships. Reports the buyer has not confirmed are marked
-// `estimated`. Structural copy of SupplyLink: importing it from ../../links would
+// and signed partnerships. Samples and reports the companies have not confirmed
+// are `unconfirmed`. Structural copy of SupplyLink: importing it from ../../links would
 // make an import cycle, since ../../links spreads this list.
 
 interface TaiwanLink {
@@ -12,7 +12,7 @@ interface TaiwanLink {
     sources: string[];
     confidence: Confidence;
     note?: string;
-    kind?: "investment" | "partnership";
+    kind?: "investment" | "partnership" | "unconfirmed";
 }
 
 export const TAIWAN_LINKS: TaiwanLink[] = [
@@ -22,28 +22,35 @@ export const TAIWAN_LINKS: TaiwanLink[] = [
         what: "Key components for its robots",
         sources: ["digitimes-hiwin-bd-2024", "bnext-hiwin-2025"],
         confidence: "reported",
-        note: "HIWIN's chairman said so in 2024; the Taiwanese press names ball screws and bearings.",
+        note: "HIWIN's chairman said at a 2024 forum that it has long supplied key components.",
     },
     {
         from: "main-drive",
         to: "tesla",
         what: "Strain wave gears and joint modules for Optimus",
-        sources: ["udn-mirle-optimus-2026", "wccftech-optimus-taiwan-2026"],
+        kind: "unconfirmed",
+        sources: ["udn-mirle-optimus-2026", "cls-mirle-optimus-2026"],
         confidence: "estimated",
-        note: "A June 2026 press report; Mirle declined to comment and Tesla has not confirmed.",
+        note: "Press reports in June 2026 say Mirle's Taiwan plant has started shipping; Mirle declined to comment and Tesla has not confirmed.",
     },
     {
         from: "hota",
         to: "tesla",
         what: "Planetary reducer samples for Optimus",
-        sources: ["udn-hota-tesla-2025", "uanalyze-hota-2025"],
+        kind: "unconfirmed",
+        sources: [
+            "udn-hota-tesla-2025",
+            "uanalyze-hota-2025",
+            "statementdog-hota-2026",
+        ],
         confidence: "estimated",
-        note: "Samples reported in mid-2025; Hota's robot parts were still in validation in December 2026.",
+        note: "Samples. Hota's robot parts are still in customer validation, with volume shipments targeted for the second half of 2027.",
     },
     {
         from: "hota",
         to: "apptronik",
         what: "Reducer samples for the Apollo humanoid",
+        kind: "unconfirmed",
         sources: ["uanalyze-hota-2025"],
         confidence: "estimated",
         note: "A sample order reported in 2025; no volume order was found.",
@@ -77,7 +84,7 @@ export const TAIWAN_LINKS: TaiwanLink[] = [
         kind: "investment",
         sources: ["teco-foxconn-2025", "chinatimes-foxconn-teco-2025"],
         confidence: "reported",
-        note: "Completed in September 2025; TECO took a small Hon Hai stake in return.",
+        note: "TECO took about 0.5% of Hon Hai in return. Effective 25 September 2025.",
     },
     {
         from: "quanta-computer",
@@ -91,11 +98,11 @@ export const TAIWAN_LINKS: TaiwanLink[] = [
     {
         from: "mirle",
         to: "main-drive",
-        what: "21.8% stake",
+        what: "Equity stake",
         kind: "investment",
-        sources: ["chinatimes-mirle-main-drive-2026"],
+        sources: ["chinatimes-mirle-main-drive-2026", "aiwiki-mirle"],
         confidence: "reported",
-        note: "As of May 2026, before Mirle joined a capital increase.",
+        note: "21.8% in May 2026, reported to have risen since.",
     },
     {
         from: "hota",

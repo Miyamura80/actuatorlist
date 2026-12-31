@@ -11,6 +11,20 @@ import { type Point, pct, toScreen, useMap } from "./map-context";
 import { useMapLabels } from "./MapLabels";
 import { OverlayTable } from "./MapTable";
 
+// Names the line styles drawn, once a map shows samples or unconfirmed links.
+export function ArcLegend({ arcs }: { arcs: readonly MapArc[] }) {
+    if (!arcs.some((a) => a.kind === "unconfirmed")) return null;
+    const kinds = (["supply", "investment", "partnership", "unconfirmed"] as const).filter((k) => arcs.some((a) => a.kind === k));
+    return <ul className="mk-key mk-arc-key" aria-label="Link lines">
+        {kinds.map((k) => <li key={k}>
+            <svg viewBox="0 0 34 10" width="34" height="10" aria-hidden="true" className={`mk-arc mk-arc-kind-${k}`}>
+                <path className="mk-arc-line" d={k === "partnership" ? "M1 5H33" : "M1 5H25"} />
+                {k === "partnership" ? null : <path className={k === "unconfirmed" ? "mk-arrow-open" : "mk-arrow"} d="M25 1 33 5 25 9Z" />}
+            </svg>{KIND_LABEL[k]}
+        </li>)}
+    </ul>;
+}
+
 // A country page link once that page is live; until then the chip is inert.
 export function liveCountryPage(code: string): string | undefined {
     const href = COUNTRY_PAGE[code as CountryCode];
@@ -56,10 +70,11 @@ interface Bundle {
     dirs: Set<"in" | "out">;
 }
 
-const KIND_LABEL = { supply: "Supply", investment: "Investment", partnership: "Partnership" } as const;
+const KIND_LABEL = { supply: "Supply", investment: "Investment", partnership: "Partnership", unconfirmed: "Samples or unconfirmed" } as const;
 
 // A bundle holds links of one kind and one confidence, so its stroke keeps
-// the encoding (dotted investment or partnership, dashed estimate).
+// the encoding (dotted investment or partnership, dashed estimate, sparse
+// dots with an open arrowhead for samples or unconfirmed).
 function bundleClass(arcs: readonly MapArc[]): string {
     const a = arcs[0];
     return `mk-arc mk-arc-${a?.confidence ?? "reported"} mk-arc-kind-${a?.kind ?? "supply"}`;
@@ -79,7 +94,8 @@ function curve(a: Point, b: Point): string {
 // the map. Estimated links draw dashed; investment and partnership links
 // draw dotted in a muted tone (dash-dot when also estimated), so only supply
 // reads as a solid flow. Partnerships run both ways: no arrowhead, and
-// "A ↔ B" in the tooltip.
+// "A ↔ B" in the tooltip. Samples and unconfirmed reports draw as sparse
+// dots with an open arrowhead.
 //
 // A link whose other end is off the map runs to a chip on the frame edge:
 // one chip per country (or, zoomed into a region, per domestic region),
@@ -144,10 +160,14 @@ export function Arcs({ arcs, hrefFor = liveCountryPage, selectedId, table = "Sup
         return { id: `chip-${c.key}`, at: chipAt(c), text: "", priority: 0, tone: "cluster", r: w / 2, ry: h / 2 };
     }));
     const focus = active ?? selectedId ?? null;
+    const head = (kind: MapArc["kind"] | undefined) => `url(#${marker}${kind === "unconfirmed" ? "open" : ""})`;
     const svg = <g className={`mk-arcs${focus ? " has-focus" : ""}`}>
         <defs>
             <marker id={marker} viewBox="0 0 8 8" refX="7" refY="4" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
                 <path d="M0 0 8 4 0 8Z" className="mk-arrow" />
+            </marker>
+            <marker id={`${marker}open`} viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+                <path d="M1 1 9 5 1 9Z" className="mk-arrow-open" />
             </marker>
         </defs>
         {drawn.map(({ arc, clip }) => (clip.exit ? null : clip.runs.map((run, i) => {
@@ -156,7 +176,7 @@ export function Arcs({ arcs, hrefFor = liveCountryPage, selectedId, table = "Sup
             return <g key={`${arc.id}-${i}`} className={`mk-arc mk-arc-${arc.confidence} mk-arc-kind-${arc.kind}${arc.id === focus ? " is-active" : ""}`}
                 onPointerEnter={() => setActive(arc.id)} onPointerLeave={() => setActive(null)}>
                 <path className="mk-arc-hit" d={d} />
-                <path className="mk-arc-line" d={d} markerEnd={last && arc.kind !== "partnership" ? `url(#${marker})` : undefined} />
+                <path className="mk-arc-line" d={d} markerEnd={last && arc.kind !== "partnership" ? head(arc.kind) : undefined} />
             </g>;
         })))}
         {[...bundles.values()].map((b) => {
@@ -170,7 +190,7 @@ export function Arcs({ arcs, hrefFor = liveCountryPage, selectedId, table = "Sup
                 onPointerEnter={() => setActive(b.key)} onPointerLeave={() => setActive(null)}>
                 <path className="mk-arc-hit" d={d} />
                 <path className="mk-arc-line" d={d} style={b.arcs.length > 1 ? { strokeWidth: Math.min(1.2 + 0.8 * (b.arcs.length - 1), 4.4) } : undefined}
-                    markerEnd={one && out ? `url(#${marker})` : undefined} markerStart={one && !out ? `url(#${marker})` : undefined} />
+                    markerEnd={one && out ? head(b.arcs[0]?.kind) : undefined} markerStart={one && !out ? head(b.arcs[0]?.kind) : undefined} />
             </g>;
         })}
     </g>;
@@ -201,13 +221,15 @@ export function Arcs({ arcs, hrefFor = liveCountryPage, selectedId, table = "Sup
         {tip ? <span className="mk-arc-tip" style={pct(tip.mid, width, height)} aria-hidden="true">{tip.head}<i>{tip.body}</i></span> : null}
         {[...chips.values()].map((c) => {
             const href = c.region ? undefined : hrefFor(c.code);
-            const what = c.arcs.map((a) => `${a.from.label} ${a.kind === "partnership" ? "and" : "to"} ${a.to.label}, ${a.label}`).join("; ");
+            const what = c.arcs.map((a) => `${a.from.label} ${a.kind === "partnership" ? "and" : "to"} ${a.to.label}, ${a.label}${a.kind === "unconfirmed" ? " (samples or unconfirmed)" : ""}`).join("; ");
             // Wording and icon follow the link kind and direction:
             // partnerships, and chips with links both ways, run both ways.
             const both = c.dirs.size > 1 || c.arcs.every((a) => a.kind === "partnership");
             const dir = c.dirs.has("out") ? "out" : "in";
             const invest = c.arcs.every((a) => a.kind === "investment");
-            const relation = c.dirs.size > 1 ? "Linked with"
+            const loose = c.arcs.filter((a) => a.kind === "unconfirmed").length;
+            const relation = c.dirs.size > 1 || (loose > 0 && loose < c.arcs.length && !c.arcs.some((a) => a.kind === "supply")) ? "Linked with"
+                : loose === c.arcs.length ? `Samples or unconfirmed ${dir === "out" ? "to" : "from"}`
                 : c.arcs.every((a) => a.kind === "partnership") ? "Partners with"
                     : invest ? (dir === "out" ? "Invests in" : "Invested in from")
                         : dir === "out" ? "Supplies to" : "Supplied from";

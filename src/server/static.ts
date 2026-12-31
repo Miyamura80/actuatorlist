@@ -53,11 +53,29 @@ export async function fileResponse(
     return new Response(file, { headers: { ...headers, etag } });
 }
 
+function acceptsBrotli(req: Request): boolean {
+    return (req.headers.get("accept-encoding") ?? "").split(",").some((part) => {
+        const [name, ...params] = part.split(";").map((s) => s.trim().toLowerCase());
+        return name === "br" && !params.some((q) => /^q=0(\.0*)?$/.test(q));
+    });
+}
+
 // Serve a built asset from DIST_DIR, or null when there is none.
 export async function serveAsset(req: Request): Promise<Response | null> {
     const safe = normalize(new URL(req.url).pathname).replace(/^(\.\.[/\\])+/, "");
     const path = safe === "/" ? "/index.html" : safe;
     const file = Bun.file(`${DIST_DIR}${path}`);
     if (!(await file.exists())) return null;
-    return fileResponse(req, file, { "cache-control": cacheControl(path) });
+    const headers = { "cache-control": cacheControl(path) };
+    if (!/^\/assets\/.*\.(js|css)$/.test(path)) return fileResponse(req, file, headers);
+    // Written by frontend/scripts/compress-assets.ts. A range counts bytes of the plain file.
+    const packed = Bun.file(`${DIST_DIR}${path}.br`);
+    const varied = { ...headers, vary: "Accept-Encoding" };
+    if (!acceptsBrotli(req) || req.headers.has("range") || !(await packed.exists()))
+        return fileResponse(req, file, varied);
+    return fileResponse(req, packed, {
+        ...varied,
+        "content-type": file.type,
+        "content-encoding": "br",
+    });
 }

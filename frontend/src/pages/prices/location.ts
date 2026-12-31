@@ -39,7 +39,8 @@ export function pricesHref(type: CategorySlug | null, actuator: string | null = 
 
 export function usePricesLocation(): PricesLocation {
     const key = useLocationKey();
-    return useMemo(() => readLocation(new URL(key).search), [key]);
+    // No address yet while the build draws the page.
+    return useMemo(() => readLocation(key ? new URL(key).search : ""), [key]);
 }
 
 // One step deeper: the entry is marked, so stepping out can go back to it.

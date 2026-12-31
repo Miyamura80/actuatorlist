@@ -7,7 +7,7 @@ import {
     countrySites,
     coverage,
 } from "@/supply-chain/country-pages";
-import { SUPPLY_LINKS } from "@/supply-chain/links";
+import { SUPPLY_LINKS, linkKind } from "@/supply-chain/links";
 import { get, getMarkdown } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
 
@@ -409,5 +409,37 @@ describe("MCP get_country", () => {
         expect(out.name).toBe("Japan");
         expect(out.links.some((l) => l.from === "lynas" && l.to === "jare")).toBe(true);
         expect((await callTool("get_country", { code: "ZZ" })).isError).toBe(true);
+    });
+});
+
+describe("samples and unconfirmed links", () => {
+    test("read apart from supply on the twin, the API and MCP", async () => {
+        const loose = countryLinks("TW").filter((l) => linkKind(l) === "unconfirmed");
+        const md = await (await get("/taiwan.md")).text();
+        expect(md).toContain(
+            `${coverage("TW").supplyLinks} supply, ${loose.length} samples or unconfirmed`,
+        );
+        expect(md).toContain("never counted as supply");
+        expect(await (await get("/japan.md")).text()).not.toContain(
+            "unconfirmed means",
+        );
+        const api = await (await get("/api/v1/countries/TW")).json();
+        const mcp = (await callTool("get_country", { code: "TW" })).structuredContent;
+        for (const body of [api, mcp] as {
+            links: { kind: string }[];
+            coverage: { supply_links: number };
+        }[]) {
+            expect(body.links.filter((l) => l.kind === "unconfirmed")).toHaveLength(
+                loose.length,
+            );
+            expect(body.links.filter((l) => l.kind === "supply")).toHaveLength(
+                body.coverage.supply_links,
+            );
+        }
+        // A company's own twin lists them under their own heading.
+        const hota = await (await getMarkdown("/api/v1/companies/hota")).text();
+        const [firm, loosePart] = hota.split("## Samples or unconfirmed");
+        expect(loosePart).toContain("[Tesla]");
+        expect(firm).not.toContain("[Tesla]");
     });
 });

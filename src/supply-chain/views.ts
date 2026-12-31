@@ -86,7 +86,7 @@ export const linkOut = z.object({
     kind: z
         .enum(LINK_KINDS)
         .describe(
-            "supply: parts or materials; investment: equity or loans; partnership: research or integration.",
+            "supply: parts or materials; investment: equity or loans; partnership: research or integration; unconfirmed: samples, or press reports the companies have not confirmed (never counted as supply).",
         ),
     sources: z.array(sourceRefOut),
 });
@@ -94,8 +94,16 @@ export const linkOut = z.object({
 export const companyDetailOut = z.object({
     company: companyOut,
     sites: z.array(siteOut),
-    supplies: z.array(linkOut).describe("Links where this company is the seller."),
-    buys: z.array(linkOut).describe("Links where this company is the buyer."),
+    supplies: z
+        .array(linkOut)
+        .describe(
+            "Links of every kind where this company is the seller; check `kind`, not all are supply.",
+        ),
+    buys: z
+        .array(linkOut)
+        .describe(
+            "Links of every kind where this company is the buyer; check `kind`, not all are supply.",
+        ),
     sources: z.array(sourceRefOut).describe("Citations for profile facts."),
 });
 

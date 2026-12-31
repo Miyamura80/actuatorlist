@@ -13,9 +13,16 @@ import type { Confidence, SourceId } from "./sourced";
 // `ended` is historical: kept for the record, never drawn as a current flow.
 // `kind` says what flows: parts or materials (supply, the default), money
 // (investment: equity or loans) or neither (partnership: joint research or a
-// product integration). Only supply links count as supply on the maps.
+// product integration). `unconfirmed` is samples, trials and press reports the
+// companies have not confirmed: possible supply, shown apart from it. Only
+// supply links count as supply on the maps and in the coverage gate.
 
-export const LINK_KINDS = ["supply", "investment", "partnership"] as const;
+export const LINK_KINDS = [
+    "supply",
+    "investment",
+    "partnership",
+    "unconfirmed",
+] as const;
 export type LinkKind = (typeof LINK_KINDS)[number];
 
 export interface SupplyLink {

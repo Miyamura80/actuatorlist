@@ -312,6 +312,16 @@ describe("country filter", () => {
         const toTesla = tw.filter((l) => l.to === "tesla");
         expect(toTesla.map((l) => l.from).sort()).toEqual(["hota", "main-drive"]);
         for (const l of toTesla) expect(l.confidence).toBe("estimated");
+        // Samples and unconfirmed reports have their own kind and never count as supply.
+        const loose = tw.filter((l) => linkKind(l) === "unconfirmed");
+        expect(loose.map((l) => `${l.from}--${l.to}`).sort()).toEqual([
+            "hota--apptronik",
+            "hota--tesla",
+            "main-drive--tesla",
+        ]);
+        const supply = tw.filter((l) => linkKind(l) === "supply");
+        expect(coverage("TW").supplyLinks).toBe(supply.length);
+        for (const l of loose) expect(supply).not.toContain(l);
         const venture = tw.find((l) => l.to === "kawasaki-heavy");
         expect(venture?.what).toContain("Planned");
         // Techman went public in September 2025.
