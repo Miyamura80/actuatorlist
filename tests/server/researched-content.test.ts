@@ -89,7 +89,7 @@ function requiredPage(path: string) {
 }
 
 // /guides was last edited to link the QDD guide.
-const reviewed: Record<string, string> = { "/guides": "2026-12-30" };
+const reviewed: Record<string, string> = { "/guides": "2026-12-31" };
 const editorial = [
     "/guides",
     "/guides/robot-actuator-selection",

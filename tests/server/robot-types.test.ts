@@ -1,9 +1,12 @@
 import { expect, test } from "bun:test";
 import { getActuator } from "@/catalog";
 import { partKind } from "@/catalog/part-kind";
+import { PRESETS } from "@/engineering/arm-torque";
 import { findPage } from "@/server/agent/pages";
+import { armJointLists } from "@/server/agent/robot-types/arm-guide";
 import { kneeWorkedExample } from "@/server/agent/robot-types/knee";
 import {
+    ARM_GUIDE_PATH,
     INCOMPLETE_PARTS,
     LEG_KNEE_NM,
     QDD_GUIDE_PATH,
@@ -68,4 +71,19 @@ test("a deeper knee bend leaves no rated fit", () => {
     expect(md).toMatch(/TCHL-25X.*\| \*\*rated\*\* \| peak only \| peak only \|/);
     expect(md).toContain("no part covers the load on rated torque");
     expect(md).toContain("0.18 m behind the knee");
+});
+
+test("the arm guide lists only parts rated for each joint's load", async () => {
+    for (const { arm } of PRESETS.slice(0, 2))
+        for (const joint of armJointLists(arm)) {
+            expect(joint.rows.length).toBeGreaterThanOrEqual(3);
+            for (const a of joint.rows)
+                expect(a.rated_torque_nm ?? 0).toBeGreaterThanOrEqual(joint.torqueNm);
+        }
+    expect(findPage(ARM_GUIDE_PATH)?.description.length).toBeLessThanOrEqual(160);
+    const md = await (await get(`${ARM_GUIDE_PATH}.md`)).text();
+    expect(md).not.toContain("{{");
+    expect(md).toContain("### Shoulder: 33.9 N·m");
+    expect(await (await get("/sitemap.xml")).text()).toContain(ARM_GUIDE_PATH);
+    expect(await (await get("/llms.txt")).text()).toContain(`${ARM_GUIDE_PATH}.md`);
 });
