@@ -18,6 +18,8 @@ test("the gallery and each actuator page serve the built React markup in their i
         const part = '<div class="part-page"><h1>Built part page</h1></div>';
         await mkdir(join(dir, "actuator-pages"));
         await writeFile(join(dir, "actuator-pages", "cubemars-ak80-9.html"), part);
+        await mkdir(join(dir, "pages"));
+        await writeFile(join(dir, "pages", "people.html"), "<main>Built people</main>");
         const proc = Bun.spawn(
             [
                 process.execPath,
@@ -25,7 +27,7 @@ test("the gallery and each actuator page serve the built React markup in their i
                 `
             import { renderSpaPage } from './src/server/agent/html/render.ts';
             import { findPage } from './src/server/agent/pages.ts';
-            console.log(JSON.stringify(await Promise.all(['/actuators', '/', '/robots', '/actuators/cubemars-ak80-9', '/actuators/cubemars-ak70-10'].map(path => renderSpaPage(findPage(path))))));
+            console.log(JSON.stringify(await Promise.all(['/actuators', '/', '/robots', '/actuators/cubemars-ak80-9', '/actuators/cubemars-ak70-10', '/people'].map(path => renderSpaPage(findPage(path))))));
         `,
             ],
             {
@@ -45,12 +47,17 @@ test("the gallery and each actuator page serve the built React markup in their i
         expect(pages[0]).not.toContain("<summary>Catalog details</summary>");
         expect(pages[0]).not.toContain('<details class="ga-page">');
         // A part's record follows its built page, with no short stand-in between.
-        const [, , , built, unbuilt] = pages;
+        const [, , , built, unbuilt, people] = pages;
         expect(built).toContain(
             `<div id="root">${part}</div><section class="ga-page" id="catalog-content"`,
         );
         // Without its built file a part keeps the catalog text.
         expect(unbuilt).toContain('<div id="root"><div class="ga-page">');
+        // Other pages keep their full text below the built page, under its one title.
+        const root = people?.split('<div id="root">')[1] ?? "";
+        expect(root).toStartWith('<main>Built people</main><div class="ga-page"');
+        expect(root).not.toContain("<h1");
+        expect(root.length).toBeGreaterThan(5000);
         for (const page of pages.slice(1)) {
             expect(page).not.toContain("data-gallery-prerender");
             expect(page).not.toContain('class="ac-hero"');

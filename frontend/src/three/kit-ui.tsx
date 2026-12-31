@@ -19,7 +19,7 @@ export function Poster({ src, alt, eager }: { src: string; alt: string; eager?: 
             </svg>
         );
     }
-    return <img className="x3-poster" {...image} alt={alt} decoding="async" loading={eager ? "eager" : "lazy"} />;
+    return <img className="x3-poster" {...image} alt={alt} decoding="async" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} />;
 }
 
 const svg = {

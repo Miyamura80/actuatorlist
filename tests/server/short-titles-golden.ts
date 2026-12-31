@@ -105,6 +105,7 @@ test("the full catalog has distinct reviewed metadata", async () => {
         ...GENERATED_COMPARISON_PAGES.map((page) => page.path),
         "/tools/motor-torque-calculator",
         "/guides/humanoid-robot-actuators",
+        "/guides/qdd-actuators",
         "/tools/robot-arm-torque-calculator",
         "/startups",
         "/investors",

@@ -32,8 +32,8 @@
         },
         {
             "path": "/actuators",
-            "title": "All robot actuators",
-            "description": "Every actuator in the catalog (68) on one chart and in one sortable table: peak torque, weight, torque density and price.",
+            "title": "Robot actuators compared by torque, mass and price",
+            "description": "Compare 68 robot actuators across brands: shortlists for quadruped legs, humanoid joints and robot arms with rated torque, mass and price.",
             "bodySha256": "d6691810987cb6aa1a5856f5b255ca01d53187373f2f4dbb16ee921e6ebdcca5",
             "htmlContentSha256": "e64789eaf6c8504d95a8328d5edb1b05ee6d73685c2e72a16000ebe80e8c4e7b"
         },

@@ -13,6 +13,7 @@ import { axisOf, bestLine, plottable, torque } from "./axes";
 import { CatalogFilter } from "./CatalogFilter";
 import { type CatalogState, DEFAULT_STATE, matchesPicks, sortValue, stateFromQuery, urlFor } from "./catalog-state";
 import { LineChart } from "./LineChart";
+import { RobotShortlists } from "./RobotShortlists";
 import { SpecTable } from "./SpecTable";
 import "./actuators.css";
 
@@ -21,8 +22,8 @@ function heading(n: number): string {
     return n === 1 ? "The one actuator nothing beats" : `The ${n} actuators nothing beats`;
 }
 
-// The catalog as one chart and one table under one filter: the parts nothing
-// else beats, then the specs of every part. All of it lives in the URL, so a
+// Shortlists by robot type, then the catalog as one chart and one table under
+// one filter: the parts nothing else beats, then the specs of every part. All of it lives in the URL, so a
 // view is shareable.
 //
 // The prerendered document is always the default state, so a hydrating mount
@@ -78,9 +79,11 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
             <section className="gallery-hero">
                 <h1>
                     <BrandGlyph className="block-tag" />
-                    {heading(line.length)}
+                    Robot actuators
                 </h1>
             </section>
+            <RobotShortlists onOpen={onOpen} />
+            <h2 className="ac-heading">{heading(line.length)}</h2>
             <CatalogFilter state={state} count={rows.length} onChange={update} />
             <Results state={state} shown={shown} line={line} rows={rows} update={update} onOpen={onOpen} picked={selection.ids} pickReady={selection.ready} onPick={selection.toggle} />
             <CompareTray rows={selection.rows} remove={selection.toggle} clear={() => selection.update([])} />

@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot, type Root as ReactRoot } from "react-dom/clien
 import { CommandPalette } from "./components/CommandPalette";
 import { loadChunk } from "./lib/chunk-reload";
 import { prefetchPages } from "./lib/prefetch";
+import { stylesReady } from "./lib/styles-ready";
 import { type PageComponent, loadPage } from "./pages";
 
 // A pathname change is always a new document (lib/router.tsx), so one mount
@@ -52,6 +53,7 @@ const isMenuOpen = (container: HTMLElement) =>
 // Only the built gallery is hydrated; every other page replaces that HTML.
 export async function mountApp(container: HTMLElement): Promise<ReactRoot> {
     const path = window.location.pathname;
+    await stylesReady();
     let root: ReactRoot;
     if (path === "/actuators" && container.dataset.galleryPrerender === "true") {
         const { GalleryRoot } = await loadChunk(() => import("./GalleryRoot"));
