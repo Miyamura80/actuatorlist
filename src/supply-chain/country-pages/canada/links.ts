@@ -28,10 +28,10 @@ export const CANADA_LINKS: CanadaLink[] = [
     link(
         "saskatchewan-research-council",
         "realloys",
-        "80% of heavy rare earth output (offtake)",
+        "Up to 80% of the expanded plant's NdPr metal and dysprosium and terbium oxides",
         ["sk-realloys-2025", "realloys-src-progress-2026"],
         {
-            note: "Signed December 2025; first commercial output is planned for early 2027.",
+            note: "Preferred supply rights, signed December 2025. The plant is being commissioned; first commercial output is planned for early 2027.",
         },
     ),
     link(
@@ -54,8 +54,10 @@ export const CANADA_LINKS: CanadaLink[] = [
         "neo-performance",
         "schaeffler",
         "Sintered NdFeB magnets",
-        ["miningcom-neo-narva-2025"],
-        { note: "Made at Neo's plant in Narva, Estonia, not in Canada." },
+        ["miningcom-neo-narva-2025", "smm-neo-narva-2025", "emobility-neo-2025"],
+        {
+            note: "Contract announced when Neo opened its plant in Narva, Estonia, in September 2025. Neo expected first deliveries from Narva in mid-2026; none to Schaeffler is confirmed.",
+        },
     ),
     link(
         "neo-performance",
@@ -87,7 +89,7 @@ export const CANADA_LINKS: CanadaLink[] = [
         ["newswire-linamar-imsystems-2021"],
         {
             kind: "investment",
-            note: "Announced August 2021; no report of series production was found.",
+            note: "Announced August 2021. Linamar makes the drive only once the design is proven and production needs to scale up; no report of that was found.",
         },
     ),
     // Arms, grippers and robots

@@ -123,7 +123,8 @@ export const US_COMPANIES: Company[] = [
         url: "https://ucore.com/",
         sources: ["ucore-smc", "ucore-samarium-2026"],
     }),
-    co("aclara-resources", "Aclara Resources", "CA", REE, {
+    // Incorporated and listed in Canada; its 2026 filing gives Lima as head office.
+    co("aclara-resources", "Aclara Resources", "PE", REE, {
         stages: ["mining", "separation"],
         ownership: { kind: "listed", ticker: "TSX: ARA" },
         products: [
@@ -131,7 +132,7 @@ export const US_COMPANIES: Company[] = [
             "Dy and Tb oxides (planned)",
         ],
         url: "https://www.chemengonline.com/aclara-resources-unveils-plans-for-first-heavy-rare-earths-separation-plant-in-the-u-s",
-        sources: ["chemeng-aclara-2025"],
+        sources: ["chemeng-aclara-2025", "aclara-aif-2026"],
     }),
     co("american-rare-earths", "American Rare Earths", "AU", REE, {
         stages: ["mining"],

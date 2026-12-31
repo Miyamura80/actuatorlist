@@ -11,6 +11,7 @@ import {
 } from "./catalog-md";
 import { PATHS } from "./links";
 import { bullets, dofText, mdLink, mdText, num, usd } from "./md";
+import { robotShortlistsSection } from "./robot-types/shortlists-md";
 
 // Markdown bodies for the SPA pages (/, /actuators, /robots). The same
 // text is rendered into the HTML shell as prerendered content, so crawlers
@@ -128,6 +129,7 @@ export function actuatorsBody(): string {
     return [
         "# Robot actuators",
         `Every actuator in the actuatorlist catalog (${ACTUATORS.length} entries). On the site the same list is a chart of peak torque against price, weight or speed, and a sortable spec table.`,
+        robotShortlistsSection(),
         `## Categories\n\n${categorySection()}`,
         "## All actuators\n\nAlphabetical. Unknown values read n/a; price reads quote only when no public USD price exists. Follow a name for the full spec sheet.",
         actuatorTable(list),

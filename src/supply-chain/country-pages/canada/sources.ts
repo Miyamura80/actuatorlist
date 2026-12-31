@@ -211,6 +211,20 @@ export const CANADA_SOURCES: CanadaSource[] = [
         "press",
     ),
     src(
+        "smm-neo-narva-2025",
+        "SMM",
+        "Neo Performance opens Europe's first rare earth magnet plant (SMM)",
+        "https://news.metal.com/newscontent/103541038-neo-performance-opens-europes-first-rare-earth-magnet-plant",
+        "press",
+    ),
+    src(
+        "emobility-neo-2025",
+        "EMobility+",
+        "Neo secures $50M magnet supply deal with new European EV clients",
+        "https://emobilityplus.com/2025/07/11/neo-performance-materials-secures-50m-magnet-supply-deal-with-new-european-ev-clients/",
+        "press",
+    ),
+    src(
         "ontariomade-odg",
         "Support Ontario Made",
         "Ontario Drive and Gear Limited",

@@ -22,7 +22,8 @@ export function usePath(): string {
     return useSyncExternalStore(
         subscribe,
         () => window.location.pathname,
-        () => "/",
+        // The build draws each page at its own address.
+        () => (typeof window === "undefined" ? "/" : window.location.pathname),
     );
 }
 

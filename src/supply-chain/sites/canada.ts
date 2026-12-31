@@ -98,7 +98,7 @@ export const CANADA_SITES: Site[] = [
     works(
         "src-ree-plant",
         "saskatchewan-research-council",
-        "Rare Earth Processing Facility",
+        "Rare Earth Processing Facility (being commissioned)",
         SASKATOON,
         {
             kind: "refinery",
@@ -111,7 +111,7 @@ export const CANADA_SITES: Site[] = [
                 asOf: "2024-09",
                 confidence: "reported",
                 sources: ["src-first-metal-2024"],
-                note: "Design output. In staged commissioning; full operation is planned for 2027.",
+                note: "Design output. The plant is being commissioned in stages: first commercial output is planned for early 2027 and full operation during 2027.",
             },
             sources: ["src-ree-facility", "realloys-src-progress-2026"],
         },

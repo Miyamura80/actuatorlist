@@ -417,10 +417,11 @@ describe("/canada says what is really in Canada", () => {
         const rows = siteRows(md).join("\n");
         for (const abroad of ["Louisiana", "Narva", "Mesa"])
             expect(rows).not.toContain(abroad);
-        expect(md).toContain(
-            "Ucore and Aclara plan their commercial plants in Louisiana",
-        );
+        expect(md).toContain("Ucore plans its commercial plant in Louisiana");
         expect(md).toContain("makes its sintered magnets in Estonia");
+        // Head office in Lima, so not one of the Canadian companies.
+        expect(md).not.toContain("Aclara");
+        expect(md).toContain("being commissioned");
         expect(md).toContain("No Canada measure is on file yet");
         // "CA" is Canada here; California's sites stay on /us.
         expect(countrySites("CA").some((s) => s.admin1 === "California")).toBe(false);

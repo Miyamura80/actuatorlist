@@ -144,8 +144,6 @@ export interface FlowView {
     inputs: readonly RobotInput[];
 }
 
-const COBOT_SHARE = FACTS.cobots2025.value / INSTALLS.now;
-
 function factory(installs: number, cobots: number, year: string): RobotInput[] {
     const rv = FACTS.armGearedJoints.value;
     return [
@@ -166,11 +164,13 @@ function factory(installs: number, cobots: number, year: string): RobotInput[] {
             unitsNote:
                 year === "2025"
                     ? "IFR count for 2025."
-                    : "2025's cobot share of industrial robots, held constant.",
+                    : `IFR's 2025 count, growing ${(FACTS.cobotGrowth.value * 100).toFixed(1)}% a year (Interact Analysis). GGII expects over ${FACTS.cobotsChina2030.value.toLocaleString("en-US")} in China alone, so this may lean low.`,
             jointsNote: "Six strain-wave joints.",
             sources: [
-                ...(year === "2025" ? [] : (["ifr-industrial-2026"] as const)),
                 "insidedeeptech-ifr",
+                ...(year === "2025"
+                    ? []
+                    : (["interact-cobots-2026", "ggii-cobots-2025"] as const)),
                 "evst-arm-anatomy",
             ],
             price: FACTORY_PRICE,
@@ -199,7 +199,9 @@ function humanoid(
     };
 }
 
-const later = Math.round(INSTALLS.later * COBOT_SHARE);
+const COBOTS_2030 = Math.round(
+    FACTS.cobots2025.value * (1 + FACTS.cobotGrowth.value) ** 5,
+);
 
 const quadruped = (
     units: number,
@@ -260,7 +262,7 @@ const forecast = (id: string, publisher: string, source: MarketSourceId): FlowVi
     publisher,
     title: `Robot joints shipped around 2030, ${publisher} forecast`,
     inputs: [
-        ...factory(INSTALLS.later, later, "2029"),
+        ...factory(INSTALLS.later, COBOTS_2030, "2029"),
         quadruped(
             FACTS.quadrupeds2030.value,
             FACTS.quadrupeds2030.sources,
@@ -273,6 +275,7 @@ const forecast = (id: string, publisher: string, source: MarketSourceId): FlowVi
 // 2025, then each publisher's 2030 forecast of humanoids, lowest first.
 export const FLOW_VIEWS: readonly FlowView[] = [
     TODAY,
+    forecast("yole", "Yole Group", "yole-humanoid-2025"),
     forecast("sag", "Smart Analytics Global", "sag-humanoid-2026"),
     forecast("idc", "IDC", "embodiedwire-forecasts"),
     forecast("goldman", "Goldman Sachs", "goldman-humanoid-2026"),

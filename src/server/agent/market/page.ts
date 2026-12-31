@@ -3,6 +3,10 @@ import {
     AI_ROBOTICS_DEFINITION,
     AI_ROBOTS,
     AI_SIZE_NOTE,
+    ARM_PRICE_NOTE,
+    ARM_RACE,
+    ARM_SHARE_NOTE,
+    type ArmMetric,
     BOTTOM_UP_FORMULA,
     CONTEXT_NOTE,
     COUNTS_2025,
@@ -30,6 +34,9 @@ import {
     RV_NOTE,
     SIZE_CHECK,
     SOURCES,
+    armShareNeeded,
+    armsAhead,
+    armsTotal,
     bottomUp,
     dollarTotal,
     exactCount,
@@ -37,6 +44,7 @@ import {
     formatCount,
     formatTimes,
     formatUsd,
+    humanoidTotal,
     jointFlows,
     jointLabel,
     jointTotal,
@@ -189,7 +197,7 @@ function aiSection(): string {
     return [
         "## AI robotics by robot (our estimate)",
         [AI_ROBOTICS_DEFINITION, AI_ARMS_NOTE, CONTEXT_NOTE, AI_SIZE_NOTE].join(" "),
-        "These rows are not summed. Cobots are part of IFR's industrial robot count, so never add them to it.",
+        "Cobots and other factory arms add up to IFR's industrial robot count.",
         mdTable(
             [
                 "Robot",
@@ -202,6 +210,38 @@ function aiSection(): string {
             AI_ROBOTS.map((r) => [
                 scopedLabel(r),
                 ...FLOW_VIEWS.map((v) => cell(v, r)),
+            ]),
+        ),
+    ].join("\n\n");
+}
+
+function armSection(): string {
+    const cells = (v: FlowView, metric: ArmMetric) => {
+        const text = metric === "usd" ? roughUsd : exactCount;
+        const needed = armShareNeeded(v, metric);
+        return [
+            text(armsTotal(v, metric)),
+            text(humanoidTotal(v, metric)),
+            needed < 1 ? `${Math.floor(needed * 100) + 1}%` : "more than all of them",
+        ];
+    };
+    return [
+        "## Robot arms against humanoids around 2030 (our estimate, projected)",
+        `Counting every robot arm, arms are ahead of humanoids in ${armsAhead("usd")} of ${ARM_RACE.length} forecasts by dollars and ${armsAhead("joints")} of ${ARM_RACE.length} by joints. ${ARM_PRICE_NOTE} ${ARM_SHARE_NOTE}`,
+        mdTable(
+            [
+                "Humanoid forecast",
+                "Arms, dollars",
+                "Humanoids, dollars",
+                "Share of arms that must run AI to pass, by dollars",
+                "Arms, joints",
+                "Humanoids, joints",
+                "Share by joints",
+            ],
+            ARM_RACE.map((v) => [
+                mdText(v.publisher),
+                ...cells(v, "usd"),
+                ...cells(v, "joints"),
             ]),
         ),
     ].join("\n\n");
@@ -277,6 +317,7 @@ export function marketBody(): string {
         "Past years, not projections. Different publishers, years and definitions. The sizes do not add up or nest exactly.",
         scopes,
         aiSection(),
+        armSection(),
         growthSection(),
         "## Published forecasts",
         ...MARKET_CHARTS.map(chartSection),
@@ -303,7 +344,7 @@ function marketDataset(): Record<string, unknown> {
         "@type": "Dataset",
         name: "actuatorlist robot actuator market: sizes, forecasts and demand by robot type",
         description:
-            "Published actuator and robot market figures for AI robotics (humanoids, quadrupeds, robot arms) per publisher, with our estimate of robot joints shipped by drive and robot type.",
+            "Published actuator and robot market figures for AI robotics (robot arms, humanoids, quadrupeds) per publisher, with our estimate of robot joints shipped by drive and robot type.",
         url: absoluteUrl(MARKET_PATH),
         license: DATA_LICENSE.url,
         creditText: DATA_LICENSE.credit,
@@ -325,7 +366,7 @@ export const MARKET_PAGE: Page = {
     kind: "spa",
     title: TITLE,
     description:
-        "The actuator market for AI robotics: humanoids, quadrupeds and robot arms. Humanoid shipments year on year, forecasts to 2035 and demand by robot, every figure cited.",
+        "The actuator market for AI robotics: robot arms, humanoids and quadrupeds. Humanoid shipments year on year, forecasts to 2035 and demand by robot, every figure cited.",
     body: marketBody,
     jsonLd: () => [
         ld.webPage("CollectionPage", MARKET_PATH, TITLE),

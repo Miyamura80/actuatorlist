@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 
 const source = () => Bun.file(`${import.meta.dir}/../public/measurement.js`).text();
-async function browser(options: { referrer?: string; consent?: string; dnt?: string; gpc?: boolean; storageFails?: boolean; id?: string } = {}) {
+async function browser(options: { referrer?: string; consent?: string; dnt?: string; gpc?: boolean; prerendering?: boolean; storageFails?: boolean; id?: string } = {}) {
     const window = new Window({ url: "https://actuatorlist.com/all?q=private#secret", settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true } });
     window.document.body.innerHTML = '<main>Catalog</main>';
     const script = window.document.createElement("script");
@@ -13,6 +13,7 @@ async function browser(options: { referrer?: string; consent?: string; dnt?: str
     if (options.referrer !== undefined) Object.defineProperty(window.document, "referrer", { value: options.referrer });
     Object.defineProperty(window.navigator, "doNotTrack", { value: options.dnt });
     Object.defineProperty(window.navigator, "globalPrivacyControl", { value: options.gpc });
+    if (options.prerendering) Object.defineProperty(window.document, "prerendering", { value: true });
     if (options.consent) window.localStorage.setItem("actuatorlist.analytics.v1", options.consent);
     if (options.storageFails) Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } });
     window.eval(await source());
@@ -243,4 +244,12 @@ test("empty referrer stays empty and populated referrer loses credentials, query
         expect(commands(w).find((c) => c[1] === "page_view")?.[2]).toEqual(expect.objectContaining({ page_referrer: expected }));
         await w.happyDOM.close();
     }
+});
+test("a page opened ahead of a click is counted only once it is shown", async () => {
+    const w = await browser({ consent: "granted", prerendering: true });
+    expect(w.document.querySelector('[src*="googletagmanager"]')).toBeNull();
+    expect(commands(w)).toEqual([]);
+    w.document.dispatchEvent(new w.Event("prerenderingchange"));
+    expect(commands(w).filter((c) => c[0] === "event")).toHaveLength(1);
+    await w.happyDOM.close();
 });

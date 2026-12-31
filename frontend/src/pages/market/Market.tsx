@@ -38,7 +38,7 @@ export function Market({ menuOpen = false }: { menuOpen?: boolean }) {
             <main className="tool-main">
                 <header className="tool-head">
                     <h1>The actuator market for AI robotics</h1>
-                    <p className="tool-lede">Humanoids, quadrupeds and robot arms. Small today, but humanoid shipments grew {formatTimes(HUMANOID_YEAR_ON_YEAR.times)}x in a year.</p>
+                    <p className="tool-lede">Robot arms, humanoids and quadrupeds. Arms are most of it today, but humanoid shipments grew {formatTimes(HUMANOID_YEAR_ON_YEAR.times)}x in a year.</p>
                     <ul className="pj-legend" aria-label="How to read the charts">
                         <li>
                             <i className="pj-fill" /> Already happened

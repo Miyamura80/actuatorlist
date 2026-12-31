@@ -10,7 +10,7 @@ export const CANADA_PAGE: CountryContent = {
     name: "Canada",
     lede: "Canada mines no rare earths today and has no known magnet factory, but it is building refining and recycling plants, and several of its robot makers design their own actuators.",
     // Set for depth of evidence, not size: the Canadian chain has real holes.
-    gate: { companies: 27, sites: 35, links: 23, supplyLinks: 13 },
+    gate: { companies: 26, sites: 35, links: 22, supplyLinks: 13 },
     stages: [
         {
             stage: "mining",
@@ -28,13 +28,12 @@ export const CANADA_PAGE: CountryContent = {
             stage: "separation",
             of: "world rare earth separation",
             gap: {
-                text: "The only plants found running are demonstration plants in Kingston. The Saskatchewan Research Council's larger plant is being commissioned, with full operation planned for 2027. Ucore and Aclara plan their commercial plants in Louisiana. No source gives Canada's share.",
+                text: "The only plants found running are demonstration plants in Kingston. The Saskatchewan Research Council's larger plant is being commissioned, with full operation planned for 2027. Ucore plans its commercial plant in Louisiana. No source gives Canada's share.",
                 sources: [
                     "src-ree-facility",
                     "bw-cyclic-hub100-2024",
                     "miningweekly-ucore-ndpr-2026",
                     "ucore-smc",
-                    "chemeng-aclara-2025",
                 ],
             },
         },

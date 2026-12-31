@@ -16,11 +16,9 @@ async function pageFiles(): Promise<PageFiles> {
     return cache;
 }
 
-// `head` holds the page's own styles, which block painting like the shared
-// ones. `bodyEnd` starts its scripts. A browser runs an inline script only once
-// the stylesheets above it have arrived, so on a slow connection the scripts
-// never take bandwidth from the first paint (preload tags in the head delayed
-// it by about 0.5 s on a phone).
+// `head` holds the page's own styles, `bodyEnd` its scripts. At the end of the
+// body their downloads start behind the page's own HTML, which carries the CSS
+// for its first paint (page-css.ts).
 export async function pageChunkTags(
     path: string,
     built = pageFiles(),
@@ -32,6 +30,8 @@ export async function pageChunkTags(
         head: files.css
             .map((f) => `<link rel="stylesheet" crossorigin href="${f}">`)
             .join(""),
-        bodyEnd: `<script>for(const f of ${JSON.stringify(files.js)}){const l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="";l.href=f;document.head.append(l)}</script>`,
+        bodyEnd: files.js
+            .map((f) => `<link rel="modulepreload" crossorigin href="${f}">`)
+            .join(""),
     };
 }

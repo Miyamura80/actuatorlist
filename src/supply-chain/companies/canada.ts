@@ -1,6 +1,6 @@
 import type { Company } from "./types";
 
-// Canadian companies along the actuator chain for /canada. Neo, Ucore, Aclara,
+// Canadian companies along the actuator chain for /canada. Neo, Ucore,
 // Cyclic Materials and Magna were already in the registry. Three foreign
 // companies are here because they own a Canadian project or trade with one:
 // Vital Metals (Australia), REalloys (US) and IMSystems (Netherlands).

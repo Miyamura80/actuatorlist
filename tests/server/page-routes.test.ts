@@ -32,10 +32,10 @@ test("a page's own code is preloaded with it, and only its own", async () => {
     expect(head).toBe(
         '<link rel="stylesheet" crossorigin href="/assets/People-1.css">',
     );
-    // Scripts wait for the styles, so they are not in the head.
-    expect(bodyEnd).toStartWith("<script>");
-    expect(bodyEnd).toContain('["/assets/shared-1.js","/assets/People-1.js"]');
-    expect(bodyEnd).not.toContain("Prices");
+    // Scripts start behind the page's own HTML, so they are not in the head.
+    expect(bodyEnd).toBe(
+        '<link rel="modulepreload" crossorigin href="/assets/shared-1.js"><link rel="modulepreload" crossorigin href="/assets/People-1.js">',
+    );
     // A page without code of its own, and a build that lacks the page.
     for (const path of ["/about", "/robots"])
         expect(await pageChunkTags(path, built)).toEqual({ head: "", bodyEnd: "" });

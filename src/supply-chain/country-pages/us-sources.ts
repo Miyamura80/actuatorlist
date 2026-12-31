@@ -199,6 +199,12 @@ export const US_SOURCES: UsSource[] = [
         "https://www.chemengonline.com/aclara-resources-unveils-plans-for-first-heavy-rare-earths-separation-plant-in-the-u-s",
     ),
     src(
+        "aclara-aif-2026",
+        "Aclara Resources",
+        "Annual information form, March 2026",
+        "https://cdn.prod.website-files.com/67b9c5dc15db73b34fcf2bf3/6a057c34d9dec4ad2405c55d_AIF%202026.pdf",
+    ),
+    src(
         "emj-ramaco-brook-2025",
         "E&MJ",
         "Ramaco hosts ribbon cutting ceremony for the Brook Mine",
