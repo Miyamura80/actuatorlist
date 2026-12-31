@@ -2,12 +2,16 @@ import "./happydom";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
-import { countryCompanies, getCountryPage, type CountryPage as Page } from "../../src/supply-chain/country-pages";
-import type { MapTopology } from "../src/components/maps/geo";
+import { countryCompanies, countrySites, getCountryPage, type CountryPage as Page } from "../../src/supply-chain/country-pages";
+import type { MapArc, MapArcEnd } from "../../src/supply-chain/map";
+import { type MapTopology, topoFeatures } from "../src/components/maps/geo";
+import { countryView } from "../src/components/maps/projection";
 import { CompanyDrawer } from "../src/components/supply-chain/CompanyDrawer";
 import { CompanyTable } from "../src/components/supply-chain/CompanyTable";
 import { FootnotesProvider } from "../src/components/supply-chain/footnotes";
 import { CountryPage } from "../src/pages/supply-chain/country/CountryPage";
+import { LinkSummary } from "../src/pages/supply-chain/country/LinkSummary";
+import { partnerKey } from "../src/pages/supply-chain/country/partner-key";
 import { readCountryState, withCountryState } from "../src/pages/supply-chain/country/url-state";
 
 const JP = JSON.parse(readFileSync(new URL("../public/geo/jp-admin1.json", import.meta.url), "utf8")) as MapTopology;
@@ -318,4 +322,36 @@ test("a page with few published shares shows them in one line and folds the othe
     expect(shares[0]?.textContent).toContain("of world rare earth mine output");
     const notes = c.querySelector(".cp-notes") as HTMLElement;
     for (const s of uk.stages) if (s.gap) expect(notes.textContent).toContain(s.gap.text);
+});
+
+test("California and Canada, both \"CA\", stay two places in a state's links and in URLs", () => {
+    const end = (id: string, country: "US" | "CA", admin1: string): MapArcEnd => ({ id, label: id, country, admin1, lat: 0, lon: 0 });
+    const texas = end("tx", "US", "Texas");
+    const arc = (to: MapArcEnd): MapArc => ({ id: to.id, from: texas, to, label: to.id, confidence: "reported", kind: "supply" });
+    const regionOf = (e: MapArcEnd) => (e.country === "US" ? { Texas: "TX", California: "CA" }[e.admin1 ?? ""] : undefined);
+    const c = render(<LinkSummary
+        arcs={[arc(end("sf", "US", "California")), arc(end("on", "CA", "Ontario"))]}
+        keyOf={(a) => partnerKey(a.to.country, regionOf(a.to))}
+        inside={(e) => e === texas}
+        region={{ code: "TX", name: "Texas" }}
+        regionOf={regionOf}
+        active={null} pinned={null} onHover={() => undefined} onPin={() => undefined}
+    />).container;
+    expect([...c.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual([
+        "California: 1 out. Show on the map",
+        "Canada: 1 out. Show on the map",
+    ]);
+    expect(getCountryPage("CA")?.name).toBe("Canada");
+    // ?region=CA is California on /us and nothing on /canada, which has no region picker.
+    expect(getCountryPage("us")?.regions?.list.find((r) => r.code === "CA")?.name).toBe("California");
+    expect(getCountryPage("canada")?.regions).toBeUndefined();
+});
+
+test("/canada opens on the inhabited south: every site is inside the frame", () => {
+    const topo = JSON.parse(readFileSync(new URL("../public/geo/ca-admin1.json", import.meta.url), "utf8")) as MapTopology;
+    const { projection, width, height } = countryView("CA", topoFeatures(topo));
+    for (const s of countrySites("CA")) {
+        const [x, y] = projection([s.lon, s.lat]) ?? [-1, -1];
+        expect(x > 0 && x < width && y > 0 && y < height, s.id).toBe(true);
+    }
 });

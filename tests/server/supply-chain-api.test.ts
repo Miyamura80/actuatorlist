@@ -122,6 +122,7 @@ describe("MCP supply-chain tools", () => {
         expect(out.results.map((s) => [s.id, s.precision])).toEqual([
             ["arafura-nolans", "region"],
             ["baotou-steel-bayan-obo", "city"],
+            ["defense-wicheeda", "region"],
             ["halleck-creek", "city"],
             ["lynas-mt-weld", "region"],
             ["maoniuping-mine", "city"],
@@ -129,6 +130,8 @@ describe("MCP supply-chain tools", () => {
             ["niocorp-elk-creek", "city"],
             ["ramaco-brook-mine", "city"],
             ["round-top", "city"],
+            ["torngat-strange-lake", "region"],
+            ["vital-nechalacho", "region"],
         ]);
     });
 });

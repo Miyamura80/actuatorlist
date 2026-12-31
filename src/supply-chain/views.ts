@@ -51,6 +51,10 @@ export const companyOut = z.object({
     revenue_usd: sourcedOut.nullable().describe("Latest fiscal year revenue in USD."),
     gross_margin: sourcedOut.nullable().describe("Gross margin as a fraction 0..1."),
     products: z.array(z.string()),
+    note: z
+        .string()
+        .nullable()
+        .describe("One short fact, such as a pending sale of the owner."),
     url: z.string(),
     site_count: z.number(),
 });
@@ -86,7 +90,7 @@ export const linkOut = z.object({
     kind: z
         .enum(LINK_KINDS)
         .describe(
-            "supply: parts or materials; investment: equity or loans; partnership: research or integration.",
+            "supply: parts or materials; investment: equity or loans; partnership: research or integration; unconfirmed: samples, or press reports the companies have not confirmed (never counted as supply).",
         ),
     sources: z.array(sourceRefOut),
 });
@@ -94,8 +98,16 @@ export const linkOut = z.object({
 export const companyDetailOut = z.object({
     company: companyOut,
     sites: z.array(siteOut),
-    supplies: z.array(linkOut).describe("Links where this company is the seller."),
-    buys: z.array(linkOut).describe("Links where this company is the buyer."),
+    supplies: z
+        .array(linkOut)
+        .describe(
+            "Links of every kind where this company is the seller; check `kind`, not all are supply.",
+        ),
+    buys: z
+        .array(linkOut)
+        .describe(
+            "Links of every kind where this company is the buyer; check `kind`, not all are supply.",
+        ),
     sources: z.array(sourceRefOut).describe("Citations for profile facts."),
 });
 
@@ -150,6 +162,7 @@ export function companyView(c: Company): z.input<typeof companyOut> {
         revenue_usd: sourced(c.revenue),
         gross_margin: sourced(c.grossMargin),
         products: c.products ?? [],
+        note: c.note ?? null,
         url: c.url,
         site_count: sitesOf(c.id).length,
     };

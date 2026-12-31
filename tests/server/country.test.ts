@@ -7,7 +7,7 @@ import {
     countrySites,
     coverage,
 } from "@/supply-chain/country-pages";
-import { SUPPLY_LINKS } from "@/supply-chain/links";
+import { SUPPLY_LINKS, linkKind } from "@/supply-chain/links";
 import { get, getMarkdown } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
 
@@ -66,10 +66,13 @@ describe("/japan page and twin", () => {
             "/germany",
             "/switzerland",
             "/uk",
+            "/taiwan",
+            "/canada",
+            "/france",
             "/italy",
         ])
             expect((await get(path)).status).toBe(200);
-        expect((await get("/france")).status).toBe(404);
+        expect((await get("/spain")).status).toBe(404);
     });
 
     test("markdown twin: overview, policies, clusters, companies, sites, links, sources", async () => {
@@ -158,11 +161,14 @@ describe("/korea page and twin", () => {
     });
 });
 
-describe("/germany, /switzerland, /uk and /italy pages and twins", () => {
+describe("/germany, /switzerland, /uk, /taiwan, /canada, /france and /italy pages and twins", () => {
     const pages = [
         ["germany", "DE", "Germany", "Schaeffler", "State"],
         ["switzerland", "CH", "Switzerland", "maxon", "Canton"],
         ["uk", "GB", "United Kingdom", "Renishaw", "Region"],
+        ["taiwan", "TW", "Taiwan", "HIWIN", "County or city"],
+        ["canada", "CA", "Canada", "Kinova", "Province"],
+        ["france", "FR", "France", "Wandercraft", "Region"],
         ["italy", "IT", "Italy", "Comau", "Region"],
     ] as const;
     for (const [slug, code, name, company, region] of pages) {
@@ -196,6 +202,17 @@ describe("/germany, /switzerland, /uk and /italy pages and twins", () => {
         });
     }
 
+    test("Pollen Robotics keeps its owner and notes the pending sale on every surface", async () => {
+        const note = "Nvidia agreed in September 2026 to buy Hugging Face";
+        expect(await (await get("/france.md")).text()).toContain(note);
+        const body = CountrySchema.parse(
+            await (await get("/api/v1/countries/FR")).json(),
+        );
+        const pollen = body.companies.find((c) => c.id === "pollen");
+        expect(pollen?.ownership?.parent).toBe("Hugging Face");
+        expect(pollen?.note).toContain(note);
+    });
+
     test("the withdrawn GSA claims are nowhere: not Rollvis's owner, not an Optimus supplier", async () => {
         expect(SUPPLY_LINKS.some((l) => l.from === "gsa" || l.to === "gsa")).toBe(
             false,
@@ -210,14 +227,15 @@ describe("/germany, /switzerland, /uk and /italy pages and twins", () => {
         expect(ids).toContain("rollvis");
     });
 
-    test("Germany and Italy list the EU's measures; the UK and Switzerland say they have none", async () => {
-        for (const slug of ["germany", "italy"])
+    test("Germany and France list the EU's measures; the UK, Switzerland and Taiwan say they have none", async () => {
+        for (const slug of ["germany", "france", "italy"])
             expect(await (await get(`/${slug}.md`)).text()).toContain(
                 "/policy#measure=eu-",
             );
         for (const [slug, name] of [
             ["uk", "United Kingdom"],
             ["switzerland", "Switzerland"],
+            ["taiwan", "Taiwan"],
         ])
             expect(await (await get(`/${slug}.md`)).text()).toContain(
                 `No ${name} measure is on file yet`,
@@ -356,6 +374,9 @@ describe("REST /api/v1/countries", () => {
             "DE",
             "CH",
             "GB",
+            "TW",
+            "CA",
+            "FR",
             "IT",
         ]);
         const cov = body.results[0]?.coverage;
@@ -392,9 +413,9 @@ describe("REST /api/v1/countries", () => {
     });
 
     test("404s for a country that is not live, and is in the OpenAPI document", async () => {
-        const res = await get("/api/v1/countries/FR");
+        const res = await get("/api/v1/countries/ES");
         expect(res.status).toBe(404);
-        expect((await get("/api/v1/countries/FR.md")).status).toBe(404);
+        expect((await get("/api/v1/countries/ES.md")).status).toBe(404);
         expect(res.headers.get("content-type")).toContain("application/problem+json");
         const openapi = await (await get("/openapi.json")).json();
         expect(Object.keys(openapi.paths)).toContain("/api/v1/countries/{code}");
@@ -409,5 +430,54 @@ describe("MCP get_country", () => {
         expect(out.name).toBe("Japan");
         expect(out.links.some((l) => l.from === "lynas" && l.to === "jare")).toBe(true);
         expect((await callTool("get_country", { code: "ZZ" })).isError).toBe(true);
+    });
+});
+
+describe("samples and unconfirmed links", () => {
+    test("read apart from supply on the twin, the API and MCP", async () => {
+        const loose = countryLinks("TW").filter((l) => linkKind(l) === "unconfirmed");
+        const md = await (await get("/taiwan.md")).text();
+        expect(md).toContain(
+            `${coverage("TW").supplyLinks} supply, ${loose.length} samples or unconfirmed`,
+        );
+        expect(md).toContain("never counted as supply");
+        expect(await (await get("/japan.md")).text()).not.toContain(
+            "unconfirmed means",
+        );
+        const api = await (await get("/api/v1/countries/TW")).json();
+        const mcp = (await callTool("get_country", { code: "TW" })).structuredContent;
+        for (const body of [api, mcp] as {
+            links: { kind: string }[];
+            coverage: { supply_links: number };
+        }[]) {
+            expect(body.links.filter((l) => l.kind === "unconfirmed")).toHaveLength(
+                loose.length,
+            );
+            expect(body.links.filter((l) => l.kind === "supply")).toHaveLength(
+                body.coverage.supply_links,
+            );
+        }
+        // A company's own twin lists them under their own heading.
+        const hota = await (await getMarkdown("/api/v1/companies/hota")).text();
+        const [firm, loosePart] = hota.split("## Samples or unconfirmed");
+        expect(loosePart).toContain("[Tesla]");
+        expect(firm).not.toContain("[Tesla]");
+    });
+});
+
+describe("/canada says what is really in Canada", () => {
+    test("companies that work abroad have no Canadian plant and the page says so", async () => {
+        const md = await (await get("/canada.md")).text();
+        const rows = siteRows(md).join("\n");
+        for (const abroad of ["Louisiana", "Narva", "Mesa"])
+            expect(rows).not.toContain(abroad);
+        expect(md).toContain("Ucore plans its commercial plant in Louisiana");
+        expect(md).toContain("makes its sintered magnets in Estonia");
+        // Head office in Lima, so not one of the Canadian companies.
+        expect(md).not.toContain("Aclara");
+        expect(md).toContain("being commissioned");
+        expect(md).toContain("No Canada measure is on file yet");
+        // "CA" is Canada here; California's sites stay on /us.
+        expect(countrySites("CA").some((s) => s.admin1 === "California")).toBe(false);
     });
 });

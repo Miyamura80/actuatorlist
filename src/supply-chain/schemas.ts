@@ -88,6 +88,7 @@ export const companySchema = z.object({
         )
         .optional(),
     products: z.array(z.string().min(1)).optional(),
+    note: z.string().min(1).optional(),
     url: z.url(),
     sources: z.array(z.string().min(1)).min(1).optional(),
 });

@@ -25,6 +25,9 @@ export const ADMIN1_COUNTRIES = [
     "DE",
     "CH",
     "GB",
+    "TW",
+    "CA",
+    "FR",
     "IT",
 ] as const;
 export type Admin1Country = (typeof ADMIN1_COUNTRIES)[number];
@@ -46,6 +49,9 @@ export const COUNTRY_PAGE: Partial<Record<CountryCode, string>> = {
     DE: "/germany",
     CH: "/switzerland",
     GB: "/uk",
+    TW: "/taiwan",
+    CA: "/canada",
+    FR: "/france",
     IT: "/italy",
 };
 
@@ -191,6 +197,25 @@ export const REFERENCE_CITIES: Record<Admin1Country, readonly RefCity[]> = {
         { name: "Birmingham", lat: 52.4862, lon: -1.8904 },
         { name: "Glasgow", lat: 55.8642, lon: -4.2518 },
         { name: "Belfast", lat: 54.5973, lon: -5.9301 },
+    ],
+    TW: [
+        { name: "Taipei", lat: 25.033, lon: 121.5654, capital: true },
+        { name: "Taichung", lat: 24.1477, lon: 120.6736 },
+        { name: "Tainan", lat: 22.9999, lon: 120.227 },
+        { name: "Kaohsiung", lat: 22.6273, lon: 120.3014 },
+    ],
+    CA: [
+        { name: "Ottawa", lat: 45.4215, lon: -75.6972, capital: true },
+        { name: "Calgary", lat: 51.0447, lon: -114.0719 },
+        { name: "Winnipeg", lat: 49.8951, lon: -97.1384 },
+    ],
+    FR: [
+        { name: "Paris", lat: 48.8566, lon: 2.3522, capital: true },
+        { name: "Lyon", lat: 45.764, lon: 4.8357 },
+        { name: "Marseille", lat: 43.2965, lon: 5.3698 },
+        { name: "Toulouse", lat: 43.6047, lon: 1.4442 },
+        { name: "Bordeaux", lat: 44.8378, lon: -0.5792 },
+        { name: "Lille", lat: 50.6292, lon: 3.0573 },
     ],
     IT: [
         { name: "Rome", lat: 41.9028, lon: 12.4964, capital: true },

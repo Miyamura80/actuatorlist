@@ -51,6 +51,7 @@ const DIR_LABEL: Record<LinkKind, { to: string; from: string }> = {
     supply: { to: "Supplies", from: "Buys from" },
     investment: { to: "Invests in", from: "Funded by" },
     partnership: { to: "Partners with", from: "Partners with" },
+    unconfirmed: { to: "Samples or unconfirmed, to", from: "Samples or unconfirmed, from" },
 };
 
 function LinkRow({ link, dir, ...p }: { link: SupplyLink; dir: "to" | "from"; onSelect?: (id: string) => void; onMap?: (id: string) => boolean }) {
@@ -89,12 +90,16 @@ export function CompanyCard({ companyId, siteId = null, country, onSelectSite, o
     const sites = sitesOf(c.id).sort((a, b) => Number(b.country === country) - Number(a.country === country) || Number(b.kind === "hq") - Number(a.kind === "hq"));
     const { supplies, buys } = linksOf(c.id);
     const current = [...supplies.filter((l) => !l.ended).map((l) => ({ l, dir: "to" as const })), ...buys.filter((l) => !l.ended).map((l) => ({ l, dir: "from" as const }))];
+    // Samples and unconfirmed reports get their own fold, apart from the supply count.
+    const firm = current.filter(({ l }) => linkKind(l) !== "unconfirmed");
+    const loose = current.filter(({ l }) => linkKind(l) === "unconfirmed");
     const facts: [string, ReactNode][] = [
         ["Revenue", c.revenue ? <SourcedValue value={c.revenue} /> : null],
         ["Gross margin", c.grossMargin ? <NodeBadge kind="margin" value={c.grossMargin} /> : null],
         ["Ownership", c.ownership ? [OWNERSHIP[c.ownership.kind], c.ownership.ticker, c.ownership.parent ? `of ${c.ownership.parent}` : null].filter(Boolean).join(" · ") : null],
         ["Role", c.stages.map((s) => STAGE_LABEL[s]).join(", ")],
         ["Products", c.products?.length ? c.products.join(", ") : null],
+        ["Note", c.note ?? null],
     ];
     const bom = SUPPLY_CHAIN_PAGES_LIVE.has("/bom") ? `/bom?company=${encodeURIComponent(c.id)}` : null;
     return <div className="sc-company" data-company={c.id}>
@@ -118,11 +123,11 @@ export function CompanyCard({ companyId, siteId = null, country, onSelectSite, o
                 </li>)}
             </ul>
         </Fold>
-        {current.length ? <Fold className="sc-fold" title="Supply links" count={current.length}>
+        {[["Supply links", firm] as const, ["Samples or unconfirmed", loose] as const].map(([title, links]) => (links.length ? <Fold key={title} className="sc-fold" title={title} count={links.length}>
             <ul className="sc-links">
-                {current.map(({ l, dir }) => <LinkRow key={`${l.from}-${l.to}`} link={l} dir={dir} onSelect={onSelectCompany} onMap={onMap} />)}
+                {links.map(({ l, dir }) => <LinkRow key={`${l.from}-${l.to}`} link={l} dir={dir} onSelect={onSelectCompany} onMap={onMap} />)}
             </ul>
-        </Fold> : null}
+        </Fold> : null))}
         {bom ? <p className="sc-company-bom"><a href={bom}>In the bill of materials</a></p> : null}
     </div>;
 }

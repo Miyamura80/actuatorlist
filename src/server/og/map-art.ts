@@ -4,6 +4,7 @@ import {
     type GeoPermissibleObjects,
     type GeoProjection,
     geoAlbersUsa,
+    geoConicEqualArea,
     geoMercator,
     geoPath,
 } from "d3-geo";
@@ -61,6 +62,13 @@ function draw(
     return outlines + dots;
 }
 
+function countryProjection(code: string): GeoProjection {
+    if (code === "US") return geoAlbersUsa();
+    // Mercator stretches the Canadian Arctic; same conic as the page's map.
+    if (code === "CA") return geoConicEqualArea().parallels([45, 60]).rotate([95, 0]);
+    return geoMercator();
+}
+
 // One country from its state or province outlines.
 export function countryMap(
     code: string,
@@ -69,7 +77,7 @@ export function countryMap(
 ): string {
     const land = shapes(file);
     const all = { type: "FeatureCollection", features: land } as unknown;
-    const proj = (code === "US" ? geoAlbersUsa() : geoMercator()).fitExtent(
+    const proj = countryProjection(code).fitExtent(
         FRAME as [[number, number], [number, number]],
         all as Parameters<GeoProjection["fitExtent"]>[1],
     );

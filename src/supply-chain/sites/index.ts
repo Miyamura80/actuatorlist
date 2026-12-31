@@ -1,7 +1,9 @@
 import { ALT_SITES } from "./alts";
 import { BOM_SITES } from "./bom";
+import { CANADA_SITES } from "./canada";
 import { CHINA_SITES } from "./china";
 import { CHINA_PLANTS } from "./china-plants";
+import { FRANCE_SITES } from "./france";
 import { GERMANY_SITES } from "./germany";
 import { ITALY_SITES } from "./italy";
 import { JAPAN_SITES } from "./japan";
@@ -10,6 +12,7 @@ import { KOREA_SITES } from "./korea";
 import { LEGGED_SITES } from "./legged";
 import { PRECISION_SITES } from "./precision";
 import { SWITZERLAND_SITES } from "./switzerland";
+import { TAIWAN_SITES } from "./taiwan";
 import { type Site, hq } from "./types";
 import { UK_SITES } from "./uk";
 import { US_PARTNER_SITES, US_SITES } from "./us";
@@ -377,6 +380,7 @@ export const SITES: Site[] = [
         companyId: "minth",
         name: "Minth Group headquarters",
         country: "TW",
+        admin1: "Taipei",
         lat: 25.08,
         lon: 121.57,
         sources: ["minth-annual-report-2025"],
@@ -396,7 +400,10 @@ export const SITES: Site[] = [
     // The UK first: HyProMag has no recorded headquarters, so its first plant,
     // Birmingham, anchors its links.
     ...UK_SITES,
+    ...TAIWAN_SITES,
     ...ITALY_SITES,
     ...GERMANY_SITES,
     ...SWITZERLAND_SITES,
+    ...CANADA_SITES,
+    ...FRANCE_SITES,
 ];

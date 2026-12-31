@@ -74,6 +74,7 @@ export function getCompany(ctx: ApiContext): string {
             : "",
         c.gross_margin ? `Gross margin: ${fn.value(c.gross_margin)}` : "",
         c.products.length ? `Products: ${mdText(c.products.join(", "))}` : "",
+        c.note ? `Note: ${mdText(c.note)}` : "",
         `Website: ${c.url}`,
         d.sources.length ? `Profile sources: ${fn.ref(d.sources)}` : "",
     ].filter(Boolean);
@@ -88,17 +89,31 @@ export function getCompany(ctx: ApiContext): string {
         fn.ref(s.sources),
     ]);
     const linkHead = ["Company", "What", "Kind", "Confidence", "Status", "Sources"];
+    // Samples and unconfirmed reports sit under their own heading, not as supply.
+    const firm = (links: readonly Link[]) =>
+        links.filter((l) => l.kind !== "unconfirmed");
+    const loose = (links: readonly Link[]) =>
+        links.filter((l) => l.kind === "unconfirmed");
+    const supplies = firm(d.supplies);
+    const buys = firm(d.buys);
+    const unconfirmed = [
+        ...linkRows(loose(d.supplies), "to", fn).map((r) => ["to", ...r]),
+        ...linkRows(loose(d.buys), "from", fn).map((r) => ["from", ...r]),
+    ];
     return [
         `# ${mdText(c.name)}${c.local_name ? ` (${mdText(c.local_name)})` : ""}`,
         bullets(facts),
         sites.length
             ? `## Sites\n\n${mdTable(["Site", "Kind", "Country", "Region", "Stages", "Capacity", "Status", "Sources"], sites)}`
             : "",
-        d.supplies.length
-            ? `## Supplies\n\n${mdTable(linkHead, linkRows(d.supplies, "to", fn))}`
+        supplies.length
+            ? `## Supplies\n\n${mdTable(linkHead, linkRows(supplies, "to", fn))}`
             : "",
-        d.buys.length
-            ? `## Buys from\n\n${mdTable(linkHead, linkRows(d.buys, "from", fn))}`
+        buys.length
+            ? `## Buys from\n\n${mdTable(linkHead, linkRows(buys, "from", fn))}`
+            : "",
+        unconfirmed.length
+            ? `## Samples or unconfirmed\n\n${mdTable(["Direction", ...linkHead], unconfirmed)}`
             : "",
         fn.section(),
     ].join("\n\n");

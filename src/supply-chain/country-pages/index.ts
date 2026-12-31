@@ -6,13 +6,16 @@ import { METAL_STAGES, type MetalStage, STAGE_SHARES } from "../metals/stage-sha
 import { activeLinks } from "../registry";
 import { SITES, type Site } from "../sites";
 import type { Sourced } from "../sourced";
+import { CANADA_PAGE } from "./canada/page";
 import { CHINA_PAGE } from "./china";
+import { FRANCE_PAGE } from "./france/page";
 import { GERMANY_PAGE } from "./germany";
 import { ITALY_PAGE } from "./italy/page";
 import { JAPAN_PAGE } from "./japan";
 import { KOREA_PAGE } from "./korea";
 import { COUNTRY_OF, COUNTRY_SLUGS, type CountrySlug, countryPath } from "./path";
 import { SWITZERLAND_PAGE } from "./switzerland";
+import { TAIWAN_PAGE } from "./taiwan";
 import type { CountryContent, CountryRegion, CountryStage } from "./types";
 import { UK_PAGE } from "./uk";
 import { US_PAGE } from "./us";
@@ -43,6 +46,9 @@ const CONTENT: Partial<Record<CountrySlug, CountryContent>> = {
     germany: GERMANY_PAGE,
     switzerland: SWITZERLAND_PAGE,
     uk: UK_PAGE,
+    taiwan: TAIWAN_PAGE,
+    canada: CANADA_PAGE,
+    france: FRANCE_PAGE,
     italy: ITALY_PAGE,
 };
 
