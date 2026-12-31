@@ -4,6 +4,10 @@
     const id = script?.dataset.ga4Id;
     if (!id || !/^G-[A-Z0-9]{6,20}$/.test(id) || window.__actuatorMeasurement) return;
     window.__actuatorMeasurement = true;
+    // A page opened ahead of a click (src/lib/prefetch.ts) is no visit until it is shown.
+    if (document.prerendering) document.addEventListener("prerenderingchange", start, { once: true });
+    else start();
+    function start() {
     const key = "actuatorlist.analytics.v1";
     const privacySignal = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === "1" || window.doNotTrack === "1";
     if (privacySignal()) { window[`ga-disable-${id}`] = true; return; }
@@ -178,4 +182,5 @@
         if ((event.key === key || event.key === null) && event.newValue !== "granted") reject();
     });
     if (preference === "granted") allow();
+    }
 })();

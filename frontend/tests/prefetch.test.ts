@@ -66,3 +66,18 @@ test("a touch does not wait", async () => {
     await wait(10);
     expect(hinted()).toContain("/assets/Trends-1.js");
 });
+
+test("one page at a time opens ahead of the click, the last one pointed at", async () => {
+    const supports = HTMLScriptElement.supports;
+    HTMLScriptElement.supports = () => true;
+    try {
+        for (const href of ["/people", "/prices", "/people"]) {
+            over(href);
+            await wait(120);
+            const rules = [...document.querySelectorAll('script[type="speculationrules"]')].map((el) => JSON.parse(el.textContent ?? ""));
+            expect(rules).toEqual([{ prefetch: [{ urls: [href] }], prerender: [{ urls: [href] }] }]);
+        }
+    } finally {
+        HTMLScriptElement.supports = supports;
+    }
+});

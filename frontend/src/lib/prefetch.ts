@@ -1,8 +1,8 @@
 import { type PageKey, pageKeyOf } from "../../../src/page-routes";
 
-// Fetches a page's code while the visitor is still deciding to click: on
-// hover, keyboard focus or touch. Opening a page is a new document, so this
-// only fills the browser cache and never runs the page's code here.
+// Gets a page ready while the visitor is still deciding to click: on hover,
+// keyboard focus or touch. Chromium opens the whole page out of sight, so the
+// click shows it at once; other browsers get its files into their cache.
 
 type PageFiles = Partial<Record<PageKey, { js: string[]; css: string[] }>>;
 
@@ -27,13 +27,19 @@ function hintFile(url: string, as: "script" | "style") {
     }
 }
 
-// The document itself, where the browser can hold one for the next click.
+// The page itself, where the browser can hold one for the next click. It opens
+// hidden (public/measurement.js counts it only once it is shown); a browser
+// short of memory falls back to the document alone. Only the last link pointed
+// at stays open: taking its rules out closes the page before it.
+let opened: { path: string; rules: HTMLScriptElement } | undefined;
 function hintDocument(path: string) {
-    if (!HTMLScriptElement.supports?.("speculationrules")) return;
+    if (opened?.path === path || !HTMLScriptElement.supports?.("speculationrules")) return;
+    opened?.rules.remove();
     const rules = document.createElement("script");
     rules.type = "speculationrules";
-    rules.textContent = JSON.stringify({ prefetch: [{ urls: [path] }] });
+    rules.textContent = JSON.stringify({ prefetch: [{ urls: [path] }], prerender: [{ urls: [path] }] });
     document.head.append(rules);
+    opened = { path, rules };
 }
 
 function pageLink(target: EventTarget | null): { url: URL; page: PageKey } | null {
@@ -58,7 +64,7 @@ export function prefetchPages(root: Document | HTMLElement = document): void {
     };
     const prefetch = async ({ url, page }: { url: URL; page: PageKey }) => {
         const path = url.pathname + url.search;
-        once(path, () => hintDocument(path));
+        hintDocument(path);
         files ??= pageFiles();
         const own = (await files)[page];
         for (const css of own?.css ?? []) once(css, () => hintFile(css, "style"));

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && bun scripts/prerender-gallery.tsx && bun scripts/compress-assets.ts",
+    "build": "tsc -b && vite build && bun scripts/prerender.tsx && bun scripts/split-css.ts && bun scripts/compress-assets.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "posters": "bun scripts/capture-posters.ts",
