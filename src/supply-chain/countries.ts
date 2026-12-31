@@ -38,6 +38,7 @@ export const COUNTRIES = {
     MA: { bbox: [20, -18, 37, 0] },
     MX: { bbox: [13, -119, 34, -85] },
     RU: { bbox: [40, -180, 83, 180] },
+    PE: { bbox: [-19.5, -82.5, 1, -67.5] },
     ZA: { bbox: [-48, 15, -21, 39] },
 } as const satisfies Record<string, CountryInfo>;
 

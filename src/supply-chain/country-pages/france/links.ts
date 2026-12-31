@@ -70,13 +70,7 @@ export const FRANCE_LINKS: FranceLink[] = [
         confidence: "reported",
         note: "Binding deal; deliveries are planned from 2028.",
     },
-    {
-        from: "cyclic-materials",
-        to: "solvay",
-        what: "Recycled mixed rare earth oxide for La Rochelle",
-        sources: ["solvay-cyclic-2024"],
-        confidence: "reported",
-    },
+    // Cyclic Materials to Solvay is in canada/links.ts.
     {
         from: "solvay",
         to: "noveon-magnetics",

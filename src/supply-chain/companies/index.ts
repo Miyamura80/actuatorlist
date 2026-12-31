@@ -1,5 +1,6 @@
 import { ALT_COMPANIES } from "./alts";
 import { BOM_COMPANIES, BOM_MARGINS } from "./bom";
+import { CANADA_COMPANIES } from "./canada";
 import { CHINA_COMPANIES, UNITREE_REVENUE } from "./china";
 import { FRANCE_COMPANIES } from "./france";
 import { GERMANY_COMPANIES } from "./germany";
@@ -8,6 +9,7 @@ import { KOREA_COMPANIES } from "./korea";
 import { LEGGED_COMPANIES } from "./legged";
 import { PRECISION_COMPANIES } from "./precision";
 import { SWITZERLAND_COMPANIES } from "./switzerland";
+import { TAIWAN_COMPANIES } from "./taiwan";
 import type { Company } from "./types";
 import { UK_COMPANIES } from "./uk";
 import { TIMKEN_REVENUE, US_COMPANIES } from "./us";
@@ -344,5 +346,7 @@ export const COMPANIES: Company[] = [
     ...GERMANY_COMPANIES,
     ...SWITZERLAND_COMPANIES,
     ...UK_COMPANIES,
+    ...TAIWAN_COMPANIES,
+    ...CANADA_COMPANIES,
     ...FRANCE_COMPANIES,
 ];

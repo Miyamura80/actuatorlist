@@ -124,13 +124,6 @@ export const FRANCE_SOURCES: FranceSource[] = [
         "press",
     ),
     src(
-        "solvay-cyclic-2024",
-        "Solvay",
-        "Solvay and Cyclic Materials sign supply agreement for recycled mixed rare earth oxide",
-        "https://www.solvay.com/en/press-release/solvay-and-cyclic-materials-sign-supply-agreement-recycled-mixed-rare-earth-oxide",
-        "company-site",
-    ),
-    src(
         "magnetics-magreesource-2024",
         "Magnetics Magazine",
         "MagREEsource opens its first magnet plant in Noyarey",
