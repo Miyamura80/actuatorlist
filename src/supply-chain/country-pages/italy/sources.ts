@@ -324,6 +324,12 @@ export const ITALY_SOURCES: ItalySource[] = [
         "https://www.just-auto.com/news/stellantis-comau-transaction-completion/",
     ),
     press(
+        "justauto-comau-exit",
+        "Just Auto",
+        "Stellantis could fully exit Comau, report says",
+        "https://www.just-auto.com/news/stellantis-to-fully-exit-comau/",
+    ),
+    press(
         "electrive-comau-2025",
         "electrive",
         "Stellantis finalises Comau transaction",
@@ -442,6 +448,12 @@ export const ITALY_SOURCES: ItalySource[] = [
         "Forbes Italia",
         "SIR Robotics brings humanoids to real work",
         "https://forbes.it/2026/02/05/cosi-sir-robotics-porta-robot-umanoidi-nel-mondo-reale",
+    ),
+    site(
+        "sir-our-company",
+        "SIR Robotics",
+        "Our company",
+        "https://www.sir-robotics.com/our-company/",
     ),
     press(
         "avvenire-sir",

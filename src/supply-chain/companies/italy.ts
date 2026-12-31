@@ -185,7 +185,7 @@ export const ITALY_COMPANIES: Company[] = [
         ownership: { kind: "subsidiary", parent: "Wolong Electric" },
         products: ["Robot cells", "Humanoid integration"],
         url: "https://forbes.it/2026/02/05/cosi-sir-robotics-porta-robot-umanoidi-nel-mondo-reale",
-        sources: ["pandaily-sir-agibot", "sole24-sir"],
+        sources: ["sir-our-company", "avvenire-sir"],
     }),
     it("qbrobotics", "qbrobotics", BOT, {
         stages: ["actuator", "robot"],
