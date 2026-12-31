@@ -27,7 +27,7 @@ describe("supply-chain registry", () => {
     test("seed covers four segments and every atlas country", () => {
         expect(new Set(COMPANIES.map((c) => c.segment))).toEqual(new Set(SEGMENTS));
         const countries = new Set(COMPANIES.map((c) => c.hqCountry));
-        for (const c of ["JP", "CN", "KR", "US", "DE", "CH", "GB", "CA"])
+        for (const c of ["JP", "CN", "KR", "US", "DE", "CH", "GB", "TW", "CA"])
             expect(countries.has(c as never)).toBe(true);
         expect(COMPANIES.length).toBeGreaterThanOrEqual(15);
         expect(SITES.length).toBeGreaterThanOrEqual(25);

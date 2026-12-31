@@ -40,7 +40,7 @@ test("Supply chain links to /sc and its arrow opens the list", () => {
     const chain = [...menu.querySelectorAll("section:first-child a")];
     expect(chain.every((a) => a.querySelector('svg.site-nav-icon[aria-hidden="true"]'))).toBe(true);
     const countries = [...menu.querySelectorAll("section:last-child a")];
-    expect(countries.map((a) => a.textContent)).toEqual(["🇯🇵Japan", "🇨🇳China", "🇰🇷Korea", "🇺🇸United States", "🇩🇪Germany", "🇨🇭Switzerland", "🇬🇧United Kingdom", "🇨🇦Canada"]);
+    expect(countries.map((a) => a.textContent)).toEqual(["🇯🇵Japan", "🇨🇳China", "🇰🇷Korea", "🇺🇸United States", "🇩🇪Germany", "🇨🇭Switzerland", "🇬🇧United Kingdom", "🇹🇼Taiwan", "🇨🇦Canada"]);
     expect(countries.every((a) => a.querySelector('span[aria-hidden="true"]'))).toBe(true);
     // Server and client headers agree.
     expect(publicHeader("/metals")).toContain('<a href="/japan"><span aria-hidden="true">🇯🇵</span>Japan</a>');

@@ -643,10 +643,14 @@ export const JAPAN_COMPANIES: Company[] = [
         hqCountry: "TW",
         stages: ["robot"],
         segment: "robot-actuator-oem",
-        ownership: { kind: "private" },
+        ownership: { kind: "listed", ticker: "TWSE: 4585", parent: "Quanta Computer" },
         products: ["TM-series collaborative robots"],
         url: "https://www.tm-robot.com/",
-        sources: ["omron-techman-2021"],
+        sources: [
+            "omron-techman-2021",
+            "twse-techman-listing-2025",
+            "udn-techman-quanta-listing-2025",
+        ],
     },
     {
         id: "kuka",
