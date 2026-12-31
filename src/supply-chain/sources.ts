@@ -13,6 +13,7 @@ import { TAIWAN_SOURCES } from "./country-pages/taiwan/sources";
 import { UK_SOURCES } from "./country-pages/uk-sources";
 import { US_PARTNER_SOURCES, US_SOURCES } from "./country-pages/us-sources";
 import { IDIOT_SOURCES } from "./idiot/sources";
+import { COBALT_MONTHLY_SOURCES } from "./metals/cobalt-monthly";
 import { METAL_DEMAND_SOURCES } from "./metals/demand-sources";
 import { METAL_STAGE_SOURCES } from "./metals/stage-sources";
 import { METAL_STARTUP_SOURCES } from "./metals/startup-sources";
@@ -733,6 +734,7 @@ export const SOURCES: SourceRef[] = [
     ...POLICY_SOURCES,
     ...METAL_STAGE_SOURCES,
     ...METAL_STARTUP_SOURCES,
+    ...COBALT_MONTHLY_SOURCES,
     ...METAL_DEMAND_SOURCES,
     ...PROCESS_SOURCES,
     ...PRECISION_SOURCES,

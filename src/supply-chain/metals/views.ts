@@ -84,8 +84,12 @@ const priceSeriesOut = z.object({
 });
 
 const pricePointOut = z.object({
-    date: z.string().describe("YYYY for an annual average, YYYY-MM-DD for a reading."),
-    basis: z.enum(["annual-average", "year-end", "spot"]),
+    date: z
+        .string()
+        .describe(
+            "YYYY for an annual average, YYYY-MM for a monthly average, YYYY-MM-DD for a reading.",
+        ),
+    basis: z.enum(["annual-average", "monthly-average", "year-end", "spot"]),
     price: sourcedOut,
 });
 

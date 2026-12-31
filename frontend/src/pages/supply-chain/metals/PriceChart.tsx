@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useId, useState } from "react";
 import { percent } from "../../../../../src/supply-chain/format";
 import { METAL_EVENTS } from "../../../../../src/supply-chain/metals/events";
 import {
@@ -8,51 +8,47 @@ import {
     PRICE_SERIES,
     type PricePoint,
     type PriceSeries,
+    linePoints,
     priceSpreads,
-    sortedPoints,
 } from "../../../../../src/supply-chain/metals/prices";
 import type { Sourced } from "../../../../../src/supply-chain/sourced";
 import { getSource } from "../../../../../src/supply-chain/sources";
 import { FootnoteRef, SourcedValue } from "../../../components/supply-chain/SourcedValue";
+import { spreadLabels } from "../../patents/label-layout";
+import { useWidth } from "../../prices/chart";
+import { PRICE_GROUPS, type Group, colorOf } from "./price-groups";
+import { PriceReadout, monthText, readoutText, rowsAt } from "./PriceReadout";
 
-// 4. Prices: every cited point on one time axis, log scale by default, one
-// colour per element. Solid lines are export (FOB China) or LME prices,
-// dashed lines China domestic; event pins sit on the time axis.
+// 4. Prices: every cited point of every metal on one time axis, log scale by
+// default, one colour per element. Solid lines are export (FOB China) or LME
+// prices, dashed lines China domestic; event pins sit on the time axis.
+// Pointing, tapping or the arrow keys read every metal in one month.
 
-type Group = PriceSeries["element"];
-
-const PRICE_GROUPS: { id: Group; label: string; color: string }[] = [
-    { id: "nd", label: "Nd", color: "#4dabf7" },
-    { id: "ndpr", label: "NdPr", color: "#99e9f2" },
-    { id: "pr", label: "Pr", color: "#a9e34b" },
-    { id: "dy", label: "Dy", color: "#ff922b" },
-    { id: "tb", label: "Tb", color: "#f783ac" },
-    { id: "sm", label: "Sm", color: "#ffd43b" },
-    { id: "co", label: "Co", color: "#9775fa" },
+const FIRST_YEAR = 2011;
+const END_YEAR = 2027;
+// An event from before the axis is pinned at its start.
+const FIRST_DAY = Date.UTC(FIRST_YEAR, 0, 1);
+const ZOOMS = [
+    { from: FIRST_YEAR, label: "All" },
+    { from: END_YEAR - 5, label: "5 years" },
 ];
-const DEFAULT_GROUPS: Group[] = ["nd", "dy", "tb"];
-
-const W = 720;
-const H = 300;
-const M = { l: 46, r: 14, t: 12, b: 50 };
-const X0 = Date.UTC(2011, 0, 1);
-const X1 = Date.UTC(2027, 0, 1);
 const LOG = [1, 5000] as const;
-
-const colorOf = (g: Group) => PRICE_GROUPS.find((x) => x.id === g)?.color ?? "#8b95a1";
+const LOG_TICKS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
+const PHONE = 560;
 
 function when(p: PricePoint): number {
     if (p.basis === "annual-average") return Date.UTC(Number(p.date), 6, 1);
-    const [y, m = 1, d = 1] = p.date.split("-").map(Number);
-    return Date.UTC(y ?? 2011, m - 1, d);
+    if (p.basis === "monthly-average") return eventTime(`${p.date}-15`);
+    return eventTime(p.date);
 }
 
 function eventTime(date: string): number {
     const [y, m = 7, d = 1] = date.split("-").map(Number);
-    return Date.UTC(y ?? 2011, m - 1, d);
+    return Date.UTC(y ?? FIRST_YEAR, m - 1, d);
 }
 
 const usd = (s: Sourced<number>) => `$${s.value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 function describe(s: PriceSeries, p: PricePoint): string {
     const src = p.value.sources.map((id) => getSource(id)?.publisher ?? id).join(", ");
@@ -64,30 +60,75 @@ function describe(s: PriceSeries, p: PricePoint): string {
 function readLink(search: string): { event: string | null; at: number | null } {
     const q = new URLSearchParams(search);
     const at = /^\d{4}-(0[1-9]|1[0-2])$/.test(q.get("at") ?? "") ? eventTime(q.get("at") ?? "") : null;
-    return { event: q.get("event"), at: at !== null && at >= X0 && at < X1 ? at : null };
+    return { event: q.get("event"), at: at !== null && at >= FIRST_DAY && at < Date.UTC(END_YEAR, 0, 1) ? at : null };
+}
+
+function Segments<T extends string | number>({ label, options, value, onPick }: { label: string; options: { id: T; label: string }[]; value: T; onPick: (id: T) => void }) {
+    return <span className="mt-seg" role="group" aria-label={label}>
+        {options.map((o) => <button key={o.id} type="button" aria-pressed={o.id === value}
+            className={o.id === value ? "is-on" : undefined} onClick={() => onPick(o.id)}>{o.label}</button>)}
+    </span>;
 }
 
 export function PriceChart() {
     const [link] = useState(() => readLink(typeof window === "undefined" ? "" : window.location.search));
-    const [groups, setGroups] = useState<Group[]>(DEFAULT_GROUPS);
-    const [log, setLog] = useState(true);
-    const shown = PRICE_SERIES.filter((s) => groups.includes(s.element));
-    const max = Math.max(110, ...shown.flatMap((s) => s.points.map((p) => p.value.value)));
-    const x = (t: number) => M.l + ((t - X0) / (X1 - X0)) * (W - M.l - M.r);
-    const y = useMemo(() => {
-        const top = M.t;
-        const bottom = H - M.b;
-        if (log) {
-            const [a, b] = LOG.map(Math.log10) as [number, number];
-            return (v: number) => bottom - ((Math.log10(Math.max(v, LOG[0])) - a) / (b - a)) * (bottom - top);
-        }
-        return (v: number) => bottom - (v / (max * 1.05)) * (bottom - top);
-    }, [log, max]);
-    const yTicks = log ? [1, 10, 100, 1000] : [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(f * max * 1.05));
-    const years = Array.from({ length: 9 }, (_, i) => 2011 + i * 2);
-    const toggle = (g: Group) =>
-        setGroups((cur) => (cur.includes(g) ? cur.filter((x) => x !== g) : [...cur, g]));
-    const floorX = x(Date.UTC(2025, 6, 10));
+    const [groups, setGroups] = useState<Group[]>(() => PRICE_GROUPS.map((g) => g.id));
+    const [scale, setScale] = useState<"log" | "linear">("log");
+    const [from, setFrom] = useState(FIRST_YEAR);
+    // Months since the start of the shown range; a tap or key press keeps it.
+    const [month, setMonth] = useState<number | null>(null);
+    const [ref, width] = useWidth(720);
+    const clip = useId();
+    const phone = width < PHONE;
+    const H = phone ? 380 : 480;
+    const M = { l: 48, r: 44, t: 12, b: 50 };
+    const bottom = H - M.b;
+    const t0 = Date.UTC(from, 0, 1);
+    const t1 = Date.UTC(END_YEAR, 0, 1);
+    const x = (t: number) => M.l + ((t - t0) / (t1 - t0)) * (width - M.l - M.r);
+    const inRange = (t: number) => t >= t0 && t < t1;
+
+    const shown = PRICE_SERIES.filter((s) => groups.includes(s.element)).map((s) => ({ s, points: linePoints(s) }));
+    const log = scale === "log";
+    const max = 1.05 * Math.max(NDPR_PRICE_FLOOR.value, ...shown.flatMap(({ points }) => points.filter((p) => inRange(when(p))).map((p) => p.value.value)));
+    const y = (v: number) => {
+        const share = log ? Math.log(Math.max(v, LOG[0]) / LOG[0]) / Math.log(LOG[1] / LOG[0]) : v / max;
+        return bottom - share * (bottom - M.t);
+    };
+    const yTicks = log ? LOG_TICKS : Array.from({ length: 9 }, (_, i) => Math.round((i / 8) * max));
+    const years = Array.from({ length: END_YEAR - from }, (_, i) => from + i);
+    const yearStep = Math.ceil(36 / (x(Date.UTC(from + 1, 0, 1)) - x(t0)));
+
+    // One name per metal, at the end of its longest line.
+    const ends = PRICE_GROUPS.flatMap((g) => {
+        const line = shown.filter(({ s }) => s.element === g.id).sort((a, b) => b.points.length - a.points.length)[0];
+        const p = line?.points.at(-1);
+        return p ? [{ g, cx: x(when(p)), cy: y(p.value.value) }] : [];
+    });
+    const endY = spreadLabels(ends.map((e) => e.cy), 14, M.t + 6, bottom - 6);
+
+    const pins = METAL_EVENTS.map((e, i) => ({ e, i, t: Math.max(eventTime(e.date), FIRST_DAY) })).filter((p) => inRange(p.t));
+    const pinX = spreadLabels(pins.map((p) => x(p.t)), 14, M.l + 4, width - M.r);
+
+    const last = (END_YEAR - from) * 12 - 1;
+    const cursor = month === null ? null : { x: x(Date.UTC(from, month, 15)), id: new Date(Date.UTC(from, month, 1)).toISOString().slice(0, 7) };
+    const rows = cursor ? rowsAt(cursor.id, groups) : [];
+    const pick = (e: PointerEvent) => {
+        const box = ref.current?.getBoundingClientRect();
+        if (!box) return;
+        const share = (e.clientX - box.left - M.l) / (width - M.l - M.r);
+        setMonth(clamp(Math.floor(share * (last + 1)), 0, last));
+    };
+    const onKey = (e: KeyboardEvent) => {
+        const cur = month ?? last;
+        const next = { ArrowLeft: cur - 1, ArrowDown: cur - 1, ArrowRight: cur + 1, ArrowUp: cur + 1, PageDown: cur - 12, PageUp: cur + 12, Home: 0, End: last }[e.key];
+        if (e.key === "Escape") setMonth(null);
+        if (next === undefined) return;
+        e.preventDefault();
+        setMonth(clamp(next, 0, last));
+    };
+    const toggle = (g: Group) => setGroups((cur) => (cur.includes(g) ? cur.filter((o) => o !== g) : [...cur, g]));
+    const floorX = Math.max(M.l, x(Date.UTC(2025, 6, 10)));
 
     return <div className="mt-prices">
         <div className="mt-controls">
@@ -97,44 +138,63 @@ export function PriceChart() {
                     <i style={{ background: g.color }} aria-hidden="true" />{g.label}
                 </button>)}
             </span>
-            <span className="mt-seg" role="group" aria-label="Scale">
-                <button type="button" aria-pressed={log} className={log ? "is-on" : undefined} onClick={() => setLog(true)}>Log</button>
-                <button type="button" aria-pressed={!log} className={!log ? "is-on" : undefined} onClick={() => setLog(false)}>Linear</button>
-            </span>
+            <Segments label="Years" options={ZOOMS.map((z) => ({ id: z.from, label: z.label }))} value={from}
+                onPick={(id) => { setFrom(id); setMonth(null); }} />
+            <Segments label="Scale" options={[{ id: "log", label: "Log" }, { id: "linear", label: "Linear" }]} value={scale} onPick={setScale} />
         </div>
-        <svg className="mt-chart" viewBox={`0 0 ${W} ${H}`} role="img"
-            aria-label={`Prices in US$ per kg, 2011 to 2026, ${log ? "log" : "linear"} scale: ${shown.map((s) => s.label).join(", ") || "no series"}`}>
-            {yTicks.map((v) => <g key={v} className="mt-grid">
-                <line x1={M.l} x2={W - M.r} y1={y(v)} y2={y(v)} />
-                <text x={M.l - 6} y={y(v) + 4} textAnchor="end">${v.toLocaleString("en-US")}</text>
-            </g>)}
-            {years.map((yr) => <text key={yr} className="mt-axis" x={x(Date.UTC(yr, 0, 1))} y={H - M.b + 14} textAnchor="middle">{yr}</text>)}
-            {groups.includes("nd") || groups.includes("ndpr") || groups.includes("pr")
-                ? <g className="mt-floor">
-                    <line x1={floorX} x2={W - M.r} y1={y(NDPR_PRICE_FLOOR.value)} y2={y(NDPR_PRICE_FLOOR.value)} />
-                    <text x={floorX - 4} y={y(NDPR_PRICE_FLOOR.value) - 5} textAnchor="end">US floor $110</text>
+        <div ref={ref} className="mt-plot" role="slider" tabIndex={0} aria-label="Month to read prices for"
+            aria-valuemin={0} aria-valuemax={last} aria-valuenow={month ?? last}
+            aria-valuetext={cursor ? readoutText(cursor.id, rows) : "No month picked"}
+            onPointerMove={(e) => { if (e.pointerType === "mouse") pick(e); }}
+            onPointerLeave={(e) => { if (e.pointerType === "mouse") setMonth(null); }}
+            onPointerUp={pick} onBlur={() => setMonth(null)} onKeyDown={onKey}>
+            <svg className="mt-chart" width={width} height={H} viewBox={`0 0 ${width} ${H}`} role="img"
+                aria-label={`Prices in US$ per kg, ${from} to 2026, ${scale} scale: ${shown.map(({ s }) => s.label).join(", ") || "no series"}`}>
+                <clipPath id={clip}><rect x={M.l} y={0} width={width - M.l - M.r} height={bottom + 4} /></clipPath>
+                {yTicks.map((v) => <g key={v} className={`mt-grid${log && !/^10*$/.test(String(v)) ? " is-minor" : ""}`}>
+                    <line x1={M.l} x2={width - M.r} y1={y(v)} y2={y(v)} />
+                    <text x={M.l - 6} y={y(v) + 4} textAnchor="end">${v.toLocaleString("en-US")}</text>
+                </g>)}
+                {years.map((yr, i) => <g key={yr} className="mt-grid is-minor">
+                    <line x1={x(Date.UTC(yr, 0, 1))} x2={x(Date.UTC(yr, 0, 1))} y1={M.t} y2={bottom} />
+                    {i % yearStep === 0 ? <text x={x(Date.UTC(yr, 6, 1))} y={bottom + 14} textAnchor="middle">{yr}</text> : null}
+                </g>)}
+                {groups.includes("nd") || groups.includes("ndpr") || groups.includes("pr")
+                    ? <g className="mt-floor">
+                        <line x1={floorX} x2={width - M.r} y1={y(NDPR_PRICE_FLOOR.value)} y2={y(NDPR_PRICE_FLOOR.value)} />
+                        <text x={floorX - 4} y={y(NDPR_PRICE_FLOOR.value) - 5} textAnchor="end">US floor $110</text>
+                    </g>
+                    : null}
+                <g clipPath={`url(#${clip})`}>
+                    {shown.map(({ s, points }) => {
+                        // Drawn in time order: a yearly average sits mid-year, before a year-end price.
+                        const pts = points.map((p) => ({ p, cx: x(when(p)), cy: y(p.value.value) })).sort((a, b) => a.cx - b.cx);
+                        const d = pts.map((q, i) => `${i ? "L" : "M"}${q.cx.toFixed(1)},${q.cy.toFixed(1)}`).join("");
+                        return <g key={s.id} className={`mt-series mt-market-${s.market}`} data-series={s.id} style={{ color: colorOf(s.element) }}>
+                            {pts.length > 1 ? <path d={d} pathLength={s.market === "cn-domestic" ? undefined : 1} /> : null}
+                            {pts.map(({ p, cx, cy }) => <circle key={p.date} cx={cx} cy={cy} r={p.basis === "monthly-average" ? 1.5 : pts.length > 1 ? 2.5 : 3.5}>
+                                <title>{describe(s, p)}</title>
+                            </circle>)}
+                        </g>;
+                    })}
                 </g>
-                : null}
-            {shown.map((s) => {
-                const pts = sortedPoints(s).map((p) => ({ p, cx: x(when(p)), cy: y(p.value.value) }));
-                const d = pts.map((q, i) => `${i ? "L" : "M"}${q.cx.toFixed(1)},${q.cy.toFixed(1)}`).join("");
-                return <g key={s.id} className={`mt-series mt-market-${s.market}`} data-series={s.id} style={{ color: colorOf(s.element) }}>
-                    {pts.length > 1 ? <path d={d} /> : null}
-                    {pts.map(({ p, cx, cy }) => <circle key={p.date} cx={cx} cy={cy} r={pts.length > 1 ? 2.5 : 4}>
-                        <title>{describe(s, p)}</title>
-                    </circle>)}
-                </g>;
-            })}
-            {link.at !== null
-                ? <g className="mt-cursor"><line x1={x(link.at)} x2={x(link.at)} y1={M.t} y2={H - M.b} /></g>
-                : null}
-            {METAL_EVENTS.map((e, i) => <g key={e.id} className={`mt-pin${link.event === e.id ? " is-hit" : ""}`} transform={`translate(${Math.max(M.l + 4, x(eventTime(e.date)))},${H - M.b})`}>
-                <line y1={18} y2={24} />
-                <text y={35} textAnchor="middle">{i + 1}</text>
-                <title>{`${e.date}: ${e.title}`}</title>
-            </g>)}
-        </svg>
-        <p className="mt-note">Solid: export (FOB China) or LME. Dashed: China domestic. Points: USGS oxide annual averages (from 2014) and 2011 to 2015 year-end ranges, a few cited 2026 SMM metal readings.</p>
+                {ends.map((e, i) => <g key={e.g.id} className="mt-end" style={{ color: e.g.color }}>
+                    <path d={`M${Math.max(M.l, e.cx) + 4},${e.cy}L${width - M.r + 2},${endY[i]}`} />
+                    <text x={width - M.r + 5} y={(endY[i] ?? 0) + 4}>{e.g.label}</text>
+                </g>)}
+                {link.at !== null && inRange(link.at)
+                    ? <g className="mt-cursor"><line x1={x(link.at)} x2={x(link.at)} y1={M.t} y2={bottom} /></g>
+                    : null}
+                {cursor ? <line className="mt-guide" x1={cursor.x} x2={cursor.x} y1={M.t} y2={bottom} /> : null}
+                {pins.map(({ e, i }, k) => <g key={e.id} className={`mt-pin${link.event === e.id ? " is-hit" : ""}`} transform={`translate(${pinX[k]},${bottom})`}>
+                    <line y1={18} y2={24} />
+                    <text y={35} textAnchor="middle">{i + 1}</text>
+                    <title>{`${e.date}: ${e.title}`}</title>
+                </g>)}
+            </svg>
+            {cursor ? <PriceReadout title={monthText(cursor.id)} rows={rows} x={cursor.x} width={width} /> : null}
+        </div>
+        <p className="mt-note">Solid: export (FOB China) or LME. Dashed: China domestic. Cobalt is monthly from April 2021. Rare earths are USGS yearly averages, plus a few 2026 SMM metal readings.</p>
         <details className="mt-events" open={link.event !== null && METAL_EVENTS.some((e) => e.id === link.event)}>
             <summary>Events ({METAL_EVENTS.length})</summary>
             <ol>

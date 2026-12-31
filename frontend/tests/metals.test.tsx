@@ -5,6 +5,7 @@ import { buildersOutsideChina } from "../../src/supply-chain/metals/builders";
 import { METAL_IDS } from "../../src/supply-chain/metals/elements";
 import { humanoidMass, massRangeText, massText } from "../../src/supply-chain/metals/humanoid-mass";
 import { METAL_PHOTOS } from "../../src/supply-chain/metals/photos";
+import { PRICE_SERIES } from "../../src/supply-chain/metals/prices";
 import type { MetalStage } from "../../src/supply-chain/metals/stage-shares";
 import { Metals } from "../src/pages/supply-chain/metals/Metals";
 import { readState, writeState } from "../src/pages/supply-chain/metals/url-state";
@@ -157,7 +158,7 @@ test("each tile shows a photo and a price tier, never a price", () => {
         ["dy", 4],
         ["tb", 5],
         ["sm", 1],
-        ["co", 2],
+        ["co", 3],
     ]);
     for (const t of tiles) {
         // All five signs are drawn, so the scale shows.
@@ -226,13 +227,13 @@ test("price chart toggles series and scale, with events and the CN/export gap", 
     const view = render(<Metals />);
     const c = view.container;
     const series = () => [...c.querySelectorAll(".mt-series")].map((g) => g.getAttribute("data-series"));
-    expect(series()).toContain("dy-oxide");
-    expect(series()).not.toContain("co-metal");
+    // Every metal is on from the start.
+    expect(series()).toEqual(PRICE_SERIES.map((s) => s.id));
     const prices = within(c.querySelector(".mt-prices") as HTMLElement);
     act(() => {
         fireEvent.click(prices.getByRole("button", { name: "Co" }));
     });
-    expect(series()).toContain("co-metal");
+    expect(series()).not.toContain("co-metal");
     const chart = c.querySelector(".mt-chart")!;
     expect(chart.getAttribute("aria-label")).toContain("log scale");
     act(() => {
@@ -243,6 +244,26 @@ test("price chart toggles series and scale, with events and the CN/export gap", 
     expect(c.querySelector('.mt-spread li[data-element="tb"] .mt-spread-pct')?.textContent).toBe("+43%");
     // Every drawn point names its value and source.
     expect(c.querySelector('.mt-series[data-series="dy-oxide"] circle title')?.textContent).toContain("USGS");
+});
+
+test("the price chart reads any month by pointer or keyboard, and zooms to five years", () => {
+    setURL("/metals");
+    const c = render(<Metals />).container;
+    const prices = within(c.querySelector(".mt-prices") as HTMLElement);
+    const plot = c.querySelector<HTMLElement>(".mt-plot")!;
+    expect(c.querySelector(".mt-read")).toBeNull();
+    act(() => { fireEvent.focus(plot); });
+    act(() => { fireEvent.keyDown(plot, { key: "Home" }); });
+    expect(plot.getAttribute("aria-valuetext")).toStartWith("Jan 2011");
+    act(() => { fireEvent.keyDown(plot, { key: "End" }); });
+    expect(c.querySelector(".mt-read")?.textContent).toContain("Dec 2026");
+    act(() => { fireEvent.keyDown(plot, { key: "Escape" }); });
+    expect(c.querySelector(".mt-read")).toBeNull();
+    act(() => { fireEvent.click(prices.getByRole("button", { name: "5 years" })); });
+    act(() => { fireEvent.keyDown(plot, { key: "Home" }); });
+    expect(plot.getAttribute("aria-valuetext")).toStartWith("Jan 2022");
+    // January 2022 cobalt is that month's own average, not the year's.
+    expect(c.querySelector('.mt-read [data-row="co-metal"]')?.textContent).toContain("$70.2");
 });
 
 test("reduced motion holds the page still", () => {

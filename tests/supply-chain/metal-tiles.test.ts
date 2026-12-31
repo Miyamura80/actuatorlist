@@ -63,7 +63,7 @@ describe("price tiers", () => {
             expect(band).toEqual(tierBand(reading.value.value));
         }
         expect(METAL_IDS.map((id) => metalPrice(id).band.tier)).toEqual([
-            3, 3, 4, 5, 1, 2,
+            3, 3, 4, 5, 1, 3,
         ]);
     });
 
@@ -75,7 +75,7 @@ describe("price tiers", () => {
         const rare = METAL_IDS.filter((id) => getMetal(id)?.class !== "transition");
         expect(rare).toHaveLength(5);
         expect(new Set(rare.map(like)).size).toBe(1);
-        expect(like("co")).toStartWith("metal lme annual-average");
+        expect(like("co")).toStartWith("metal lme monthly-average");
         expect(tierEvidence().sources.length).toBeGreaterThan(0);
     });
 });

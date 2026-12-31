@@ -4,7 +4,7 @@
 
 // Structural copy of SourceRef: importing the type from ../sources would make
 // an import cycle, since ../sources spreads this list into SOURCES.
-interface DemandSource {
+export interface DemandSource {
     id: string;
     title: string;
     publisher: string;
