@@ -3,6 +3,7 @@ import { BOM_SITES } from "./bom";
 import { CANADA_SITES } from "./canada";
 import { CHINA_SITES } from "./china";
 import { CHINA_PLANTS } from "./china-plants";
+import { FRANCE_SITES } from "./france";
 import { GERMANY_SITES } from "./germany";
 import { JAPAN_SITES } from "./japan";
 import { JAPAN_PLANTS } from "./japan-plants";
@@ -402,4 +403,5 @@ export const SITES: Site[] = [
     ...GERMANY_SITES,
     ...SWITZERLAND_SITES,
     ...CANADA_SITES,
+    ...FRANCE_SITES,
 ];

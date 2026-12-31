@@ -23,7 +23,7 @@ import { admin1File } from "@/supply-chain/map";
 import { getCompany } from "@/supply-chain/registry";
 
 describe("coverage gate", () => {
-    test("Japan, China, Korea, the US, Germany, Switzerland, the UK and Taiwan pass", () => {
+    test("Japan, China, Korea, the US, Germany, Switzerland, the UK, Taiwan, Canada and France pass", () => {
         expect(LIVE_COUNTRY_PATHS).toEqual([
             "/japan",
             "/china",
@@ -34,6 +34,7 @@ describe("coverage gate", () => {
             "/uk",
             "/taiwan",
             "/canada",
+            "/france",
         ]);
         // The list is written by hand so the header stays free of the registry.
         expect(LIVE_COUNTRY_PATHS).toEqual(LIVE_COUNTRY_PAGES.map((p) => p.path));
@@ -58,6 +59,7 @@ describe("coverage gate", () => {
             "GB",
             "TW",
             "CA",
+            "FR",
         ]);
     });
 
@@ -86,7 +88,8 @@ describe("coverage gate", () => {
             // NTN in TPI and Toyota Tsusho in Fukuta (from /taiwan) are two more.
             investment: 12,
             // Delta, Foxconn and MIRDC (from /taiwan) each signed with a Japanese firm.
-            partnership: 11,
+            // The Emotors venture with Stellantis (from /france) is another.
+            partnership: 12,
         });
         expect(coverage("JP").supplyLinks).toBeGreaterThanOrEqual(
             COVERAGE_TARGET.supplyLinks,
@@ -331,8 +334,15 @@ describe("country filter", () => {
         expect(getCompany("techman-robot")?.ownership?.kind).toBe("listed");
     });
 
-    test("Germany, Switzerland, the UK, Taiwan and Canada clear their own gates with sites in named regions", () => {
-        for (const slug of ["germany", "switzerland", "uk", "taiwan", "canada"]) {
+    test("Germany, Switzerland, the UK, Taiwan, Canada and France clear their own gates with sites in named regions", () => {
+        for (const slug of [
+            "germany",
+            "switzerland",
+            "uk",
+            "taiwan",
+            "canada",
+            "france",
+        ]) {
             const page = getCountryPage(slug);
             if (!page?.gate) throw new Error(`${slug} has no page or gate`);
             expect(passesGate(coverage(page.code), gateOf(page))).toBe(true);
@@ -354,12 +364,18 @@ describe("country filter", () => {
             const ids = countryCompanies(page.code).map((c) => c.id);
             expect(new Set(ids).size).toBe(ids.length);
         }
-        const ids = (code: "DE" | "CH" | "GB") =>
+        const ids = (code: "DE" | "CH" | "GB" | "FR") =>
             countryCompanies(code).map((c) => c.id);
         // Plants of foreign owners join the page of the country they stand in.
         expect(ids("DE")).toContain("harmonic-drive-systems");
         expect(ids("CH")).toContain("stmicroelectronics");
         expect(ids("GB")).toContain("moog");
+        expect(ids("FR")).toContain("solvay");
+        // Plants in France that are not running yet are not shown as running.
+        const status = (id: string) =>
+            countrySites("FR").find((s) => s.id === id)?.status;
+        expect(status("caremag-lacq")).toBe("construction");
+        expect(status("lcm-lacq")).toBe("announced");
         // Schaeffler both sells joints to humanoid makers and buys their robots.
         const de = countryLinks("DE");
         for (const buyer of ["neura-robotics", "humanoid", "hexagon"]) {

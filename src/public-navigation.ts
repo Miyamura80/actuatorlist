@@ -82,6 +82,7 @@ export const SUPPLY_CHAIN_GROUPS = [
             ["/uk", "United Kingdom"],
             ["/taiwan", "Taiwan"],
             ["/canada", "Canada"],
+            ["/france", "France"],
         ],
     },
 ] as const;

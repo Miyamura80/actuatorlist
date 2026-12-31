@@ -94,7 +94,12 @@ function companyTable(p: CountryPage, fn: Footnotes): string {
         c.grossMargin ? fn.value(c.grossMargin) : "-",
         c.ownership?.ticker ?? c.ownership?.kind ?? "-",
     ]);
-    return mdTable(
+    const notes = countryCompanies(p.code).flatMap((c) =>
+        c.note
+            ? [`- ${mdText(c.name)}: ${mdText(c.note)}${fn.ref(c.sources ?? [])}`]
+            : [],
+    );
+    const table = mdTable(
         [
             "Company",
             "Segment",
@@ -106,6 +111,7 @@ function companyTable(p: CountryPage, fn: Footnotes): string {
         ],
         rows,
     );
+    return notes.length ? `${table}\n\n${notes.join("\n")}` : table;
 }
 
 // What the admin-1 column is called: the page's own word when it zooms by
@@ -120,6 +126,7 @@ const ADMIN1_WORD: Record<CountryPage["code"], string> = {
     GB: "Region",
     TW: "County or city",
     CA: "Province",
+    FR: "Region",
 };
 const admin1Word = (p: CountryPage) => {
     const w = p.regions?.word;

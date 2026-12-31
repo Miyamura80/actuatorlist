@@ -74,6 +74,7 @@ export function getCompany(ctx: ApiContext): string {
             : "",
         c.gross_margin ? `Gross margin: ${fn.value(c.gross_margin)}` : "",
         c.products.length ? `Products: ${mdText(c.products.join(", "))}` : "",
+        c.note ? `Note: ${mdText(c.note)}` : "",
         `Website: ${c.url}`,
         d.sources.length ? `Profile sources: ${fn.ref(d.sources)}` : "",
     ].filter(Boolean);

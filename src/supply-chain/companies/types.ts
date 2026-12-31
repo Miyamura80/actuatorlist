@@ -41,6 +41,8 @@ export interface Company {
     // fraction 0..1
     grossMargin?: Sourced<number>;
     products?: string[];
+    // One short fact the other fields cannot hold, such as a pending sale.
+    note?: string;
     url: string;
     // Citations for profile facts (ownership, products, headquarters).
     sources?: SourceId[];

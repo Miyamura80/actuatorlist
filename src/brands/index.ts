@@ -494,6 +494,21 @@ const SUPPLY_CHAIN: Row[] = [
     ["clearpath", "Clearpath Robotics", "clearpathrobotics.com", ["Clearpath"]],
     ["axibo", "Axibo", null],
     ["mirsee", "Mirsee Robotics", null],
+    // /france. Pollen Robotics is already listed above.
+    ["carester", "Carester", null],
+    ["magreesource", "MagREEsource", null],
+    ["orano", "Orano", "orano.group"],
+    ["brazilian-rare-earths", "Brazilian Rare Earths", null],
+    ["lindian-resources", "Lindian Resources", null, ["Lindian"]],
+    ["viridis", "Viridis Mining and Minerals", null, ["Viridis"]],
+    ["crouzet", "Crouzet", "crouzet.com"],
+    ["cedrat-technologies", "Cedrat Technologies", "cedrat-technologies.com"],
+    ["redex", "Redex", null],
+    ["kalysta", "KALYSTA Actuation", null, ["KALYSTA"]],
+    ["staubli", "Stäubli", "staubli.com"],
+    ["wandercraft", "Wandercraft", null],
+    ["niryo", "Niryo", "niryo.com"],
+    ["uma", "UMA", null],
 ];
 
 // Companies behind the /investors deals (src/investors.ts COMPANIES).
