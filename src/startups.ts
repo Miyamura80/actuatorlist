@@ -598,6 +598,38 @@ export const STARTUPS: Startup[] = [
         volumeNote: "No volume disclosed.",
         source: { label: "calderaindustries.ai", url: "https://calderaindustries.ai/" },
     },
+    {
+        id: "saturn-robotics",
+        name: "Saturn Robotics",
+        segment: "joint",
+        url: "https://saturnrobotics.co/",
+        logo: "/logos/startups/saturn-robotics.png",
+        hq: "United States",
+        country: "US",
+        raisedUsd: null,
+        round: "Backed by South Park Commons, amount undisclosed",
+        leadInvestor: null,
+        unitsPerMonth: null,
+        volumeNote:
+            "No volume disclosed. Takes non-binding pre-orders for three cycloidal actuators and two outrunner motors, and builds its own mills, lathes and magnet insertion machines in the US.",
+        source: {
+            label: "Saturn Robotics: building the American actuator company",
+            url: "https://saturnrobotics.co/blog/american-actuator-company",
+        },
+        moreSources: [
+            {
+                label: "Founder's X profile (backer)",
+                url: "https://x.com/parthingle_x",
+            },
+        ],
+        drives: {
+            types: ["cycloidal"],
+            source: {
+                label: "Saturn Robotics shop",
+                url: "https://saturnrobotics.co/shop",
+            },
+        },
+    },
 ];
 
 export type StartupMetric = "raisedUsd" | "unitsPerMonth";
