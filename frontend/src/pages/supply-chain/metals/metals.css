@@ -178,7 +178,7 @@
 .mt-series circle { fill: currentColor; }
 .mt-market-cn-domestic path { stroke-dasharray: 5 3; animation: none; }
 .mt-floor line { stroke: var(--text); stroke-dasharray: 2 3; }
-.mt-floor text { fill: var(--text); font: 10px var(--mono); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; }
+.mt-floor text { fill: var(--text); font: 10px var(--mono); paint-order: stroke; stroke: var(--black); stroke-width: 5px; }
 .mt-pin line { stroke: var(--muted); }
 .mt-pin text { fill: var(--muted); font: 600 9px var(--mono); }
 .mt-pin.is-hit line, .mt-cursor line { stroke: var(--cyan); }
