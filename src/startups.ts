@@ -7,8 +7,14 @@ import { countryFlag, countryName } from "./country-flag";
 export { STARTUPS_PATH } from "./paths";
 
 // Which part of the drive train the company sells, from bare motor up to a
-// ready-to-mount joint. Stable per company, unlike stage or market.
-export type StartupSegment = "joint" | "linear" | "reducer" | "motor" | "soft";
+// ready-to-mount joint, or the machines that make them.
+export type StartupSegment =
+    | "joint"
+    | "linear"
+    | "reducer"
+    | "motor"
+    | "soft"
+    | "production";
 
 export const STARTUP_SEGMENTS: Record<
     StartupSegment,
@@ -30,6 +36,10 @@ export const STARTUP_SEGMENTS: Record<
     soft: {
         label: "Soft actuators",
         blurb: "Artificial muscles with no motor or gearbox",
+    },
+    production: {
+        label: "Production lines",
+        blurb: "Machines and factory lines that make actuators",
     },
 };
 
@@ -601,25 +611,25 @@ export const STARTUPS: Startup[] = [
     {
         id: "saturn-robotics",
         name: "Saturn Robotics",
-        segment: "joint",
+        segment: "production",
         url: "https://saturnrobotics.co/",
         logo: "/logos/startups/saturn-robotics.png",
-        hq: "United States",
+        hq: "Hagerstown, MD (factory)",
         country: "US",
         raisedUsd: null,
-        round: "Backed by South Park Commons, amount undisclosed",
+        round: "South Park Commons Fall 2026 batch, amount undisclosed",
         leadInvestor: null,
         unitsPerMonth: null,
         volumeNote:
-            "No volume disclosed. Takes non-binding pre-orders for three cycloidal actuators and two outrunner motors, and builds its own mills, lathes and magnet insertion machines in the US.",
+            "No actuator volume disclosed. Moved in late 2026 from making actuators to building the lines that make them. Plans to build one CNC machine a week at its Hagerstown factory, leased from January 2027, and aims for one a day by December 2027. Its shop still takes non-binding actuator pre-orders.",
         source: {
-            label: "Saturn Robotics: building the American actuator company",
-            url: "https://saturnrobotics.co/blog/american-actuator-company",
+            label: "Founder's post on the move to production lines",
+            url: "https://x.com/parthingle_x/status/2138951656234516600",
         },
         moreSources: [
             {
-                label: "Founder's X profile (backer)",
-                url: "https://x.com/parthingle_x",
+                label: "Saturn Robotics: building the American actuator company",
+                url: "https://saturnrobotics.co/blog/american-actuator-company",
             },
         ],
         drives: {

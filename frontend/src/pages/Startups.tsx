@@ -38,6 +38,7 @@ const SEGMENT_COLORS: Record<StartupSegment, string> = {
     reducer: "#ffe08a",
     motor: "var(--cyan)",
     soft: "#f5a8e0",
+    production: "#ffb38a",
 };
 const COUNTRY_COLORS: Record<string, string> = Object.fromEntries(
     [...new Set(STARTUPS.map((s) => s.country))].map((c, i) => [c, paletteAt(i)]),

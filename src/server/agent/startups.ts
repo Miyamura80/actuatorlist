@@ -28,7 +28,7 @@ export function startupsBody(): string {
     const notes = STARTUPS.map((s) => `- **${s.name}:** ${s.volumeNote}`).join("\n");
     return `# Actuator startups
 
-Funded companies building robot actuators and motors, sized by disclosed money raised (equity rounds and grants) and by company-reported production. A + after a figure means some rounds are undisclosed, so the sum is a floor.
+Funded companies building robot actuators, motors or the lines that make them, sized by disclosed money raised (equity rounds and grants) and by company-reported production. A + after a figure means some rounds are undisclosed, so the sum is a floor.
 
 ${mdTable(["Company", "HQ", "Country", "Segment", "Drive", "Raised", "Round", "Lead", "Reported output", "Source"], rows)}
 
