@@ -23,7 +23,7 @@
 
 /* Startup details: one foldable row each, headline figures in the summary. */
 .su-list { margin-top: 28px; }
-.su-row { border-bottom: 1px solid var(--line); }
+.su-row { border-bottom: 1px solid var(--line); scroll-margin-top: 16px; }
 .su-row.on, .su-row[open] { background: var(--panel); }
 .su-head,
 .su-row summary {

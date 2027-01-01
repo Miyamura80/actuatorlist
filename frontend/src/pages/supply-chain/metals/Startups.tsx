@@ -26,6 +26,7 @@ import {
     paletteAt,
     type TreemapItem,
 } from "../../../components/treemap/FundingTreemap";
+import { syncRowLink, useRowLinks } from "../../../lib/row-links";
 import { PublicFooter } from "../../../components/PublicFooter";
 import { PublicHeader } from "../../../components/PublicHeader";
 import "../../tools.css";
@@ -104,7 +105,7 @@ function Row({ s, group, focus, setFocus }: { s: MetalStartup; group: Group; foc
     const company = s.companyId ? getCompany(s.companyId) : undefined;
     const page = company ? companyPageHref(company) : undefined;
     return (
-        <details className={`su-row${focus === s.id ? " on" : ""}`} onMouseEnter={() => setFocus(s.id)} onMouseLeave={() => setFocus(null)}>
+        <details id={s.id} onToggle={syncRowLink} className={`su-row${focus === s.id ? " on" : ""}`} onMouseEnter={() => setFocus(s.id)} onMouseLeave={() => setFocus(null)}>
             <summary>
                 <span className="su-co">
                     <i className="su-swatch" style={{ background: colorOf(keyOf(s, group), group) }} />
@@ -177,6 +178,7 @@ function Row({ s, group, focus, setFocus }: { s: MetalStartup; group: Group; foc
 export function MetalStartups({ menuOpen = false }: { menuOpen?: boolean }) {
     const [group, setGroup] = useState<Group>("company");
     const [focus, setFocus] = useState<string | null>(null);
+    useRowLinks(".su-row");
     useEffect(() => {
         const prev = document.title;
         document.title = TITLE;

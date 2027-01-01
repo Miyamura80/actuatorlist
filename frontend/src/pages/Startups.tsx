@@ -12,6 +12,7 @@ import {
     paletteAt,
     type TreemapItem,
 } from "../components/treemap/FundingTreemap";
+import { syncRowLink, useRowLinks } from "../lib/row-links";
 import { resolveBrand } from "../../../src/brands";
 import { countryFlag } from "../../../src/country-flag";
 import { countryLabel, formatMetric, STARTUP_DRIVES, STARTUP_METRICS, STARTUP_SEGMENTS, STARTUPS, type Startup, type StartupMetric, type StartupSegment } from "../../../src/startups";
@@ -98,6 +99,7 @@ function treemapItems(metric: StartupMetric, group: Group): TreemapItem[] {
 export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
     const [group, setGroup] = useState<Group>("company");
     const [focus, setFocus] = useState<string | null>(null);
+    useRowLinks(".su-row");
     useEffect(() => {
         const prev = document.title;
         document.title = TITLE;
@@ -164,6 +166,8 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                     {rows.map((s) => (
                         <details
                             key={s.id}
+                            id={s.id}
+                            onToggle={syncRowLink}
                             className={`su-row${focus === s.id ? " on" : ""}`}
                             onMouseEnter={() => setFocus(s.id)}
                             onMouseLeave={() => setFocus(null)}
