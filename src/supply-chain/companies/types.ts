@@ -32,6 +32,9 @@ export interface Company {
     id: string;
     name: string;
     localName?: string;
+    // Where the head office is, which can differ from where the company is
+    // incorporated. This is the company's flag everywhere on the site; the
+    // tests hold it to the country of the company's headquarters site.
     hqCountry: CountryCode;
     stages: Stage[];
     segment: Segment;
@@ -41,6 +44,8 @@ export interface Company {
     // fraction 0..1
     grossMargin?: Sourced<number>;
     products?: string[];
+    // One short fact the other fields cannot hold, such as a pending sale.
+    note?: string;
     url: string;
     // Citations for profile facts (ownership, products, headquarters).
     sources?: SourceId[];

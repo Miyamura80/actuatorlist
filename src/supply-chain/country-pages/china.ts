@@ -92,7 +92,7 @@ export const CHINA_PAGE: CountryContent = {
             id: "ningbo-magnets",
             label: "Ningbo magnet and parts cluster",
             bbox: [29.6, 121.1, 30.4, 122.0],
-            blurb: "Magnet plants (Yunsheng, JL MAG, San Huan), reducers in Cixi and Tesla's actuator suppliers Tuopu and Joyson.",
+            blurb: "Magnet plants (Yunsheng, JL MAG, San Huan), reducers in Cixi, and Tuopu and Joyson, which press reports link to Tesla's Optimus.",
         },
         {
             id: "yangtze-delta",

@@ -1,6 +1,6 @@
 import { COMPANIES, type Company } from "../companies";
 import type { Shares } from "../concentration";
-import { type SupplyLink, linkKind } from "../links";
+import { type SupplyLink, linkKind } from "../link-kinds";
 import type { Admin1Country, NamedCluster } from "../map";
 import { METAL_STAGES, type MetalStage, STAGE_SHARES } from "../metals/stage-shares";
 import { activeLinks } from "../registry";
@@ -8,7 +8,9 @@ import { SITES, type Site } from "../sites";
 import type { Sourced } from "../sourced";
 import { CANADA_PAGE } from "./canada/page";
 import { CHINA_PAGE } from "./china";
+import { FRANCE_PAGE } from "./france/page";
 import { GERMANY_PAGE } from "./germany";
+import { ITALY_PAGE } from "./italy/page";
 import { JAPAN_PAGE } from "./japan";
 import { KOREA_PAGE } from "./korea";
 import { COUNTRY_OF, COUNTRY_SLUGS, type CountrySlug, countryPath } from "./path";
@@ -46,10 +48,12 @@ const CONTENT: Partial<Record<CountrySlug, CountryContent>> = {
     uk: UK_PAGE,
     taiwan: TAIWAN_PAGE,
     canada: CANADA_PAGE,
+    france: FRANCE_PAGE,
+    italy: ITALY_PAGE,
 };
 
 // A country page ships once its dataset reaches these counts. `links` counts
-// every current link (supply, investment, partnership); `supplyLinks` only
+// every current link of any kind; `supplyLinks` only
 // those where parts or materials change hands, so a country cannot reach the
 // gate on ties alone.
 export const COVERAGE_TARGET = {

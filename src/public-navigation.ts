@@ -10,6 +10,15 @@ import {
 import { SHORT_DOMAIN_TAIL } from "./short-domain";
 import { COUNTRY_OF, LIVE_COUNTRY_PATHS } from "./supply-chain/country-pages/path";
 
+// The site's X account, shown as an icon at the end of the header menu.
+export const X_LINK = {
+    href: "https://x.com/actuatorguy",
+    label: "Follow on X",
+};
+// simple-icons X mark, viewBox 0 0 24 24.
+export const X_MARK_PATH =
+    "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z";
+
 // Decorative 24 × 24 outline icons for the top-level navigation and the
 // Supply chain menu's Chain column.
 export const HEADER_ICON_PATHS: Readonly<Record<string, string | undefined>> = {
@@ -82,6 +91,8 @@ export const SUPPLY_CHAIN_GROUPS = [
             ["/uk", "United Kingdom"],
             ["/taiwan", "Taiwan"],
             ["/canada", "Canada"],
+            ["/france", "France"],
+            ["/italy", "Italy"],
         ],
     },
 ] as const;
@@ -339,9 +350,10 @@ function footerLinksHtml(groups: readonly FooterGroup[]): string {
 
 export function publicHeader(path: string): string {
     const sourceLink = `<a href="${CODE_LICENSE.href}" class="open-source-link">${GITHUB_MARK_SVG}${GITHUB_STAR_SVG}${CODE_LICENSE.label}</a>`;
+    const xLink = `<a href="${X_LINK.href}" class="site-x" aria-label="${X_LINK.label}" title="${X_LINK.label}"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="${X_MARK_PATH}"></path></svg></a>`;
     return `<header class="site-header"><a href="/" class="site-brand" aria-label="actuatorlist home"><span><b>actu</b><span class="site-brand-tail" data-short="${SHORT_DOMAIN_TAIL}"><b>ator</b>list.com</span></span><span class="site-stage">beta</span></a>${sourceLink}<a href="${SEARCH_LINK.href}" class="site-search" aria-label="${SEARCH_LINK.label}" title="${SEARCH_LINK.title}">${headerIcon("search")}</a><details class="site-menu"><summary aria-label="Menu" aria-controls="public-navigation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></summary><nav id="public-navigation" aria-label="Site">${PUBLIC_LINKS.map(([href, label]) => `<a href="${href}"${path === href ? ' aria-current="page"' : ""}>${headerIcon(href)}${label}</a>`).join("")}${headerMenus()
         .map((m) => menuHtml(m, path))
-        .join("")}</nav></details></header>`;
+        .join("")}${xLink}</nav></details></header>`;
 }
 
 export function publicFooter(path?: string): string {

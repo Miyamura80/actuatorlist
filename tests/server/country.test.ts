@@ -7,9 +7,17 @@ import {
     countrySites,
     coverage,
 } from "@/supply-chain/country-pages";
-import { SUPPLY_LINKS, linkKind } from "@/supply-chain/links";
-import { get, getMarkdown } from "./agent-helpers";
+import { linkKind } from "@/supply-chain/link-kinds";
+import { SUPPLY_LINKS } from "@/supply-chain/links";
+import { get as getShared } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
+
+// A client key of its own, as in supply-chain-links.test.ts: this file asks the
+// API for every country, which would use up the shared per-client rate limit.
+const KEY = { "x-forwarded-for": "country-test" };
+const get = (path: string) => getShared(path, KEY);
+const getMarkdown = (path: string) =>
+    getShared(path, { ...KEY, accept: "text/markdown" });
 
 const ldNodes = (html: string) =>
     [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
@@ -68,9 +76,11 @@ describe("/japan page and twin", () => {
             "/uk",
             "/taiwan",
             "/canada",
+            "/france",
+            "/italy",
         ])
             expect((await get(path)).status).toBe(200);
-        expect((await get("/france")).status).toBe(404);
+        expect((await get("/spain")).status).toBe(404);
     });
 
     test("markdown twin: overview, policies, clusters, companies, sites, links, sources", async () => {
@@ -137,13 +147,14 @@ describe("/korea page and twin", () => {
             await (await get("/api/v1/countries/korea")).json(),
         );
         expect(body.code).toBe("KR");
-        // Korea's own gate (issue #81): 30 companies, 50 sites, 20 links, 10 supply.
+        // Korea's own gate (issue #81): 30 companies, 50 sites, 20 links.
+        // The supply floor is 8: plans and unconfirmed reports do not count.
         const { supplyLinks, ...counts } = coverage("KR");
         expect(body.coverage).toEqual({ ...counts, supply_links: supplyLinks });
         expect(body.coverage.companies).toBeGreaterThanOrEqual(30);
         expect(body.coverage.sites).toBeGreaterThanOrEqual(50);
         expect(body.coverage.links).toBeGreaterThanOrEqual(20);
-        expect(body.coverage.supply_links).toBeGreaterThanOrEqual(10);
+        expect(body.coverage.supply_links).toBeGreaterThanOrEqual(8);
         expect((await get("/api/v1/countries/korea.md")).status).toBe(200);
         expect(body.sites.map((s) => s.id)).toEqual(
             countrySites("KR").map((s) => s.id),
@@ -159,13 +170,15 @@ describe("/korea page and twin", () => {
     });
 });
 
-describe("/germany, /switzerland, /uk, /taiwan and /canada pages and twins", () => {
+describe("/germany, /switzerland, /uk, /taiwan, /canada, /france and /italy pages and twins", () => {
     const pages = [
         ["germany", "DE", "Germany", "Schaeffler", "State"],
         ["switzerland", "CH", "Switzerland", "maxon", "Canton"],
         ["uk", "GB", "United Kingdom", "Renishaw", "Region"],
         ["taiwan", "TW", "Taiwan", "HIWIN", "County or city"],
         ["canada", "CA", "Canada", "Kinova", "Province"],
+        ["france", "FR", "France", "Wandercraft", "Region"],
+        ["italy", "IT", "Italy", "Comau", "Region"],
     ] as const;
     for (const [slug, code, name, company, region] of pages) {
         test(`/${slug} is routed, linked and listed for agents`, async () => {
@@ -198,6 +211,17 @@ describe("/germany, /switzerland, /uk, /taiwan and /canada pages and twins", () 
         });
     }
 
+    test("Pollen Robotics keeps its owner and notes the pending sale on every surface", async () => {
+        const note = "Nvidia agreed in September 2026 to buy Hugging Face";
+        expect(await (await get("/france.md")).text()).toContain(note);
+        const body = CountrySchema.parse(
+            await (await get("/api/v1/countries/FR")).json(),
+        );
+        const pollen = body.companies.find((c) => c.id === "pollen");
+        expect(pollen?.ownership?.parent).toBe("Hugging Face");
+        expect(pollen?.note).toContain(note);
+    });
+
     test("the withdrawn GSA claims are nowhere: not Rollvis's owner, not an Optimus supplier", async () => {
         expect(SUPPLY_LINKS.some((l) => l.from === "gsa" || l.to === "gsa")).toBe(
             false,
@@ -212,10 +236,11 @@ describe("/germany, /switzerland, /uk, /taiwan and /canada pages and twins", () 
         expect(ids).toContain("rollvis");
     });
 
-    test("Germany lists the EU's measures; the UK, Switzerland and Taiwan say they have none", async () => {
-        expect(await (await get("/germany.md")).text()).toContain(
-            "/policy#measure=eu-",
-        );
+    test("Germany and France list the EU's measures; the UK, Switzerland and Taiwan say they have none", async () => {
+        for (const slug of ["germany", "france", "italy"])
+            expect(await (await get(`/${slug}.md`)).text()).toContain(
+                "/policy#measure=eu-",
+            );
         for (const [slug, name] of [
             ["uk", "United Kingdom"],
             ["switzerland", "Switzerland"],
@@ -360,6 +385,8 @@ describe("REST /api/v1/countries", () => {
             "GB",
             "TW",
             "CA",
+            "FR",
+            "IT",
         ]);
         const cov = body.results[0]?.coverage;
         expect(cov?.companies).toBeGreaterThanOrEqual(COVERAGE_TARGET.companies);
@@ -395,9 +422,9 @@ describe("REST /api/v1/countries", () => {
     });
 
     test("404s for a country that is not live, and is in the OpenAPI document", async () => {
-        const res = await get("/api/v1/countries/FR");
+        const res = await get("/api/v1/countries/ES");
         expect(res.status).toBe(404);
-        expect((await get("/api/v1/countries/FR.md")).status).toBe(404);
+        expect((await get("/api/v1/countries/ES.md")).status).toBe(404);
         expect(res.headers.get("content-type")).toContain("application/problem+json");
         const openapi = await (await get("/openapi.json")).json();
         expect(Object.keys(openapi.paths)).toContain("/api/v1/countries/{code}");
@@ -423,9 +450,14 @@ describe("samples and unconfirmed links", () => {
             `${coverage("TW").supplyLinks} supply, ${loose.length} samples or unconfirmed`,
         );
         expect(md).toContain("never counted as supply");
-        expect(await (await get("/japan.md")).text()).not.toContain(
-            "unconfirmed means",
-        );
+        // Each twin defines the kinds it holds and no others.
+        const planned = countryLinks("KR").filter((l) => linkKind(l) === "planned");
+        expect(planned.length).toBeGreaterThan(0);
+        const korea = await (await get("/korea.md")).text();
+        expect(korea).toContain(`${planned.length} planned, `);
+        expect(korea).toContain("planned: a signed or announced deal");
+        expect(countryLinks("TW").some((l) => linkKind(l) === "planned")).toBe(false);
+        expect(md).not.toContain("planned: a signed");
         const api = await (await get("/api/v1/countries/TW")).json();
         const mcp = (await callTool("get_country", { code: "TW" })).structuredContent;
         for (const body of [api, mcp] as {
@@ -444,6 +476,12 @@ describe("samples and unconfirmed links", () => {
         const [firm, loosePart] = hota.split("## Samples or unconfirmed");
         expect(loosePart).toContain("[Tesla]");
         expect(firm).not.toContain("[Tesla]");
+        // So do planned deals, and ownership is not listed as supply.
+        const mobis = await (
+            await getMarkdown("/api/v1/companies/hyundai-mobis")
+        ).text();
+        expect(mobis.split("## Planned")[1]).toContain("[Boston Dynamics]");
+        expect(mobis).not.toContain("## Supplies");
     });
 });
 

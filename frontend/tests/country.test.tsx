@@ -325,7 +325,7 @@ test("a page with few published shares shows them in one line and folds the othe
 });
 
 test("California and Canada, both \"CA\", stay two places in a state's links and in URLs", () => {
-    const end = (id: string, country: "US" | "CA", admin1: string): MapArcEnd => ({ id, label: id, country, admin1, lat: 0, lon: 0 });
+    const end = (id: string, country: "US" | "CA", admin1: string): MapArcEnd => ({ id, label: id, country, hqCountry: country, admin1, lat: 0, lon: 0 });
     const texas = end("tx", "US", "Texas");
     const arc = (to: MapArcEnd): MapArc => ({ id: to.id, from: texas, to, label: to.id, confidence: "reported", kind: "supply" });
     const regionOf = (e: MapArcEnd) => (e.country === "US" ? { Texas: "TX", California: "CA" }[e.admin1 ?? ""] : undefined);

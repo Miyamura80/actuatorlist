@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { PUBLIC_LINKS, SEARCH_LINK, headerMenus } from "../../../src/public-navigation";
+import { PUBLIC_LINKS, SEARCH_LINK, X_LINK, X_MARK_PATH, headerMenus } from "../../../src/public-navigation";
 import { CODE_LICENSE } from "../../../src/repo-link";
 import { SHORT_DOMAIN_TAIL } from "../../../src/short-domain";
 import { BrandMark } from "./BrandMark";
@@ -49,6 +49,9 @@ export function PublicHeader({ path, initialOpen = false, supplyChainPreview = f
                     <HeaderIcon item={href} />{label}
                 </a>)}
                 {headerMenus(supplyChainPreview).map((menu) => <HeaderMenu key={menu.id} menu={menu} path={path} onNavigate={() => { if (ref.current) ref.current.open = false; }} />)}
+                <a href={X_LINK.href} className="site-x" aria-label={X_LINK.label} title={X_LINK.label}>
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d={X_MARK_PATH} /></svg>
+                </a>
             </nav>
         </details>
     </header>;

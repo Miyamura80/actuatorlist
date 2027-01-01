@@ -36,23 +36,23 @@ test("Supply chain links to /sc and its arrow opens the list", () => {
     const menu = split.querySelector<HTMLDetailsElement>("details")!;
     expect(menu.querySelector("summary")?.getAttribute("aria-label")).toBe("Supply chain pages");
     expect(menu.querySelector("summary a")).toBeNull();
-    expect(view.container.querySelector("nav")!.lastElementChild?.getAttribute("data-menu")).toBe("explore");
+    expect(view.container.querySelector("nav")!.lastElementChild?.previousElementSibling?.getAttribute("data-menu")).toBe("explore");
     const chain = [...menu.querySelectorAll("section:first-child a")];
     expect(chain.every((a) => a.querySelector('svg.site-nav-icon[aria-hidden="true"]'))).toBe(true);
     const countries = [...menu.querySelectorAll("section:last-child a")];
-    expect(countries.map((a) => a.textContent)).toEqual(["🇯🇵Japan", "🇨🇳China", "🇰🇷Korea", "🇺🇸United States", "🇩🇪Germany", "🇨🇭Switzerland", "🇬🇧United Kingdom", "🇹🇼Taiwan", "🇨🇦Canada"]);
+    expect(countries.map((a) => a.textContent)).toEqual(["🇯🇵Japan", "🇨🇳China", "🇰🇷Korea", "🇺🇸United States", "🇩🇪Germany", "🇨🇭Switzerland", "🇬🇧United Kingdom", "🇹🇼Taiwan", "🇨🇦Canada", "🇫🇷France", "🇮🇹Italy"]);
     expect(countries.every((a) => a.querySelector('span[aria-hidden="true"]'))).toBe(true);
     // Server and client headers agree.
     expect(publicHeader("/metals")).toContain('<a href="/japan"><span aria-hidden="true">🇯🇵</span>Japan</a>');
     expect(publicHeader("/metals")).toContain('<div class="site-split"><a href="/sc" class="is-current">');
 });
 
-// Seven since Supply chain got its own dropdown next to Explore.
-test("header keeps seven or fewer top-level items", () => {
+// Eight: seven for the site itself, plus the X account icon at the end.
+test("header keeps eight or fewer top-level items", () => {
     const view = render(<PublicHeader path="/" />);
     const header = view.container.querySelector("header")!;
     const top = header.querySelectorAll(":scope > a:not(.site-brand), nav > a, nav > .site-sub, nav > .site-split");
-    expect(top.length).toBeLessThanOrEqual(7);
+    expect(top.length).toBeLessThanOrEqual(8);
 });
 
 test("search is a labelled header icon that opens the palette, and Cmd+K still works", async () => {

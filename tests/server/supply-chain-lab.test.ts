@@ -70,7 +70,7 @@ test("the lab twin has the map and flow kits as tables", async () => {
         /\| JL MAG Rare-Earth · Ganzhou [^|]*\| Magnets & motors \| 🇨🇳 CN \| city \|/,
     );
     expect(md).toContain(
-        "| Ningbo Tuopu Group (CN) | Tesla (US) | Optimus actuator assemblies | estimated |",
+        "| Ningbo Tuopu Group (CN) | Tesla (US) | Optimus actuator assemblies (samples or unconfirmed) | estimated |",
     );
     // The ended MP Materials offtake is history, not a current flow.
     expect(md).not.toContain("| MP Materials (US) | Shenghe Resources (CN) |");

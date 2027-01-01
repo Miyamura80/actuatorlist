@@ -211,6 +211,13 @@ export const CANADA_SOURCES: CanadaSource[] = [
         "press",
     ),
     src(
+        "fastmarkets-neo-narva-2026",
+        "Fastmarkets",
+        "Neo begins commercial shipments from Estonia rare earth magnet plant",
+        "https://www.fastmarkets.com/insights/neo-begins-commercial-shipments-from-estonia-rare-earth-magnet-plant/",
+        "press",
+    ),
+    src(
         "smm-neo-narva-2025",
         "SMM",
         "Neo Performance opens Europe's first rare earth magnet plant (SMM)",

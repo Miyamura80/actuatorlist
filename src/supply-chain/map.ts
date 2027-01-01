@@ -1,6 +1,6 @@
 import { SEGMENTS, type Segment } from "./companies/types";
 import type { CountryCode } from "./countries";
-import type { LinkKind } from "./links";
+import type { LinkKind } from "./link-kinds";
 import type { Site } from "./sites";
 import type { Confidence } from "./sourced";
 
@@ -27,6 +27,8 @@ export const ADMIN1_COUNTRIES = [
     "GB",
     "TW",
     "CA",
+    "FR",
+    "IT",
 ] as const;
 export type Admin1Country = (typeof ADMIN1_COUNTRIES)[number];
 
@@ -49,6 +51,8 @@ export const COUNTRY_PAGE: Partial<Record<CountryCode, string>> = {
     GB: "/uk",
     TW: "/taiwan",
     CA: "/canada",
+    FR: "/france",
+    IT: "/italy",
 };
 
 export interface LonLat {
@@ -205,6 +209,20 @@ export const REFERENCE_CITIES: Record<Admin1Country, readonly RefCity[]> = {
         { name: "Calgary", lat: 51.0447, lon: -114.0719 },
         { name: "Winnipeg", lat: 49.8951, lon: -97.1384 },
     ],
+    FR: [
+        { name: "Paris", lat: 48.8566, lon: 2.3522, capital: true },
+        { name: "Lyon", lat: 45.764, lon: 4.8357 },
+        { name: "Marseille", lat: 43.2965, lon: 5.3698 },
+        { name: "Toulouse", lat: 43.6047, lon: 1.4442 },
+        { name: "Bordeaux", lat: 44.8378, lon: -0.5792 },
+        { name: "Lille", lat: 50.6292, lon: 3.0573 },
+    ],
+    IT: [
+        { name: "Rome", lat: 41.9028, lon: 12.4964, capital: true },
+        { name: "Milan", lat: 45.4642, lon: 9.19 },
+        { name: "Naples", lat: 40.8518, lon: 14.2681 },
+        { name: "Turin", lat: 45.0703, lon: 7.6869 },
+    ],
 };
 
 // One marker. Tile colour and pictogram encode the segment; `precision` other
@@ -226,7 +244,11 @@ export interface MapPin extends LonLat {
 export interface MapArcEnd extends LonLat {
     id: string;
     label: string;
+    // Where the end is drawn: the head office, or a plant when no head
+    // office is on file.
     country: CountryCode;
+    // The company's own country, the flag on chips and company cards alike.
+    hqCountry: CountryCode;
     // The anchor site's admin-1 region ("Texas"), when recorded.
     admin1?: string;
 }

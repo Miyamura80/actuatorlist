@@ -1,21 +1,10 @@
-import type { Confidence } from "../../sourced";
+import type { SupplyLink } from "../../link-kinds";
 
 // Links that touch Taiwanese companies: parts and cobots sold, who owns whom,
 // and signed partnerships. Samples and reports the companies have not confirmed
-// are `unconfirmed`. Structural copy of SupplyLink: importing it from ../../links would
-// make an import cycle, since ../../links spreads this list.
+// are `unconfirmed`.
 
-interface TaiwanLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: string[];
-    confidence: Confidence;
-    note?: string;
-    kind?: "investment" | "partnership" | "unconfirmed";
-}
-
-export const TAIWAN_LINKS: TaiwanLink[] = [
+export const TAIWAN_LINKS: SupplyLink[] = [
     {
         from: "hiwin",
         to: "boston-dynamics",

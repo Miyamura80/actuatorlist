@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { SEGMENTS } from "./companies";
 import { COUNTRY_CODES, type CountryCode } from "./countries";
-import { LINK_KINDS } from "./links";
+import { LINK_KINDS } from "./link-kinds";
 import { SOURCE_REUSE } from "./reuse";
 import { SITE_KINDS, SITE_STATUSES } from "./sites";
 import { CONFIDENCES } from "./sourced";
@@ -88,6 +88,7 @@ export const companySchema = z.object({
         )
         .optional(),
     products: z.array(z.string().min(1)).optional(),
+    note: z.string().min(1).optional(),
     url: z.url(),
     sources: z.array(z.string().min(1)).min(1).optional(),
 });

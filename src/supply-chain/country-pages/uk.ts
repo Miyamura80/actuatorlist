@@ -9,8 +9,9 @@ export const UK_PAGE: CountryContent = {
     fewShares: true,
     name: "United Kingdom",
     lede: "The UK turns rare earths into metal and old magnets into new ones, but has no rare earth mine, only a demonstration separation plant, and NSK plans to close its Peterlee bearing plants.",
-    // Set for depth of evidence, not size: the UK chain has real holes.
-    gate: { companies: 18, sites: 24, links: 12, supplyLinks: 8 },
+    // Set for depth of evidence, not size: the UK chain has real holes. Most of
+    // its links are plans or joint work, so only 3 count as supply.
+    gate: { companies: 18, sites: 24, links: 12, supplyLinks: 2 },
     stages: [
         {
             stage: "mining",
@@ -108,7 +109,7 @@ export const UK_PAGE: CountryContent = {
             id: "london",
             label: "London",
             bbox: [51.4, -0.3, 51.6, 0.05],
-            blurb: "Robot buyers of actuators: Humanoid and Shadow Robot.",
+            blurb: "Two robot makers: Humanoid and Shadow Robot.",
         },
     ],
 };

@@ -236,6 +236,9 @@
     width: 18px;
     height: 18px;
 }
+.site-x > svg {
+    flex: none;
+}
 @media (max-width: 860px) {
     /* One row that cannot wrap: brand, source link, search, menu button. */
     .site-header {
@@ -597,7 +600,7 @@
     margin-right: 0.35em;
     vertical-align: -0.125em;
 }
-@media (861px <= width <= 1080px) {
+@media (861px <= width <= 1199px) {
     .site-header {
         gap: 6px;
         padding-inline: 12px;
@@ -617,7 +620,7 @@
     }
 }
 /* Text-only items keep the header on one line at the narrowest desktop widths. */
-@media (861px <= width <= 960px) {
+@media (861px <= width <= 999px) {
     .site-menu > nav > a > .site-nav-icon,
     .site-menu .site-split > a > .site-nav-icon,
     .site-menu .site-sub > summary > .site-nav-icon {

@@ -1,22 +1,10 @@
+import type { LinkKind, SupplyLink } from "../link-kinds";
 import type { Confidence } from "../sourced";
 
 // Links that touch the /us companies: oxides to magnet makers, magnets to
 // carmakers, humanoids to the factories that run them, and the equity and
 // joint ventures behind the new US plants. Many are memoranda or early
-// agreements; `confidence` and the note say so. Structural copy of
-// SupplyLink: importing it from ../links would make an import cycle, since
-// ../links spreads this list.
-
-interface UsLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: string[];
-    confidence: Confidence;
-    note?: string;
-    ended?: string;
-    kind?: "investment" | "partnership";
-}
+// agreements; `kind` and the note say so.
 
 const supply = (
     from: string,
@@ -25,16 +13,17 @@ const supply = (
     sources: string[],
     note?: string,
     confidence: Confidence = "reported",
-): UsLink => ({ from, to, what, sources, confidence, ...(note ? { note } : {}) });
+): SupplyLink => ({ from, to, what, sources, confidence, ...(note ? { note } : {}) });
 
+// A link of any other kind: money, joint work, a plan or an unconfirmed one.
 const tie = (
-    kind: "investment" | "partnership",
+    kind: Exclude<LinkKind, "supply">,
     from: string,
     to: string,
     what: string,
     sources: string[],
     note?: string,
-): UsLink => ({
+): SupplyLink => ({
     from,
     to,
     what,
@@ -44,44 +33,58 @@ const tie = (
     ...(note ? { note } : {}),
 });
 
-export const US_LINKS: UsLink[] = [
+export const US_LINKS: SupplyLink[] = [
     // Ore, oxides and metals
     supply(
         "reelement",
         "vulcan-elements",
         "Separated rare earth oxides (long-term supply agreement)",
         ["nasdaq-reelement-vulcan-2025", "dow-osc-vulcan-2025"],
+        "ReElement said in August 2025 that it had been selling oxides to Vulcan through that year; the contract starts in 2026.",
     ),
-    supply(
+    tie(
+        "unconfirmed",
         "energy-fuels",
         "posco-international",
         "NdPr oxide for traction motor magnet qualification",
         ["ef-posco-2025"],
-        "Binding only for the sample shipment and testing; a long-term supply deal awaits definitive agreements.",
+        "Samples. Binding only for the sample shipment and testing; a long-term supply deal awaits definitive agreements.",
     ),
-    supply(
+    tie(
+        "planned",
         "asm",
         "usa-rare-earth",
         "NdFeB alloy for Stillwater (five-year framework, about 60% of demand)",
         ["amr-asm-usar-2025"],
+        "A framework agreement; no delivery found.",
     ),
-    supply(
+    tie(
+        "planned",
         "less-common-metals",
         "arnold-magnetic",
         "Rare earth metals and samarium (multi-year agreement)",
         ["fastmarkets-arnold-lcm-2025"],
+        "Agreed in December 2025; no delivery found.",
     ),
-    supply("solvay", "arnold-magnetic", "Samarium oxide (multi-year agreement)", [
-        "fastmarkets-arnold-lcm-2025",
-    ]),
-    supply(
-        "meteoric-resources",
-        "ucore",
-        "Mixed rare earth carbonate from Caldeira, Brazil (MOU)",
-        ["newsfile-ucore-meteoric-2024"],
-        "Non-binding memorandum; Caldeira is not yet in production.",
-        "estimated",
+    tie(
+        "planned",
+        "solvay",
+        "arnold-magnetic",
+        "Samarium oxide (multi-year agreement)",
+        ["fastmarkets-arnold-lcm-2025"],
+        "Agreed in December 2025; no delivery found.",
     ),
+    {
+        ...tie(
+            "unconfirmed",
+            "meteoric-resources",
+            "ucore",
+            "Mixed rare earth carbonate from Caldeira, Brazil (MOU)",
+            ["newsfile-ucore-meteoric-2024"],
+            "Non-binding memorandum; Caldeira is not yet in production.",
+        ),
+        confidence: "estimated",
+    },
     // Magnets
     supply(
         "mp-materials",
@@ -89,12 +92,13 @@ export const US_LINKS: UsLink[] = [
         "NdFeB alloy and magnets for EV motors (long-term agreement)",
         ["mp-gm-2021", "mp-10k-2025"],
     ),
-    supply(
+    tie(
+        "planned",
         "arnold-magnetic",
         "usa-rare-earth",
         "Processed NdFeB feedstock and finished magnets (mutual sales and distribution agreement)",
         ["barchart-usar-arnold-2026"],
-        "Two-way: USA Rare Earth also resells Arnold's SmCo and NdFeB magnets.",
+        "Agreed in March 2026; no sale found. Two-way: USA Rare Earth would also resell Arnold's SmCo and NdFeB magnets.",
     ),
     {
         ...supply(
@@ -126,14 +130,21 @@ export const US_LINKS: UsLink[] = [
         "Digit humanoids at Toyota Motor Manufacturing Canada (robots as a service)",
         ["agility-toyota-2026"],
     ),
-    supply("jabil", "apptronik", "Contract manufacturing of Apollo humanoids", [
-        "bw-apptronik-jabil-2025",
-    ]),
-    supply(
+    tie(
+        "planned",
+        "jabil",
+        "apptronik",
+        "Contract manufacturing of Apollo humanoids",
+        ["bw-apptronik-jabil-2025"],
+        "Agreed in February 2025, to start once Apollo is ready for series production; no production found.",
+    ),
+    tie(
+        "unconfirmed",
         "apptronik",
         "mercedes-benz",
         "Apollo humanoids for factory trials in Berlin and Kecskemet",
         ["autocar-mercedes-apptronik"],
+        "Trials; no order found.",
     ),
     // Equity
     tie(

@@ -13,7 +13,15 @@ import {
     worldShares,
 } from "@/supply-chain/country-pages";
 import { percent } from "@/supply-chain/format";
-import { type LinkKind, linkKind } from "@/supply-chain/links";
+import {
+    LINK_KIND,
+    LINK_KINDS,
+    type LinkKind,
+    NOT_YET_KINDS,
+    isNotYet,
+    kindsDescribed,
+    linkKind,
+} from "@/supply-chain/link-kinds";
 import {
     MEASURE_STATUS_LABEL,
     MEASURE_TYPE_LABEL,
@@ -94,7 +102,12 @@ function companyTable(p: CountryPage, fn: Footnotes): string {
         c.grossMargin ? fn.value(c.grossMargin) : "-",
         c.ownership?.ticker ?? c.ownership?.kind ?? "-",
     ]);
-    return mdTable(
+    const notes = countryCompanies(p.code).flatMap((c) =>
+        c.note
+            ? [`- ${mdText(c.name)}: ${mdText(c.note)}${fn.ref(c.sources ?? [])}`]
+            : [],
+    );
+    const table = mdTable(
         [
             "Company",
             "Segment",
@@ -106,6 +119,7 @@ function companyTable(p: CountryPage, fn: Footnotes): string {
         ],
         rows,
     );
+    return notes.length ? `${table}\n\n${notes.join("\n")}` : table;
 }
 
 // What the admin-1 column is called: the page's own word when it zooms by
@@ -120,6 +134,8 @@ const ADMIN1_WORD: Record<CountryPage["code"], string> = {
     GB: "Region",
     TW: "County or city",
     CA: "Province",
+    FR: "Region",
+    IT: "Region",
 };
 const admin1Word = (p: CountryPage) => {
     const w = p.regions?.word;
@@ -187,10 +203,15 @@ export function countryBody(p: CountryPage): string {
     const sites = countrySites(p.code);
     const links = countryLinks(p.code);
     const count = (kind: LinkKind) => links.filter((l) => linkKind(l) === kind).length;
-    const unconfirmed = count("unconfirmed");
+    // Only kinds on this page are named or defined.
+    const notYet = NOT_YET_KINDS.filter((k) => count(k) > 0);
+    const notYetCounts = notYet
+        .map((k) => `${count(k)} ${LINK_KIND[k].label.toLowerCase()}, `)
+        .join("");
+    const defined = LINK_KINDS.filter((k) => !isNotYet(k) || notYet.includes(k));
     return `# ${title(p)}
 
-${mdText(p.lede)} ${companies.length} companies, ${sites.length} sites and ${links.length} current links (${count("supply")} supply, ${unconfirmed ? `${unconfirmed} samples or unconfirmed, ` : ""}the rest investment or partnership), as of ${countryAsOf(p)}. Interactive map: ${absoluteUrl(p.path)}. JSON: ${absoluteUrl(`/api/v1/countries/${p.code}`)}. MCP: get_country("${p.code}").
+${mdText(p.lede)} ${companies.length} companies, ${sites.length} sites and ${links.length} current links (${count("supply")} supply, ${notYetCounts}the rest investment or partnership), as of ${countryAsOf(p)}. Interactive map: ${absoluteUrl(p.path)}. JSON: ${absoluteUrl(`/api/v1/countries/${p.code}`)}. MCP: get_country("${p.code}").
 
 Companies are those headquartered in ${p.name} or with a site there; a foreign owner keeps its own country in the HQ column. Revenue is the latest fiscal year converted from local currency (estimate, "~"); gross margin is gross profit over net sales.
 
@@ -230,7 +251,7 @@ ${siteTable(p, fn)}
 
 ## Links
 
-Seller (or investor) first. Kind: supply means parts or materials change hands; investment means equity or loans; partnership means joint research or a product integration${unconfirmed ? "; unconfirmed means samples, or press reports the companies have not confirmed, never counted as supply" : ""}. Links to companies abroad continue on those countries' pages once they are live.
+Seller (or investor) first. Kind is ${kindsDescribed(defined)}. Links to companies abroad continue on those countries' pages once they are live.
 
 ${linkTable(p, fn)}
 

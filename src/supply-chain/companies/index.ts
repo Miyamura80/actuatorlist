@@ -2,7 +2,9 @@ import { ALT_COMPANIES } from "./alts";
 import { BOM_COMPANIES, BOM_MARGINS } from "./bom";
 import { CANADA_COMPANIES } from "./canada";
 import { CHINA_COMPANIES, UNITREE_REVENUE } from "./china";
+import { FRANCE_COMPANIES } from "./france";
 import { GERMANY_COMPANIES } from "./germany";
+import { ITALY_COMPANIES } from "./italy";
 import { JAPAN_COMPANIES, grossMargin, yenRevenue } from "./japan";
 import { KOREA_COMPANIES } from "./korea";
 import { LEGGED_COMPANIES } from "./legged";
@@ -347,4 +349,6 @@ export const COMPANIES: Company[] = [
     ...UK_COMPANIES,
     ...TAIWAN_COMPANIES,
     ...CANADA_COMPANIES,
+    ...FRANCE_COMPANIES,
+    ...ITALY_COMPANIES,
 ];

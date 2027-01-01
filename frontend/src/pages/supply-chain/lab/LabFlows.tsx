@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { linkKind } from "../../../../../src/supply-chain/links";
+import { isNotYet, linkKind } from "../../../../../src/supply-chain/link-kinds";
 import { activeLinks, getCompany } from "../../../../../src/supply-chain/registry";
 import { LAB_STAGE_SHARES } from "../../../../../src/supply-chain/lab-fixtures";
 import { LAB_TESLA_MARGIN, labNdStep, labRobotFlow } from "../../../../../src/supply-chain/lab-kit";
@@ -21,7 +21,7 @@ function badgesFor(companyId: string, stage: string | undefined): NodeBadgeProps
 }
 
 function graph(): { nodes: GraphNode[]; edges: { from: string; to: string; label: string; confidence: "reported" | "estimated" | "modeled" }[] } {
-    const links = activeLinks().filter((l) => linkKind(l) !== "unconfirmed");
+    const links = activeLinks().filter((l) => !isNotYet(linkKind(l)));
     const ids = [...new Set(links.flatMap((l) => [l.from, l.to]))];
     const nodes = ids.flatMap((id) => {
         const c = getCompany(id);

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { type Company, SEGMENTS } from "./companies";
-import { LINK_KINDS, type SupplyLink, linkKind } from "./links";
+import { LINK_KINDS, type SupplyLink, kindsDescribed, linkKind } from "./link-kinds";
 import { linksOf, sitesOf } from "./registry";
 import { SITE_KINDS, SITE_STATUSES, type Site } from "./sites";
 import { CONFIDENCES, type Sourced } from "./sourced";
@@ -51,6 +51,10 @@ export const companyOut = z.object({
     revenue_usd: sourcedOut.nullable().describe("Latest fiscal year revenue in USD."),
     gross_margin: sourcedOut.nullable().describe("Gross margin as a fraction 0..1."),
     products: z.array(z.string()),
+    note: z
+        .string()
+        .nullable()
+        .describe("One short fact, such as a pending sale of the owner."),
     url: z.string(),
     site_count: z.number(),
 });
@@ -83,11 +87,7 @@ export const linkOut = z.object({
         .string()
         .nullable()
         .describe("When the link stopped (YYYY-MM); null while it is active."),
-    kind: z
-        .enum(LINK_KINDS)
-        .describe(
-            "supply: parts or materials; investment: equity or loans; partnership: research or integration; unconfirmed: samples, or press reports the companies have not confirmed (never counted as supply).",
-        ),
+    kind: z.enum(LINK_KINDS).describe(kindsDescribed()),
     sources: z.array(sourceRefOut),
 });
 
@@ -158,6 +158,7 @@ export function companyView(c: Company): z.input<typeof companyOut> {
         revenue_usd: sourced(c.revenue),
         gross_margin: sourced(c.grossMargin),
         products: c.products ?? [],
+        note: c.note ?? null,
         url: c.url,
         site_count: sitesOf(c.id).length,
     };

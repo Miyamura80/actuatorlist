@@ -1,7 +1,7 @@
 # Supply-chain atlas: data and page recipe
 
 The supply-chain pages (`/metals`, `/policy`, `/bom`, `/manufacturing`, `/idiot`, `/alts`,
-`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland`, `/uk`, `/taiwan` and `/canada` are live; `/lab/supply-chain`
+`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland`, `/uk`, `/taiwan`, `/canada`, `/france` and `/italy` are live; `/lab/supply-chain`
 is the hidden kit page) share one cited registry and one set of components.
 Pages hold content; numbers live in the registry and are referenced by id.
 
@@ -14,6 +14,7 @@ Pages hold content; numbers live in the registry and are referenced by id.
  +-- countries.ts      ISO codes with bounding boxes (site pins are checked)
  +-- companies/        Company records (segment, stages, ownership, revenue)
  +-- sites/            HQs, plants, mines with lat/lon and pin precision
+ +-- link-kinds.ts     what a link is: one table of kinds, labels and definitions
  +-- links.ts          SupplyLink: who sells what to whom (`ended` = historical)
  +-- registry.ts       accessors: getCompany, companiesIn, sitesOf, linksOf, find*
  +-- concentration.ts  normalizeShares, concentration(shares) -> top, HHI
@@ -274,15 +275,37 @@ standards-body source and a dated, sourced `statusHistory`, oldest first.
 Every number in a response carries `as_of`, `confidence`, `note` and the full
 source references.
 
+## Link kinds
+
+`src/supply-chain/link-kinds.ts` is the one table of kinds. The map, its key,
+the chips, the company card, the markdown twins, the API and MCP all read their
+labels and definitions from it.
+
+| Kind | Use it when | Line on the map | Counts as supply |
+|------|-------------|-----------------|------------------|
+| `supply` (default) | a named source shows parts or materials change hands | solid; short dashes when `estimated` | yes |
+| `investment` | equity or loans | dots | no |
+| `partnership` | joint research or a product integration | dots, no arrowhead | no |
+| `planned` | a deal is signed or announced and no delivery was found | long dashes, open arrowhead | no |
+| `unconfirmed` | samples, prototypes, trials, or reports the companies have not confirmed | sparse dots, open arrowhead | no |
+
+Move a `planned` link to supply once a source shows the first delivery.
+
+A company's flag is `hqCountry`, the country of its head office, on cards,
+tables and map chips alike. An arc still starts at the site it is anchored to,
+so a company whose only site on file is a plant abroad keeps its own flag. The
+tests hold `hqCountry` to the country of the company's (group) headquarters site.
+
 ## Adding a country
 
-Country pages (`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland`, `/uk`, `/taiwan` and `/canada` are live)
+Country pages (`/japan`, `/china`, `/korea`, `/us`, `/germany`, `/switzerland`, `/uk`, `/taiwan`, `/canada`, `/france` and `/italy` are live)
 share one template, so a new country is data only:
 
 ```
  /<country>  (CountryPage.tsx + countryBody(), both generic)
      |
      +-- src/supply-chain/country-pages/<country>.ts  lede, stage shares, clusters
+     |   (France keeps its page, links and sources in country-pages/france/)
      +-- companies registry  (hqCountry == code, or a site in code)
      +-- sites registry      (site.country == code, any owner)
      +-- supply links        (current links touching those companies)
@@ -342,15 +365,18 @@ share one template, so a new country is data only:
    `COVERAGE_TARGET`: 40 companies, 80 sites and 30 current links, of which at
    least 15 are supply (parts or materials). Tag a money link
    `kind: "investment"` and a research or integration tie
-   `kind: "partnership"`; untagged links are supply. Samples, trials and press
-   reports the companies have not confirmed get `kind: "unconfirmed"` (shown as
-   "Samples or unconfirmed"): they never count as supply. Until
+   `kind: "partnership"`; untagged links are supply. A signed or announced deal
+   with no delivery found yet gets `kind: "planned"`. Samples, prototypes,
+   trials and reports the companies have not confirmed get
+   `kind: "unconfirmed"` (shown as "Samples or unconfirmed"). Neither counts as
+   supply; both draw with an open arrowhead and have their own heading on the
+   company card (see "Link kinds"). Until
    then nothing is routed, so the data can merge in steps. When a country's
    data issue sets a different bar, put it in the page's `gate` field
-   (`/korea` uses a lower one: 30 companies, 50 sites and 20 links, 10 of
+   (`/korea` uses a lower one: 30 companies, 50 sites and 20 links, 8 of
    them supply; `/china` a higher one: 150 sites and 60 links, with the
    shared floor for companies and supply links; `/germany`, `/switzerland`,
-   `/uk`, `/taiwan` and `/canada` lower ones set just under their measured counts). Keep a raised gate at or
+   `/uk`, `/taiwan`, `/canada`, `/france` and `/italy` lower ones set just under their measured counts). Keep a raised gate at or
    below the measured counts so the page stays live.
 7. **Check.** `make citation_audit`, `bun test tests/supply-chain` and
    `bun test tests/server/country.test.ts`; update the page count in

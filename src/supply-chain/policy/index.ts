@@ -95,6 +95,7 @@ const EU_MEMBERS: ReadonlySet<CountryCode> = new Set<CountryCode>([
     "DE",
     "FI",
     "FR",
+    "IT",
     "NL",
     "SE",
     "SI",

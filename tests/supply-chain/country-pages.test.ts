@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { SEGMENTS } from "@/supply-chain/companies";
+import { COMPANIES, SEGMENTS } from "@/supply-chain/companies";
 import { insideCountry } from "@/supply-chain/countries";
 import {
     COUNTRY_OF,
@@ -18,12 +18,12 @@ import {
     worldShares,
 } from "@/supply-chain/country-pages";
 import { LIVE_COUNTRIES, LIVE_COUNTRY_PATHS } from "@/supply-chain/country-pages/path";
-import { linkKind } from "@/supply-chain/links";
+import { linkKind } from "@/supply-chain/link-kinds";
 import { admin1File } from "@/supply-chain/map";
-import { getCompany } from "@/supply-chain/registry";
+import { activeLinks, companyAnchor, getCompany } from "@/supply-chain/registry";
 
 describe("coverage gate", () => {
-    test("Japan, China, Korea, the US, Germany, Switzerland, the UK and Taiwan pass", () => {
+    test("Japan, China, Korea, the US, Germany, Switzerland, the UK, Taiwan, Canada, France and Italy pass", () => {
         expect(LIVE_COUNTRY_PATHS).toEqual([
             "/japan",
             "/china",
@@ -34,6 +34,8 @@ describe("coverage gate", () => {
             "/uk",
             "/taiwan",
             "/canada",
+            "/france",
+            "/italy",
         ]);
         // The list is written by hand so the header stays free of the registry.
         expect(LIVE_COUNTRY_PATHS).toEqual(LIVE_COUNTRY_PAGES.map((p) => p.path));
@@ -58,6 +60,8 @@ describe("coverage gate", () => {
             "GB",
             "TW",
             "CA",
+            "FR",
+            "IT",
         ]);
     });
 
@@ -79,14 +83,17 @@ describe("coverage gate", () => {
             partnership: count("partnership"),
         }).toEqual({
             // JAKA's cobots to Toyota (from /china) and one /us link are among these, and
-            // FANUC's arms to Vention (from /canada).
-            supply: 24,
+            // FANUC's arms to Vention (from /canada), as are Harmonic Drive's reducers for IIT (from /italy).
+            // Caremag to Iwatani and Noveon to Nidec are planned; the two T-HR3 parts were for a prototype.
+            supply: 21,
             // THK's stake in Samick THK (from /korea) is one of these.
             // SoftBank's agreed purchase of ABB Robotics (from /switzerland) is another.
             // NTN in TPI and Toyota Tsusho in Fukuta (from /taiwan) are two more.
             investment: 12,
             // Delta, Foxconn and MIRDC (from /taiwan) each signed with a Japanese firm.
-            partnership: 11,
+            // The Emotors venture with Stellantis (from /france) is another,
+            // as is OMRON's tie-up with Comau (from /italy).
+            partnership: 13,
         });
         expect(coverage("JP").supplyLinks).toBeGreaterThanOrEqual(
             COVERAGE_TARGET.supplyLinks,
@@ -97,14 +104,14 @@ describe("coverage gate", () => {
         const page = getCountryPage("korea");
         expect(page?.code).toBe("KR");
         const gate = page ? gateOf(page) : COVERAGE_TARGET;
-        expect(gate).toEqual({ companies: 30, sites: 50, links: 20, supplyLinks: 10 });
+        expect(gate).toEqual({ companies: 30, sites: 50, links: 20, supplyLinks: 8 });
         const kr = coverage("KR");
         expect(passesGate(kr, gate)).toBe(true);
         expect(kr.companies).toBeGreaterThanOrEqual(30);
         expect(kr.sites).toBeGreaterThanOrEqual(50);
         expect(kr.links).toBeGreaterThanOrEqual(20);
-        // Headroom: losing a few supply links must not take the page offline.
-        expect(kr.supplyLinks).toBeGreaterThanOrEqual(gate.supplyLinks + 3);
+        // Headroom: losing one supply link must not take the page offline.
+        expect(kr.supplyLinks).toBeGreaterThan(gate.supplyLinks);
         // Japan has no gate of its own and keeps the shared target.
         const jp = getCountryPage("japan");
         expect(jp ? gateOf(jp) : null).toEqual(COVERAGE_TARGET);
@@ -241,7 +248,9 @@ describe("country filter", () => {
         expect(cn.companies).toBeGreaterThanOrEqual(84);
         expect(cn.sites).toBeGreaterThanOrEqual(142);
         expect(cn.links).toBeGreaterThanOrEqual(58);
-        expect(cn.supplyLinks).toBeGreaterThanOrEqual(36);
+        // Was 36 before the reports of Optimus parts, which Tesla has not
+        // confirmed, moved to the unconfirmed kind.
+        expect(cn.supplyLinks).toBeGreaterThanOrEqual(30);
         const ids = countryCompanies("CN").map((c) => c.id);
         for (const id of [
             "kepler",
@@ -331,8 +340,16 @@ describe("country filter", () => {
         expect(getCompany("techman-robot")?.ownership?.kind).toBe("listed");
     });
 
-    test("Germany, Switzerland, the UK, Taiwan and Canada clear their own gates with sites in named regions", () => {
-        for (const slug of ["germany", "switzerland", "uk", "taiwan", "canada"]) {
+    test("Germany, Switzerland, the UK, Taiwan, Canada, France and Italy clear their own gates with sites in named regions", () => {
+        for (const slug of [
+            "germany",
+            "switzerland",
+            "uk",
+            "taiwan",
+            "canada",
+            "france",
+            "italy",
+        ]) {
             const page = getCountryPage(slug);
             if (!page?.gate) throw new Error(`${slug} has no page or gate`);
             expect(passesGate(coverage(page.code), gateOf(page))).toBe(true);
@@ -354,12 +371,20 @@ describe("country filter", () => {
             const ids = countryCompanies(page.code).map((c) => c.id);
             expect(new Set(ids).size).toBe(ids.length);
         }
-        const ids = (code: "DE" | "CH" | "GB") =>
+        const ids = (code: "DE" | "CH" | "GB" | "FR" | "IT") =>
             countryCompanies(code).map((c) => c.id);
         // Plants of foreign owners join the page of the country they stand in.
         expect(ids("DE")).toContain("harmonic-drive-systems");
         expect(ids("CH")).toContain("stmicroelectronics");
         expect(ids("GB")).toContain("moog");
+        for (const id of ["timken", "allison-transmission", "sumitomo-heavy"])
+            expect(ids("IT")).toContain(id);
+        expect(ids("FR")).toContain("solvay");
+        // Plants in France that are not running yet are not shown as running.
+        const status = (id: string) =>
+            countrySites("FR").find((s) => s.id === id)?.status;
+        expect(status("caremag-lacq")).toBe("construction");
+        expect(status("lcm-lacq")).toBe("announced");
         // Schaeffler both sells joints to humanoid makers and buys their robots.
         const de = countryLinks("DE");
         for (const buyer of ["neura-robotics", "humanoid", "hexagon"]) {
@@ -369,6 +394,53 @@ describe("country filter", () => {
             expect(de.some((l) => l.from === buyer && l.to === "schaeffler")).toBe(
                 true,
             );
+        }
+    });
+
+    test("signed deals with no delivery are planned, and trials are unconfirmed", () => {
+        const kindOf = (from: string, to: string) =>
+            activeLinks()
+                .filter((l) => l.from === from && l.to === to)
+                .map(linkKind);
+        for (const [from, to] of [
+            ["brazilian-rare-earths", "carester"],
+            ["lindian-resources", "carester"],
+            ["viridis", "solvay"],
+            ["caremag", "usa-rare-earth"],
+            ["solvay", "noveon-magnetics"],
+            ["saskatchewan-research-council", "realloys"],
+            ["neo-performance", "schaeffler"],
+            ["ubtech", "dongfeng-liuzhou"],
+            ["hyundai-mobis", "boston-dynamics"],
+        ] as const)
+            expect(kindOf(from, to), `${from} to ${to}`).toContain("planned");
+        for (const [from, to] of [
+            ["energy-fuels", "posco-international"],
+            ["spg", "kimm"],
+            ["apptronik", "mercedes-benz"],
+            ["meteoric-resources", "ucore"],
+        ] as const)
+            expect(kindOf(from, to), `${from} to ${to}`).toContain("unconfirmed");
+        // Tesla has named none of its Optimus suppliers; JL MAG's car magnets are its own filing.
+        const toTesla = activeLinks().filter((l) => l.to === "tesla");
+        expect(
+            toTesla.filter((l) => linkKind(l) === "supply").map((l) => l.from),
+        ).toEqual(["jl-mag"]);
+        // A note that says nothing was delivered never sits on a supply link.
+        for (const l of activeLinks())
+            if (/no (delivery|shipment) (was )?found/i.test(l.note ?? ""))
+                expect(linkKind(l), `${l.from} to ${l.to}`).toBe("planned");
+    });
+
+    test("a company's flag is the country of its head office", () => {
+        // companyAnchor is the group head office; a regional one (Minth's in
+        // Jiaxing) does not set the flag.
+        // 1X has no head office site on file, only its Hayward plant; it moved
+        // from Norway to Palo Alto in 2025.
+        expect(getCompany("1x")?.hqCountry).toBe("US");
+        for (const c of COMPANIES) {
+            const at = companyAnchor(c.id);
+            if (at?.kind === "hq") expect(at.country, c.id).toBe(c.hqCountry);
         }
     });
 

@@ -1,21 +1,9 @@
-import type { Confidence } from "../sourced";
+import type { SupplyLink } from "../link-kinds";
 
 // Supply links that touch UK companies: rare earth metals and recycled magnets, and
 // the stakes held in and by UK firms.
-// Structural copy of SupplyLink: importing it from ../links would make an
-// import cycle, since ../links spreads this list.
 
-interface UkLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: string[];
-    confidence: Confidence;
-    note?: string;
-    kind?: "investment" | "partnership";
-}
-
-export const UK_LINKS: UkLink[] = [
+export const UK_LINKS: SupplyLink[] = [
     {
         from: "less-common-metals",
         to: "usa-rare-earth",
@@ -28,8 +16,10 @@ export const UK_LINKS: UkLink[] = [
         from: "solvay",
         to: "less-common-metals",
         what: "Samarium oxide to be made into metal for Permag",
+        kind: "planned",
         sources: ["barchart-lcm-solvay-2025"],
         confidence: "reported",
+        note: "Agreed in November 2025; no delivery found.",
     },
     {
         from: "ionic-technologies",

@@ -533,6 +533,13 @@ export const GERMANY_SOURCES: GermanySource[] = [
         "press",
     ),
     src(
+        "bmw-leipzig-aeon-2026",
+        "BMW Group",
+        "Humanoid robots in Leipzig",
+        "https://www.bmwgroup.com/en/news/general/2026/humanoid-robot-in-leipzig.html",
+        "company-site",
+    ),
+    src(
         "hexagon-aeon-leipzig-2026",
         "Hexagon Robotics",
         "Towards factory deployment: how AEON is trained to perform",

@@ -1,21 +1,9 @@
-import type { Confidence } from "../sourced";
+import type { SupplyLink } from "../link-kinds";
 
 // Supply links that touch Swiss companies: maxon drives into robots and hands, and
 // who owns whom.
-// Structural copy of SupplyLink: importing it from ../links would make an
-// import cycle, since ../links spreads this list.
 
-interface SwitzerlandLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: string[];
-    confidence: Confidence;
-    note?: string;
-    kind?: "investment" | "partnership";
-}
-
-export const SWITZERLAND_LINKS: SwitzerlandLink[] = [
+export const SWITZERLAND_LINKS: SupplyLink[] = [
     {
         from: "maxon",
         to: "anybotics",

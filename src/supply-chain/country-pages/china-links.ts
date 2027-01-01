@@ -1,36 +1,25 @@
-import type { Confidence } from "../sourced";
+import type { SupplyLink } from "../link-kinds";
 import { CHINA_EXTRA_LINKS } from "./china-extra-links";
 import { CHINA_MORE_LINKS } from "./china-more-links";
 import { CHINA_THIRD_LINKS } from "./china-third-links";
 
 // Links that touch the /china companies: ore to separator, magnets to
 // carmakers and appliance makers, reported Optimus parts, and the equity
-// behind China's robot joint ventures. Structural copy of SupplyLink:
-// importing it from ../links would make an import cycle, since ../links
-// spreads this list.
-
-interface ChinaLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: string[];
-    confidence: Confidence;
-    note?: string;
-    kind?: "investment" | "partnership";
-}
+// behind China's robot joint ventures.
 
 // Optimus parts named by one analyst report; Tesla has confirmed none.
-const optimus = (from: string, what: string): ChinaLink => ({
+const optimus = (from: string, what: string): SupplyLink => ({
     from,
     to: "tesla",
     what,
+    kind: "unconfirmed",
     sources: ["counterpoint-optimus-2026"],
     confidence: "estimated",
     note: "Named by Counterpoint Research as an Optimus supplier; Tesla has not confirmed it.",
 });
 
 // JL MAG's named downstream customers in its 2021 results.
-const jlMag = (to: string, what: string): ChinaLink => ({
+const jlMag = (to: string, what: string): SupplyLink => ({
     from: "jl-mag",
     to,
     what,
@@ -38,7 +27,7 @@ const jlMag = (to: string, what: string): ChinaLink => ({
     confidence: "reported",
 });
 
-export const CHINA_LINKS: ChinaLink[] = [
+export const CHINA_LINKS: SupplyLink[] = [
     // Ore and magnets
     {
         from: "baotou-steel",
@@ -67,6 +56,7 @@ export const CHINA_LINKS: ChinaLink[] = [
         from: "inspire-robots",
         to: "unitree",
         what: "Dexterous hands fitted to the H2 humanoid",
+        kind: "unconfirmed",
         sources: ["robotshop-inspire-h2"],
         confidence: "estimated",
         note: "Inferred from Inspire hands sold as replacement parts made for the Unitree H2.",
@@ -80,6 +70,7 @@ export const CHINA_LINKS: ChinaLink[] = [
         from: "joyson",
         to: "tesla",
         what: "Optimus parts after supplier audits",
+        kind: "unconfirmed",
         sources: ["cnevpost-optimus-audits-2026"],
         confidence: "estimated",
         note: "Supplier audits reported by Chinese media; Tesla has not confirmed.",

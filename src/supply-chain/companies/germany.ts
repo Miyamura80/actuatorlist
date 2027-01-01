@@ -266,7 +266,7 @@ export const GERMANY_COMPANIES: Company[] = [
         segment: "robot-actuator-oem",
         ownership: { kind: "private" },
         products: [
-            "Contract manufacture of humanoids",
+            "Contract manufacture of humanoids (planned)",
             "Actuators, drives and sensors",
         ],
         url: "https://www.bosch.com/",

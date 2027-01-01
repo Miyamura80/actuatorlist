@@ -395,6 +395,13 @@ export const JAPAN_SOURCES: JapanSource[] = [
         "open",
     ),
     src(
+        "magneticsmag-noveon-nidec-2025",
+        "Magnetics Business & Technology",
+        "Nidec signs up for American-made EcoFlux magnets from Noveon",
+        "https://magneticsmag.com/nidec-signs-up-for-american-made-ecoflux-magnets-from-noveon/",
+        "press",
+    ),
+    src(
         "noveon-nidec-2025",
         "Noveon Magnetics",
         "Nidec and Noveon Magnetics enter off-take agreement for rare earth magnets",

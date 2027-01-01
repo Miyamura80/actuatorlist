@@ -76,3 +76,11 @@ test("public pages have one grouped footer with valid internal links", async () 
         }
     }
 });
+
+test("the header links the site's X account", async () => {
+    const html = await (await get("/faq")).text();
+    const header = html.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+    expect(header).toContain(
+        '<a href="https://x.com/actuatorguy" class="site-x" aria-label="Follow on X"',
+    );
+});
