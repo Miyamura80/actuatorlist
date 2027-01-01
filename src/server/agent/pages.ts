@@ -160,7 +160,7 @@ const STATIC_PAGES: Page[] = [
             STARTUPS_PATH,
             "spa",
             "Actuator startups",
-            "Funded robot actuator and motor startups compared by money raised, with country, drive type, latest round and lead investor.",
+            "Funded startups making robot actuators, motors or their production lines, compared by money raised, with country, drive type, latest round and lead investor.",
             startupsBody,
         ),
         // The image's own hash, so link-preview scrapers refetch a new card.

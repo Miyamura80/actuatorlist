@@ -38,6 +38,7 @@ const SEGMENT_COLORS: Record<StartupSegment, string> = {
     reducer: "#ffe08a",
     motor: "var(--cyan)",
     soft: "#f5a8e0",
+    production: "#ffb38a",
 };
 const COUNTRY_COLORS: Record<string, string> = Object.fromEntries(
     [...new Set(STARTUPS.map((s) => s.country))].map((c, i) => [c, paletteAt(i)]),
@@ -122,7 +123,7 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                 <header className="tool-head">
                     <p className="tool-kicker">Startups</p>
                     <h1>Actuator startups</h1>
-                    <p className="tool-lede">New actuator makers, sized by money raised (+ means some rounds undisclosed).</p>
+                    <p className="tool-lede">New makers of actuators and their production lines, sized by money raised (+ means some rounds undisclosed).</p>
                 </header>
 
                 {/* Colour is per company until a pill is pressed; the legend exists only
