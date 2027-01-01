@@ -5,6 +5,7 @@ import { buildersOutsideChina } from "../../src/supply-chain/metals/builders";
 import { METAL_IDS } from "../../src/supply-chain/metals/elements";
 import { humanoidMass, massRangeText, massText } from "../../src/supply-chain/metals/humanoid-mass";
 import { METAL_PHOTOS } from "../../src/supply-chain/metals/photos";
+import { PRICE_SERIES } from "../../src/supply-chain/metals/prices";
 import type { MetalStage } from "../../src/supply-chain/metals/stage-shares";
 import { Metals } from "../src/pages/supply-chain/metals/Metals";
 import { readState, writeState } from "../src/pages/supply-chain/metals/url-state";
@@ -157,7 +158,7 @@ test("each tile shows a photo and a price tier, never a price", () => {
         ["dy", 4],
         ["tb", 5],
         ["sm", 1],
-        ["co", 2],
+        ["co", 3],
     ]);
     for (const t of tiles) {
         // All five signs are drawn, so the scale shows.
@@ -226,13 +227,13 @@ test("price chart toggles series and scale, with events and the CN/export gap", 
     const view = render(<Metals />);
     const c = view.container;
     const series = () => [...c.querySelectorAll(".mt-series")].map((g) => g.getAttribute("data-series"));
-    expect(series()).toContain("dy-oxide");
-    expect(series()).not.toContain("co-metal");
+    // Every metal is on from the start.
+    expect(series()).toEqual(PRICE_SERIES.map((s) => s.id));
     const prices = within(c.querySelector(".mt-prices") as HTMLElement);
     act(() => {
         fireEvent.click(prices.getByRole("button", { name: "Co" }));
     });
-    expect(series()).toContain("co-metal");
+    expect(series()).not.toContain("co-metal");
     const chart = c.querySelector(".mt-chart")!;
     expect(chart.getAttribute("aria-label")).toContain("log scale");
     act(() => {
@@ -243,6 +244,41 @@ test("price chart toggles series and scale, with events and the CN/export gap", 
     expect(c.querySelector('.mt-spread li[data-element="tb"] .mt-spread-pct')?.textContent).toBe("+43%");
     // Every drawn point names its value and source.
     expect(c.querySelector('.mt-series[data-series="dy-oxide"] circle title')?.textContent).toContain("USGS");
+});
+
+test("the price chart reads any month by pointer or keyboard, and zooms to five years", () => {
+    setURL("/metals");
+    const c = render(<Metals />).container;
+    const prices = within(c.querySelector(".mt-prices") as HTMLElement);
+    const plot = c.querySelector<HTMLElement>(".mt-plot")!;
+    expect(c.querySelector(".mt-read")).toBeNull();
+    expect(plot.getAttribute("aria-valuetext")).toStartWith("Dec 2026");
+    // The plot runs from x = 48 to 44 px short of the 720 px fallback width.
+    plot.getBoundingClientRect = () => ({ left: 0, top: 0, width: 720, height: 480 }) as DOMRect;
+    const readTitle = () => c.querySelector(".mt-read b")?.textContent;
+    act(() => { fireEvent.pointerMove(plot, { pointerType: "mouse", clientX: 49 }); });
+    expect(readTitle()).toBe("Jan 2011");
+    act(() => { fireEvent.pointerLeave(plot, { pointerType: "mouse" }); });
+    expect(readTitle()).toBeUndefined();
+    act(() => { fireEvent.pointerUp(plot, { pointerType: "touch", clientX: 675 }); });
+    expect(readTitle()).toBe("Dec 2026");
+    act(() => { fireEvent.pointerLeave(plot, { pointerType: "touch" }); });
+    expect(readTitle()).toBe("Dec 2026");
+    act(() => { fireEvent.focus(plot); });
+    act(() => { fireEvent.keyDown(plot, { key: "Home" }); });
+    expect(plot.getAttribute("aria-valuetext")).toStartWith("Jan 2011");
+    act(() => { fireEvent.keyDown(plot, { key: "End" }); });
+    expect(c.querySelector(".mt-read")?.textContent).toContain("Dec 2026");
+    // With no December reading, the newest ones stand in, not the 2025 average.
+    const tb = [...c.querySelectorAll('.mt-read [data-row^="tb-"]')].map((r) => r.textContent);
+    expect(tb).toEqual([expect.stringMatching(/Sep 2026.*1,532/), expect.stringMatching(/China.*Sep 2026.*1,074/)]);
+    act(() => { fireEvent.keyDown(plot, { key: "Escape" }); });
+    expect(c.querySelector(".mt-read")).toBeNull();
+    act(() => { fireEvent.click(prices.getByRole("button", { name: "5 years" })); });
+    act(() => { fireEvent.keyDown(plot, { key: "Home" }); });
+    expect(plot.getAttribute("aria-valuetext")).toStartWith("Jan 2022");
+    // January 2022 cobalt is that month's own average, not the year's.
+    expect(c.querySelector('.mt-read [data-row="co-metal"]')?.textContent).toContain("$70.2");
 });
 
 test("reduced motion holds the page still", () => {

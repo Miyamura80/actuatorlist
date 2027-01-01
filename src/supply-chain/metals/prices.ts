@@ -1,16 +1,17 @@
 import type { Sourced } from "../sourced";
+import { COBALT_MONTHLY } from "./cobalt-monthly";
 
 // Cited price history of the magnet metals, US$ per kg. This is the single
 // source of commodity prices for the site: /metals draws it and /bom costs
 // raw material with priceAt(). Long-run points are USGS annual averages
 // (Nd, Dy and Tb oxide from 2014, the other oxides from 2021) and year-end
-// ranges for 2011-2015 (public domain). SMM is a paid feed, so 2026 metal prices
+// ranges for 2011-2015 (public domain); cobalt is monthly from April 2021. SMM is a paid feed, so 2026 metal prices
 // are only a few cited SMM readings (1 March and 30 September), not its
 // monthly history. No point is interpolated: a month without a reading
 // carries the last one forward and says so.
 
 export type PriceMarket = "cn-domestic" | "fob-china" | "lme";
-export type PriceBasis = "annual-average" | "year-end" | "spot";
+export type PriceBasis = "annual-average" | "monthly-average" | "year-end" | "spot";
 export type PriceForm = "oxide" | "metal" | "alloy";
 
 export const MARKET_LABEL: Record<PriceMarket, string> = {
@@ -21,12 +22,14 @@ export const MARKET_LABEL: Record<PriceMarket, string> = {
 
 export const BASIS_LABEL: Record<PriceBasis, string> = {
     "annual-average": "annual average",
+    "monthly-average": "monthly average",
     "year-end": "year-end",
     spot: "reading",
 };
 
 export interface PricePoint {
-    // "YYYY" for an annual average, "YYYY-MM-DD" for a reading.
+    // "YYYY" for an annual average, "YYYY-MM" for a monthly one, "YYYY-MM-DD"
+    // for a reading.
     date: string;
     basis: PriceBasis;
     value: Sourced<number>;
@@ -366,6 +369,15 @@ export const PRICE_SERIES: PriceSeries[] = [
                 ["usgs-mcs-2026-cobalt"],
                 "LME cash annual average, converted from $/lb.",
             ),
+            ...COBALT_MONTHLY.map(([month, usdPerLb, report]) =>
+                point(
+                    month,
+                    "monthly-average",
+                    perKg(usdPerLb),
+                    [report],
+                    "LME cash monthly average, converted from $/lb.",
+                ),
+            ),
         ],
     },
     {
@@ -520,6 +532,20 @@ function periodEnd(p: PricePoint): string {
 
 export function sortedPoints(s: PriceSeries): PricePoint[] {
     return [...s.points].sort((a, b) => periodEnd(a).localeCompare(periodEnd(b)));
+}
+
+// The points a line should run through: a year with monthly points drops its
+// own average, even when a month is missing: a mid-year average among monthly
+// points would read as one more month. priceAt() still uses it for the gap.
+export function linePoints(s: PriceSeries): PricePoint[] {
+    const monthly = new Set(
+        s.points
+            .filter((p) => p.basis === "monthly-average")
+            .map((p) => p.date.slice(0, 4)),
+    );
+    return sortedPoints(s).filter(
+        (p) => p.basis !== "annual-average" || !monthly.has(p.date),
+    );
 }
 
 // Every point of a series between two months (inclusive), by period end.

@@ -13,6 +13,7 @@ import {
     yearsOfSupply,
 } from "@/supply-chain/metals";
 import { buildersOutsideChina } from "@/supply-chain/metals/builders";
+import { linePoints } from "@/supply-chain/metals/prices";
 import { getSource } from "@/supply-chain/sources";
 
 describe("priceAt", () => {
@@ -47,6 +48,39 @@ describe("priceAt", () => {
 
     test("converts cobalt from $/lb to $/kg", () => {
         expect(priceAt("co-metal", "2018-03")?.value.value).toBe(72.62);
+    });
+});
+
+describe("monthly cobalt", () => {
+    const co = PRICE_SERIES.find((s) => s.id === "co-metal");
+    const monthly = co?.points.filter((p) => p.basis === "monthly-average") ?? [];
+
+    test("each month cites its own open USGS report", () => {
+        expect(monthly).toHaveLength(57);
+        for (const p of monthly) {
+            const src = getSource(p.value.sources[0] ?? "");
+            expect(src?.reuse).toBe("open");
+            const from = p.date === "2025-06" ? "2025-07" : p.date;
+            expect(src?.url).toContain(`mis-${from.replace("-", "")}-`);
+        }
+    });
+
+    test("twelve months average to the USGS annual figure", () => {
+        for (const year of ["2022", "2023", "2024"]) {
+            const ms = monthly.filter((p) => p.date.startsWith(year));
+            const mean = ms.reduce((t, p) => t + p.value.value, 0) / ms.length;
+            const annual = co?.points.find((p) => p.date === year)?.value.value ?? 0;
+            expect(ms).toHaveLength(12);
+            expect(Math.abs(mean / annual - 1)).toBeLessThan(0.01);
+        }
+    });
+
+    test("priceAt prefers the month, and the line skips averages it repeats", () => {
+        expect(priceAt("co-metal", "2022-03")?.basis).toBe("monthly-average");
+        expect(priceAt("co-metal", "2021-10")?.basis).toBe("annual-average");
+        const dates = co ? linePoints(co).map((p) => p.date) : [];
+        expect(dates).toContain("2020");
+        expect(dates).not.toContain("2022");
     });
 });
 
