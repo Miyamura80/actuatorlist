@@ -39,9 +39,21 @@ export const CATEGORIES: readonly Category[] = [
     },
     {
         slug: "frameless_driver",
-        label: "Frameless + Driver",
+        label: "Frameless / Torque Motor",
         description:
-            "Frameless motor kits and standalone motor drivers for custom actuator builds.",
+            "Frameless and torque motors without gears or electronics, for custom actuator builds.",
+    },
+    {
+        slug: "driver_board",
+        label: "Driver Board",
+        description:
+            "Standalone motor controllers that run a separate motor, for custom actuator builds.",
+    },
+    {
+        slug: "linear_actuator",
+        label: "Linear Actuator",
+        description:
+            "Actuators that push and pull along a line, rated in newtons and millimetres of stroke.",
     },
     {
         slug: "cycloidal_premium",

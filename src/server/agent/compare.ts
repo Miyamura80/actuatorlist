@@ -1,6 +1,6 @@
 import { ACTUATORS, type Actuator } from "@/catalog";
 import {
-    COMPARE_SPECS,
+    compareSpecs,
     comparisonCaveats,
     comparisonPhotoAlt,
     validatedCompareIds,
@@ -29,7 +29,16 @@ export function compareBody(search = ""): string {
 // Model cards, specification table and caveats; callers supply their own heading.
 export function compareSectionsMd(rows: Actuator[]): string {
     const clean = (s: string) => s.replaceAll("|", "\\|").replaceAll("\n", " ");
-    return `${rows.map((a) => `## ${a.name}\n\n${a.image_url ? `![${comparisonPhotoAlt(a)}](${a.image_url})\n\n` : "Photo unavailable.\n\n"}[Catalog and sources](/actuators/${a.id})`).join("\n\n")}\n\n## Specifications\n\n| Specification | ${rows.map((a) => clean(a.name)).join(" | ")} |\n| --- | ${rows.map(() => "---").join(" | ")} |\n${COMPARE_SPECS.map((spec) => `| ${spec.label} | ${rows.map((a) => clean(spec.display(a))).join(" | ")} |`).join("\n")}\n\nSensor bits do not establish loaded accuracy. CAD geometry is not a calibrated simulation model. Verify thermal conditions, duty and exact revision before engineering use.\n\n${comparisonCaveats(rows).join("\n\n")}${compareEngineeringSources(rows, "md")}`;
+    return `${rows.map((a) => `## ${a.name}\n\n${a.image_url ? `![${comparisonPhotoAlt(a)}](${a.image_url})\n\n` : "Photo unavailable.\n\n"}[Catalog and sources](/actuators/${a.id})`).join("\n\n")}\n\n## Specifications\n\n| Specification | ${rows.map((a) => clean(a.name)).join(" | ")} |\n| --- | ${rows.map(() => "---").join(" | ")} |\n${compareSpecs(
+        rows,
+    )
+        .map(
+            (spec) =>
+                `| ${spec.label} | ${rows.map((a) => clean(spec.display(a))).join(" | ")} |`,
+        )
+        .join(
+            "\n",
+        )}\n\nSensor bits do not establish loaded accuracy. CAD geometry is not a calibrated simulation model. Verify thermal conditions, duty and exact revision before engineering use.\n\n${comparisonCaveats(rows).join("\n\n")}${compareEngineeringSources(rows, "md")}`;
 }
 function productCards(rows: Actuator[]): string {
     return `<div class="compare-products">${rows.map((a) => `<article><a href="/actuators/${esc(a.id)}">${a.image_url ? `<img src="${esc(a.image_url)}" alt="${esc(comparisonPhotoAlt(a))}" width="320" height="320">` : '<div class="compare-no-photo">Photo unavailable</div>'}<h2>${esc(a.name)}</h2></a><p class="compare-brand with-logo">${companyLogoHtml(a.brand, 20)}${esc(a.brand)}</p><a href="/actuators/${esc(a.id)}">Catalog and sources</a></article>`).join("")}</div>`;
@@ -42,7 +51,16 @@ function caveatsBlock(rows: Actuator[]): string {
 export function compareContent(rows: Actuator[]): string {
     if (rows.length < 2)
         return '<p>Pick 2–4 actuators in the <a href="/actuators">gallery</a>. A missing or invalid selection is not compared.</p>';
-    return `${productCards(rows)}<div class="compare-spec-scroll" role="region" aria-label="Comparison specifications" tabindex="0"><table class="compare-specs"><caption>Catalog values: verify exact revision and conditions</caption><thead><tr><th scope="col">Specification</th>${rows.map((a) => `<th scope="col">${esc(a.name)}</th>`).join("")}</tr></thead><tbody>${COMPARE_SPECS.map((spec) => `<tr><th scope="row">${esc(spec.label)}</th>${rows.map((a) => `<td>${esc(spec.display(a))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${caveatsBlock(rows)}${compareEngineeringSources(rows, "html")}`;
+    return `${productCards(rows)}<div class="compare-spec-scroll" role="region" aria-label="Comparison specifications" tabindex="0"><table class="compare-specs"><caption>Catalog values: verify exact revision and conditions</caption><thead><tr><th scope="col">Specification</th>${rows.map((a) => `<th scope="col">${esc(a.name)}</th>`).join("")}</tr></thead><tbody>${compareSpecs(
+        rows,
+    )
+        .map(
+            (spec) =>
+                `<tr><th scope="row">${esc(spec.label)}</th>${rows.map((a) => `<td>${esc(spec.display(a))}</td>`).join("")}</tr>`,
+        )
+        .join(
+            "",
+        )}</tbody></table></div>${caveatsBlock(rows)}${compareEngineeringSources(rows, "html")}`;
 }
 function compareRecovery(rows: Actuator[]): string {
     return `<p role="status">Pick 2–4 actuators in the <a href="/actuators">gallery</a>. A missing or invalid selection is not compared.</p>${productCards(rows)}${caveatsBlock(rows)}`;

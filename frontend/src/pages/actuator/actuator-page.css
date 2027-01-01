@@ -11,6 +11,7 @@
 
 .part-top { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr) minmax(0, 370px); gap: 36px; align-items: start; }
 .part-photo .ac-tile { width: 100%; }
+.part-drawing { width: 100%; background: var(--panel-2); }
 .part-photo > p { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 .x3.part-scene { margin: 0; border: 0; }
 .part-scene .x3-stage { aspect-ratio: 1; }

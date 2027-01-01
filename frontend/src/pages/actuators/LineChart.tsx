@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gearboxOnlyIds, isRankable } from "../../../../src/catalog/evidence";
 import { ActuatorThumb } from "../../components/ActuatorThumb";
-import { COLUMN_MAP, withUnit } from "../../lib/columns";
+import { withUnit } from "../../lib/columns";
 import { ACTUATORS } from "../../lib/data";
 import { type Actuator, CATEGORY_MAP } from "../../types";
 import type { Axis } from "./axes";
@@ -24,7 +24,6 @@ interface Props {
 }
 
 const hue = (a: Actuator) => ({ "--hue": CATEGORY_MAP[a.category].hue }) as React.CSSProperties;
-const TORQUE = COLUMN_MAP.peak_torque_nm;
 
 // Peak torque against weight, price or speed. The parts nothing else beats are
 // photos joined by a line; every other part is a dot.
@@ -54,7 +53,7 @@ export function LineChart({ axis, shown, line, listed, faded, hot, onHot, onOpen
     const mark = (a: Actuator) => ({
         actuator: a,
         onOpen,
-        "aria-label": `${a.name}, ${withUnit(TORQUE, a)}, ${withUnit(axis.column, a)}`,
+        "aria-label": `${a.name}, ${withUnit(axis.up, a)}, ${withUnit(axis.column, a)}`,
         "data-hot": hot === a.id || undefined,
         "data-faded": faded(a) || undefined,
         onMouseEnter: () => point(a),
@@ -64,7 +63,7 @@ export function LineChart({ axis, shown, line, listed, faded, hot, onHot, onOpen
     });
 
     return (
-        <section className="ac-plot" ref={box} aria-label={`Peak torque against ${axis.column.label.toLowerCase()}`}>
+        <section className="ac-plot" ref={box} aria-label={`${axis.up.label} against ${axis.column.label.toLowerCase()}`}>
             {chart && (
                 <>
                     <Canvas chart={chart} axis={axis} tip={tip} />
@@ -113,9 +112,9 @@ function Canvas({ chart, axis, tip }: { chart: ChartLayout; axis: Axis; tip: Act
                 </g>
             ))}
             <text className="ac-axis" x={width - margin.r} y={height - 7} textAnchor="end">
-                {axis.column.label}{axis.key === "speed" ? ", rpm" : ""} →
+                {axis.column.label}{axis.key === "speed" ? `, ${axis.column.unit}` : ""} →
             </text>
-            <text className="ac-axis" x={10} y={16}>↑ Peak torque, N·m</text>
+            <text className="ac-axis" x={10} y={16}>↑ {axis.up.label}, {axis.up.unit}</text>
             <path className="ac-area" d={chart.area} />
             <path className="ac-line" d={chart.line} />
             {chart.heroes.map(({ a, x, y, at }) => (
@@ -145,7 +144,7 @@ function Tip({ chart, axis, a }: { chart: ChartLayout; axis: Axis; a: Actuator }
     return (
         <div className="ac-tip" style={{ ...across, top: Math.min(chart.height - 90, y + 12) }}>
             <b>{a.name}</b>
-            <span>{withUnit(TORQUE, a)} · {withUnit(axis.column, a)}</span>
+            <span>{withUnit(axis.up, a)} · {withUnit(axis.column, a)}</span>
             {isRankable(a) ? rival && <small>Beaten by {rival.name}</small> : <small>Not ranked: {gearboxOnlyIds.has(a.id) ? "gearbox only" : "specs not verified"}</small>}
         </div>
     );

@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import { ACTUATORS, getActuator } from "@/catalog";
 import {
     OPTION_NOT_RECORDED,
     type PricePoint,
+    TYPE_NAME,
     changeOver,
     changeSinceFirst,
     comparable,
@@ -227,4 +229,29 @@ test("figures read plainly", () => {
     ]);
     expect([percent(0.004), percent(-0.231)]).toEqual(["<1%", "23%"]);
     expect(monthYear("2025-07-15")).toBe("Jul 2025");
+});
+
+test("planetary actuators are listed by name, and only geared ones", () => {
+    const planetary = priceBoard().types.filter((t) =>
+        TYPE_NAME[t.category].startsWith("Planetary"),
+    );
+    expect(planetary.map((t) => t.category).sort()).toEqual([
+        "integrated_joint",
+        "qdd_proprioceptive",
+    ]);
+    const rows = planetary.flatMap((t) => t.rows);
+    expect(rows.map((r) => r.id)).toContain("steadywin-gim8115-36");
+    for (const r of rows) {
+        const ratio = Number.parseFloat(getActuator(r.id)?.gear_ratio ?? "");
+        expect({ id: r.id, geared: ratio > 1 }).toEqual({ id: r.id, geared: true });
+    }
+    // Planetary joints were once filed, and shown, as cycloidal drives.
+    for (const a of ACTUATORS.filter((a) => a.category === "cycloidal_premium"))
+        expect(a.notes ?? "").not.toContain("planetary reducer");
+    for (const id of [
+        "damiao-dm-j8009-2ec",
+        "damiao-dm-j10010-2ec",
+        "steadywin-gim8115-36",
+    ])
+        expect([id, getActuator(id)?.category]).toEqual([id, "integrated_joint"]);
 });

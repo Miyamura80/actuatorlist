@@ -1,5 +1,5 @@
 import { gearboxOnlyIds, isRankable } from "../../../../src/catalog/evidence";
-import { COLUMN_MAP, type ColumnDef } from "../../lib/columns";
+import { COLUMN_MAP, type ColumnDef, isLinear } from "../../lib/columns";
 import { ACTUATORS } from "../../lib/data";
 import type { Actuator } from "../../types";
 
@@ -59,12 +59,13 @@ export function spread(a: Actuator, column: ColumnDef): { own: number; peers: nu
     return { own: at, peers: rest };
 }
 
-// The parts of the same type nearest in peak torque: the ones to weigh it against.
+// The parts of the same type nearest in peak torque, or force: the ones to weigh it against.
 export function nearest(a: Actuator, count = 3): Actuator[] {
-    const own = a.peak_torque_nm;
+    const { value } = COLUMN_MAP[isLinear(a) ? "peak_force_n" : "peak_torque_nm"];
+    const own = value(a);
     if (!own) return [];
-    const gap = (b: Actuator) => Math.abs(Math.log((b.peak_torque_nm as number) / own));
-    return ACTUATORS.filter((b) => b.category === a.category && b.id !== a.id && b.peak_torque_nm && gearboxOnlyIds.has(b.id) === gearboxOnlyIds.has(a.id))
+    const gap = (b: Actuator) => Math.abs(Math.log((value(b) as number) / own));
+    return ACTUATORS.filter((b) => b.category === a.category && b.id !== a.id && value(b) && gearboxOnlyIds.has(b.id) === gearboxOnlyIds.has(a.id))
         .sort((x, y) => gap(x) - gap(y))
         .slice(0, count);
 }

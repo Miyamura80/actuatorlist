@@ -21,6 +21,12 @@ export function actuatorSummary(a: Actuator) {
         peak_torque_nm: a.peak_torque_nm,
         rated_torque_nm: a.rated_torque_nm,
         max_speed_rpm: a.max_speed_rpm,
+        ...(a.category === "linear_actuator" && {
+            peak_force_n: a.peak_force_n ?? null,
+            rated_force_n: a.rated_force_n ?? null,
+            max_speed_mm_s: a.max_speed_mm_s ?? null,
+            stroke_mm: a.stroke_mm ?? null,
+        }),
         weight_g: a.weight_g,
         torque_density_nm_per_kg: a.torque_density_nm_per_kg,
         price_usd: a.price_usd,

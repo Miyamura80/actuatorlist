@@ -6,9 +6,14 @@ import { CATEGORY_PATENTS, humanoidLinks, patentLinks } from "@/related/actuator
 import { actuatorBody } from "@/server/agent/catalog-md";
 
 describe("actuator related links", () => {
-    test("every catalog category links to at least one patent technology", () => {
+    test("every mechanical category links to at least one patent technology", () => {
         for (const c of CATEGORIES) {
-            const links = patentLinks(c.slug);
+            const links = patentLinks({ id: "any", category: c.slug });
+            // Electronics: no patent landscape covers them.
+            if (c.slug === "driver_board") {
+                expect(links).toEqual([]);
+                continue;
+            }
             expect(links.length).toBeGreaterThan(0);
             for (const l of links) {
                 const scope =
@@ -19,6 +24,13 @@ describe("actuator related links", () => {
         expect(Object.keys(CATEGORY_PATENTS).sort()).toEqual(
             CATEGORIES.map((c) => c.slug).sort(),
         );
+    });
+
+    test("a linear motor without a screw has no screw patents", () => {
+        const links = (id: string) =>
+            patentLinks({ id, category: "linear_actuator" }).map((l) => l.href);
+        expect(links("techrobots-hjl08").join()).toContain("technology=screws");
+        expect(links("iris-dynamics-orca-6-48v").join()).not.toContain("screws");
     });
 
     test("humanoid links point at a real robot and one of its joints", () => {

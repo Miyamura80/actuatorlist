@@ -135,17 +135,19 @@ function TypeChange({ row }: { row: TypeRow }) {
 }
 
 function TypeRowView({ row, scale, onPick }: { row: TypeRow; scale: Scale; onPick: (c: CategorySlug) => void }) {
-    // The photo of the actuator nearest the middle price that has one.
-    const photo = [...row.rows]
+    // The photo of the actuator nearest the middle price that has one, or a
+    // drawing of the nearest one.
+    const nearest = [...row.rows]
         .sort((a, b) => Math.abs(a.now.priceUsd - row.median) - Math.abs(b.now.priceUsd - row.median))
-        .map((r) => getActuator(r.id))
-        .find((a) => a?.image_url);
+        .flatMap((r) => getActuator(r.id) ?? []);
+    const photo = nearest.find((a) => a.image_url);
+    const shown = photo ?? nearest[0];
     const lo = row.rows[0]?.now.priceUsd ?? 0;
     const hi = row.rows.at(-1)?.now.priceUsd ?? 0;
     return (
         <li className="pr-row" style={swatch(row.category)} onClick={clickThrough}>
-            <span className="pr-photo" aria-hidden="true">
-                {photo && <ActuatorThumb actuator={photo} />}
+            <span className={`pr-photo${photo ? "" : " is-drawn"}`} aria-hidden="true">
+                {shown && <ActuatorThumb actuator={shown} />}
             </span>
             <div className="pr-what">
                 <h2 className="pr-type">
@@ -187,7 +189,8 @@ function TypeRowView({ row, scale, onPick }: { row: TypeRow; scale: Scale; onPic
 export function TypesView({ onPick }: { onPick: (c: CategorySlug) => void }) {
     const { types } = priceBoard();
     const scale = scaleOf(types);
-    const years = Array.from({ length: Math.floor(PRICES_NOW) - scale.from + 1 }, (_, i) => scale.from + i);
+    // A year that has only just begun would print past the end of the chart.
+    const years = Array.from({ length: Math.floor(PRICES_NOW - 0.3) - scale.from + 1 }, (_, i) => scale.from + i);
     return (
         <>
             <div className="pr-rows-head" aria-hidden="true">

@@ -273,6 +273,13 @@ export const SDK_BRANDS: readonly SdkBrand[] = [
     none("elephant-robotics", "Elephant Robotics", ["Elephant Robotics"], UNSCORED),
     none("energize-lab", "Energize Lab", ["Energize Lab"], UNSCORED),
     none("yahboom", "Yahboom", ["Yahboom"], UNSCORED),
+    none("actuonix", "Actuonix", ["Actuonix"], UNSCORED),
+    none("inspire-robots", "Inspire Robots", ["Inspire Robots"], UNSCORED),
+    none("iris-dynamics", "Iris Dynamics", ["Iris Dynamics"], UNSCORED),
+    none("ultra-motion", "Ultra Motion", ["Ultra Motion"], UNSCORED),
+    none("techrobots", "Techrobots", ["Techrobots"], UNSCORED),
+    none("xrobotek", "Xrobotek", ["Xrobotek"], UNSCORED),
+    none("jiecang", "JIECANG", ["JIECANG"], UNSCORED),
 ];
 
 const byCatalogBrand = new Map(

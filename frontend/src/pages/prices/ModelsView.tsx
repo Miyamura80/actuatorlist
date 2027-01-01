@@ -49,13 +49,15 @@ function ChangeCell({ change, dated }: { change: PriceChange | null; dated?: boo
 // columns are left out: the finding above the list already says so.
 export function ModelsView({ type, onOpen }: { type: TypeRow; onOpen: (id: string) => void }) {
     const changes = type.rows.some((r) => r.all);
+    // Driver boards and linear actuators have no torque.
+    const perTorque = type.rows.some((r) => perNm(r) !== null);
     const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>(changes ? { key: "moved", desc: true } : { key: "price", desc: false });
     const rows = sortRows(type.rows, sort.key, sort.desc);
     // One calendar for every list, so sparklines compare between types too.
     const from = Math.floor(Math.min(PRICES_NOW, ...priceBoard().rows.flatMap((r) => (r.line[0] ? [yearFraction(r.line[0].date)] : []))));
     // Sorted by change, the models without one stand together under one label.
     const split = DESC_FIRST.includes(sort.key) ? rows.findIndex((r) => !r.all) : -1;
-    const columns = changes ? 7 : 4;
+    const columns = (changes ? 6 : 3) + Number(perTorque);
     const head = (key: SortKey, label: ReactNode, cls = "", tip?: ReactNode) => (
         <th scope="col" className={cls} aria-sort={sort.key === key ? (sort.desc ? "descending" : "ascending") : undefined}>
             <span>
@@ -103,7 +105,7 @@ export function ModelsView({ type, onOpen }: { type: TypeRow; onOpen: (id: strin
                         </td>
                     </>
                 )}
-                <td className="is-torque">{each === null ? <span className="pr-nil">n/a</span> : dollars(Number(each.toFixed(2)))}</td>
+                {perTorque && <td className="is-torque">{each === null ? <span className="pr-nil">n/a</span> : dollars(Number(each.toFixed(2)))}</td>}
                 <td className="is-go" aria-hidden="true">
                     <svg viewBox="0 0 12 12" width="12" height="12">
                         <path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -127,7 +129,7 @@ export function ModelsView({ type, onOpen }: { type: TypeRow; onOpen: (id: strin
                             {head("all", "Since first price", "", <ChangeTip />)}
                         </>
                     )}
-                    {head("torque", "Per unit of torque", "is-torque", <TorqueTip />)}
+                        {perTorque && head("torque", "Per unit of torque", "is-torque", <TorqueTip />)}
                     <td className="is-go" />
                 </tr>
             </thead>

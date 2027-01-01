@@ -20,8 +20,8 @@ public) and source links. No account, API key or payment is needed.
   actuator.
 
 Do not use it to buy parts or check live stock: prices are list prices from
-public pages, and the catalog covers rotary joint actuators, not linear or
-fluid-power actuators.
+public pages, and the catalog covers electric actuators (rotary joints and
+linear), not fluid-power ones.
 
 ## Option 1: MCP (preferred inside an MCP client)
 
@@ -72,7 +72,7 @@ curl "https://actuatorlist.com/api/v1/robots"
 Filters on `/actuators`: `q`, `category`, `brand`, `use_case`,
 `min_peak_torque_nm`, `max_weight_g`, `max_price_usd`, `sort`, `order`.
 Categories: `qdd_proprioceptive`, `integrated_joint`, `smart_servo`,
-`harmonic_precision`, `frameless_driver`, `cycloidal_premium`. Common use
+`harmonic_precision`, `frameless_driver`, `driver_board`, `linear_actuator`, `cycloidal_premium`. Common use
 cases: `quadruped_leg`, `humanoid_joint`, `robot_arm`, `exoskeleton`,
 `cobot_joint`.
 

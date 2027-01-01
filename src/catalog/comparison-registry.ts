@@ -178,6 +178,9 @@ export const KEPT_COMPARISONS: readonly (readonly [string, string])[] = [
     ["mabuchi-ia-ib-b4bza", "mabuchi-ia-ib-c5bza"],
     ["ipower-gm8112-80t", "leadshine-fm2-05014"],
     ["leadshine-fm2-05014", "mabuchi-ia-ib-a3bza"],
+    ["damiao-dm-j10010-2ec", "steadywin-gim8115-36"],
+    ["encos-ec-a4310-p2-36", "myactuator-rmd-x8-pro-v2"],
+    ["lkmtech-mg5010e-i36-v3", "steadywin-gim6010-36"],
 ];
 
 function keptPairs(records: readonly ComparisonRecord[]): ComparisonPair[] {

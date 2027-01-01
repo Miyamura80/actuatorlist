@@ -262,3 +262,30 @@ test("four-selection limit and tray removals keep the same URL-backed selection"
     expect(params().has("compare")).toBe(false);
     expect(tray(view)).toBeNull();
 });
+
+const columns = (view: ReturnType<typeof render>) => within(view.getByRole("region", { name: "Specs of every part" })).getAllByRole("columnheader").map(h => h.textContent ?? "");
+
+test("linear actuators get force columns, and a torque sort waits for its column", () => {
+    setURL("/actuators?cat=linear_actuator&sort=peak_torque_nm");
+    const view = render(<ActuatorsPage />);
+    expect(columns(view).join()).toContain("Stroke");
+    expect(view.container.querySelector("th[aria-sort]")).toBeNull();
+    const line = bestLine(ACTUATORS.filter(a => a.category === "linear_actuator"), axisOf("price", true)).map(a => a.id);
+    expect(rows(view).slice(0, line.length)).toEqual(line);
+    openFilter(view);
+    expect(view.getByRole("group", { name: "Force against" })).toBeTruthy();
+});
+
+test("searching for a linear part keeps the columns of the chart above", () => {
+    setURL("/actuators?q=ORCA-6-48V");
+    const view = render(<ActuatorsPage />);
+    expect(rows(view)).toEqual(["iris-dynamics-orca-6-48v"]);
+    expect(columns(view).join()).toContain("Peak torque");
+});
+
+test("driver boards have no chart, so no column is marked as charted", () => {
+    setURL("/actuators?cat=driver_board");
+    const view = render(<ActuatorsPage />);
+    expect(rows(view).length).toBeGreaterThan(0);
+    expect(view.container.querySelector(".ac-lit")).toBeNull();
+});

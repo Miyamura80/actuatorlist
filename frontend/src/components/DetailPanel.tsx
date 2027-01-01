@@ -8,7 +8,7 @@ import { ActuatorThumb } from "./ActuatorThumb";
 import { makerOf } from "../../../src/brands";
 import { CompanyLogo } from "./CompanyLogo";
 import { CountryFlag } from "./CountryFlag";
-import { COLUMN_MAP, tierOf } from "../lib/columns";
+import { COLUMN_MAP, isLinear, tierOf, withUnit } from "../lib/columns";
 import { Drawer, type DrawerBack, SourcesFold } from "./ui/Drawer";
 import { Fold } from "./ui/Fold";
 import { PanelLink } from "./ui/PanelLink";
@@ -39,8 +39,11 @@ const evidenceFields: Record<string, string> = {
     Encoder: "encoder", Backdrivable: "backdrivable", Backlash: "backlash_arcmin",
 };
 
+const figure = (a: Actuator, key: string): Spec => ({ label: COLUMN_MAP[key].label, column: key, value: <b>{withUnit(COLUMN_MAP[key], a)}</b> });
+
 // The four numbers read first; everything else waits in folds.
 function headline(a: Actuator): Spec[] {
+    if (isLinear(a)) return ["peak_force_n", "stroke_mm", "weight_g", "price_usd"].map((key) => figure(a, key));
     return [
         { label: "Peak torque", column: "peak_torque_nm", value: a.peak_torque_nm == null ? dash() : <><b>{num(a.peak_torque_nm, 1)}</b> N·m</> },
         { label: "Torque density", column: "torque_density_nm_per_kg", value: a.torque_density_nm_per_kg == null ? dash() : <><b>{num(a.torque_density_nm_per_kg, 1)}</b> N·m/kg</> },
@@ -53,7 +56,11 @@ function specGroups(a: Actuator): { title: string; specs: Spec[] }[] {
     return [
         {
             title: "Mechanical",
-            specs: [
+            specs: isLinear(a) ? [
+                ...["rated_force_n", "max_speed_mm_s", "force_density_n_per_kg"].map((key) => figure(a, key)),
+                { label: "Gear ratio", value: a.gear_ratio ?? dash() },
+                { label: "Backdrivable", value: bool(a.backdrivable) },
+            ] : [
                 { label: "Rated torque", column: "rated_torque_nm", value: a.rated_torque_nm == null ? dash() : `${num(a.rated_torque_nm, 1)} N·m` },
                 { label: "Max speed", column: "max_speed_rpm", value: a.max_speed_rpm == null ? dash() : `${num(a.max_speed_rpm)} rpm` },
                 { label: "Gear ratio", value: a.gear_ratio ?? dash() },
@@ -68,7 +75,7 @@ function specGroups(a: Actuator): { title: string; specs: Spec[] }[] {
                 { label: "Voltage", value: voltage(a.voltage_v) },
                 { label: "Peak current", column: "peak_current_a", value: a.peak_current_a == null ? dash() : `${num(a.peak_current_a, 1)} A` },
                 { label: "Power", column: "power_w", value: a.power_w == null ? dash() : `${num(a.power_w)} W` },
-                { label: "Torque constant", value: a.kt_nm_per_a == null ? dash() : `${num(a.kt_nm_per_a, 3)} N·m/A` },
+                ...(isLinear(a) ? [] : [{ label: "Torque constant", value: a.kt_nm_per_a == null ? dash() : `${num(a.kt_nm_per_a, 3)} N·m/A` }]),
                 { label: "Encoder", value: a.encoder ?? dash() },
             ],
         },
@@ -84,7 +91,7 @@ function specGroups(a: Actuator): { title: string; specs: Spec[] }[] {
         {
             title: "Cost and origin",
             specs: [
-                { label: "$ / peak N·m", column: "price_per_nm", value: a.price_per_nm == null ? dash() : `$${num(a.price_per_nm, 1)}` },
+                ...(isLinear(a) ? [] : [{ label: "$ / peak N·m", column: "price_per_nm", value: a.price_per_nm == null ? dash() : `$${num(a.price_per_nm, 1)}` }]),
                 { label: "Origin", value: a.country ? <CountryFlag country={a.country} /> : dash() },
             ],
         },

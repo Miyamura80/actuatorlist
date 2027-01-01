@@ -7,6 +7,8 @@ import { Tier } from "../../components/ui/Tier";
 
 interface Props {
     state: CatalogState;
+    // The chart plots force, not torque.
+    linear: boolean;
     // Parts in the table with the current choices.
     count: number;
     onChange: (patch: Partial<CatalogState>) => void;
@@ -18,7 +20,7 @@ const FOOTER = 90;
 
 // One search box and one Filter button for the chart and the table below it.
 // The options wear the table's icons with their ranges, so they are its key.
-export function CatalogFilter({ state, count, onChange }: Props) {
+export function CatalogFilter({ state, linear, count, onChange }: Props) {
     const [open, setOpen] = useState(false);
     const bar = useRef<HTMLDivElement>(null);
     const button = useRef<HTMLButtonElement>(null);
@@ -95,7 +97,7 @@ export function CatalogFilter({ state, count, onChange }: Props) {
                     <div className="ac-panel" id={panelId} ref={panel} role="dialog" aria-label="Filter">
                         <div className="ac-panel-body">
                             <div className="ac-view">
-                                <Row title="Torque against" layout="joined">
+                                <Row title={linear ? "Force against" : "Torque against"} layout="joined">
                                     {AXES.map((x) => (
                                         <Choice key={x.key} on={state.axis === x.key} onClick={() => onChange({ axis: x.key })}>
                                             {x.key === "speed" ? "Speed" : x.column.label}

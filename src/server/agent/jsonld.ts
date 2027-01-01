@@ -224,6 +224,10 @@ export function product(a: Actuator): Node {
         description: actuatorSummary(a),
         url: absoluteUrl(actuatorPath(a.id)),
         additionalProperty: [
+            ...property("Peak force", a.peak_force_n ?? null, "N"),
+            ...property("Rated force", a.rated_force_n ?? null, "N"),
+            ...property("Stroke", a.stroke_mm ?? null, "mm"),
+            ...property("Max speed", a.max_speed_mm_s ?? null, "mm/s"),
             ...property("Peak torque", a.peak_torque_nm, "Nm"),
             ...property("Rated torque", a.rated_torque_nm, "Nm"),
             ...property("Weight", a.weight_g, "g"),

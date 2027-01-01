@@ -10,6 +10,8 @@ export type CategorySlug =
     | "smart_servo"
     | "harmonic_precision"
     | "frameless_driver"
+    | "driver_board"
+    | "linear_actuator"
     | "cycloidal_premium";
 
 export interface Actuator {
@@ -26,6 +28,11 @@ export interface Actuator {
     peak_torque_nm: number | null;
     rated_torque_nm: number | null;
     max_speed_rpm: number | null;
+    // Linear actuators push instead of turning: these replace torque and rpm.
+    peak_force_n?: number | null;
+    rated_force_n?: number | null;
+    max_speed_mm_s?: number | null;
+    stroke_mm?: number | null;
     gear_ratio: string | null;
     weight_g: number | null;
     torque_density_nm_per_kg: number | null;

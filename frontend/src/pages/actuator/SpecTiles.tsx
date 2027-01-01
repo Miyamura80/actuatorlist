@@ -2,11 +2,11 @@ import { fieldCaveat } from "../../../../src/catalog/evidence";
 import { PriceSparkline } from "../../components/prices/PriceSparkline";
 import { InfoTip } from "../../components/ui/InfoTip";
 import { TierSwap } from "../../components/ui/Tier";
-import { COLUMN_MAP, type ColumnDef, tierOf, withUnit } from "../../lib/columns";
+import { COLUMN_MAP, type ColumnDef, LINEAR_COLUMNS, tierOf, withUnit } from "../../lib/columns";
 import type { Actuator } from "../../types";
 import { AXES, type AxisKey, spread } from "./profile";
 
-const TILES = [...AXES.map((axis) => axis.key), "peak_current_a", "power_w"].map((key) => COLUMN_MAP[key]);
+const TILES = [...AXES.map((axis) => axis.key), ...LINEAR_COLUMNS.map((c) => c.key), "peak_current_a", "power_w"].map((key) => COLUMN_MAP[key]);
 export const hasTiles = (a: Actuator) => TILES.some((c) => c.value(a) !== null);
 const isAxis = (key: string): key is AxisKey => AXES.some((axis) => axis.key === key);
 

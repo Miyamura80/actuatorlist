@@ -57,7 +57,7 @@ test("a part with no photo gets a drawing that says it is not the product", () =
         if (a.image_url) expect(photo.querySelector("img")?.getAttribute("src")).toBe(a.image_url);
         else {
             expect(photo.textContent).toContain("Illustration, not this model");
-            expect(photo.querySelector(".part-scene .x3-stage > *")).not.toBeNull();
+            expect(photo.querySelector(".part-scene .x3-stage > *, svg.part-drawing")).not.toBeNull();
         }
         cleanup();
     }

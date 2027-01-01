@@ -38,6 +38,7 @@
 .pr-go { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
 .pr-row:hover .pr-go { color: var(--cyan); }
 .pr-photo { width: 64px; height: 64px; overflow: hidden; background: #c9cfd1; }
+.pr-photo.is-drawn { background: var(--panel-2); }
 .pr-photo .actuator-photo { object-fit: contain; mix-blend-mode: multiply; }
 .pr-what h2 { margin: 0; font-size: 15px; font-weight: 600; }
 .pr-what h2 a { color: var(--text); }

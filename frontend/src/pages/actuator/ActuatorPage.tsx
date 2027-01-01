@@ -10,6 +10,7 @@ import { EngineeringEvidencePanel } from "../../components/EngineeringEvidencePa
 import { PublicHeader } from "../../components/PublicHeader";
 import { RelatedPanel } from "../../components/related/RelatedPanel";
 import { SpecSwitch } from "../../components/ui/Switch";
+import { isLinear } from "../../lib/columns";
 import { ACTUATORS } from "../../lib/data";
 import { Link } from "../../lib/router";
 import { posterUrl } from "../../three/kit-ui";
@@ -52,7 +53,7 @@ function Part({ a }: { a: Actuator }) {
         <main className="part-main">
             <div className="part-top">
                 <div className="part-photo">
-                    {a.image_url ? <span className="ac-tile"><ActuatorThumb actuator={a} /></span> : <Stand />}
+                    {a.image_url ? <span className="ac-tile"><ActuatorThumb actuator={a} /></span> : <Stand actuator={a} />}
                 </div>
                 <div className="part-heading">
                     <p className="part-maker with-logo">
@@ -94,8 +95,10 @@ function Part({ a }: { a: Actuator }) {
 }
 
 // Three plain solids for a part with no photo, and labelled as such: nothing
-// here may pass for the product or its insides.
-function Stand() {
+// here may pass for the product or its insides. They turn, so a part that
+// pushes gets a drawing instead.
+function Stand({ actuator: a }: { actuator: Actuator }) {
+    if (isLinear(a)) return <><ActuatorThumb actuator={a} className="part-drawing" /><p>Illustration, not this model</p></>;
     return (
         <>
             <SceneFrame title="Generic actuator, not this model" poster={posterUrl("product-concept")} wake="auto" eager className="part-scene">

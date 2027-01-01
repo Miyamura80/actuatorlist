@@ -22,6 +22,8 @@ export const CATEGORY_SLUGS = [
     "smart_servo",
     "harmonic_precision",
     "frameless_driver",
+    "driver_board",
+    "linear_actuator",
     "cycloidal_premium",
 ] as const;
 
@@ -42,6 +44,14 @@ export const ActuatorSchema = named(
             peak_torque_nm: num("Peak torque in N·m."),
             rated_torque_nm: num("Rated (continuous) torque in N·m."),
             max_speed_rpm: num("Max output speed in rpm."),
+            peak_force_n: num("Peak force in N. Linear actuators only.").optional(),
+            rated_force_n: num(
+                "Rated (continuous) force in N. Linear actuators only.",
+            ).optional(),
+            max_speed_mm_s: num(
+                "Max linear speed in mm/s. Linear actuators only.",
+            ).optional(),
+            stroke_mm: num("Travel in mm. Linear actuators only.").optional(),
             gear_ratio: str("Gear ratio, e.g. `9:1`."),
             weight_g: num("Mass in grams."),
             torque_density_nm_per_kg: num("Peak torque divided by mass."),

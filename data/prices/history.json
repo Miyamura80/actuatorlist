@@ -1,6 +1,39 @@
 {
     "points": [
         {
+            "actuatorId": "actuonix-l16-100-63-12-p",
+            "date": "2027-01-01",
+            "priceUsd": 80,
+            "currency": "USD",
+            "originalPrice": 80,
+            "fxRate": 1,
+            "url": "https://www.actuonix.com/l16-100-63-12-p",
+            "method": "manual",
+            "note": "The reading behind the catalog price, taken from a search result for this page."
+        },
+        {
+            "actuatorId": "actuonix-p16-100-256-12-p",
+            "date": "2027-01-01",
+            "priceUsd": 90,
+            "currency": "USD",
+            "originalPrice": 90,
+            "fxRate": 1,
+            "url": "https://www.actuonix.com/p16-100-256-12-p",
+            "method": "manual",
+            "note": "The reading behind the catalog price, taken from a search result for this page."
+        },
+        {
+            "actuatorId": "actuonix-t16-100-256-12-p",
+            "date": "2027-01-01",
+            "priceUsd": 90,
+            "currency": "USD",
+            "originalPrice": 90,
+            "fxRate": 1,
+            "url": "https://www.actuonix.com/t16-100-256-12-p",
+            "method": "manual",
+            "note": "The reading behind the catalog price, taken from a search result for this page."
+        },
+        {
             "actuatorId": "cubemars-ak10-9",
             "date": "2025-07-15",
             "priceUsd": 798.9,
@@ -3929,6 +3962,50 @@
             "fxRate": 1,
             "url": "https://www.hiwonder.com/products/lx-16a",
             "method": "shopify"
+        },
+        {
+            "actuatorId": "inspire-robots-la10",
+            "date": "2027-01-01",
+            "priceUsd": 499.99,
+            "currency": "USD",
+            "originalPrice": 499.99,
+            "fxRate": 1,
+            "url": "https://inspire-robots.store/products/la10-series",
+            "method": "manual",
+            "note": "The reading behind the catalog price, taken from a search result for this page. A sale price; the store's regular price is $100 higher."
+        },
+        {
+            "actuatorId": "inspire-robots-la16",
+            "date": "2027-01-01",
+            "priceUsd": 549.99,
+            "currency": "USD",
+            "originalPrice": 549.99,
+            "fxRate": 1,
+            "url": "https://inspire-robots.store/collections/micro-linear-servo-actuator/products/la16-series",
+            "method": "manual",
+            "note": "The reading behind the catalog price, taken from a search result for this page. A sale price; the store's regular price is $100 higher."
+        },
+        {
+            "actuatorId": "inspire-robots-la30",
+            "date": "2027-01-01",
+            "priceUsd": 819.99,
+            "currency": "USD",
+            "originalPrice": 819.99,
+            "fxRate": 1,
+            "url": "https://inspire-robots.store/products/la30-series",
+            "method": "manual",
+            "note": "The reading behind the catalog price, taken from a search result for this page. A sale price; the store's regular price is $100 higher."
+        },
+        {
+            "actuatorId": "inspire-robots-la50",
+            "date": "2027-01-01",
+            "priceUsd": 919.99,
+            "currency": "USD",
+            "originalPrice": 919.99,
+            "fxRate": 1,
+            "url": "https://inspire-robots.store/collections/all/products/la50-series",
+            "method": "manual",
+            "note": "The reading behind the catalog price, taken from a search result for this page. A sale price; the store's regular price is $100 higher."
         },
         {
             "actuatorId": "ipower-gm8112-80t",

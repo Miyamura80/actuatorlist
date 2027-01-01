@@ -54,7 +54,10 @@ hashes are checked against. Leave them alone: edits to `actuators.json` and
 - `integrated_joint` - integrated servo joint modules (arms/humanoids)
 - `smart_servo` - daisy-chainable smart servos (Dynamixel/Feetech class)
 - `harmonic_precision` - strain-wave / harmonic-drive precision actuators
-- `frameless_driver` - frameless BLDC motor + separate driver/controller
+- `frameless_driver` - frameless or torque motor, no gears or electronics
+- `driver_board` - standalone motor controller that runs a separate motor
+- `linear_actuator` - pushes along a line: set `peak_force_n`, `rated_force_n`,
+  `max_speed_mm_s` and `stroke_mm`, and leave torque and rpm `null`
 - `cycloidal_premium` - cycloidal / premium high-torque joint actuators
 
 ## Rules

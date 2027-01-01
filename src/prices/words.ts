@@ -33,22 +33,29 @@ const NUMBERS = [
     "ten",
 ];
 
+// Named by gearing, which is what people look for: every priced QDD and
+// integrated joint is planetary (a test keeps gearless ones out). The
+// DM-J10010-2EC is taken to be, like its sibling the DM-J10010L-2EC.
 export const TYPE_NAME: Record<CategorySlug, string> = {
-    qdd_proprioceptive: "Leg motors (QDD)",
-    integrated_joint: "Integrated joints",
+    qdd_proprioceptive: "Planetary QDDs",
+    integrated_joint: "Planetary joints",
     smart_servo: "Smart servos",
     harmonic_precision: "Harmonic drives",
-    frameless_driver: "Motor kits and drivers",
+    frameless_driver: "Frameless and torque motors",
+    driver_board: "Driver boards",
+    linear_actuator: "Linear actuators",
     cycloidal_premium: "Cycloidal drives",
 };
 
 // What a type is, in a few plain words.
 export const TYPE_GLOSS: Record<CategorySlug, string> = {
-    qdd_proprioceptive: "Low gearing, easy to push back",
-    integrated_joint: "Motor, gears and electronics in one",
+    qdd_proprioceptive: "For legs: low gearing, easy to push back",
+    integrated_joint: "Motor, planetary gears and electronics in one",
     smart_servo: "Small, for hobby and research arms",
     harmonic_precision: "Very precise gearing",
-    frameless_driver: "Parts for a custom build",
+    frameless_driver: "Motors without gears or electronics, for a custom build",
+    driver_board: "Electronics that run a separate motor",
+    linear_actuator: "Push and pull in a straight line",
     cycloidal_premium: "Built for heavy loads and shocks",
 };
 

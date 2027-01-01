@@ -11,6 +11,8 @@ import { PAD, clamp, fit, frame, words } from "./frame";
 export interface Figure {
     label: string;
     field:
+        | "peak_force_n"
+        | "stroke_mm"
         | "peak_torque_nm"
         | "rated_torque_nm"
         | "weight_g"
@@ -21,6 +23,8 @@ export interface Figure {
 }
 
 export const FIGURES: readonly Figure[] = [
+    { label: "Peak force", field: "peak_force_n", unit: "N" },
+    { label: "Stroke", field: "stroke_mm", unit: "mm" },
     { label: "Peak torque", field: "peak_torque_nm", unit: "N·m" },
     { label: "Rated torque", field: "rated_torque_nm", unit: "N·m" },
     { label: "Weight", field: "weight_g", unit: "g" },
@@ -31,7 +35,7 @@ export const FIGURES: readonly Figure[] = [
 
 // A trailing asterisk points at a caveat spelled out on the page.
 export function figureText(a: Actuator, f: Figure): string | null {
-    const value = a[f.field];
+    const value = a[f.field] ?? null;
     if (f.field === "price_usd") return usd(value).replace("quote only", "Quote only");
     if (value === null) return null;
     // Two decimals on small ratings: 0.85 must not read as 0.8.
@@ -88,7 +92,11 @@ function figures(a: Actuator): { label: string; value: string }[] {
         const value = figureText(a, f);
         return value ? [{ label: f.label, value }] : [];
     });
-    if (a.peak_torque_nm === null && a.rated_torque_nm === null && a.voltage_v !== null)
+    if (
+        !all.some((r) => r.label !== "Price" && r.label !== "Weight") &&
+        a.rated_torque_nm === null &&
+        a.voltage_v !== null
+    )
         all.unshift({ label: "Supply", value: `${a.voltage_v} V` });
     return [...all.slice(0, -1).slice(0, 3), ...all.slice(-1)];
 }

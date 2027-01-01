@@ -23,6 +23,8 @@ const VALID_CATEGORIES = new Set([
     "smart_servo",
     "harmonic_precision",
     "frameless_driver",
+    "driver_board",
+    "linear_actuator",
     "cycloidal_premium",
 ]);
 
@@ -31,6 +33,10 @@ const NUMERIC_FIELDS = [
     "peak_torque_nm",
     "rated_torque_nm",
     "max_speed_rpm",
+    "peak_force_n",
+    "rated_force_n",
+    "max_speed_mm_s",
+    "stroke_mm",
     "weight_g",
     "torque_density_nm_per_kg",
     "backlash_arcmin",
@@ -171,7 +177,7 @@ function reportSummary(): void {
 
     console.log("\nNull counts per numeric field:");
     for (const field of NUMERIC_FIELDS) {
-        const nulls = rows.filter((row) => row[field] === null).length;
+        const nulls = rows.filter((row) => row[field] == null).length;
         console.log(`  ${field.padEnd(26)} ${nulls}`);
     }
 

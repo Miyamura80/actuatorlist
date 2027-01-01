@@ -5,6 +5,7 @@ export interface CompareActuator {
     id: string;
     verified: boolean;
     name: string;
+    category: string;
     image_url?: string | null;
     peak_torque_nm: number | null;
     rated_torque_nm: number | null;
@@ -14,6 +15,10 @@ export interface CompareActuator {
     voltage_v: string | number | null;
     price_usd: number | null;
     encoder: string | null;
+    peak_force_n?: number | null;
+    rated_force_n?: number | null;
+    max_speed_mm_s?: number | null;
+    stroke_mm?: number | null;
 }
 export const COMPARISON_PHOTO_NOTE =
     "Catalog photo; illustrative. Confirm hardware revision/variant.";
@@ -135,3 +140,27 @@ export const COMPARE_SPECS: {
         display: (a: CompareActuator) => engineeringDisplay(a, topic),
     })),
 ];
+
+const force = (
+    label: string,
+    field: "peak_force_n" | "rated_force_n" | "max_speed_mm_s" | "stroke_mm",
+    unit: string,
+) => ({
+    label,
+    display: (a: CompareActuator) => value(a[field] ?? null, unit),
+});
+const LINEAR_SPECS = [
+    force("Peak force (catalog)", "peak_force_n", " N"),
+    force("Rated force (catalog)", "rated_force_n", " N"),
+    force("Maximum linear speed (catalog)", "max_speed_mm_s", " mm/s"),
+    force("Stroke", "stroke_mm", " mm"),
+];
+
+// The rows for these parts: force for linear actuators, torque for the rest,
+// and both where the two are compared with each other.
+export function compareSpecs(rows: readonly CompareActuator[]) {
+    const linear = rows.filter((a) => a.category === "linear_actuator").length;
+    if (linear === 0) return COMPARE_SPECS;
+    // The first three rows are torque and rpm.
+    return [...LINEAR_SPECS, ...COMPARE_SPECS.slice(linear === rows.length ? 3 : 0)];
+}

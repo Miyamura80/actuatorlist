@@ -9,7 +9,7 @@ import { makerOf } from "../../../src/brands";
 import { CompanyLogo } from "../components/CompanyLogo";
 import { compareEvent, selectedIds, useCompareSelection } from "../lib/compare-selection";
 import { ACTUATORS } from "../lib/data";
-import { COMPARE_SPECS, comparisonCaveats } from "../../../src/catalog/compare";
+import { compareSpecs, comparisonCaveats } from "../../../src/catalog/compare";
 import { MeasuredOverlay } from "../components/benchmarks/MeasuredOverlay";
 
 export function Compare({ menuOpen = false }: { menuOpen?: boolean }) {
@@ -57,7 +57,7 @@ export function Compare({ menuOpen = false }: { menuOpen?: boolean }) {
                 <table className="compare-specs">
                     <caption>Catalog values: verify exact revision and conditions</caption>
                     <thead><tr><th scope="col">Specification</th>{rows.map(a => <th scope="col" key={a.id}>{a.name}</th>)}</tr></thead>
-                    <tbody>{COMPARE_SPECS.map(spec => <tr key={spec.label}><th scope="row">{spec.label}</th>{rows.map(a => <td key={a.id}>{spec.display(a)}</td>)}</tr>)}</tbody>
+                    <tbody>{compareSpecs(rows).map(spec => <tr key={spec.label}><th scope="row">{spec.label}</th>{rows.map(a => <td key={a.id}>{spec.display(a)}</td>)}</tr>)}</tbody>
                 </table>
             </div>}
             {rows.length >= 2 && <MeasuredOverlay ids={rows.map(a => a.id)} />}
