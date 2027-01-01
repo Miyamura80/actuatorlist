@@ -535,7 +535,8 @@ export function sortedPoints(s: PriceSeries): PricePoint[] {
 }
 
 // The points a line should run through: a year with monthly points drops its
-// own average, which would only repeat them.
+// own average, even when a month is missing: a mid-year average among monthly
+// points would read as one more month. priceAt() still uses it for the gap.
 export function linePoints(s: PriceSeries): PricePoint[] {
     const monthly = new Set(
         s.points

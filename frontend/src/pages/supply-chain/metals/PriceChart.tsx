@@ -114,8 +114,10 @@ export function PriceChart() {
     const pinX = spreadLabels(pins.map((p) => x(p.t)), 14, M.l + 4, width - M.r);
 
     const last = (END_YEAR - from) * 12 - 1;
-    const cursor = month === null ? null : { x: x(Date.UTC(from, month, 15)), id: new Date(Date.UTC(from, month, 1)).toISOString().slice(0, 7) };
-    const rows = cursor ? rowsAt(cursor.id, groups) : [];
+    // The slider rests on the last month; the box only opens once one is picked.
+    const read = new Date(Date.UTC(from, month ?? last, 1)).toISOString().slice(0, 7);
+    const rows = rowsAt(read, groups);
+    const cursor = month === null ? null : { x: x(Date.UTC(from, month, 15)) };
     const pick = (e: PointerEvent) => {
         const box = ref.current?.getBoundingClientRect();
         if (!box) return;
@@ -147,7 +149,7 @@ export function PriceChart() {
         </div>
         <div ref={ref} className="mt-plot" role="slider" tabIndex={0} aria-label="Month to read prices for"
             aria-valuemin={0} aria-valuemax={last} aria-valuenow={month ?? last}
-            aria-valuetext={cursor ? readoutText(cursor.id, rows) : "No month picked"}
+            aria-valuetext={readoutText(read, rows)}
             onPointerMove={(e) => { if (e.pointerType === "mouse") pick(e); }}
             onPointerLeave={(e) => { if (e.pointerType === "mouse") setMonth(null); }}
             onPointerUp={pick} onBlur={() => setMonth(null)} onKeyDown={onKey}>
@@ -189,13 +191,13 @@ export function PriceChart() {
                     ? <g className="mt-cursor"><line x1={x(link.at)} x2={x(link.at)} y1={M.t} y2={bottom} /></g>
                     : null}
                 {cursor ? <line className="mt-guide" x1={cursor.x} x2={cursor.x} y1={M.t} y2={bottom} /> : null}
-                {pins.map(({ e, i }, k) => <g key={e.id} className={`mt-pin${link.event === e.id ? " is-hit" : ""}`} transform={`translate(${pinX[k]},${bottom})`}>
-                    <line y1={18} y2={24} />
+                {pins.map(({ e, i, t }, k) => <g key={e.id} className={`mt-pin${link.event === e.id ? " is-hit" : ""}`} transform={`translate(${pinX[k]},${bottom})`}>
+                    <line x1={Math.max(M.l + 4, x(t)) - (pinX[k] ?? 0)} y1={18} y2={24} />
                     <text y={35} textAnchor="middle">{i + 1}</text>
                     <title>{`${e.date}: ${e.title}`}</title>
                 </g>)}
             </svg>
-            {cursor ? <PriceReadout title={monthText(cursor.id)} rows={rows} x={cursor.x} width={width} /> : null}
+            {cursor ? <PriceReadout title={monthText(read)} rows={rows} x={cursor.x} width={width} /> : null}
         </div>
         <p className="mt-note">Solid: export (FOB China) or LME. Dashed: China domestic. Cobalt is monthly from April 2021. Rare earths are USGS yearly averages, plus a few 2026 SMM metal readings.</p>
         <details className="mt-events" open={link.event !== null && METAL_EVENTS.some((e) => e.id === link.event)}>

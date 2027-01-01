@@ -252,6 +252,18 @@ test("the price chart reads any month by pointer or keyboard, and zooms to five 
     const prices = within(c.querySelector(".mt-prices") as HTMLElement);
     const plot = c.querySelector<HTMLElement>(".mt-plot")!;
     expect(c.querySelector(".mt-read")).toBeNull();
+    expect(plot.getAttribute("aria-valuetext")).toStartWith("Dec 2026");
+    // The plot runs from x = 48 to 44 px short of the 720 px fallback width.
+    plot.getBoundingClientRect = () => ({ left: 0, top: 0, width: 720, height: 480 }) as DOMRect;
+    const readTitle = () => c.querySelector(".mt-read b")?.textContent;
+    act(() => { fireEvent.pointerMove(plot, { pointerType: "mouse", clientX: 49 }); });
+    expect(readTitle()).toBe("Jan 2011");
+    act(() => { fireEvent.pointerLeave(plot, { pointerType: "mouse" }); });
+    expect(readTitle()).toBeUndefined();
+    act(() => { fireEvent.pointerUp(plot, { pointerType: "touch", clientX: 675 }); });
+    expect(readTitle()).toBe("Dec 2026");
+    act(() => { fireEvent.pointerLeave(plot, { pointerType: "touch" }); });
+    expect(readTitle()).toBe("Dec 2026");
     act(() => { fireEvent.focus(plot); });
     act(() => { fireEvent.keyDown(plot, { key: "Home" }); });
     expect(plot.getAttribute("aria-valuetext")).toStartWith("Jan 2011");
