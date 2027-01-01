@@ -257,6 +257,9 @@ test("the price chart reads any month by pointer or keyboard, and zooms to five 
     expect(plot.getAttribute("aria-valuetext")).toStartWith("Jan 2011");
     act(() => { fireEvent.keyDown(plot, { key: "End" }); });
     expect(c.querySelector(".mt-read")?.textContent).toContain("Dec 2026");
+    // With no December reading, the newest ones stand in, not the 2025 average.
+    const tb = [...c.querySelectorAll('.mt-read [data-row^="tb-"]')].map((r) => r.textContent);
+    expect(tb).toEqual([expect.stringMatching(/Sep 2026.*1,532/), expect.stringMatching(/China.*Sep 2026.*1,074/)]);
     act(() => { fireEvent.keyDown(plot, { key: "Escape" }); });
     expect(c.querySelector(".mt-read")).toBeNull();
     act(() => { fireEvent.click(prices.getByRole("button", { name: "5 years" })); });

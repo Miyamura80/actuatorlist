@@ -14,7 +14,8 @@ export const monthText = (month: string) =>
     new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 // What each shown metal cost in a month, dearest first. A price from an
-// earlier period only stands in when the metal has no reading of its own.
+// earlier period only stands in when the metal has no reading of its own, and
+// then it is the newest one, in every market that has it.
 export function rowsAt(month: string, groups: readonly Group[]): ReadRow[] {
     const all = PRICE_SERIES.filter((s) => groups.includes(s.element)).flatMap((s) => {
         const at = priceAt(s.id, month);
@@ -24,7 +25,9 @@ export function rowsAt(month: string, groups: readonly Group[]): ReadRow[] {
         .flatMap((g) => {
             const own = all.filter((r) => r.s.element === g);
             const live = own.filter((r) => !r.at.carried);
-            return live.length ? live : own.slice(0, 1);
+            if (live.length) return live;
+            const newest = own.map((r) => r.at.date).sort().at(-1);
+            return own.filter((r) => r.at.date === newest);
         })
         .sort((a, b) => b.at.value.value - a.at.value.value);
 }
