@@ -90,7 +90,11 @@ test("bounded nearest-peer lifecycle deliberately permits displacement on catalo
     const retired = before
         .filter((pair) => !after.some((candidate) => candidate.path === pair.path))
         .map((pair) => pair.path);
-    expect(retired).toEqual(["/comparisons/myactuator-rmd-x10-s2-v3-vs-robstride-04"]);
+    expect(retired).toEqual([
+        "/comparisons/damiao-dm-j10010-2ec-vs-encos-ec-a6416-p2-25",
+        "/comparisons/myactuator-rmd-x10-s2-v3-vs-robstride-04",
+        "/comparisons/myactuator-rmd-x8-120-vs-steadywin-gim8115-36",
+    ]);
     expect(buildComparisonRegistry([...records].reverse())).toEqual(after);
     expect(after.length).toBeLessThanOrEqual(records.length * 3);
 });

@@ -1024,7 +1024,7 @@
     "id": "damiao-dm-j8009-2ec",
     "name": "DM-J8009-2EC",
     "brand": "DAMIAO (DMBots)",
-    "category": "cycloidal_premium",
+    "category": "integrated_joint",
     "use_cases": [
       "robot_arm",
       "exoskeleton",
@@ -2286,7 +2286,7 @@
     "id": "damiao-dm-j10010-2ec",
     "name": "DM-J10010-2EC",
     "brand": "DAMIAO (DMBots)",
-    "category": "cycloidal_premium",
+    "category": "integrated_joint",
     "use_cases": [
       "robot_arm",
       "humanoid_joint",
@@ -2340,7 +2340,7 @@
     "id": "steadywin-gim8115-36",
     "name": "GIM8115-36",
     "brand": "Steadywin",
-    "category": "cycloidal_premium",
+    "category": "integrated_joint",
     "use_cases": [
       "robot_arm",
       "exoskeleton",
