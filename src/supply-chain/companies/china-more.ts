@@ -140,7 +140,7 @@ export const CHINA_MORE_COMPANIES: Company[] = [
     }),
     cn("dongfeng-liuzhou", "Dongfeng Liuzhou Motor", OEM, {
         stages: ["robot"],
-        products: ["Vehicles", "Buyer of UBTech humanoids"],
+        products: ["Vehicles", "Planned buyer of UBTech humanoids"],
         url: "https://ningbo.chinadaily.com.cn/2025-05/08/c_1091152.htm",
         sources: ["chinadaily-ubtech-factories-2025"],
     }),

@@ -1,6 +1,12 @@
 import type { ApiContext } from "@/api/http";
 import { policyList, policyMeasure } from "@/api/policy";
 import { companyDetail, companyPage, sitePage } from "@/api/supply-chain";
+import {
+    LINK_GROUPS,
+    LINK_GROUP_TITLE,
+    LINK_KIND,
+    type LinkGroup,
+} from "@/supply-chain/link-kinds";
 import { getCompany as registryCompany } from "@/supply-chain/registry";
 import { toAbsolute } from "../jsonld";
 import { bullets, mdLink, mdTable, mdText } from "../md";
@@ -89,17 +95,20 @@ export function getCompany(ctx: ApiContext): string {
         fn.ref(s.sources),
     ]);
     const linkHead = ["Company", "What", "Kind", "Confidence", "Status", "Sources"];
-    // Samples and unconfirmed reports sit under their own heading, not as supply.
-    const firm = (links: readonly Link[]) =>
-        links.filter((l) => l.kind !== "unconfirmed");
-    const loose = (links: readonly Link[]) =>
-        links.filter((l) => l.kind === "unconfirmed");
-    const supplies = firm(d.supplies);
-    const buys = firm(d.buys);
-    const unconfirmed = [
-        ...linkRows(loose(d.supplies), "to", fn).map((r) => ["to", ...r]),
-        ...linkRows(loose(d.buys), "from", fn).map((r) => ["from", ...r]),
-    ];
+    // Only supply reads as supply; every other group has its own heading.
+    const inGroup = (links: readonly Link[], group: LinkGroup) =>
+        links.filter((l) => LINK_KIND[l.kind].group === group);
+    const supplies = inGroup(d.supplies, "supply");
+    const buys = inGroup(d.buys, "supply");
+    const others = LINK_GROUPS.filter((g) => g !== "supply").map((group) => {
+        const rows = [
+            ...linkRows(inGroup(d.supplies, group), "to", fn).map((r) => ["to", ...r]),
+            ...linkRows(inGroup(d.buys, group), "from", fn).map((r) => ["from", ...r]),
+        ];
+        return rows.length
+            ? `## ${LINK_GROUP_TITLE[group]}\n\n${mdTable(["Direction", ...linkHead], rows)}`
+            : "";
+    });
     return [
         `# ${mdText(c.name)}${c.local_name ? ` (${mdText(c.local_name)})` : ""}`,
         bullets(facts),
@@ -112,9 +121,7 @@ export function getCompany(ctx: ApiContext): string {
         buys.length
             ? `## Buys from\n\n${mdTable(linkHead, linkRows(buys, "from", fn))}`
             : "",
-        unconfirmed.length
-            ? `## Samples or unconfirmed\n\n${mdTable(["Direction", ...linkHead], unconfirmed)}`
-            : "",
+        ...others,
         fn.section(),
     ].join("\n\n");
 }

@@ -1,4 +1,4 @@
-import type { Confidence } from "../sourced";
+import type { SupplyLink } from "../link-kinds";
 
 // Links for the second /china batch (#80): cobots and humanoids sold to or
 // trialled at carmakers, carmaker and Xiaomi stakes in robot firms,
@@ -6,20 +6,9 @@ import type { Confidence } from "../sourced";
 // separation units. Spread into CHINA_LINKS (./china-links). Trials and
 // framework agreements are partnerships, not supply.
 
-// Structural copy of SupplyLink, as in ./china-links (import cycle).
-export interface ChinaLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: string[];
-    confidence: Confidence;
-    note?: string;
-    kind?: "investment" | "partnership";
-}
-
 const UBTECH_FACTORIES = ["chinadaily-ubtech-factories-2025"];
 
-export const CHINA_MORE_LINKS: ChinaLink[] = [
+export const CHINA_MORE_LINKS: SupplyLink[] = [
     // Robots to carmakers
     {
         from: "aubo",
@@ -33,9 +22,10 @@ export const CHINA_MORE_LINKS: ChinaLink[] = [
         from: "ubtech",
         to: "dongfeng-liuzhou",
         what: "Walker S humanoids (planned purchase of 20 units)",
+        kind: "planned",
         sources: UBTECH_FACTORIES,
         confidence: "reported",
-        note: "Announced in March 2025 with delivery planned for the first half of that year.",
+        note: "Announced in March 2025 with delivery planned for the first half of that year; no report of delivery found.",
     },
     {
         from: "ubtech",

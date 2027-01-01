@@ -32,6 +32,9 @@ export interface Company {
     id: string;
     name: string;
     localName?: string;
+    // Where the head office is, which can differ from where the company is
+    // incorporated. This is the company's flag everywhere on the site; the
+    // tests hold it to the country of the company's headquarters site.
     hqCountry: CountryCode;
     stages: Stage[];
     segment: Segment;

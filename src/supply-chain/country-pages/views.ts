@@ -39,7 +39,7 @@ const coverageOut = z.object({
     supply_links: z
         .number()
         .describe(
-            "Current links where parts or materials change hands; samples and unconfirmed reports are left out.",
+            "Current links where parts or materials change hands; planned deals, samples and unconfirmed reports are left out.",
         ),
 });
 
@@ -101,7 +101,7 @@ export const countryOut = z.object({
     links: z
         .array(linkOut)
         .describe(
-            "Current links (supply, investment, partnership, or unconfirmed: samples and unconfirmed reports) with at least one end among `companies`.",
+            "Current links (supply, investment, partnership, planned: signed or announced with no delivery found, or unconfirmed: samples, trials and unconfirmed reports) with at least one end among `companies`.",
         ),
 });
 

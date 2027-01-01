@@ -127,7 +127,7 @@ export function CountryPage({ page, menuOpen = false, topology }: {
         const inTo = inside(a.to);
         if (inFrom && inTo) return "within";
         const far = inFrom ? a.to : a.from;
-        return partnerKey(far.country, regionOf(far));
+        return partnerKey(far.hqCountry, regionOf(far));
     };
     const linkFocus = linkKey ?? linkPin;
     const cluster = page.clusters.find((c) => c.id === state.cluster) ?? null;

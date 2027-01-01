@@ -1,29 +1,18 @@
-import type { Confidence, SourceId } from "../../sourced";
+import type { SupplyLink } from "../../link-kinds";
+import type { SourceId } from "../../sourced";
 
 // Who sells to, invests in or works with whom around Canadian companies. Each
-// link's source names both ends. Structural copy of SupplyLink: ../links
-// spreads this list.
-
-interface CanadaLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: SourceId[];
-    confidence: Confidence;
-    note?: string;
-    ended?: string;
-    kind?: "investment" | "partnership";
-}
+// link's source names both ends.
 
 const link = (
     from: string,
     to: string,
     what: string,
     sources: SourceId[],
-    rest: Partial<CanadaLink> = {},
-): CanadaLink => ({ from, to, what, sources, confidence: "reported", ...rest });
+    rest: Partial<SupplyLink> = {},
+): SupplyLink => ({ from, to, what, sources, confidence: "reported", ...rest });
 
-export const CANADA_LINKS: CanadaLink[] = [
+export const CANADA_LINKS: SupplyLink[] = [
     // Rare earths and magnets
     link(
         "saskatchewan-research-council",
@@ -31,6 +20,7 @@ export const CANADA_LINKS: CanadaLink[] = [
         "Up to 80% of the expanded plant's NdPr metal and dysprosium and terbium oxides",
         ["sk-realloys-2025", "realloys-src-progress-2026"],
         {
+            kind: "planned",
             note: "Preferred supply rights, signed December 2025. The plant is being commissioned; first commercial output is planned for early 2027.",
         },
     ),
@@ -47,16 +37,23 @@ export const CANADA_LINKS: CanadaLink[] = [
         "Recycled mixed rare earth oxide from Kingston",
         ["solvay-cyclic-2024", "electricautonomy-ree-deals-2024"],
         {
-            note: "Agreed June 2024 for deliveries to La Rochelle, France; no later report confirms volumes.",
+            kind: "planned",
+            note: "Agreed in June 2024 for deliveries to La Rochelle, France, due from late 2024; none found.",
         },
     ),
     link(
         "neo-performance",
         "schaeffler",
         "Sintered NdFeB magnets",
-        ["miningcom-neo-narva-2025", "smm-neo-narva-2025", "emobility-neo-2025"],
+        [
+            "miningcom-neo-narva-2025",
+            "smm-neo-narva-2025",
+            "emobility-neo-2025",
+            "fastmarkets-neo-narva-2026",
+        ],
         {
-            note: "Contract announced when Neo opened its plant in Narva, Estonia, in September 2025. Neo expected first deliveries from Narva in mid-2026; none to Schaeffler is confirmed.",
+            kind: "planned",
+            note: "Contract announced when Neo opened its plant in Narva, Estonia, in September 2025. Narva began commercial shipments in September 2026 to a customer it did not name; none to Schaeffler is confirmed.",
         },
     ),
     link(

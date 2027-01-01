@@ -9,7 +9,8 @@ export const ITALY_PAGE: CountryContent = {
     fewShares: true,
     name: "Italy",
     lede: "Gearbox and motor makers line the Via Emilia and humanoid builders work in Genoa and Brianza, but the humanoid joints we could trace use foreign drives, motors and reducers.",
-    gate: { companies: 34, sites: 45, links: 19, supplyLinks: 10 },
+    // 8 links count as supply; NEURA and Generative Bionics deals are still plans.
+    gate: { companies: 34, sites: 45, links: 19, supplyLinks: 7 },
     stages: [
         {
             stage: "mining",

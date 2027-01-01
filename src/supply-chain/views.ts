@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { type Company, SEGMENTS } from "./companies";
-import { LINK_KINDS, type SupplyLink, linkKind } from "./links";
+import { LINK_KINDS, type SupplyLink, kindsDescribed, linkKind } from "./link-kinds";
 import { linksOf, sitesOf } from "./registry";
 import { SITE_KINDS, SITE_STATUSES, type Site } from "./sites";
 import { CONFIDENCES, type Sourced } from "./sourced";
@@ -87,11 +87,7 @@ export const linkOut = z.object({
         .string()
         .nullable()
         .describe("When the link stopped (YYYY-MM); null while it is active."),
-    kind: z
-        .enum(LINK_KINDS)
-        .describe(
-            "supply: parts or materials; investment: equity or loans; partnership: research or integration; unconfirmed: samples, or press reports the companies have not confirmed (never counted as supply).",
-        ),
+    kind: z.enum(LINK_KINDS).describe(kindsDescribed()),
     sources: z.array(sourceRefOut),
 });
 

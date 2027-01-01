@@ -5,6 +5,7 @@ import { concentration, normalizeShares } from "@/supply-chain/concentration";
 import { percent } from "@/supply-chain/format";
 import { LAB_MINING_HHI, LAB_STAGE_SHARES } from "@/supply-chain/lab-fixtures";
 import { labRobotFlow } from "@/supply-chain/lab-kit";
+import { kindTag } from "@/supply-chain/link-kinds";
 import { sitePins, supplyArcs } from "@/supply-chain/map-pins";
 import { marketOf } from "@/supply-chain/market-share";
 import { getCompany } from "@/supply-chain/registry";
@@ -62,9 +63,9 @@ function kitSections(): string {
         `${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}`,
     ]);
     const arcs = supplyArcs().map((a) => [
-        `${mdText(a.from.label)} (${a.from.country})`,
-        `${mdText(a.to.label)} (${a.to.country})`,
-        `${mdText(a.label)}${a.kind === "unconfirmed" ? " (samples or unconfirmed)" : ""}`,
+        `${mdText(a.from.label)} (${a.from.hqCountry})`,
+        `${mdText(a.to.label)} (${a.to.hqCountry})`,
+        `${mdText(a.label)}${kindTag(a.kind)}`,
         a.confidence,
     ]);
     const flow = labRobotFlow();

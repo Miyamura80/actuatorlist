@@ -7,7 +7,8 @@ import {
     countrySites,
     coverage,
 } from "@/supply-chain/country-pages";
-import { SUPPLY_LINKS, linkKind } from "@/supply-chain/links";
+import { linkKind } from "@/supply-chain/link-kinds";
+import { SUPPLY_LINKS } from "@/supply-chain/links";
 import { get as getShared } from "./agent-helpers";
 import { callTool } from "./mcp-helpers";
 
@@ -146,13 +147,14 @@ describe("/korea page and twin", () => {
             await (await get("/api/v1/countries/korea")).json(),
         );
         expect(body.code).toBe("KR");
-        // Korea's own gate (issue #81): 30 companies, 50 sites, 20 links, 10 supply.
+        // Korea's own gate (issue #81): 30 companies, 50 sites, 20 links.
+        // The supply floor is 8: plans and unconfirmed reports do not count.
         const { supplyLinks, ...counts } = coverage("KR");
         expect(body.coverage).toEqual({ ...counts, supply_links: supplyLinks });
         expect(body.coverage.companies).toBeGreaterThanOrEqual(30);
         expect(body.coverage.sites).toBeGreaterThanOrEqual(50);
         expect(body.coverage.links).toBeGreaterThanOrEqual(20);
-        expect(body.coverage.supply_links).toBeGreaterThanOrEqual(10);
+        expect(body.coverage.supply_links).toBeGreaterThanOrEqual(8);
         expect((await get("/api/v1/countries/korea.md")).status).toBe(200);
         expect(body.sites.map((s) => s.id)).toEqual(
             countrySites("KR").map((s) => s.id),
@@ -448,9 +450,14 @@ describe("samples and unconfirmed links", () => {
             `${coverage("TW").supplyLinks} supply, ${loose.length} samples or unconfirmed`,
         );
         expect(md).toContain("never counted as supply");
-        expect(await (await get("/japan.md")).text()).not.toContain(
-            "unconfirmed means",
-        );
+        // Each twin defines the kinds it holds and no others.
+        const planned = countryLinks("KR").filter((l) => linkKind(l) === "planned");
+        expect(planned.length).toBeGreaterThan(0);
+        const korea = await (await get("/korea.md")).text();
+        expect(korea).toContain(`${planned.length} planned, `);
+        expect(korea).toContain("planned: a signed or announced deal");
+        expect(countryLinks("TW").some((l) => linkKind(l) === "planned")).toBe(false);
+        expect(md).not.toContain("planned: a signed");
         const api = await (await get("/api/v1/countries/TW")).json();
         const mcp = (await callTool("get_country", { code: "TW" })).structuredContent;
         for (const body of [api, mcp] as {
@@ -469,6 +476,12 @@ describe("samples and unconfirmed links", () => {
         const [firm, loosePart] = hota.split("## Samples or unconfirmed");
         expect(loosePart).toContain("[Tesla]");
         expect(firm).not.toContain("[Tesla]");
+        // So do planned deals, and ownership is not listed as supply.
+        const mobis = await (
+            await getMarkdown("/api/v1/companies/hyundai-mobis")
+        ).text();
+        expect(mobis.split("## Planned")[1]).toContain("[Boston Dynamics]");
+        expect(mobis).not.toContain("## Supplies");
     });
 });
 

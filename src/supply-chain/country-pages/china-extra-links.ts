@@ -1,4 +1,4 @@
-import type { ChinaLink } from "./china-more-links";
+import type { SupplyLink } from "../link-kinds";
 
 // Links for the third /china batch (#80): contract builds and factory
 // deployments of Chinese humanoids, Tuopu's actuator customers, corporate
@@ -10,16 +10,17 @@ const TUOPU_RESULTS = ["gasgoo-tuopu-2025-results"];
 const TIER1 = ["gasgoo-tier1-robotics-2026"];
 
 // A customer named once, in Gasgoo's summary of Tuopu's 2025 annual report.
-const tuopu = (to: string): ChinaLink => ({
+const tuopu = (to: string): SupplyLink => ({
     from: "tuopu-group",
     to,
     what: "Robot actuators and structural parts",
+    kind: "unconfirmed",
     sources: TUOPU_RESULTS,
     confidence: "estimated",
     note: "Named in March 2026 as one of more than a dozen robot makers whose supply chain Tuopu has entered; one source, no volumes.",
 });
 
-export const CHINA_EXTRA_LINKS: ChinaLink[] = [
+export const CHINA_EXTRA_LINKS: SupplyLink[] = [
     // Robots built for or used by others
     {
         from: "ly-itech",

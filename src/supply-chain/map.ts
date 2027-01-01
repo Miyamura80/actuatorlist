@@ -1,6 +1,6 @@
 import { SEGMENTS, type Segment } from "./companies/types";
 import type { CountryCode } from "./countries";
-import type { LinkKind } from "./links";
+import type { LinkKind } from "./link-kinds";
 import type { Site } from "./sites";
 import type { Confidence } from "./sourced";
 
@@ -244,7 +244,11 @@ export interface MapPin extends LonLat {
 export interface MapArcEnd extends LonLat {
     id: string;
     label: string;
+    // Where the end is drawn: the head office, or a plant when no head
+    // office is on file.
     country: CountryCode;
+    // The company's own country, the flag on chips and company cards alike.
+    hqCountry: CountryCode;
     // The anchor site's admin-1 region ("Texas"), when recorded.
     admin1?: string;
 }

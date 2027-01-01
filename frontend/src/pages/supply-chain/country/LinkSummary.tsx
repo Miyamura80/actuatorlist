@@ -1,5 +1,6 @@
 import { countryName } from "../../../../../src/country-flag";
 import type { CountryRegion } from "../../../../../src/supply-chain/country-pages";
+import { LINK_KIND, type LinkKind, NOT_YET_KINDS, isNotYet } from "../../../../../src/supply-chain/link-kinds";
 import type { MapArc, MapArcEnd } from "../../../../../src/supply-chain/map";
 import { Flag } from "../../../components/Flag";
 
@@ -7,8 +8,8 @@ interface Entry {
     key: string;
     out: number;
     in: number;
-    // Samples or unconfirmed, either way; not in the two counts above.
-    unconfirmed: number;
+    // Planned and unconfirmed links, either way; not in the two counts above.
+    notYet: Partial<Record<LinkKind, number>>;
     // Flag for a country, region code for a domestic partner.
     country: string | null;
     // The short code shown: "CA" for California as for Canada, told apart by
@@ -37,22 +38,23 @@ export function LinkSummary({ arcs, keyOf, inside, region, regionOf, active, pin
         const out = inside(a.from);
         const far = out ? a.to : a.from;
         const domestic = key === "within" || !!regionOf(far);
-        const name = key === "within" ? `Within ${region.name}` : domestic ? (far.admin1 ?? key) : countryName(far.country);
-        const e = by.get(key) ?? { key, out: 0, in: 0, unconfirmed: 0, country: domestic ? null : far.country, code: key === "within" ? region.code : (regionOf(far) ?? far.country), name };
-        if (a.kind === "unconfirmed") e.unconfirmed += 1;
+        const name = key === "within" ? `Within ${region.name}` : domestic ? (far.admin1 ?? key) : countryName(far.hqCountry);
+        const e = by.get(key) ?? { key, out: 0, in: 0, notYet: {}, country: domestic ? null : far.hqCountry, code: key === "within" ? region.code : (regionOf(far) ?? far.hqCountry), name };
+        if (isNotYet(a.kind)) e.notYet[a.kind] = (e.notYet[a.kind] ?? 0) + 1;
         else if (key === "within" || out) e.out += 1;
         else e.in += 1;
         by.set(key, e);
     }
     const order = (e: Entry) => (e.key === "within" ? e.key : e.code);
-    const entries = [...by.values()].sort((a, b) => b.out + b.in + b.unconfirmed - (a.out + a.in + a.unconfirmed) || order(a).localeCompare(order(b)));
+    const total = (e: Entry) => NOT_YET_KINDS.reduce((n, k) => n + (e.notYet[k] ?? 0), e.out + e.in);
+    const entries = [...by.values()].sort((a, b) => total(b) - total(a) || order(a).localeCompare(order(b)));
     return <div className="cp-links" role="group" aria-label={`Links in and out of ${region.name}`}>
         <span className="cp-links-label">Links</span>
         {entries.map((e) => {
             const name = e.name;
             const what = [
                 e.key === "within" ? (e.out ? `${e.out} link${e.out === 1 ? "" : "s"}` : "") : [e.out ? `${e.out} out` : "", e.in ? `${e.in} in` : ""].filter(Boolean).join(", "),
-                e.unconfirmed ? `${e.unconfirmed} samples or unconfirmed` : "",
+                ...NOT_YET_KINDS.map((k) => (e.notYet[k] ? `${e.notYet[k]} ${LINK_KIND[k].label.toLowerCase()}` : "")),
             ].filter(Boolean).join(", ");
             return <button key={e.key} type="button" aria-pressed={pinned === e.key} className={active === e.key ? "is-active" : undefined}
                 aria-label={`${name}: ${what}. Show on the map`}
@@ -64,7 +66,7 @@ export function LinkSummary({ arcs, keyOf, inside, region, regionOf, active, pin
                     {e.out ? <i aria-hidden="true">→{e.out}</i> : null}
                     {e.in ? <i aria-hidden="true">←{e.in}</i> : null}
                 </>}
-                {e.unconfirmed ? <i aria-hidden="true">{e.unconfirmed} unconfirmed</i> : null}
+                {NOT_YET_KINDS.map((k) => (e.notYet[k] ? <i key={k} aria-hidden="true">{e.notYet[k]} {k}</i> : null))}
             </button>;
         })}
     </div>;

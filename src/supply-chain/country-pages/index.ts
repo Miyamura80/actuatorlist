@@ -1,6 +1,6 @@
 import { COMPANIES, type Company } from "../companies";
 import type { Shares } from "../concentration";
-import { type SupplyLink, linkKind } from "../links";
+import { type SupplyLink, linkKind } from "../link-kinds";
 import type { Admin1Country, NamedCluster } from "../map";
 import { METAL_STAGES, type MetalStage, STAGE_SHARES } from "../metals/stage-shares";
 import { activeLinks } from "../registry";
@@ -53,7 +53,7 @@ const CONTENT: Partial<Record<CountrySlug, CountryContent>> = {
 };
 
 // A country page ships once its dataset reaches these counts. `links` counts
-// every current link (supply, investment, partnership); `supplyLinks` only
+// every current link of any kind; `supplyLinks` only
 // those where parts or materials change hands, so a country cannot reach the
 // gate on ties alone.
 export const COVERAGE_TARGET = {

@@ -581,6 +581,19 @@ export const US_SOURCES: UsSource[] = [
         "https://www.just-auto.com/newsletters/boston-dynamics-launches-robot-training-centre-at-hyundais-us-metaplant",
     ),
     src(
+        "1x-palo-alto-hq",
+        "1X Technologies",
+        "1X's new headquarters in Palo Alto",
+        "https://www.1x.tech/discover/palo-alto-hq",
+        "company-site",
+    ),
+    src(
+        "tu-1x-hq-2025",
+        "Teknisk Ukeblad",
+        "1X Technologies flytter hovedkontor til USA",
+        "https://www.tu.no/artikler/1x-technologies-flytter-hovedkontor-til-usa/560605",
+    ),
+    src(
         "robotreport-1x-hayward-2026",
         "The Robot Report",
         "1X begins production of NEO humanoid robots at Hayward, California facility",

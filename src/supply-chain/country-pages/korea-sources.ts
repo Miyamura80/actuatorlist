@@ -523,6 +523,12 @@ export const KOREA_SOURCES: KoreaSource[] = [
         "https://www.koreaherald.com/article/10741955",
     ),
     press(
+        "mt-mobis-q3-2026",
+        "Money Today",
+        "Hyundai Mobis third-quarter call: Atlas actuator prototypes from November",
+        "https://www.mt.co.kr/en/industry/2026/10/30/2026103009541164824",
+    ),
+    press(
         "theinvestor-mobis-atlas-2026",
         "The Investor",
         "Hyundai Mobis readies actuator supply for Atlas",

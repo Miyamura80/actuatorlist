@@ -9,39 +9,12 @@ import { SWITZERLAND_LINKS } from "./country-pages/switzerland-links";
 import { TAIWAN_LINKS } from "./country-pages/taiwan/links";
 import { UK_LINKS } from "./country-pages/uk-links";
 import { US_LINKS } from "./country-pages/us-links";
-import type { Confidence, SourceId } from "./sourced";
+import type { SupplyLink } from "./link-kinds";
 
 // Who sells what to whom. Used by country arcs and BOM graphs. A link marked
-// "estimated" rests on press reports the buyer has not confirmed. A link with
-// `ended` is historical: kept for the record, never drawn as a current flow.
-// `kind` says what flows: parts or materials (supply, the default), money
-// (investment: equity or loans) or neither (partnership: joint research or a
-// product integration). `unconfirmed` is samples, trials and press reports the
-// companies have not confirmed: possible supply, shown apart from it. Only
-// supply links count as supply on the maps and in the coverage gate.
-
-export const LINK_KINDS = [
-    "supply",
-    "investment",
-    "partnership",
-    "unconfirmed",
-] as const;
-export type LinkKind = (typeof LINK_KINDS)[number];
-
-export interface SupplyLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: SourceId[];
-    confidence: Confidence;
-    note?: string;
-    // YYYY-MM the relationship stopped; absent while it is active.
-    ended?: string;
-    // Absent means supply.
-    kind?: Exclude<LinkKind, "supply">;
-}
-
-export const linkKind = (l: SupplyLink): LinkKind => l.kind ?? "supply";
+// "estimated" rests on an estimate or on the trade press. A link with `ended`
+// is historical: kept for the record, never drawn as a current flow. `kind`
+// says what flows, if anything: see ./link-kinds.
 
 export const SUPPLY_LINKS: SupplyLink[] = [
     {
@@ -71,8 +44,10 @@ export const SUPPLY_LINKS: SupplyLink[] = [
         from: "hyundai-mobis",
         to: "boston-dynamics",
         what: "Actuators for the production Atlas humanoid",
-        sources: ["mobis-boston-dynamics-2026"],
+        kind: "planned",
+        sources: ["mobis-boston-dynamics-2026", "mt-mobis-q3-2026"],
         confidence: "reported",
+        note: "Agreed in January 2026 for Atlas mass production. In October Mobis said it would start making prototypes in November; no delivery found.",
     },
     {
         from: "nabtesco",
@@ -107,6 +82,7 @@ export const SUPPLY_LINKS: SupplyLink[] = [
         to: "tesla",
         what: "Optimus actuator assemblies",
         sources: ["cnevpost-optimus-audits-2026"],
+        kind: "unconfirmed",
         confidence: "estimated",
         note: "Supplier audits and orders reported by Chinese media; Tesla has not confirmed.",
     },

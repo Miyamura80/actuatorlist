@@ -632,7 +632,7 @@ export const OPERATIONS: Operation[] = [
         path: "/api/v1/countries/:code",
         summary: "One country's actuator supply chain",
         description:
-            "Everything on a country page: the country's share of each stage (with the world leader), named industrial clusters with their sites, its policy measures, every company headquartered there or with a site there, the sites in the country and the current supply links touching those companies, all with citations.",
+            "Everything on a country page: the country's share of each stage (with the world leader), named industrial clusters with their sites, its policy measures, every company headquartered there or with a site there, the sites in the country and the current links touching those companies, each with its kind (only `supply` is supply; `planned` and `unconfirmed` are not), all with citations.",
         pathParam: {
             name: "code",
             description: "ISO 3166 alpha-2 code or page slug, e.g. JP or japan.",

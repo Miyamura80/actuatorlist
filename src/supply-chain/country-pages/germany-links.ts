@@ -1,36 +1,26 @@
-import type { Confidence } from "../sourced";
+import type { SupplyLink } from "../link-kinds";
 
 // Supply links that touch German companies: actuator deals with humanoid makers and the
 // robots Schaeffler plans to use, motors, gears and encoders into robot joints, and tie-ups.
-// Structural copy of SupplyLink: importing it from ../links would make an
-// import cycle, since ../links spreads this list.
 
-interface GermanyLink {
-    from: string;
-    to: string;
-    what: string;
-    sources: string[];
-    confidence: Confidence;
-    note?: string;
-    kind?: "investment" | "partnership";
-}
-
-export const GERMANY_LINKS: GermanyLink[] = [
+export const GERMANY_LINKS: SupplyLink[] = [
     {
         from: "schaeffler",
         to: "neura-robotics",
         what: "Actuators for NEURA humanoids",
+        kind: "planned",
         sources: [
             "heise-schaeffler-neura-2025",
             "computerautomation-schaeffler-neura-2025",
         ],
         confidence: "reported",
-        note: "Announced November 2025.",
+        note: "Agreed in November 2025; no delivery found.",
     },
     {
         from: "neura-robotics",
         to: "schaeffler",
         what: "Humanoids for Schaeffler plants",
+        kind: "planned",
         sources: [
             "heise-schaeffler-neura-2025",
             "computerautomation-schaeffler-neura-2025",
@@ -42,14 +32,16 @@ export const GERMANY_LINKS: GermanyLink[] = [
         from: "schaeffler",
         to: "humanoid",
         what: "Joint actuators (preferred supplier through 2031)",
+        kind: "planned",
         sources: ["ran-humanoid-schaeffler-2026", "schaeffler-tomorrow-humanoid-2026"],
         confidence: "reported",
-        note: "Covers more than half of the joint actuators for the wheeled robots.",
+        note: "Agreed for more than half of the joint actuators in the wheeled robots; no delivery found.",
     },
     {
         from: "humanoid",
         to: "schaeffler",
         what: "HMND humanoids for Schaeffler plants",
+        kind: "planned",
         sources: ["ran-humanoid-schaeffler-2026"],
         confidence: "reported",
         note: "Plan: 1,000 to 2,000 robots by 2032, starting at two German sites.",
@@ -58,13 +50,16 @@ export const GERMANY_LINKS: GermanyLink[] = [
         from: "schaeffler",
         to: "hexagon",
         what: "Actuators for the AEON humanoid",
+        kind: "planned",
         sources: ["hexagon-schaeffler-2026", "robotreport-schaeffler-hexagon-2026"],
         confidence: "reported",
+        note: "Agreed in April 2026; no delivery found.",
     },
     {
         from: "hexagon",
         to: "schaeffler",
         what: "AEON humanoids for Schaeffler plants",
+        kind: "planned",
         sources: ["hexagon-schaeffler-2026", "robotreport-schaeffler-hexagon-2026"],
         confidence: "reported",
         note: "Plan: at least 1,000 robots by 2032.",
@@ -73,17 +68,19 @@ export const GERMANY_LINKS: GermanyLink[] = [
         from: "hexagon",
         to: "bmw-group",
         what: "AEON humanoid at Plant Leipzig",
-        sources: ["hexagon-aeon-leipzig-2026"],
+        kind: "unconfirmed",
+        sources: ["bmw-leipzig-aeon-2026", "hexagon-aeon-leipzig-2026"],
         confidence: "reported",
-        note: "Reported in June 2026; volumes are not given.",
+        note: "A pilot. In June 2026 Hexagon said AEON had started production tasks there while still training; volumes are not given.",
     },
     {
         from: "bosch",
         to: "humanoid",
         what: "Contract manufacture of the HMND 01 for Europe",
+        kind: "planned",
         sources: ["robotreport-humanoid-bosch-2026", "eweek-humanoid-bosch-2026"],
         confidence: "reported",
-        note: "Agreed May 2026 after a March trial at Bühl.",
+        note: "Agreed in May 2026 after a March trial at Bühl; no robots built there were found.",
     },
     {
         from: "humanoid",

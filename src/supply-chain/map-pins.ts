@@ -1,5 +1,5 @@
 import type { CountryCode } from "./countries";
-import { type SupplyLink, linkKind } from "./links";
+import { type SupplyLink, linkKind } from "./link-kinds";
 import type { MapArc, MapArcEnd, MapPin } from "./map";
 import { activeLinks, companyAnchor, getCompany } from "./registry";
 import { SITES, type Site } from "./sites";
@@ -37,6 +37,7 @@ function arcEnd(companyId: string): MapArcEnd | null {
         id: companyId,
         label: company.name,
         country: at.country,
+        hqCountry: company.hqCountry,
         ...(at.admin1 ? { admin1: at.admin1 } : {}),
         lon: at.lon,
         lat: at.lat,
