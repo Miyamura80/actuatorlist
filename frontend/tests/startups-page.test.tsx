@@ -20,7 +20,7 @@ test("output shows as a badge where reported, and a mostly undisclosed output ma
 test("a direct link opens its row, and the address follows the row last opened", () => {
     const scrolled: string[] = [];
     const scrollIntoView = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = function () { scrolled.push(this.id); };
+    Element.prototype.scrollIntoView = function () { scrolled.push(`${this.id}${this.hasAttribute("open") ? " open" : ""}`); };
     const toggle = (row: HTMLDetailsElement, open: boolean) => {
         row.open = open;
         act(() => void row.dispatchEvent(new Event("toggle")));
@@ -40,7 +40,7 @@ test("a direct link opens its row, and the address follows the row last opened",
             const c = render(<Page />).container;
             const row = (id: string) => c.querySelector<HTMLDetailsElement>(`[id="${id}"]`)!;
             expect([...c.querySelectorAll(".su-row[open]")].map((r) => r.id)).toEqual([second]);
-            expect(scrolled).toEqual([second]);
+            expect(scrolled).toContain(`${second} open`);
 
             toggle(row(first), true);
             expect(window.location.pathname + window.location.search + window.location.hash).toBe(`${path}?x=1#${first}`);
@@ -49,10 +49,13 @@ test("a direct link opens its row, and the address follows the row last opened",
             toggle(row(first), false);
             expect(window.location.hash).toBe("");
 
+            // fold-script.test.ts leaves the site's inline script listening, which
+            // also scrolls to the address, so do not count the calls.
+            scrolled.length = 0;
             at(`#${second}`);
             act(() => void window.dispatchEvent(new Event("hashchange")));
             expect(row(second).open).toBe(true);
-            expect(scrolled).toEqual([second, second]);
+            expect(scrolled).toContain(`${second} open`);
             cleanup();
         }
     } finally {
