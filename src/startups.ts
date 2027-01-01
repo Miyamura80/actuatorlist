@@ -15,7 +15,7 @@ export const STARTUP_SEGMENTS: Record<
     { label: string; blurb: string }
 > = {
     joint: {
-        label: "Joint modules",
+        label: "Complete joints",
         blurb: "Motor, gearbox, encoder and driver in one rotary joint",
     },
     linear: {
