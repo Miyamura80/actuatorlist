@@ -32,7 +32,9 @@ export const axisOf = (key: AxisKey, linear = false): Axis => {
     const axes = linear ? LINEAR_AXES : AXES;
     return axes.find((a) => a.key === key) ?? axes[1];
 };
-export const allLinear = (parts: Actuator[]) => parts.length > 0 && parts.every(isLinear);
+// Only linear actuators on show, or asked for when nothing matches.
+export const onlyLinear = (parts: Actuator[], picks: Record<string, string[]>) =>
+    parts.length > 0 ? parts.every(isLinear) : picks.cat?.length === 1 && picks.cat[0] === "linear_actuator";
 
 export const rise = (axis: Axis, a: Actuator) => axis.up.value(a) ?? 0;
 export const across = (axis: Axis, a: Actuator) => axis.column.value(a) ?? 0;

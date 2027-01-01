@@ -9,12 +9,12 @@ import { ACTUATORS } from "../../lib/data";
 import { matchesSearch, sortNullsLast } from "../../lib/filter";
 import { useLocationKey } from "../../lib/router";
 import type { Actuator } from "../../types";
-import { allLinear, type Axis, axisOf, bestLine, plottable, rise } from "./axes";
+import { type Axis, axisOf, bestLine, onlyLinear, plottable, rise } from "./axes";
 import { CatalogFilter } from "./CatalogFilter";
 import { type CatalogState, DEFAULT_STATE, matchesPicks, sortValue, stateFromQuery, urlFor } from "./catalog-state";
 import { LineChart } from "./LineChart";
 import { RobotShortlists } from "./RobotShortlists";
-import { SpecTable } from "./SpecTable";
+import { hasColumn, SpecTable } from "./SpecTable";
 import "./actuators.css";
 
 function heading(n: number, left: number): string {
@@ -58,10 +58,13 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
     }, [show]);
     const onOpen = useCallback((a: Actuator) => update({ selected: a }), [update]);
 
-    const { search, picks, lineOnly, sort } = state;
+    const { search, picks, lineOnly } = state;
     // Filters move the line; a search only shortens the table and fades the chart.
     const shown = useMemo(() => ACTUATORS.filter((a) => matchesPicks(a, picks)), [picks]);
-    const axis = axisOf(state.axis, allLinear(shown));
+    const linear = onlyLinear(shown, picks);
+    const axis = axisOf(state.axis, linear);
+    // A sort on a column this table does not have waits until the column is back.
+    const sort = state.sort && hasColumn(state.sort.key, linear) ? state.sort : null;
     const line = useMemo(() => bestLine(shown, axis), [shown, axis]);
     const rows = useMemo(() => {
         const list = (lineOnly ? line : shown).filter((a) => matchesSearch(a, search));
@@ -85,8 +88,8 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
             </section>
             <RobotShortlists onOpen={onOpen} />
             <h2 className="ac-heading">{heading(line.length, shown.length)}</h2>
-            <CatalogFilter state={state} count={rows.length} onChange={update} />
-            <Results state={state} axis={axis} shown={shown} line={line} rows={rows} update={update} onOpen={onOpen} picked={selection.ids} pickReady={selection.ready} onPick={selection.toggle} />
+            <CatalogFilter state={state} linear={linear} count={rows.length} onChange={update} />
+            <Results state={state} sort={sort} linear={linear} axis={axis} shown={shown} line={line} rows={rows} update={update} onOpen={onOpen} picked={selection.ids} pickReady={selection.ready} onPick={selection.toggle} />
             <CompareTray rows={selection.rows} remove={selection.toggle} clear={() => selection.update([])} />
             <noscript>
                 <style>{".ac-plot, .ac-bar { display: none; }"}</style>
@@ -100,6 +103,8 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
 
 interface ResultsProps {
     state: CatalogState;
+    sort: CatalogState["sort"];
+    linear: boolean;
     axis: Axis;
     shown: Actuator[];
     line: Actuator[];
@@ -113,23 +118,25 @@ interface ResultsProps {
 
 // Holds the part being pointed at, so moving the mouse never re-renders the page.
 // Memoised: a new render from the page would make the waiting table hydrate at once.
-const Results = memo(function Results({ state, axis, shown, line, rows, update, onOpen, picked, pickReady, onPick }: ResultsProps) {
+const Results = memo(function Results({ state, sort, linear, axis, shown, line, rows, update, onOpen, picked, pickReady, onPick }: ResultsProps) {
     const [hot, setHot] = useState<string | null>(null);
     const listed = useMemo(() => new Set(rows), [rows]);
-    const plotted = useMemo(() => [axis.up.key, axis.column.key], [axis]);
+    // Driver boards have no torque, so there is nothing to draw.
+    const drawn = useMemo(() => plottable(shown, axis).length > 0, [shown, axis]);
+    const plotted = useMemo(() => (drawn ? [axis.up.key, axis.column.key] : []), [drawn, axis]);
     return (
         <>
-            {/* Driver boards have no torque, so there is nothing to draw. */}
-            {plottable(shown, axis).length > 0 && <LineChart axis={axis} shown={shown} line={line} listed={listed} faded={(a) => !matchesSearch(a, state.search)} hot={hot} onHot={setHot} onOpen={onOpen} />}
+            {drawn && <LineChart axis={axis} shown={shown} line={line} listed={listed} faded={(a) => !matchesSearch(a, state.search)} hot={hot} onHot={setHot} onOpen={onOpen} />}
             {/* Its own boundary, so a hundred rows hydrate in small steps
                 between taps instead of in one block. */}
             <Suspense>
                 <SpecTable
                     rows={rows}
+                    linear={linear}
                     line={line}
                     plotted={plotted}
                     raw={state.raw}
-                    sort={state.sort}
+                    sort={sort}
                     onSort={(sort) => update({ sort })}
                     hot={hot}
                     onHot={setHot}

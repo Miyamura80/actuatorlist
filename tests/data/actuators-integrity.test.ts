@@ -34,6 +34,9 @@ const NUMERIC_FIELDS = [
     "price_per_nm",
 ];
 
+// Only linear actuators carry these, so a row may leave them out.
+const LINEAR_FIELDS = ["peak_force_n", "rated_force_n", "max_speed_mm_s", "stroke_mm"];
+
 // Relative tolerance for derived-value checks. The build script rounds derived
 // fields (torque density to 1 dp, price per Nm to 2 dp), so tiny rounding drift
 // is expected; a wrong formula (e.g. rated instead of peak torque) is off by
@@ -136,6 +139,9 @@ describe("actuators dataset integrity", () => {
         for (const row of rows) {
             for (const field of NUMERIC_FIELDS) {
                 expect(isNumberOrNull(row[field])).toBe(true);
+            }
+            for (const field of LINEAR_FIELDS) {
+                expect(isNumberOrNull(row[field] ?? null)).toBe(true);
             }
         }
     });

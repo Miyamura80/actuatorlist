@@ -18,6 +18,6 @@ test("driver boards are not described as actuators", () => {
     );
     // A frameless motor is a part too, but a motor.
     expect(summary("allied-motion-megaflux-mf0127")).toStartWith(
-        "Frameless Motor from",
+        "Frameless / Torque Motor from",
     );
 });

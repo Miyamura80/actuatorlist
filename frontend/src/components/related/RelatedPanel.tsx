@@ -8,7 +8,7 @@ import "./related-panel.css";
 // none cover its type (driver boards).
 export function RelatedPanel({ actuator }: { actuator: Actuator }) {
     const humanoids = humanoidLinks(actuator.id);
-    const patents = patentLinks(actuator.category);
+    const patents = patentLinks(actuator);
     if (humanoids.length + patents.length === 0) return null;
     return <section className="related-panel" aria-label={`Related to ${actuator.name}`}>
         <h2>Related</h2>

@@ -1,4 +1,4 @@
-import type { CategorySlug } from "../catalog/types";
+import type { Actuator, CategorySlug } from "../catalog/types";
 import { HUMANOIDS } from "../humanoids";
 import type { CanonicalJoint } from "../humanoids/types";
 import { PATENTS_PATH } from "../patents/path";
@@ -31,6 +31,9 @@ export const CATEGORY_PATENTS: Record<CategorySlug, readonly TechnologyId[]> = {
     linear_actuator: ["screws", "robot-joints"],
 };
 
+// Linear motors with nothing geared or screwed in them.
+const SCREWLESS = /^iris-dynamics-orca-/;
+
 // "l-hip-pitch" -> "hip pitch"; "waist" stays "waist".
 const jointName = (c: CanonicalJoint) => c.replace(/^[lr]-/, "").replace("-", " ");
 
@@ -47,9 +50,12 @@ export function humanoidLinks(actuatorId: string): RelatedLink[] {
     });
 }
 
-export function patentLinks(category: CategorySlug): RelatedLink[] {
-    return CATEGORY_PATENTS[category].map((id) => {
-        const t = getTechnology(id);
-        return { href: `${PATENTS_PATH}?technology=${id}`, label: t.short };
-    });
+export function patentLinks(a: Pick<Actuator, "id" | "category">): RelatedLink[] {
+    const ids = CATEGORY_PATENTS[a.category];
+    return (SCREWLESS.test(a.id) ? ids.filter((id) => id !== "screws") : ids).map(
+        (id) => {
+            const t = getTechnology(id);
+            return { href: `${PATENTS_PATH}?technology=${id}`, label: t.short };
+        },
+    );
 }

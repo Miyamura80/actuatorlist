@@ -31,7 +31,7 @@ async function expectCatalogPage(
         ...captured,
         description: captured.description.replace(
             /^Frameless \+ Driver actuator/,
-            "Frameless Motor",
+            "Frameless / Torque Motor",
         ),
     };
     expect({ path: page.path, title: page.title }).toEqual({

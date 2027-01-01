@@ -74,7 +74,7 @@ export const CATEGORIES: CategoryMeta[] = [
     { slug: "integrated_joint", label: "Integrated Joint", hue: 210 },
     { slug: "smart_servo", label: "Smart Servo", hue: 262 },
     { slug: "harmonic_precision", label: "Harmonic / Precision", hue: 28 },
-    { slug: "frameless_driver", label: "Frameless Motor", hue: 340 },
+    { slug: "frameless_driver", label: "Frameless / Torque Motor", hue: 340 },
     { slug: "driver_board", label: "Driver Board", hue: 60 },
     { slug: "linear_actuator", label: "Linear Actuator", hue: 100 },
     { slug: "cycloidal_premium", label: "Cycloidal / Premium", hue: 190 },

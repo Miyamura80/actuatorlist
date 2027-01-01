@@ -5,6 +5,7 @@ export interface CompareActuator {
     id: string;
     verified: boolean;
     name: string;
+    category: string;
     image_url?: string | null;
     peak_torque_nm: number | null;
     rated_torque_nm: number | null;
@@ -158,7 +159,7 @@ const LINEAR_SPECS = [
 // The rows for these parts: force for linear actuators, torque for the rest,
 // and both where the two are compared with each other.
 export function compareSpecs(rows: readonly CompareActuator[]) {
-    const linear = rows.filter((a) => a.peak_force_n != null).length;
+    const linear = rows.filter((a) => a.category === "linear_actuator").length;
     if (linear === 0) return COMPARE_SPECS;
     // The first three rows are torque and rpm.
     return [...LINEAR_SPECS, ...COMPARE_SPECS.slice(linear === rows.length ? 3 : 0)];

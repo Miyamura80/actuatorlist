@@ -4,7 +4,7 @@ import { CompanyLogo } from "../../components/CompanyLogo";
 import { CountryFlag } from "../../components/CountryFlag";
 import { isPlaceholder } from "../../../../src/catalog/evidence";
 import { makerOf } from "../../../../src/brands";
-import { COLUMN_MAP, isLinear, type ColumnDef, tierOf } from "../../lib/columns";
+import { COLUMN_MAP, type ColumnDef, tierOf } from "../../lib/columns";
 import { ACTUATORS } from "../../lib/data";
 import { robotsUsingActuator } from "../../lib/robots";
 import { type Actuator, CATEGORY_MAP, type SortDir } from "../../types";
@@ -57,6 +57,8 @@ const LINEAR_TABLE: Column[] = [
     ...["peak_force_n", "rated_force_n", "stroke_mm", "max_speed_mm_s", "weight_g", "price_usd", "force_density_n_per_kg"].map(fig),
     ...TABLE.filter((c) => !TURNING.has(c.key) && c.key !== "weight_g" && c.key !== "price_usd"),
 ];
+const columnsFor = (linear: boolean) => (linear ? LINEAR_TABLE : TABLE);
+export const hasColumn = (key: string, linear: boolean) => columnsFor(linear).some((c) => c.key === key);
 const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ") || undefined;
 const isFigure = (c: Column): c is ColumnDef => "display" in c;
 const firstDir = (c: Column): SortDir => (isFigure(c) && !c.higherIsBetter ? "asc" : "desc");
@@ -88,6 +90,8 @@ function usedIn(a: Actuator): ReactNode {
 
 interface Props {
     rows: Actuator[];
+    // Show force and stroke in place of torque.
+    linear: boolean;
     line: Actuator[];
     // The two figures the chart plots, tinted here.
     plotted: string[];
@@ -102,7 +106,7 @@ interface Props {
     onPick: (id: string) => void;
 }
 
-export function SpecTable({ rows, line, plotted, raw, sort, onSort, hot, onHot, onOpen, picked, pickReady, onPick }: Props) {
+export function SpecTable({ rows, linear, line, plotted, raw, sort, onSort, hot, onHot, onOpen, picked, pickReady, onPick }: Props) {
     // First click: the useful way round. Second: the other way. Third: back to
     // the page's own order.
     const cycle = (c: Column) => {
@@ -119,7 +123,7 @@ export function SpecTable({ rows, line, plotted, raw, sort, onSort, hot, onHot, 
         return { key: column.key, width: (v: number | null) => (v && v > 0 ? Math.round(((Math.log(v) - lo) / (hi - lo)) * 100) : 0) };
     }, [sort]);
     const onLine = new Set(line);
-    const table = rows.length > 0 && rows.every(isLinear) ? LINEAR_TABLE : TABLE;
+    const table = columnsFor(linear);
     const pointed = (target: EventTarget) => onHot((target as HTMLElement).closest<HTMLElement>("tr[data-id]")?.dataset.id ?? null);
 
     return (

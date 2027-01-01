@@ -1,16 +1,25 @@
 import { expect, test } from "bun:test";
 import { ACTUATORS } from "@/catalog";
 import { compareSpecs } from "@/catalog/compare";
+import { queryActuators } from "@/catalog/query";
 import { priceBoard } from "@/prices";
-import { actuatorBody, actuatorSummary } from "@/server/agent/catalog-md";
+import {
+    actuatorBody,
+    actuatorSummary,
+    actuatorTable,
+} from "@/server/agent/catalog-md";
+import { llmsFullTxt } from "@/server/agent/llms";
 
 const linear = ACTUATORS.filter((a) => a.category === "linear_actuator");
 
 test("linear actuators carry force and stroke, never torque or rpm", () => {
-    expect(linear.length).toBeGreaterThan(10);
+    expect(linear.length).toBeGreaterThanOrEqual(17);
+    expect(new Set(linear.map((a) => a.brand)).size).toBeGreaterThanOrEqual(7);
+    expect(linear.filter((a) => a.price_usd !== null).length).toBeGreaterThanOrEqual(7);
     for (const a of linear) {
         expect(a.peak_force_n, a.id).toBeGreaterThan(0);
-        expect(a.stroke_mm, a.id).toBeGreaterThan(0);
+        // The A2 is a series whose stroke depends on the screw chosen.
+        if (a.id !== "ultra-motion-a2") expect(a.stroke_mm, a.id).toBeGreaterThan(0);
         for (const v of [a.peak_torque_nm, a.rated_torque_nm, a.max_speed_rpm])
             expect(v, a.id).toBeNull();
         if (a.rated_force_n != null)
@@ -26,7 +35,7 @@ test("a linear actuator's page gives newtons and millimetres", () => {
     if (!orca) throw new Error("missing ORCA-6-48V");
     expect(actuatorSummary(orca)).toStartWith("Linear Actuator from Iris Dynamics");
     expect(actuatorSummary(orca)).toContain("Peak force 638 N");
-    expect(actuatorBody(orca)).toContain("Stroke");
+    expect(actuatorBody(orca)).toMatch(/Stroke \| 177\.8 mm/);
     expect(actuatorBody(orca)).not.toContain("Peak torque");
 });
 
@@ -50,4 +59,18 @@ test("comparing linear actuators shows force in place of torque", () => {
         "Peak torque (catalog)",
     );
     expect(labels(motor)).not.toContain("Stroke");
+    const unrated = { ...linear[0], peak_force_n: null } as (typeof ACTUATORS)[number];
+    expect(labels([unrated])).toContain("Stroke");
+});
+
+test("agents get linear figures in every list", () => {
+    const head = (list: typeof ACTUATORS) => actuatorTable(list).split("\n")[0];
+    expect(head(linear)).toContain("Stroke mm");
+    expect(head(linear)).not.toContain("Nm");
+    expect(head(ACTUATORS)).toContain("Peak Nm");
+    const orca = llmsFullTxt().split("### ORCA-6-48V")[1]?.split("###")[0];
+    expect(orca).toContain("stroke: 177.8 mm");
+    expect(orca).not.toContain("torque");
+    const speed = queryActuators({ sort: "max_speed_mm_s" })[0];
+    expect(speed?.id).toBe("iris-dynamics-orca-6-24v");
 });

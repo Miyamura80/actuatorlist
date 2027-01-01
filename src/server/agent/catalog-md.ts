@@ -36,17 +36,17 @@ export function categoryLabel(slug: string): string {
     return CATEGORIES.find((c) => c.slug === slug)?.label ?? humanize(slug);
 }
 
-// "Smart Servo actuator", but "Linear Actuator" and "Frameless Motor" as is.
+// "Smart Servo actuator", but "Linear Actuator" and "Driver Board" as is.
 function typeNoun(slug: string): string {
     const label = categoryLabel(slug);
     return /(Actuator|Motor|Board)$/.test(label) ? label : `${label} actuator`;
 }
 
+const isLinear = (a: Actuator) => a.category === "linear_actuator";
+
 // Peak torque, or peak force for a linear actuator.
 export const peakText = (a: Actuator): string =>
-    a.category === "linear_actuator"
-        ? num(a.peak_force_n ?? null, "N")
-        : num(a.peak_torque_nm, "Nm");
+    isLinear(a) ? num(a.peak_force_n ?? null, "N") : num(a.peak_torque_nm, "Nm");
 
 // "RobStride 02 (RobStride)" style label used in lists.
 export function actuatorLabel(a: Actuator): string {
@@ -88,8 +88,8 @@ export function actuatorSummary(a: Actuator): string {
 }
 
 // How hard and how fast: along a line, or around an axis.
-function outputRows(a: Actuator): [string, string][] {
-    if (a.category === "linear_actuator")
+export function outputRows(a: Actuator): [string, string][] {
+    if (isLinear(a))
         return [
             ["Peak force", num(a.peak_force_n ?? null, "N")],
             ["Rated force", num(a.rated_force_n ?? null, "N")],
@@ -104,7 +104,7 @@ function outputRows(a: Actuator): [string, string][] {
 }
 
 function patentSection(a: Actuator): string[] {
-    const links = patentLinks(a.category);
+    const links = patentLinks(a);
     if (links.length === 0) return [];
     return [
         `## Patent landscape\n\nPatent families since 2010 for this design:\n\n${bullets(links.map((l) => mdLink(l.label, absoluteUrl(l.href))))}`,
@@ -185,11 +185,11 @@ function specRows(a: Actuator): string[][] {
 }
 
 function similarTo(a: Actuator, limit = 5): Actuator[] {
+    // The figure each entry is listed with.
+    const figure = (b: Actuator) =>
+        (isLinear(b) ? b.peak_force_n : b.torque_density_nm_per_kg) ?? -1;
     return ACTUATORS.filter((b) => b.category === a.category && b.id !== a.id)
-        .sort(
-            (x, y) =>
-                (y.torque_density_nm_per_kg ?? -1) - (x.torque_density_nm_per_kg ?? -1),
-        )
+        .sort((x, y) => figure(y) - figure(x))
         .slice(0, limit);
 }
 
@@ -245,7 +245,7 @@ export function actuatorBody(a: Actuator): string {
             `## Similar ${mdText(typeNoun(a.category))}s\n\n${bullets(
                 similar.map(
                     (s) =>
-                        `${mdLink(actuatorLabel(s), absoluteUrl(actuatorPath(s.id)))}: ${a.category === "linear_actuator" ? peakText(s) : num(s.torque_density_nm_per_kg, "Nm/kg")}`,
+                        `${mdLink(actuatorLabel(s), absoluteUrl(actuatorPath(s.id)))}: ${isLinear(a) ? peakText(s) : num(s.torque_density_nm_per_kg, "Nm/kg")}`,
                 ),
             )}`,
         );
@@ -262,27 +262,29 @@ export function actuatorBody(a: Actuator): string {
 }
 
 export function actuatorTable(list: readonly Actuator[]): string {
-    // A column of its own, only where a list has linear actuators in it.
-    const linear = list.some((a) => a.category === "linear_actuator");
+    // Force and stroke only where a list has linear actuators in it, torque
+    // only where it has anything else.
+    const linear = list.some(isLinear);
+    const turning = !linear || !list.every(isLinear);
     return mdTable(
         [
             "Actuator",
             "Brand",
             "Category",
-            "Peak Nm",
-            ...(linear ? ["Peak N"] : []),
+            ...(turning ? ["Peak Nm"] : []),
+            ...(linear ? ["Peak N", "Stroke mm"] : []),
             "Weight g",
-            "Nm/kg",
+            ...(turning ? ["Nm/kg"] : []),
             "Price",
         ],
         list.map((a) => [
             mdLink(a.name, absoluteUrl(actuatorPath(a.id))),
             mdText(a.brand),
             mdText(categoryLabel(a.category)),
-            num(a.peak_torque_nm),
-            ...(linear ? [num(a.peak_force_n ?? null)] : []),
+            ...(turning ? [num(a.peak_torque_nm)] : []),
+            ...(linear ? [num(a.peak_force_n ?? null), num(a.stroke_mm ?? null)] : []),
             num(a.weight_g, "", 0),
-            num(a.torque_density_nm_per_kg),
+            ...(turning ? [num(a.torque_density_nm_per_kg)] : []),
             usd(a.price_usd),
         ]),
     );

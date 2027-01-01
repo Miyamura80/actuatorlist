@@ -11,6 +11,7 @@ import {
     ROBOT_KIND_LABEL,
     actuatorPath,
     categoryLabel,
+    outputRows,
     peakText,
     robotKindCounts,
     robotSection,
@@ -151,9 +152,18 @@ function actuatorBlock(a: Actuator): string {
         `id: ${a.id}`,
         `category: ${categoryLabel(a.category)}`,
         `use cases: ${a.use_cases.map(humanize).join(", ")}`,
-        `peak / rated torque: ${num(a.peak_torque_nm, "Nm")} / ${num(a.rated_torque_nm, "Nm")}`,
-        `max speed: ${num(a.max_speed_rpm, "rpm", 0)}; gear ratio: ${a.gear_ratio ?? "n/a"}`,
-        `weight: ${num(a.weight_g, "g", 0)}; torque density: ${num(a.torque_density_nm_per_kg, "Nm/kg")}`,
+        ...(a.category === "linear_actuator"
+            ? [
+                  outputRows(a)
+                      .map(([k, v]) => `${k.toLowerCase()}: ${v}`)
+                      .join("; "),
+                  `weight: ${num(a.weight_g, "g", 0)}`,
+              ]
+            : [
+                  `peak / rated torque: ${num(a.peak_torque_nm, "Nm")} / ${num(a.rated_torque_nm, "Nm")}`,
+                  `max speed: ${num(a.max_speed_rpm, "rpm", 0)}; gear ratio: ${a.gear_ratio ?? "n/a"}`,
+                  `weight: ${num(a.weight_g, "g", 0)}; torque density: ${num(a.torque_density_nm_per_kg, "Nm/kg")}`,
+              ]),
         `price: ${usd(a.price_usd)}; backlash: ${num(a.backlash_arcmin, "arcmin")}`,
         `bus: ${a.comm?.join(", ") || "n/a"}; voltage: ${a.voltage_v ?? "n/a"}`,
         `status: ${a.verified ? "verified" : "unverified"}; page: ${u(actuatorPath(a.id))}`,

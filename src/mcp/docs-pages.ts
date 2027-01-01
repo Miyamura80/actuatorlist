@@ -21,9 +21,10 @@ const FIELDS: [string, string][] = [
     ["rated_torque_nm", "Continuous (rated) output torque in N.m."],
     ["max_speed_rpm", "Maximum output speed in rpm."],
     [
-        "peak_force_n, rated_force_n",
-        "Peak and continuous force in N. Linear actuators only; torque and rpm are null for them.",
+        "peak_force_n",
+        "Peak force in N. Linear actuators only; torque and rpm are null for them.",
     ],
+    ["rated_force_n", "Continuous (rated) force in N. Linear actuators only."],
     ["max_speed_mm_s", "Maximum linear speed in mm/s. Linear actuators only."],
     ["stroke_mm", "Travel in mm. Linear actuators only."],
     [

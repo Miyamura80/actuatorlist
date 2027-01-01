@@ -12,7 +12,7 @@ export function LinearThumb({ actuator: a, accent, className }: { actuator: Actu
     const thread = Array.from({ length: Math.floor((body - 46) / 7) }, (_, i) => `M${44 + i * 7} ${100 + half * 0.45}l5 ${-half * 0.9}`).join("");
     const line = { fill: "none", stroke: "var(--cyan)" };
     return (
-        <svg viewBox="0 0 200 200" className={className} role="img" aria-label={`${a.name} render`} preserveAspectRatio="xMidYMid meet">
+        <svg viewBox="0 0 200 200" className={className ?? "thumb-svg"} role="img" aria-label={`${a.name} render`} preserveAspectRatio="xMidYMid meet">
             <g transform="rotate(-35 100 100) translate(4 0)">
                 <circle cx="10" cy="100" r="8" {...line} strokeWidth="2.2" />
                 <rect x="18" y={100 - half} width={body} height={half * 2} {...line} strokeWidth="2.4" />

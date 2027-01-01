@@ -248,4 +248,10 @@ test("planetary actuators are listed by name, and only geared ones", () => {
     // Planetary joints were once filed, and shown, as cycloidal drives.
     for (const a of ACTUATORS.filter((a) => a.category === "cycloidal_premium"))
         expect(a.notes ?? "").not.toContain("planetary reducer");
+    for (const id of [
+        "damiao-dm-j8009-2ec",
+        "damiao-dm-j10010-2ec",
+        "steadywin-gim8115-36",
+    ])
+        expect([id, getActuator(id)?.category]).toEqual([id, "integrated_joint"]);
 });

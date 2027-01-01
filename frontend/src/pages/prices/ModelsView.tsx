@@ -57,7 +57,7 @@ export function ModelsView({ type, onOpen }: { type: TypeRow; onOpen: (id: strin
     const from = Math.floor(Math.min(PRICES_NOW, ...priceBoard().rows.flatMap((r) => (r.line[0] ? [yearFraction(r.line[0].date)] : []))));
     // Sorted by change, the models without one stand together under one label.
     const split = DESC_FIRST.includes(sort.key) ? rows.findIndex((r) => !r.all) : -1;
-    const columns = changes ? 7 : 4;
+    const columns = (changes ? 6 : 3) + Number(perTorque);
     const head = (key: SortKey, label: ReactNode, cls = "", tip?: ReactNode) => (
         <th scope="col" className={cls} aria-sort={sort.key === key ? (sort.desc ? "descending" : "ascending") : undefined}>
             <span>

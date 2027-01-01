@@ -39,7 +39,7 @@ export const CATEGORIES: readonly Category[] = [
     },
     {
         slug: "frameless_driver",
-        label: "Frameless Motor",
+        label: "Frameless / Torque Motor",
         description:
             "Frameless and torque motors without gears or electronics, for custom actuator builds.",
     },

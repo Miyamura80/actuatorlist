@@ -20,8 +20,8 @@ public) and source links. No account, API key or payment is needed.
   actuator.
 
 Do not use it to buy parts or check live stock: prices are list prices from
-public pages, and the catalog covers rotary joint actuators, not linear or
-fluid-power actuators.
+public pages, and the catalog covers electric actuators (rotary joints and
+linear), not fluid-power ones.
 
 ## Option 1: MCP (preferred inside an MCP client)
 
