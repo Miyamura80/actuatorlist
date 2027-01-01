@@ -81,7 +81,7 @@ export function PriceChart() {
     const clip = useId();
     const phone = width < PHONE;
     const H = phone ? 380 : 480;
-    const M = { l: 48, r: 44, t: 12, b: 50 };
+    const M = { l: 48, r: phone ? 58 : 44, t: 12, b: 50 };
     const bottom = H - M.b;
     const t0 = Date.UTC(from, 0, 1);
     const t1 = Date.UTC(END_YEAR, 0, 1);
@@ -100,11 +100,14 @@ export function PriceChart() {
     const yearStep = Math.ceil(36 / (x(Date.UTC(from + 1, 0, 1)) - x(t0)));
 
     // One name per metal, at the end of its longest line.
-    const ends = PRICE_GROUPS.flatMap((g) => {
+    const ends: { id: string; label: string; color: string; cx: number; cy: number }[] = PRICE_GROUPS.flatMap((g) => {
         const line = shown.filter(({ s }) => s.element === g.id).sort((a, b) => b.points.length - a.points.length)[0];
         const p = line?.points.at(-1);
-        return p ? [{ g, cx: x(when(p)), cy: y(p.value.value) }] : [];
+        return p ? [{ ...g, cx: x(when(p)), cy: y(p.value.value) }] : [];
     });
+    // On a phone the price floor is named there too, clear of the lines.
+    const floored = groups.some((g) => g === "nd" || g === "ndpr" || g === "pr");
+    if (phone && floored) ends.push({ id: "floor", label: "US floor", color: "var(--text)", cx: width - M.r - 4, cy: y(NDPR_PRICE_FLOOR.value) });
     const endY = spreadLabels(ends.map((e) => e.cy), 14, M.t + 6, bottom - 6);
 
     const pins = METAL_EVENTS.map((e, i) => ({ e, i, t: Math.max(eventTime(e.date), FIRST_DAY) })).filter((p) => inRange(p.t));
@@ -159,10 +162,10 @@ export function PriceChart() {
                     <line x1={x(Date.UTC(yr, 0, 1))} x2={x(Date.UTC(yr, 0, 1))} y1={M.t} y2={bottom} />
                     {i % yearStep === 0 ? <text x={x(Date.UTC(yr, 6, 1))} y={bottom + 14} textAnchor="middle">{yr}</text> : null}
                 </g>)}
-                {groups.includes("nd") || groups.includes("ndpr") || groups.includes("pr")
+                {floored
                     ? <g className="mt-floor">
                         <line x1={floorX} x2={width - M.r} y1={y(NDPR_PRICE_FLOOR.value)} y2={y(NDPR_PRICE_FLOOR.value)} />
-                        <text x={floorX - 4} y={y(NDPR_PRICE_FLOOR.value) - 5} textAnchor="end">US floor $110</text>
+                        {phone ? null : <text x={floorX - 4} y={y(NDPR_PRICE_FLOOR.value) - 5} textAnchor="end">US floor $110</text>}
                     </g>
                     : null}
                 <g clipPath={`url(#${clip})`}>
@@ -178,9 +181,9 @@ export function PriceChart() {
                         </g>;
                     })}
                 </g>
-                {ends.map((e, i) => <g key={e.g.id} className="mt-end" style={{ color: e.g.color }}>
+                {ends.map((e, i) => <g key={e.id} className="mt-end" style={{ color: e.color }}>
                     <path d={`M${Math.max(M.l, e.cx) + 4},${e.cy}L${width - M.r + 2},${endY[i]}`} />
-                    <text x={width - M.r + 5} y={(endY[i] ?? 0) + 4}>{e.g.label}</text>
+                    <text x={width - M.r + 5} y={(endY[i] ?? 0) + 4}>{e.label}</text>
                 </g>)}
                 {link.at !== null && inRange(link.at)
                     ? <g className="mt-cursor"><line x1={x(link.at)} x2={x(link.at)} y1={M.t} y2={bottom} /></g>
