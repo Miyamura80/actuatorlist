@@ -85,7 +85,7 @@ test("public SPA headers share native mobile disclosure and active route links",
             expect(event.defaultPrevented).toBe(false);
         }
         const x = header.querySelector("nav > a.site-x")!;
-        expect([x.getAttribute("href"), x.getAttribute("aria-label"), x.textContent]).toEqual(["https://x.com/actuatorguy", "@actuatorguy on X", "@actuatorguy"]);
+        expect([x.getAttribute("href"), x.getAttribute("aria-label"), x.textContent]).toEqual(["https://x.com/actuatorguy", "Follow on X", ""]);
         expect(Boolean(x.querySelector('svg[aria-hidden="true"] path'))).toBe(true);
         cleanup();
     }

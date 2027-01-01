@@ -49,9 +49,8 @@ export function PublicHeader({ path, initialOpen = false, supplyChainPreview = f
                     <HeaderIcon item={href} />{label}
                 </a>)}
                 {headerMenus(supplyChainPreview).map((menu) => <HeaderMenu key={menu.id} menu={menu} path={path} onNavigate={() => { if (ref.current) ref.current.open = false; }} />)}
-                <a href={X_LINK.href} className="site-x" aria-label={X_LINK.title} title={X_LINK.title}>
+                <a href={X_LINK.href} className="site-x" aria-label={X_LINK.label} title={X_LINK.label}>
                     <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d={X_MARK_PATH} /></svg>
-                    <span>{X_LINK.label}</span>
                 </a>
             </nav>
         </details>
