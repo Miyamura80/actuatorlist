@@ -18,13 +18,17 @@ test("output shows as a badge where reported, and a mostly undisclosed output ma
 });
 
 test("a direct link opens its row, and the address follows the row last opened", () => {
-    const at = (hash: string) => window.history.replaceState(null, "", `/startups?x=1${hash}`);
+    const scrolled: string[] = [];
+    const scrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function () { scrolled.push(this.id); };
     const toggle = (row: HTMLDetailsElement, open: boolean) => {
         row.open = open;
         act(() => void row.dispatchEvent(new Event("toggle")));
     };
     try {
-        for (const Page of [Startups, MetalStartups]) {
+        for (const [Page, path] of [[Startups, "/startups"], [MetalStartups, "/metals/startups"]] as const) {
+            const at = (hash: string) => window.history.replaceState(null, "", `${path}?x=1${hash}`);
+            scrolled.length = 0;
             at("");
             const ids = [...render(<Page />).container.querySelectorAll(".su-row")].map((r) => r.id);
             expect(ids.every((id) => /^[a-z0-9-]+$/.test(id))).toBe(true);
@@ -36,9 +40,10 @@ test("a direct link opens its row, and the address follows the row last opened",
             const c = render(<Page />).container;
             const row = (id: string) => c.querySelector<HTMLDetailsElement>(`[id="${id}"]`)!;
             expect([...c.querySelectorAll(".su-row[open]")].map((r) => r.id)).toEqual([second]);
+            expect(scrolled).toEqual([second]);
 
             toggle(row(first), true);
-            expect(window.location.search + window.location.hash).toBe(`?x=1#${first}`);
+            expect(window.location.pathname + window.location.search + window.location.hash).toBe(`${path}?x=1#${first}`);
             toggle(row(second), false); // not the row in the address, so it stays
             expect(window.location.hash).toBe(`#${first}`);
             toggle(row(first), false);
@@ -47,9 +52,11 @@ test("a direct link opens its row, and the address follows the row last opened",
             at(`#${second}`);
             act(() => void window.dispatchEvent(new Event("hashchange")));
             expect(row(second).open).toBe(true);
+            expect(scrolled).toEqual([second, second]);
             cleanup();
         }
     } finally {
+        Element.prototype.scrollIntoView = scrollIntoView;
         window.history.replaceState(null, "", "/");
     }
 });
