@@ -76,7 +76,7 @@ test("public SPA headers share native mobile disclosure and active route links",
         expect(brand.getAttribute("aria-label")).toBe("actuatorlist home");
         expect(brand.textContent).toBe("actuatorlist.combeta");
         expect(brand.querySelector("b")!.textContent + brand.querySelector(".site-brand-tail")!.getAttribute("data-short")!).toBe(SHORT_DOMAIN);
-        for (const item of header.querySelectorAll("nav > a, nav > .site-sub > summary")) {
+        for (const item of header.querySelectorAll("nav > a:not(.site-x), nav > .site-sub > summary")) {
             expect(Boolean(item.querySelector('svg.site-nav-icon[aria-hidden="true"] path'))).toBe(true);
         }
         for (const link of header.querySelectorAll("nav a")) {
@@ -84,6 +84,9 @@ test("public SPA headers share native mobile disclosure and active route links",
             link.dispatchEvent(event);
             expect(event.defaultPrevented).toBe(false);
         }
+        const x = header.querySelector("nav > a.site-x")!;
+        expect([x.getAttribute("href"), x.getAttribute("aria-label"), x.textContent]).toEqual(["https://x.com/actuatorguy", "Follow on X", ""]);
+        expect(Boolean(x.querySelector('svg[aria-hidden="true"] path'))).toBe(true);
         cleanup();
     }
 });
