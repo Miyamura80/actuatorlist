@@ -614,14 +614,14 @@ export const STARTUPS: Startup[] = [
         segment: "production",
         url: "https://saturnrobotics.co/",
         logo: "/logos/startups/saturn-robotics.png",
-        hq: "Hagerstown, MD (factory)",
+        hq: "United States",
         country: "US",
         raisedUsd: null,
         round: "South Park Commons Fall 2026 batch, amount undisclosed",
         leadInvestor: null,
         unitsPerMonth: null,
         volumeNote:
-            "No actuator volume disclosed. Moved in late 2026 from making actuators to building the lines that make them. Plans to build one CNC machine a week at its Hagerstown factory, leased from January 2027, and aims for one a day by December 2027. Its shop still takes non-binding actuator pre-orders.",
+            "No actuator volume disclosed. Moved in late 2026 from making actuators to building the lines that make them. Plans to build one CNC machine a week at its Hagerstown, Maryland factory, leased from January 2027, and aims for one a day by December 2027. Its shop still takes non-binding actuator pre-orders.",
         source: {
             label: "Founder's post on the move to production lines",
             url: "https://x.com/parthingle_x/status/2138951656234516600",
