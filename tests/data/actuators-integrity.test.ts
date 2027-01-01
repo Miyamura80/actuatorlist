@@ -12,6 +12,8 @@ const VALID_CATEGORIES = new Set([
     "smart_servo",
     "harmonic_precision",
     "frameless_driver",
+    "driver_board",
+    "linear_actuator",
     "cycloidal_premium",
 ]);
 

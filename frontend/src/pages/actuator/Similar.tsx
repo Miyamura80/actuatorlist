@@ -1,12 +1,12 @@
 import { ActuatorThumb } from "../../components/ActuatorThumb";
 import { Tier } from "../../components/ui/Tier";
-import { COLUMN_MAP, tierOf, withUnit } from "../../lib/columns";
+import { COLUMN_MAP, isLinear, tierOf, withUnit } from "../../lib/columns";
 import { compareHref } from "../../lib/compare-selection";
 import { actuatorHref } from "../../lib/robots";
 import type { Actuator } from "../../types";
 import { nearest } from "./profile";
 
-const SHOWN = ["peak_torque_nm", "weight_g", "price_usd"].map((key) => COLUMN_MAP[key]);
+const SHOWN = ["peak_torque_nm", "peak_force_n", "weight_g", "price_usd"].map((key) => COLUMN_MAP[key]);
 
 export function Similar({ actuator: a }: { actuator: Actuator }) {
     const parts = nearest(a);
@@ -14,7 +14,7 @@ export function Similar({ actuator: a }: { actuator: Actuator }) {
     return (
         <section className="part-similar" aria-label={`Parts similar to ${a.name}`}>
             <header>
-                <h2>Closest in torque</h2>
+                <h2>Closest in {isLinear(a) ? "force" : "torque"}</h2>
                 <a href={compareHref([a.id, ...parts.map((p) => p.id)])}>Compare all {parts.length + 1}</a>
             </header>
             <ul>

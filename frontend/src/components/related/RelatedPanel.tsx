@@ -4,15 +4,17 @@ import "./related-panel.css";
 
 // "Related" on an actuator page: the humanoids that put this actuator in a
 // joint, and the patent landscape for its design. The humanoid list is
-// absent when no tracked humanoid uses the actuator.
+// absent when no tracked humanoid uses the actuator, and the patents when
+// none cover its type (driver boards).
 export function RelatedPanel({ actuator }: { actuator: Actuator }) {
     const humanoids = humanoidLinks(actuator.id);
     const patents = patentLinks(actuator.category);
+    if (humanoids.length + patents.length === 0) return null;
     return <section className="related-panel" aria-label={`Related to ${actuator.name}`}>
         <h2>Related</h2>
         <div className="related-grid">
             {humanoids.length > 0 ? <Group title="In humanoids" links={humanoids} /> : null}
-            <Group title="Patents since 2010" links={patents} />
+            {patents.length > 0 ? <Group title="Patents since 2010" links={patents} /> : null}
         </div>
     </section>;
 }

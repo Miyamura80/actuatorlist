@@ -27,6 +27,8 @@ export const CATEGORY_PATENTS: Record<CategorySlug, readonly TechnologyId[]> = {
     harmonic_precision: ["strain-wave", "robot-joints"],
     cycloidal_premium: ["cycloidal", "robot-joints"],
     frameless_driver: ["ndfeb", "re-free-motors"],
+    driver_board: [],
+    linear_actuator: ["screws", "robot-joints"],
 };
 
 // "l-hip-pitch" -> "hip pitch"; "waist" stays "waist".

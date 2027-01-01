@@ -10,6 +10,8 @@ const TYPE_COLOR: Record<CategorySlug, string> = {
     smart_servo: "#ffb547",
     harmonic_precision: "#ff6b9a",
     frameless_driver: "#9775fa",
+    driver_board: "#ff922b",
+    linear_actuator: "#ffe066",
     cycloidal_premium: "#66d9e8",
 };
 

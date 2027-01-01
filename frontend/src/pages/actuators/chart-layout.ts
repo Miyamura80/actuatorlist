@@ -1,5 +1,5 @@
 import type { Actuator } from "../../types";
-import { across, type Axis, beatenBy, plottable, torque } from "./axes";
+import { across, type Axis, beatenBy, plottable, rise } from "./axes";
 
 interface Point {
     x: number;
@@ -132,7 +132,7 @@ export function layoutChart(scope: Actuator[], shown: Actuator[], line: Actuator
 
     const all = plottable(scope, axis);
     const xs = all.map((a) => across(axis, a));
-    const ys = all.map(torque);
+    const ys = all.map((a) => rise(axis, a));
     const x0 = Math.min(...xs) / pad.lo;
     const x1 = Math.max(...xs) * pad.hi;
     const y0 = Math.min(...ys) / (small ? 2 : 1.7);
@@ -140,7 +140,7 @@ export function layoutChart(scope: Actuator[], shown: Actuator[], line: Actuator
     const ratio = (v: number, lo: number, hi: number) => Math.log(v / lo) / Math.log(hi / lo);
     const X = (v: number) => margin.l + ratio(v, x0, x1) * (width - margin.l - margin.r);
     const Y = (v: number) => height - margin.b - ratio(v, y0, y1) * (height - margin.t - margin.b);
-    const place = (a: Actuator) => ({ x: X(across(axis, a)), y: Y(torque(a)) });
+    const place = (a: Actuator) => ({ x: X(across(axis, a)), y: Y(rise(axis, a)) });
 
     // Each part holds the line until a stronger one takes over.
     const steps = line.map(place).flatMap((p, i, pts) => {

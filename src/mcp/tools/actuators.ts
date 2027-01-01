@@ -117,7 +117,7 @@ const listCategories = defineTool({
     name: "list_actuator_categories",
     title: "List actuator categories",
     description:
-        "List the six actuator categories (slug, label, what distinguishes them, number of catalog entries) and every use-case tag with its count. Use the slugs and tags as filters for search_actuators and recommend_actuators.",
+        "List the eight actuator categories (slug, label, what distinguishes them, number of catalog entries) and every use-case tag with its count. Use the slugs and tags as filters for search_actuators and recommend_actuators.",
     input: z.object({}),
     output: z.object({
         categories: z.array(

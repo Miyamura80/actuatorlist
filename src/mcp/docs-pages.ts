@@ -15,11 +15,17 @@ export interface DocPage {
 
 const FIELDS: [string, string][] = [
     ["id", "Stable slug; use it with get_actuator and in /actuators/{id} page URLs."],
-    ["category", "One of the six category slugs (see Categories)."],
+    ["category", "One of the eight category slugs (see Categories)."],
     ["use_cases", "Application tags such as quadruped_leg, humanoid_joint, robot_arm."],
     ["peak_torque_nm", "Peak (momentary) output torque in N.m."],
     ["rated_torque_nm", "Continuous (rated) output torque in N.m."],
     ["max_speed_rpm", "Maximum output speed in rpm."],
+    [
+        "peak_force_n, rated_force_n",
+        "Peak and continuous force in N. Linear actuators only; torque and rpm are null for them.",
+    ],
+    ["max_speed_mm_s", "Maximum linear speed in mm/s. Linear actuators only."],
+    ["stroke_mm", "Travel in mm. Linear actuators only."],
     [
         "gear_ratio",
         "Reduction as text, e.g. '9:1'; null for direct drive or undocumented.",
@@ -84,7 +90,7 @@ Robot records carry dof, payload_kg (payload_basis says whether that is per_arm 
 const categories: DocPage = {
     id: "categories",
     title: "Actuator categories",
-    description: "The six category slugs and what distinguishes them.",
+    description: "The eight category slugs and what distinguishes them.",
     markdown: `# Actuator categories
 
 ${CATEGORIES.map((c) => `## ${c.label} (\`${c.slug}\`)\n\n${c.description}`).join("\n\n")}

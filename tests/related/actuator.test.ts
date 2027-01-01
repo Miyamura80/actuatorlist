@@ -6,9 +6,14 @@ import { CATEGORY_PATENTS, humanoidLinks, patentLinks } from "@/related/actuator
 import { actuatorBody } from "@/server/agent/catalog-md";
 
 describe("actuator related links", () => {
-    test("every catalog category links to at least one patent technology", () => {
+    test("every mechanical category links to at least one patent technology", () => {
         for (const c of CATEGORIES) {
             const links = patentLinks(c.slug);
+            // Electronics: no patent landscape covers them.
+            if (c.slug === "driver_board") {
+                expect(links).toEqual([]);
+                continue;
+            }
             expect(links.length).toBeGreaterThan(0);
             for (const l of links) {
                 const scope =

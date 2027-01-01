@@ -114,8 +114,63 @@ export const COLUMNS: ColumnDef[] = [
     },
 ];
 
+// The figures of a linear actuator, which pushes instead of turning.
+export const LINEAR_COLUMNS: ColumnDef[] = [
+    {
+        key: "peak_force_n",
+        label: "Peak force",
+        unit: "N",
+        value: (a) => a.peak_force_n ?? null,
+        display: (a) => num(a.peak_force_n),
+        higherIsBetter: true,
+        tiers: { icon: "lift", cuts: [100, 500, 4000] },
+    },
+    {
+        key: "rated_force_n",
+        label: "Rated force",
+        unit: "N",
+        value: (a) => a.rated_force_n ?? null,
+        display: (a) => num(a.rated_force_n),
+        higherIsBetter: true,
+        tiers: { icon: "lift", cuts: [200, 1000, 1500] },
+    },
+    {
+        key: "max_speed_mm_s",
+        label: "Max speed",
+        unit: "mm/s",
+        value: (a) => a.max_speed_mm_s ?? null,
+        display: (a) => upTo(a.max_speed_mm_s, 1),
+        higherIsBetter: true,
+        tiers: { icon: "fast", cuts: [15, 100, 350] },
+    },
+    {
+        // Has to fit the joint, so never rounded to a level.
+        key: "stroke_mm",
+        label: "Stroke",
+        unit: "mm",
+        value: (a) => a.stroke_mm ?? null,
+        display: (a) => upTo(a.stroke_mm, 1),
+        higherIsBetter: true,
+    },
+    {
+        key: "force_density_n_per_kg",
+        label: "Force density",
+        unit: "N/kg",
+        value: forceDensity,
+        display: (a) => num(forceDensity(a)),
+        higherIsBetter: true,
+        tiers: { icon: "lift", cuts: [500, 1500, 3000] },
+    },
+];
+
+function forceDensity(a: Actuator): number | null {
+    return a.peak_force_n && a.weight_g ? (a.peak_force_n / a.weight_g) * 1000 : null;
+}
+
+export const isLinear = (a: Actuator) => a.category === "linear_actuator";
+
 export const COLUMN_MAP: Record<string, ColumnDef> = Object.fromEntries(
-    COLUMNS.map((c) => [c.key, c]),
+    [...COLUMNS, ...LINEAR_COLUMNS].map((c) => [c.key, c]),
 );
 
 // The figure with its unit, e.g. "$399" or "48 N·m".

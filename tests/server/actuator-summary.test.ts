@@ -16,8 +16,8 @@ test("driver boards are not described as actuators", () => {
     expect(summary("odrive-s1")).toBe(
         "Motor controller from ODrive Robotics (United States). It drives a separate motor, so it has no torque rating. Supply 12-50 V, peak current 120 A, CAN-FD, CAN, USB, UART, price $149.",
     );
-    // A frameless motor shares their category but is a motor.
+    // A frameless motor is a part too, but a motor.
     expect(summary("allied-motion-megaflux-mf0127")).toStartWith(
-        "Frameless + Driver actuator",
+        "Frameless Motor from",
     );
 });

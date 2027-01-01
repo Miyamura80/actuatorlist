@@ -72,7 +72,7 @@ curl "https://actuatorlist.com/api/v1/robots"
 Filters on `/actuators`: `q`, `category`, `brand`, `use_case`,
 `min_peak_torque_nm`, `max_weight_g`, `max_price_usd`, `sort`, `order`.
 Categories: `qdd_proprioceptive`, `integrated_joint`, `smart_servo`,
-`harmonic_precision`, `frameless_driver`, `cycloidal_premium`. Common use
+`harmonic_precision`, `frameless_driver`, `driver_board`, `linear_actuator`, `cycloidal_premium`. Common use
 cases: `quadruped_leg`, `humanoid_joint`, `robot_arm`, `exoskeleton`,
 `cobot_joint`.
 

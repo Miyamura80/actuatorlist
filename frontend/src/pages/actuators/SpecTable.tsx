@@ -4,7 +4,7 @@ import { CompanyLogo } from "../../components/CompanyLogo";
 import { CountryFlag } from "../../components/CountryFlag";
 import { isPlaceholder } from "../../../../src/catalog/evidence";
 import { makerOf } from "../../../../src/brands";
-import { COLUMN_MAP, type ColumnDef, tierOf } from "../../lib/columns";
+import { COLUMN_MAP, isLinear, type ColumnDef, tierOf } from "../../lib/columns";
 import { ACTUATORS } from "../../lib/data";
 import { robotsUsingActuator } from "../../lib/robots";
 import { type Actuator, CATEGORY_MAP, type SortDir } from "../../types";
@@ -29,7 +29,8 @@ const yesNo = (v: boolean | null) =>
 const clipped = (text: string | null) => (text ? <span className="ac-clip" title={text}>{text}</span> : null);
 
 const fig = (key: string): ColumnDef => COLUMN_MAP[key];
-const TABLE: (ColumnDef | TextColumn)[] = [
+type Column = ColumnDef | TextColumn;
+const TABLE: Column[] = [
     fig("peak_torque_nm"),
     fig("rated_torque_nm"),
     fig("max_speed_rpm"),
@@ -50,9 +51,15 @@ const TABLE: (ColumnDef | TextColumn)[] = [
     { key: "encoder", label: "Encoder", align: "left", cell: (a) => clipped(isPlaceholder(a, "encoder") ? null : a.encoder) },
     { key: "robots", label: "Used in", align: "left", cell: usedIn },
 ];
+// With only linear actuators left, force and stroke take the place of torque.
+const TURNING = new Set(["peak_torque_nm", "rated_torque_nm", "max_speed_rpm", "torque_density_nm_per_kg", "price_per_nm", "backlash_arcmin"]);
+const LINEAR_TABLE: Column[] = [
+    ...["peak_force_n", "rated_force_n", "stroke_mm", "max_speed_mm_s", "weight_g", "price_usd", "force_density_n_per_kg"].map(fig),
+    ...TABLE.filter((c) => !TURNING.has(c.key) && c.key !== "weight_g" && c.key !== "price_usd"),
+];
 const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(" ") || undefined;
-const isFigure = (c: ColumnDef | TextColumn): c is ColumnDef => "display" in c;
-const firstDir = (c: ColumnDef | TextColumn): SortDir => (isFigure(c) && !c.higherIsBetter ? "asc" : "desc");
+const isFigure = (c: Column): c is ColumnDef => "display" in c;
+const firstDir = (c: Column): SortDir => (isFigure(c) && !c.higherIsBetter ? "asc" : "desc");
 
 function letters(a: Actuator): ReactNode {
     const modes = modeLetters(a);
@@ -98,7 +105,7 @@ interface Props {
 export function SpecTable({ rows, line, plotted, raw, sort, onSort, hot, onHot, onOpen, picked, pickReady, onPick }: Props) {
     // First click: the useful way round. Second: the other way. Third: back to
     // the page's own order.
-    const cycle = (c: ColumnDef | TextColumn) => {
+    const cycle = (c: Column) => {
         const first = firstDir(c);
         if (sort?.key !== c.key) onSort({ key: c.key, dir: first });
         else onSort(sort.dir === first ? { key: c.key, dir: first === "asc" ? "desc" : "asc" } : null);
@@ -112,6 +119,7 @@ export function SpecTable({ rows, line, plotted, raw, sort, onSort, hot, onHot, 
         return { key: column.key, width: (v: number | null) => (v && v > 0 ? Math.round(((Math.log(v) - lo) / (hi - lo)) * 100) : 0) };
     }, [sort]);
     const onLine = new Set(line);
+    const table = rows.length > 0 && rows.every(isLinear) ? LINEAR_TABLE : TABLE;
     const pointed = (target: EventTarget) => onHot((target as HTMLElement).closest<HTMLElement>("tr[data-id]")?.dataset.id ?? null);
 
     return (
@@ -132,7 +140,7 @@ export function SpecTable({ rows, line, plotted, raw, sort, onSort, hot, onHot, 
                     <tr>
                         <th scope="col" className="ac-part">Part</th>
                         <th scope="col" className="ac-left">Maker</th>
-                        {TABLE.map((c) => {
+                        {table.map((c) => {
                             const on = sort?.key === c.key ? sort.dir : null;
                             const tiered = isFigure(c) && c.tiers !== undefined;
                             const cls = classes(plotted.includes(c.key) && "ac-lit", (tiered || (!isFigure(c) && c.align)) && "ac-left", tiered && "ac-tiered");
@@ -151,6 +159,7 @@ export function SpecTable({ rows, line, plotted, raw, sort, onSort, hot, onHot, 
                         <PartRow
                             key={a.id}
                             a={a}
+                            table={table}
                             best={onLine.has(a)}
                             hot={hot === a.id}
                             plotted={plotted}
@@ -163,7 +172,7 @@ export function SpecTable({ rows, line, plotted, raw, sort, onSort, hot, onHot, 
                     ))}
                     {rows.length === 0 && (
                         <tr>
-                            <td colSpan={TABLE.length + 3} className="ac-empty">Nothing matches. Clear a filter to see more.</td>
+                            <td colSpan={table.length + 3} className="ac-empty">Nothing matches. Clear a filter to see more.</td>
                         </tr>
                     )}
                 </tbody>
@@ -174,6 +183,7 @@ export function SpecTable({ rows, line, plotted, raw, sort, onSort, hot, onHot, 
 
 interface RowProps {
     a: Actuator;
+    table: Column[];
     best: boolean;
     hot: boolean;
     plotted: string[];
@@ -185,7 +195,7 @@ interface RowProps {
 }
 
 // Memoised: pointing at a part re-renders two rows, not a hundred.
-const PartRow = memo(function PartRow({ a, best, hot, plotted, bar, onOpen, picked, pickable, onPick }: RowProps) {
+const PartRow = memo(function PartRow({ a, table, best, hot, plotted, bar, onOpen, picked, pickable, onPick }: RowProps) {
     // The one cell a tap has turned to its figure, for screens with no mouse.
     const [shown, setShown] = useState<string | null>(null);
     const category = CATEGORY_MAP[a.category];
@@ -208,7 +218,7 @@ const PartRow = memo(function PartRow({ a, best, hot, plotted, bar, onOpen, pick
                     <CountryFlag country={a.country} />
                 </span>
             </td>
-            {TABLE.map((c) => {
+            {table.map((c) => {
                 const lit = plotted.includes(c.key) ? "ac-lit" : undefined;
                 if (!isFigure(c)) {
                     const cell = c.cell(a);

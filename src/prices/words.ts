@@ -41,7 +41,9 @@ export const TYPE_NAME: Record<CategorySlug, string> = {
     integrated_joint: "Planetary joints",
     smart_servo: "Smart servos",
     harmonic_precision: "Harmonic drives",
-    frameless_driver: "Motor kits and drivers",
+    frameless_driver: "Frameless motors",
+    driver_board: "Driver boards",
+    linear_actuator: "Linear actuators",
     cycloidal_premium: "Cycloidal drives",
 };
 
@@ -51,7 +53,9 @@ export const TYPE_GLOSS: Record<CategorySlug, string> = {
     integrated_joint: "Motor, planetary gears and electronics in one",
     smart_servo: "Small, for hobby and research arms",
     harmonic_precision: "Very precise gearing",
-    frameless_driver: "Parts for a custom build",
+    frameless_driver: "Frameless and torque motors for a custom build",
+    driver_board: "Electronics that run a separate motor",
+    linear_actuator: "Push and pull in a straight line",
     cycloidal_premium: "Built for heavy loads and shocks",
 };
 

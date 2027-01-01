@@ -36,6 +36,18 @@ export function categoryLabel(slug: string): string {
     return CATEGORIES.find((c) => c.slug === slug)?.label ?? humanize(slug);
 }
 
+// "Smart Servo actuator", but "Linear Actuator" and "Frameless Motor" as is.
+function typeNoun(slug: string): string {
+    const label = categoryLabel(slug);
+    return /(Actuator|Motor|Board)$/.test(label) ? label : `${label} actuator`;
+}
+
+// Peak torque, or peak force for a linear actuator.
+export const peakText = (a: Actuator): string =>
+    a.category === "linear_actuator"
+        ? num(a.peak_force_n ?? null, "N")
+        : num(a.peak_torque_nm, "Nm");
+
 // "RobStride 02 (RobStride)" style label used in lists.
 export function actuatorLabel(a: Actuator): string {
     return `${a.name} (${a.brand})`;
@@ -62,7 +74,10 @@ export function actuatorSummary(a: Actuator): string {
             ],
         )}`;
     }
-    return `${categoryLabel(a.category)} actuator ${maker}.${list([
+    return `${typeNoun(a.category)} ${maker}.${list([
+        a.peak_force_n != null && `peak force ${num(a.peak_force_n, "N")}`,
+        a.rated_force_n != null && `rated ${num(a.rated_force_n, "N")}`,
+        a.stroke_mm != null && `stroke ${num(a.stroke_mm, "mm")}`,
         a.peak_torque_nm !== null && `peak torque ${num(a.peak_torque_nm, "Nm")}`,
         a.rated_torque_nm !== null && `rated ${num(a.rated_torque_nm, "Nm")}`,
         a.weight_g !== null && `weight ${num(a.weight_g, "g", 0)}`,
@@ -72,12 +87,34 @@ export function actuatorSummary(a: Actuator): string {
     ])}`;
 }
 
-function specRows(a: Actuator): string[][] {
-    const rows: [string, string][] = [
-        ["Category", categoryLabel(a.category)],
+// How hard and how fast: along a line, or around an axis.
+function outputRows(a: Actuator): [string, string][] {
+    if (a.category === "linear_actuator")
+        return [
+            ["Peak force", num(a.peak_force_n ?? null, "N")],
+            ["Rated force", num(a.rated_force_n ?? null, "N")],
+            ["Max speed", num(a.max_speed_mm_s ?? null, "mm/s")],
+            ["Stroke", num(a.stroke_mm ?? null, "mm")],
+        ];
+    return [
         ["Peak torque", num(a.peak_torque_nm, "Nm")],
         ["Rated torque", num(a.rated_torque_nm, "Nm")],
         ["Max speed", num(a.max_speed_rpm, "rpm", 0)],
+    ];
+}
+
+function patentSection(a: Actuator): string[] {
+    const links = patentLinks(a.category);
+    if (links.length === 0) return [];
+    return [
+        `## Patent landscape\n\nPatent families since 2010 for this design:\n\n${bullets(links.map((l) => mdLink(l.label, absoluteUrl(l.href))))}`,
+    ];
+}
+
+function specRows(a: Actuator): string[][] {
+    const rows: [string, string][] = [
+        ["Category", categoryLabel(a.category)],
+        ...outputRows(a),
         ["Gear ratio", a.gear_ratio ?? "n/a"],
         ["Weight", num(a.weight_g, "g", 0)],
         ["Torque density", num(a.torque_density_nm_per_kg, "Nm/kg")],
@@ -180,9 +217,7 @@ export function actuatorBody(a: Actuator): string {
             `## In humanoids\n\n${bullets(inHumanoids.map((l) => `${mdLink(l.label, absoluteUrl(l.href))}: ${mdText(l.detail ?? "")}`))}`,
         );
     }
-    sections.push(
-        `## Patent landscape\n\nPatent families since 2010 for this design:\n\n${bullets(patentLinks(a.category).map((l) => mdLink(l.label, absoluteUrl(l.href))))}`,
-    );
+    sections.push(...patentSection(a));
     if (a.notes && !productSummary(a.id) && !selection)
         sections.push(`## Notes\n\n${mdText(a.notes)}`);
     const engineering = engineeringNotes(a.id);
@@ -207,10 +242,10 @@ export function actuatorBody(a: Actuator): string {
     }
     if (similar.length > 0) {
         sections.push(
-            `## Similar ${mdText(categoryLabel(a.category))} actuators\n\n${bullets(
+            `## Similar ${mdText(typeNoun(a.category))}s\n\n${bullets(
                 similar.map(
                     (s) =>
-                        `${mdLink(actuatorLabel(s), absoluteUrl(actuatorPath(s.id)))}: ${num(s.torque_density_nm_per_kg, "Nm/kg")}`,
+                        `${mdLink(actuatorLabel(s), absoluteUrl(actuatorPath(s.id)))}: ${a.category === "linear_actuator" ? peakText(s) : num(s.torque_density_nm_per_kg, "Nm/kg")}`,
                 ),
             )}`,
         );
@@ -227,13 +262,25 @@ export function actuatorBody(a: Actuator): string {
 }
 
 export function actuatorTable(list: readonly Actuator[]): string {
+    // A column of its own, only where a list has linear actuators in it.
+    const linear = list.some((a) => a.category === "linear_actuator");
     return mdTable(
-        ["Actuator", "Brand", "Category", "Peak Nm", "Weight g", "Nm/kg", "Price"],
+        [
+            "Actuator",
+            "Brand",
+            "Category",
+            "Peak Nm",
+            ...(linear ? ["Peak N"] : []),
+            "Weight g",
+            "Nm/kg",
+            "Price",
+        ],
         list.map((a) => [
             mdLink(a.name, absoluteUrl(actuatorPath(a.id))),
             mdText(a.brand),
             mdText(categoryLabel(a.category)),
             num(a.peak_torque_nm),
+            ...(linear ? [num(a.peak_force_n ?? null)] : []),
             num(a.weight_g, "", 0),
             num(a.torque_density_nm_per_kg),
             usd(a.price_usd),

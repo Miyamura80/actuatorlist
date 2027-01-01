@@ -48,7 +48,7 @@ const STATIC = [
         name: "categories",
         uri: "catalog://categories",
         title: "Actuator categories",
-        description: "The six actuator category slugs with labels and descriptions.",
+        description: "The eight actuator category slugs with labels and descriptions.",
         data: () => CATEGORIES,
     },
 ];

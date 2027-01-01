@@ -4,7 +4,7 @@ import { z } from "zod";
 
 // Zod schemas shared by the MCP tools: input validation and the outputSchema
 // every tool advertises (so hosts get typed structuredContent). Units are part
-// of each field name: _nm (N.m), _g (grams), _rpm, _usd, _arcmin.
+// of each field name: _nm (N.m), _g (grams), _rpm, _n (newtons), _mm, _mm_s, _usd, _arcmin.
 
 const categorySlugs = CATEGORIES.map((c) => c.slug) as [
     CategorySlug,
@@ -61,6 +61,10 @@ export const actuatorSummarySchema = z.object({
     peak_torque_nm: num,
     rated_torque_nm: num,
     max_speed_rpm: num,
+    peak_force_n: num.optional(),
+    rated_force_n: num.optional(),
+    max_speed_mm_s: num.optional(),
+    stroke_mm: num.optional(),
     weight_g: num,
     torque_density_nm_per_kg: num,
     price_usd: num,

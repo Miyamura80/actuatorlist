@@ -9,6 +9,8 @@ export const SORTABLE_FIELDS = [
     "peak_torque_nm",
     "rated_torque_nm",
     "max_speed_rpm",
+    "peak_force_n",
+    "stroke_mm",
     "weight_g",
     "torque_density_nm_per_kg",
     "price_usd",
@@ -72,8 +74,8 @@ function matches(a: Actuator, f: ActuatorQuery): boolean {
 
 function compare(a: Actuator, b: Actuator, field: SortField, dir: number): number {
     if (field === "name") return a.name.localeCompare(b.name) * dir;
-    const av = a[field];
-    const bv = b[field];
+    const av = a[field] ?? null;
+    const bv = b[field] ?? null;
     // Unknown values always sort last, whatever the direction.
     if (av === null && bv === null) return a.id.localeCompare(b.id);
     if (av === null) return 1;

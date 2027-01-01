@@ -9,7 +9,7 @@ import { ACTUATORS } from "../../lib/data";
 import { matchesSearch, sortNullsLast } from "../../lib/filter";
 import { useLocationKey } from "../../lib/router";
 import type { Actuator } from "../../types";
-import { axisOf, bestLine, plottable, torque } from "./axes";
+import { allLinear, type Axis, axisOf, bestLine, plottable, rise } from "./axes";
 import { CatalogFilter } from "./CatalogFilter";
 import { type CatalogState, DEFAULT_STATE, matchesPicks, sortValue, stateFromQuery, urlFor } from "./catalog-state";
 import { LineChart } from "./LineChart";
@@ -17,8 +17,9 @@ import { RobotShortlists } from "./RobotShortlists";
 import { SpecTable } from "./SpecTable";
 import "./actuators.css";
 
-function heading(n: number): string {
-    if (n === 0) return "Nothing matches";
+function heading(n: number, left: number): string {
+    if (left === 0) return "Nothing matches";
+    if (n === 0) return left === 1 ? "1 part, not ranked" : `${left} parts, not ranked`;
     return n === 1 ? "The one actuator nothing beats" : `The ${n} actuators nothing beats`;
 }
 
@@ -58,9 +59,9 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
     const onOpen = useCallback((a: Actuator) => update({ selected: a }), [update]);
 
     const { search, picks, lineOnly, sort } = state;
-    const axis = axisOf(state.axis);
     // Filters move the line; a search only shortens the table and fades the chart.
     const shown = useMemo(() => ACTUATORS.filter((a) => matchesPicks(a, picks)), [picks]);
+    const axis = axisOf(state.axis, allLinear(shown));
     const line = useMemo(() => bestLine(shown, axis), [shown, axis]);
     const rows = useMemo(() => {
         const list = (lineOnly ? line : shown).filter((a) => matchesSearch(a, search));
@@ -70,7 +71,7 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
         const rank = new Map(line.map((a, i) => [a, i]));
         const charted = new Set(plottable(shown, axis));
         const group = (a: Actuator) => (rank.has(a) ? 0 : charted.has(a) ? 1 : 2);
-        return [...list].sort((a, b) => group(a) - group(b) || (rank.get(a) ?? 0) - (rank.get(b) ?? 0) || torque(b) - torque(a));
+        return [...list].sort((a, b) => group(a) - group(b) || (rank.get(a) ?? 0) - (rank.get(b) ?? 0) || rise(axis, b) - rise(axis, a));
     }, [shown, line, axis, lineOnly, search, sort]);
 
     return (
@@ -83,9 +84,9 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
                 </h1>
             </section>
             <RobotShortlists onOpen={onOpen} />
-            <h2 className="ac-heading">{heading(line.length)}</h2>
+            <h2 className="ac-heading">{heading(line.length, shown.length)}</h2>
             <CatalogFilter state={state} count={rows.length} onChange={update} />
-            <Results state={state} shown={shown} line={line} rows={rows} update={update} onOpen={onOpen} picked={selection.ids} pickReady={selection.ready} onPick={selection.toggle} />
+            <Results state={state} axis={axis} shown={shown} line={line} rows={rows} update={update} onOpen={onOpen} picked={selection.ids} pickReady={selection.ready} onPick={selection.toggle} />
             <CompareTray rows={selection.rows} remove={selection.toggle} clear={() => selection.update([])} />
             <noscript>
                 <style>{".ac-plot, .ac-bar { display: none; }"}</style>
@@ -99,6 +100,7 @@ export function ActuatorsPage({ menuOpen = false, prerendered = false }: { menuO
 
 interface ResultsProps {
     state: CatalogState;
+    axis: Axis;
     shown: Actuator[];
     line: Actuator[];
     rows: Actuator[];
@@ -111,14 +113,14 @@ interface ResultsProps {
 
 // Holds the part being pointed at, so moving the mouse never re-renders the page.
 // Memoised: a new render from the page would make the waiting table hydrate at once.
-const Results = memo(function Results({ state, shown, line, rows, update, onOpen, picked, pickReady, onPick }: ResultsProps) {
+const Results = memo(function Results({ state, axis, shown, line, rows, update, onOpen, picked, pickReady, onPick }: ResultsProps) {
     const [hot, setHot] = useState<string | null>(null);
-    const axis = axisOf(state.axis);
     const listed = useMemo(() => new Set(rows), [rows]);
-    const plotted = useMemo(() => ["peak_torque_nm", axis.column.key], [axis]);
+    const plotted = useMemo(() => [axis.up.key, axis.column.key], [axis]);
     return (
         <>
-            <LineChart axis={axis} shown={shown} line={line} listed={listed} faded={(a) => !matchesSearch(a, state.search)} hot={hot} onHot={setHot} onOpen={onOpen} />
+            {/* Driver boards have no torque, so there is nothing to draw. */}
+            {plottable(shown, axis).length > 0 && <LineChart axis={axis} shown={shown} line={line} listed={listed} faded={(a) => !matchesSearch(a, state.search)} hot={hot} onHot={setHot} onOpen={onOpen} />}
             {/* Its own boundary, so a hundred rows hydrate in small steps
                 between taps instead of in one block. */}
             <Suspense>

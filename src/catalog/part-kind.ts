@@ -10,20 +10,12 @@ export type PartKind =
     | "motor_kit"
     | "drive_board";
 
-type PartRecord = Pick<
-    Actuator,
-    "id" | "category" | "integrated_driver" | "peak_torque_nm" | "gear_ratio"
->;
+type PartRecord = Pick<Actuator, "id" | "category" | "integrated_driver">;
 
 export function partKind(a: PartRecord): PartKind {
     if (gearboxOnlyIds.has(a.id)) return "reducer";
-    if (a.category === "frameless_driver") {
-        // Driver boards and controller chips share a category with frameless
-        // motors, but have neither torque nor a gear ratio.
-        return a.peak_torque_nm === null && a.gear_ratio === null
-            ? "drive_board"
-            : "motor_kit";
-    }
+    if (a.category === "driver_board") return "drive_board";
+    if (a.category === "frameless_driver") return "motor_kit";
     return a.integrated_driver === true ? "joint" : "geared_motor";
 }
 

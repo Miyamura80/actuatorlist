@@ -11,6 +11,7 @@ import {
     ROBOT_KIND_LABEL,
     actuatorPath,
     categoryLabel,
+    peakText,
     robotKindCounts,
     robotSection,
 } from "./catalog-md";
@@ -192,7 +193,7 @@ export function actuatorsLlmsTxt(): string {
         .sort((a, b) => a.name.localeCompare(b.name))
         .map(
             (a) =>
-                `- ${mdLink(`${a.name} (${a.brand})`, u(`${actuatorPath(a.id)}.md`))}: ${categoryLabel(a.category)}, ${num(a.peak_torque_nm, "Nm")} peak, ${num(a.weight_g, "g", 0)}, ${usd(a.price_usd)}`,
+                `- ${mdLink(`${a.name} (${a.brand})`, u(`${actuatorPath(a.id)}.md`))}: ${categoryLabel(a.category)}, ${peakText(a)} peak, ${num(a.weight_g, "g", 0)}, ${usd(a.price_usd)}`,
         );
     return `# actuatorlist: actuators
 

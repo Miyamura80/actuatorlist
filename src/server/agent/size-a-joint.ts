@@ -71,6 +71,8 @@ function humanoidLine(a: Actuator): string | null {
 }
 
 export function sizeAJointSection(a: Actuator): string | null {
+    // The tools below turn torques into parts; a push has no lever arm yet.
+    if (a.category === "linear_actuator") return null;
     const lines = [
         motorLine(a),
         a.id === "cubemars-ak70-10" ? null : armLine(a),

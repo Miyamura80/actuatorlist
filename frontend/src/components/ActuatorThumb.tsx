@@ -2,7 +2,9 @@ import { useEffect, useRef } from "react";
 import type { Actuator } from "../types";
 import { CATEGORY_MAP } from "../types";
 import { colorForBrand } from "../lib/brands";
+import { isLinear } from "../lib/columns";
 import { useImage } from "../lib/use-image";
+import { LinearThumb } from "./LinearThumb";
 
 interface Props {
     actuator: Actuator;
@@ -74,6 +76,7 @@ export function ActuatorThumb({ actuator, className }: Props) {
     const cat = CATEGORY_MAP[actuator.category];
     const hue = cat?.hue ?? 200;
     const accent = `hsl(${hue} 70% 68%)`;
+    if (isLinear(actuator)) return <LinearThumb actuator={actuator} accent={accent} className={className} />;
     const brand = colorForBrand(actuator.brand);
 
     const cx = 100;

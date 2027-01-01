@@ -89,6 +89,7 @@ export const MAIN_FACETS: Facet[] = [
 
 export const MORE_FACETS: Facet[] = [
     tierFacet("rated", "rated_torque_nm"),
+    tierFacet("force", "peak_force_n"),
     tierFacet("density", "torque_density_nm_per_kg"),
     tierFacet("value", "price_per_nm"),
     tierFacet("current", "peak_current_a"),
