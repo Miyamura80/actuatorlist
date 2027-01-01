@@ -169,7 +169,7 @@ describe("precision chain over REST", () => {
         );
         expect(grind?.upstream).toEqual(["screw-hardening"]);
         expect(grind?.animation_id).toBe("roller-thread-grinding-loop");
-        expect(grind?.key_numbers[0]?.value.sources[0]?.accessed).toBeNull();
+        expect(grind?.key_numbers[0]?.value.sources[0]?.accessed).toBe("2027-01-01");
         const pole = chain.steps.find((s) => s.id === "magnetic-pole-writing");
         expect(pole?.branch).toBe("alternative");
     });

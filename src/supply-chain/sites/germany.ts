@@ -137,7 +137,7 @@ export const GERMANY_SITES: Site[] = [
         admin1: "Baden-Württemberg",
         lat: 48.692,
         lon: 9.739,
-        sources: ["wiki-emag"],
+        sources: ["emag-history"],
     }),
     hq("junker-hq", {
         companyId: "junker",
@@ -441,7 +441,7 @@ export const GERMANY_SITES: Site[] = [
         precision: "city",
         makes: ["Strain wave gears and servo actuators"],
         stages: ["gearing", "actuator"],
-        sources: ["harmonicdrive-se-shareholder", "harmonicdrive-se-robotics"],
+        sources: ["hds-group-companies", "harmonicdrive-se-robotics"],
     }),
     plant("skf-schweinfurt", {
         companyId: "skf",

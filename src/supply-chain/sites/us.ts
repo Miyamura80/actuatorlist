@@ -355,7 +355,7 @@ export const US_PARTNER_SITES: Site[] = [
         ["purdue-allison"],
     ),
     abroad("magna", "Magna International", "CA", "Ontario", 44.007, -79.45, [
-        "cbinsights-allison-magna",
+        "magna-annual-2025",
     ]),
     abroad(
         "less-common-metals",
@@ -387,7 +387,7 @@ export const US_PARTNER_SITES: Site[] = [
         "Incheon",
         37.456,
         126.705,
-        ["cbinsights-posco-international"],
+        ["koreaherald-posco-intl-hq"],
     ),
     abroad("hd-hyundai", "HD Hyundai", "KR", "Gyeonggi", 37.4, 127.11, [
         "koreatimes-hd-hyundai-hq-2023",
@@ -399,7 +399,7 @@ export const US_PARTNER_SITES: Site[] = [
         "Baden-Württemberg",
         48.78,
         9.18,
-        ["komo-mercedes-benz"],
+        ["mercedes-benz-legal"],
     ),
     abroad("stellantis", "Stellantis", "NL", "North Holland", 52.3, 4.69, [
         "wikiwand-stellantis",

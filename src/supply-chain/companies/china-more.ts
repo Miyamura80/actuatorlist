@@ -86,11 +86,7 @@ export const CHINA_MORE_COMPANIES: Company[] = [
         ownership: PRIVATE,
         products: ["Jueying X30 quadruped", "DR02 humanoid", "Joint modules"],
         url: "https://www.deeprobotics.cn/en",
-        sources: [
-            "yicai-deep-robotics-2025",
-            "deeprobotics-site",
-            "deeprobotics-x30-2023",
-        ],
+        sources: ["yicai-deep-robotics-2025", "deeprobotics-site", "krasia-x30-2023"],
     }),
     cn("agilex", "AgileX Robotics", OEM, {
         stages: ["robot"],

@@ -114,7 +114,7 @@ export const SWITZERLAND_SITES: Site[] = [
         precision: "city",
         makes: ["Motors and actuators"],
         stages: ["motor", "actuator"],
-        sources: ["sonceboz-jobs"],
+        sources: ["sonceboz-footprint", "sonceboz-products"],
     }),
     plant("sonceboz-boncourt", {
         companyId: "sonceboz",
@@ -126,7 +126,7 @@ export const SWITZERLAND_SITES: Site[] = [
         precision: "city",
         makes: ["Motors and actuators"],
         stages: ["motor", "actuator"],
-        sources: ["sonceboz-jobs"],
+        sources: ["sonceboz-footprint", "sonceboz-products"],
     }),
     plant("st-plan-les-ouates", {
         companyId: "stmicroelectronics",

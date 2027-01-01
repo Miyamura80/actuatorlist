@@ -402,7 +402,7 @@ export const CHINA_PLANTS: Site[] = [
         precision: "city",
         makes: ["Industrial robots"],
         stages: ["robot"],
-        sources: ["sheitc-shanghai-fanuc-phase3", "yicai-shanghai-electric-fanuc"],
+        sources: ["shanghai-electric-motors-fanuc", "yicai-shanghai-electric-fanuc"],
     }),
     cnPlant("yaskawa-midea-guangdong", {
         companyId: "yaskawa",

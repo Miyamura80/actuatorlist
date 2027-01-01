@@ -5,10 +5,7 @@ import type { ReuseAllowlist, SourceReuse } from "../supply-chain/reuse";
 // REGISTERED_KINDS must be listed here with its reuse value, so the citation
 // audit can apply the licence rules (src/supply-chain/licence.ts).
 //
-// None of the quadruped sources was opened: page fetches from the research
-// session (Nov 2026) were blocked, so each figure comes from a search summary
-// of the cited page. `opened: false` marks that; recheck against the live page
-// before raising a figure's confidence.
+// Sources marked unopened were read through search summaries in November 2026.
 
 export interface RobotSource {
     title: string;
@@ -133,10 +130,10 @@ export const ROBOT_SOURCES = {
     },
     "janes-vision60-jsdf": {
         title: "Janes: Ghost Robotics to supply Vision 60 UGVs to the JSDF (about 50 kg)",
-        url: "https://www.janes.com/defence-news/news-detail/dsei-japan-2023-ghost-robotics-to-supply-vision-60-ugvs-to-jsdf",
+        url: "https://www.janes.com/osint-insights/defence-news/defence/dsei-japan-2023-ghost-robotics-to-supply-vision-60-ugvs-to-jsdf",
         // Janes is subscription defence intelligence: cite, never redistribute.
         reuse: "restricted",
-        opened: false,
+        opened: true,
     },
     "umbc-vision60": {
         title: "UMBC CYPRESS testbed: Ghost Robotics Vision 60 Q-UGV",
@@ -147,21 +144,21 @@ export const ROBOT_SOURCES = {
     // Deep Robotics X30 and Lite3
     "deep-x30-page": {
         title: "Deep Robotics X30 product page",
-        url: "https://deeprobotics.cn/en/index/x30.html",
+        url: "https://www.deeprobotics.cn/en/products/detail/6.html",
         reuse: "facts",
-        opened: false,
+        opened: true,
     },
     "deep-x30-manual": {
-        title: "Deep Robotics Jueying X30 Pro user manual (12 DOF), RobotShop mirror",
-        url: "https://cdn.robotshop.com/media/D/DER/RB-Der-02/pdf/deep-robotics-x30-user-manual.pdf",
+        title: "Deep Robotics Jueying X30 Pro user manual (12 DOF), Génération Robots mirror",
+        url: "https://static.generation-robots.com/media/deep-robotics-x30-user-manual.pdf",
         reuse: "facts",
-        opened: false,
+        opened: true,
     },
     "avl-x30": {
-        title: "AVL Gear: Deep Robotics X30 Pro (20 kg load, 85 kg max, at least 4 m/s, 2.5 to 4 h, IP67)",
+        title: "AVL Gear: Deep Robotics X30 Pro payload and runtime",
         url: "https://avlgear.com/products/deep-robotics-x30-pro-quadruped-robot",
         reuse: "facts",
-        opened: false,
+        opened: true,
     },
     "robotshop-lite3": {
         title: "RobotShop: Deep Robotics Lite3 Basic (12 DOF, 12 kg, 5 kg load, 2.5 m/s, 1.5 to 2 h)",
@@ -199,19 +196,13 @@ export const ROBOT_SOURCES = {
         title: "Rainbow Robotics RBQ-10 product page",
         url: "https://rainbow-robotics.com/en/products/rbq-10/",
         reuse: "facts",
-        opened: false,
-    },
-    "rbq-manual-spec": {
-        title: "RBQ manual: general specification (RBQ-10 42 kg with battery)",
-        url: "https://rainbowrobotics.github.io/RBQ/manual/product-descriptions/general-specification.html",
-        reuse: "facts",
-        opened: false,
+        opened: true,
     },
     "rbq-manual-intro": {
         title: "RBQ manual: introduction (15 kg payload, 9 km/h walk, 14 km/h run, 2 to 4 h)",
-        url: "https://rainbowrobotics.github.io/RBQ/manual/product-descriptions/Intro.html",
+        url: "https://rainbowrobotics.github.io/RBQ/manual/product-descriptions/intro.html",
         reuse: "facts",
-        opened: false,
+        opened: true,
     },
 } as const satisfies Record<string, RobotSource>;
 

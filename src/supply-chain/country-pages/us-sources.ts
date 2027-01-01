@@ -1,9 +1,8 @@
 import type { SourceReuse } from "../reuse";
 
 // Sources behind the /us dataset: SEC filings, company releases, state and
-// federal announcements and trade press. The facts were read from search
-// results on the day the dataset was built (November 2026), so no source
-// carries an `accessed` date (see SourceRef). Sources already in the
+// federal announcements and trade press. Undated entries come from search
+// results in November 2026. Sources already in the
 // registry (the MP Materials 10-K, the DoD and OSC awards behind /policy,
 // the people registry's Niron, Energy Fuels and Apptronik pages) are reused,
 // not repeated.
@@ -23,6 +22,7 @@ interface UsSource {
     title: string;
     publisher: string;
     url: string;
+    accessed?: string;
     kind: Kind;
     reuse: SourceReuse;
 }
@@ -150,12 +150,16 @@ export const US_SOURCES: UsSource[] = [
         "Lynas flags uncertainty over Texas rare earths plant, posts profit slump",
         "https://www.mining.com/web/australias-lynas-posts-over-90-fall-in-annual-profit-to-raise-487-million",
     ),
-    site(
-        "noveon-lynas-2025",
-        "Noveon Magnetics",
-        "Noveon Magnetics and Lynas Rare Earths partner to advance US rare earth magnet supply chain",
-        "https://noveon.co/noveon-magnetics-lynas-rare-earths-partner",
-    ),
+    {
+        ...src(
+            "noveon-lynas-2025",
+            "Noveon Magnetics via PR Newswire",
+            "Lynas and Noveon US rare earth magnet memorandum",
+            "https://www.prnewswire.com/news-releases/noveon-magnetics-and-lynas-rare-earths-partner-to-advance-us-rare-earth-magnet-supply-chain-302578331.html",
+            "press",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "bw-phoenix-exeter-2025",
         "Business Wire",
@@ -447,12 +451,16 @@ export const US_SOURCES: UsSource[] = [
         "Kaydon (SKF) bearings",
         "https://www.coolenbearings.com/kaydon/tech/kaydon-skf-bearings",
     ),
-    site(
-        "moog-annual-2025",
-        "Moog",
-        "2025 annual report",
-        "https://www.moog.com/content/dam/moog/literature/Corporate/Investors/financial-performance/fy25/2025-Moog-Annual-Report.pdf",
-    ),
+    {
+        ...src(
+            "moog-annual-2025",
+            "Moog",
+            "2025 annual report",
+            "https://www.moog.com/content/dam/moog/literature/Corporate/Investors/financial-performance/fy25/Moog-2025-Annual-Report.pdf",
+            "filing",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "windsystems-moog-components",
         "Wind Systems",
@@ -705,12 +713,16 @@ export const US_PARTNER_SOURCES: UsSource[] = [
         "Allison Transmission",
         "https://engineering.purdue.edu/fsae/wordpress/allison-transmission",
     ),
-    profile(
-        "cbinsights-allison-magna",
-        "CB Insights",
-        "Allison Transmission and Magna International",
-        "https://www.cbinsights.com/compare/allison-transmission-vs-magna-international",
-    ),
+    {
+        ...src(
+            "magna-annual-2025",
+            "Magna International",
+            "2025 annual report",
+            "https://www.magna.com/docs/default-source/financial-reports-public-filings/annual-reports/magna-2025-annual-report.pdf?sfvrsn=2610b626_13",
+            "filing",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "companies-house-lcm",
         "Companies House",
@@ -744,24 +756,22 @@ export const US_PARTNER_SOURCES: UsSource[] = [
         "Corporate profile",
         "https://www.sumitomocorp.com/en/jp/about/company/profile",
     ),
-    profile(
-        "cbinsights-posco-international",
-        "CB Insights",
-        "Hyundai Group and POSCO International",
-        "https://www.cbinsights.com/compare/hyundai-group-vs-posco-international",
-    ),
     src(
         "koreatimes-hd-hyundai-hq-2023",
         "The Korea Times",
         "HD Hyundai's new headquarters provides glimpse into office of future",
         "https://www.koreatimes.co.kr/business/companies/20230707/hd-hyundais-new-headquarters-provides-glimpse-into-office-of-future",
     ),
-    profile(
-        "komo-mercedes-benz",
-        "Komo",
-        "Mercedes-Benz Group offices",
-        "https://komo.ai/directory/mercedes-benz-group-offices",
-    ),
+    {
+        ...src(
+            "mercedes-benz-legal",
+            "Mercedes-Benz Group",
+            "Provider and legal notice",
+            "https://group.mercedes-benz.com/provider/",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "wikiwand-stellantis",
         "Wikiwand (Wikipedia)",

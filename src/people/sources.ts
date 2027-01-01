@@ -3,9 +3,8 @@
 // shared citation UI and the licence audit cover them.
 //
 // Every page here is a copyrighted page we take single facts from (a title,
-// a founding year, a paper), so reuse is "facts". None was opened page by
-// page: roles and works were confirmed from search results on PEOPLE_AS_OF,
-// so `accessed` is left out (see SourceRef.accessed).
+// a founding year, a paper), so reuse is "facts". Undated entries come
+// from search results on PEOPLE_AS_OF.
 
 // Structural copy of SourceRef: importing it from ../supply-chain/sources
 // would make an import cycle, since that file spreads this list.
@@ -23,6 +22,7 @@ interface PeopleSource {
     title: string;
     publisher: string;
     url: string;
+    accessed?: string;
     kind: Kind;
     reuse: "facts";
 }
@@ -120,12 +120,16 @@ export const PEOPLE_SOURCES: PeopleSource[] = [
         "https://is.mpg.de/en/person/ck",
         "academic",
     ),
-    s(
-        "cyber-valley-keplinger",
-        "Cyber Valley",
-        "Christoph Keplinger joins the Max Planck Institute for Intelligent Systems as new Director",
-        "https://cyber-valley.de/en/news/christoph-keplinger-joins-the-max-planck-institute-for-intelligent-systems-as-new-director-cyvy",
-    ),
+    {
+        ...s(
+            "mpg-keplinger",
+            "Max Planck Society",
+            "Christoph Keplinger",
+            "https://www.mpg.de/15301541/intelligent-systems-stuttgart-keplinger",
+            "academic",
+        ),
+        accessed: "2027-01-01",
+    },
     s(
         "utd-fishing-line-muscles-2014",
         "UT Dallas",
@@ -302,13 +306,16 @@ export const PEOPLE_SOURCES: PeopleSource[] = [
         "https://en.wikipedia.org/wiki/Figure_AI",
         "reference",
     ),
-    s(
-        "watkins-figure-ai",
-        "Jared Watkins research notes",
-        "Figure AI: in-house actuators and BotQ",
-        "https://www.jaredwatkins.com/research/robotics/humanoid/us-companies/figure-ai/",
-        "reference",
-    ),
+    {
+        ...s(
+            "figure-botq",
+            "Figure AI",
+            "BotQ: humanoid manufacturing and actuator assembly",
+            "https://www.figure.ai/news/botq",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     s(
         "linkedin-raghav-kumar",
         "LinkedIn",
@@ -418,13 +425,16 @@ export const PEOPLE_SOURCES: PeopleSource[] = [
         "Neo Performance Materials opens permanent magnet facility in Europe",
         "https://www.marketscreener.com/news/neo-performance-materials-opens-state-of-the-art-permanent-magnet-facility-in-europe-ce7d58dfdc80f220",
     ),
-    s(
-        "noveon-about",
-        "Noveon Magnetics",
-        "About Noveon: leadership",
-        "https://noveon.co/about-0",
-        "company-site",
-    ),
+    {
+        ...s(
+            "noveon-about",
+            "Noveon Magnetics",
+            "About Noveon: leadership",
+            "https://noveon.co/about/leadership/",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     s(
         "metal-powder-noveon-nidec",
         "Metal Powder Tech",
@@ -543,12 +553,26 @@ export const PEOPLE_SOURCES: PeopleSource[] = [
         "https://republicans-science.house.gov/_cache/files/8/0/808fcf3a-be92-4cad-b21c-e86378f5a89d/D9209E1E1FC8252C5AE9D9DD2530AE4DCFB115F5117804B4BF5EA036DFF52BBE.dr.-thomas-lograsso-testimony.pdf",
         "government",
     ),
-    s(
-        "benchmark-events-tae-yoon-kim",
-        "Benchmark Mineral Intelligence events",
-        "Tae-Yoon Kim, Head of Critical Minerals Division, IEA",
-        "https://benchmarkevents.benchmarkminerals.com/summit-toronto/speaker/2162420/tae-yoon-kim",
-    ),
+    {
+        ...s(
+            "iea-kim-podcast",
+            "International Energy Agency",
+            "Critical minerals and energy security",
+            "https://www.iea.org/podcasts/everything-energy/critical-minerals-and-energy-security",
+            "industry-report",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...s(
+            "usea-kim",
+            "United States Energy Association",
+            "Tae-Yoon Kim and the 2024 minerals outlook",
+            "https://usea.org/node/5074",
+            "reference",
+        ),
+        accessed: "2027-01-01",
+    },
     s(
         "iea-gcmo-2026",
         "IEA",

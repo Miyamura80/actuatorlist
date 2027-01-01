@@ -197,7 +197,7 @@
       "https://openelab.io/blogs/learn/robstride04-qdd-120n-m-integrated-joint-bldc-gear-motor-complete-guide",
       "https://github.com/RobStride/Product_Information",
       "https://www.robstride.com/products/robStride04",
-      "https://github.com/RobStride/Product_Information/blob/main/Product%20Literature/RS04/RS04User%20Manual260713.pdf"
+      "https://github.com/RobStride/Product_Information/blob/b05095a98d5a586092d4011c3dbb6b7fb719a63b/Product%20Literature/CAN2.0/RS04/RS04User%20Manual260713.pdf"
     ],
     "verified": true,
     "price_per_nm": 2.13,
@@ -307,7 +307,7 @@
       "https://openelab.io/blogs/learn/what-is-robstride03-qdd-60n-m-actuator",
       "https://github.com/RobStride/Product_Information",
       "https://www.robstride.com/products/robStride03",
-      "https://github.com/RobStride/Product_Information/blob/main/Product%20Literature/RS03/RS03User%20Manual260713.pdf"
+      "https://github.com/RobStride/Product_Information/blob/6ad12f50006273b7ea4eea88980f927d97c22f0d/Product%20Literature/RS03/RS03User%20Manual260713.pdf"
     ],
     "verified": true,
     "price_per_nm": 4.17,
@@ -901,7 +901,7 @@
       "https://robstride.com/products/robStride00",
       "https://www.seeedstudio.com/Robostride-00-Actuator-p-6664.html",
       "https://openelab.io/blogs/learn/robstride00-qdd-14n-m-integrated-joint-motor-module-complete-guide",
-      "https://github.com/RobStride/Product_Information/blob/main/Product%20Literature/RS00/RS00User%20Manual260713.pdf"
+      "https://github.com/RobStride/Product_Information/blob/main/Product%20Literature/CAN2.0/RS00/RS00User%20Manual260713.pdf"
     ],
     "verified": true,
     "price_per_nm": 8.93,
@@ -956,7 +956,7 @@
       "https://www.seeedstudio.com/Robostride-01-Actuator-p-6773.html",
       "https://openelab.io/blogs/learn/what-is-robstride01-36v-qdd-motor-robot-arms-automation",
       "https://openelab.io/products/robstride01-qdd-17n-m-integrated-joint-motor-module",
-      "https://github.com/RobStride/Product_Information/blob/main/Product%20Literature/RS01/RS01User%20Manual260713.pdf"
+      "https://github.com/RobStride/Product_Information/blob/main/Product%20Literature/CAN2.0/RS01/RS01User%20Manual260713.pdf"
     ],
     "verified": true,
     "price_per_nm": 8.47,
@@ -1223,7 +1223,7 @@
       "https://www.seeedstudio.com/Robostride-02-Actuator-p-6665.html",
       "https://openelab.io/blogs/learn/robstride02-qdd-17n-m-joint-motor-module-complete-technical-guide",
       "https://openelab.io/products/robstride02-qdd-17n-m-joint-motor-module-dual-encoders",
-      "https://github.com/RobStride/Product_Information/blob/main/Product%20Literature/RS02/RS02User%20Manual260713.pdf"
+      "https://github.com/RobStride/Product_Information/blob/main/Product%20Literature/CAN2.0/RS02/RS02User%20Manual260713.pdf"
     ],
     "verified": true,
     "price_per_nm": 9.47,

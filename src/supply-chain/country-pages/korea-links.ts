@@ -39,7 +39,7 @@ export const KOREA_LINKS: KoreaLink[] = [
         from: "star-group",
         to: "posco-international",
         what: "NdFeB magnets for POSCO International's carmaker supply contracts",
-        sources: ["kedglobal-posco-magnets-2024", "kedglobal-posco-star-2023"],
+        sources: ["posco-magnets-2024", "kedglobal-posco-star-2023"],
         confidence: "reported",
         note: "Star Group makes the magnets and POSCO International sells them, under about 1.16 trillion won of deals signed in 2024 with a North American and a European carmaker.",
     },

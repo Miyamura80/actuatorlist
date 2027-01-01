@@ -206,13 +206,16 @@ export const JAPAN_SOURCES: JapanSource[] = [
         "https://www.thk.com/in/en/company/overseas_production_base/yamagata/",
         "company-site",
     ),
-    src(
-        "hd-llc-about",
-        "Harmonic Drive LLC",
-        "About us",
-        "https://global.harmonicdrive.net/about-us",
-        "company-site",
-    ),
+    {
+        ...src(
+            "hd-llc-about",
+            "Harmonic Drive LLC",
+            "Harmonic Drive group companies and US manufacturing",
+            "https://www.harmonicdrive.com/",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "hyogo-santoku",
         "Hyogo Prefecture",
@@ -394,13 +397,16 @@ export const JAPAN_SOURCES: JapanSource[] = [
         // METI publishes under Japan's CC BY compatible government terms.
         "open",
     ),
-    src(
-        "noveon-nidec-2025",
-        "Noveon Magnetics",
-        "Nidec and Noveon Magnetics enter off-take agreement for rare earth magnets",
-        "https://noveon.co/nidec-and-noveon-magnetics-enter-agreement",
-        "company-site",
-    ),
+    {
+        ...src(
+            "noveon-nidec-2025",
+            "Noveon Magnetics via PR Newswire",
+            "Nidec and Noveon Magnetics magnet supply agreement",
+            "https://www.prnewswire.com/news-releases/nidec--noveon-magnetics-enter-off-take-agreement-for-rare-earth-magnets-strengthening-us-supply-chain-resilience-302365851.html",
+            "press",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "justauto-honda-daido-2016",
         "Just Auto",
@@ -422,13 +428,16 @@ export const JAPAN_SOURCES: JapanSource[] = [
         "https://finance.technews.tw/2018/03/24/nabtesco-robot-tech/",
         "press",
     ),
-    src(
-        "mujin-prize-2020",
-        "Mujin",
-        "The Prime Minister's Award of the Japan Open Innovation Prize",
-        "https://mujinspire.mujin.co.jp/en/2020/02/the-prime-ministers-award-of-japan-open-innovation-prize",
-        "company-site",
-    ),
+    {
+        ...src(
+            "mujin-prize-2020",
+            "Mujin",
+            "Japan Open Innovation Prize ceremony and controller partners",
+            "https://mujin-corp.com/resources/news/japan-open-innovation-prize-ceremony-mujin-wins-the-prime-minister-s-award",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "techcrunch-mujin-2023",
         "TechCrunch",

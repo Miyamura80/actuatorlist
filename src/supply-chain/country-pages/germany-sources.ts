@@ -220,13 +220,16 @@ export const GERMANY_SOURCES: GermanySource[] = [
         "https://www.automate.org/motion-control/case-studies/kuka-and-kollmorgen-co-engineer-optimised-motors-for-compact-robots",
         "press",
     ),
-    src(
-        "harmonicdrive-se-shareholder",
-        "Harmonic Drive SE",
-        "Harmonic Drive Systems becomes majority shareholder of Harmonic Drive AG",
-        "https://harmonicdrive.de/de/news/detail/harmonic-drive-systems-inc-japan-becomes-majority-shareholder-of-harmonic-drive-ag",
-        "company-site",
-    ),
+    {
+        ...src(
+            "hds-group-companies",
+            "Harmonic Drive Systems",
+            "Group companies",
+            "https://www.hds.co.jp/english/company/group/",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "harmonicdrive-se-robotics",
         "Harmonic Drive SE",
@@ -439,14 +442,17 @@ export const GERMANY_SOURCES: GermanySource[] = [
         "https://www.igus.eu/industry/service-robot/humanoid-robot-components",
         "company-site",
     ),
-    src(
-        "wiki-emag",
-        "Wikipedia",
-        "EMAG",
-        "https://en.wikipedia.org/wiki/EMAG",
-        "reference",
-        "open",
-    ),
+    {
+        ...src(
+            "emag-history",
+            "EMAG",
+            "Company history and Salach headquarters",
+            "https://www.emag.com/company/about-us/history/",
+            "company-site",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "emag-roller-screws",
         "EMAG",

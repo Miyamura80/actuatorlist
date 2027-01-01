@@ -159,14 +159,14 @@ export const DRIVE_STEPS: ProcessStep[] = [
         icon: "saw",
         inputs: ["Forged steel ring"],
         outputs: ["Circular spline"],
-        keyNumbers: [num("Extra teeth", 2, "teeth", ["hd-csf-csg-catalog"], "2026")],
+        keyNumbers: [num("Extra teeth", 2, "teeth", ["hdse-product-world"], "2026")],
         companyIds: [HD, "leaderdrive", "nidec"],
         shares: "strain-wave-gears",
         bomNodeIds: [],
         elementIds: [],
         animation: CIRCULAR_SPLINE_BROACHING_LOOP,
         pos: { x: 3, y: GEAR_ROW + 1 },
-        sources: ["hd-csf-csg-catalog", "uspto-us6227775-internal-gears"],
+        sources: ["hdse-product-world", "uspto-us6227775-internal-gears"],
     },
     {
         id: "wave-generator-grinding",
@@ -211,7 +211,7 @@ export const DRIVE_STEPS: ProcessStep[] = [
         bomNodeIds: [],
         elementIds: [],
         pos: { x: 5, y: GEAR_ROW + 1 },
-        sources: ["hd-csg-gh", "hd-csf-csg-catalog"],
+        sources: ["hd-csg-gh", "hdse-product-world"],
     },
     {
         id: "strain-wave-testing",
@@ -222,8 +222,8 @@ export const DRIVE_STEPS: ProcessStep[] = [
         inputs: ["Strain-wave gear set"],
         outputs: ["Tested gear set"],
         keyNumbers: [
-            num("Accuracy", 1, "arc-min", ["hd-csg-gh"], "2026", {
-                note: "Better than 1 arc-min transmission accuracy on the CSG-GH line.",
+            range("Accuracy", 1, 1.5, "arc-min", ["hd-csg-gh"], "2026", {
+                note: "Maximum transmission error is 1.5 arc-min for CSG-GH size 14 and 1 arc-min for sizes 20, 32, 45 and 65.",
             }),
             range("Repeatability", 4, 10, "arc-sec", ["hd-csg-gh"], "2026", {
                 note: "Plus or minus, by size and ratio.",
@@ -250,17 +250,17 @@ export const DRIVE_STEPS: ProcessStep[] = [
         inputs: ["Alloy steel bar", "Bearing steel tube"],
         outputs: ["Screw, roller and nut blanks"],
         keyNumbers: [
-            range("Screw diameter", 3.5, 210, "mm", ["med-technews-rollvis"], "2026", {
+            range("Screw diameter", 3.5, 210, "mm", ["rollvis-rv"], "2026", {
                 note: "Size range of one Swiss maker's satellite roller screws.",
             }),
-            range("Lead", 1, 50, "mm", ["med-technews-rollvis"], "2026"),
+            range("Lead", 1, 50, "mm", ["rollvis-rv"], "2026"),
         ],
         companyIds: ROLLER_SCREW_MAKERS,
         shares: "roller-screws",
         bomNodeIds: [],
         elementIds: [],
         pos: { x: 0, y: SCREW_ROW },
-        sources: ["med-technews-rollvis", "nook-roller-screw"],
+        sources: ["rollvis-rv", "nook-roller-screw"],
     },
     {
         id: "screw-hardening",
@@ -317,7 +317,7 @@ export const DRIVE_STEPS: ProcessStep[] = [
         inputs: ["Hardened roller blanks"],
         outputs: ["Matched roller set"],
         keyNumbers: [
-            range("Rollers", 7, 14, "per nut", ["docsurf-roller-screw"], "2026", {
+            range("Rollers", 7, 14, "per nut", ["wiki-roller-screw"], "2026", {
                 note: "Depends on screw diameter and lead.",
             }),
         ],
@@ -327,7 +327,7 @@ export const DRIVE_STEPS: ProcessStep[] = [
         elementIds: [],
         animation: ROLLER_THREAD_GRINDING_LOOP,
         pos: { x: 2.75, y: SCREW_ROW },
-        sources: ["docsurf-roller-screw", "uspto-us10267394-roller-sets"],
+        sources: ["wiki-roller-screw", "uspto-us10267394-roller-sets"],
     },
     {
         id: "nut-thread-grinding",

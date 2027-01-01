@@ -86,7 +86,7 @@ export const MAGNETS: DirectoryRecord[] = [
         domain: "magnets",
         criterion: "leads",
         whyTheyMatter:
-            "Runs Noveon, described as the only operating US sintered NdFeB maker, which can use recycled magnet scrap as feed.",
+            "Noveon says it was the only operating US sintered NdFeB producer in February 2025 and uses recycled material in production.",
         keyWorks: [
             {
                 title: "Five-year magnet supply agreement with Nidec",
@@ -94,8 +94,13 @@ export const MAGNETS: DirectoryRecord[] = [
                 kind: "company",
             },
         ],
-        sources: src("noveon-about", "metal-powder-noveon-nidec"),
-        links: web("https://noveon.co/about-0", { linkedin: "scott-dunn-bb30b7a2" }),
+        sources: [
+            ...src("noveon-about", "metal-powder-noveon-nidec"),
+            "noveon-nidec-2025",
+        ],
+        links: web("https://noveon.co/about/leadership/", {
+            linkedin: "scott-dunn-bb30b7a2",
+        }),
     },
     {
         id: "jonathan-rowntree",

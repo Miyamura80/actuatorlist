@@ -513,7 +513,7 @@ const STEPS: ProcessStep[] = [
             ),
             num("Recycled", 1, "%", ["cmi-ndfeb-recycling"], "2015", {
                 confidence: "estimated",
-                note: "Approximate share of that scrap recycled to date.",
+                note: "Historical CMI estimate for rejected magnets. It does not measure current recycling or end-of-life recovery.",
             }),
         ],
         companyIds: ["jl-mag"],

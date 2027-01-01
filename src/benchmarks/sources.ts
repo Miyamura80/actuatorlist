@@ -42,7 +42,7 @@ export const BENCHMARK_SOURCES = {
     },
     "robstride-rs04-manual": {
         title: "RobStride RS04 user manual (260713)",
-        url: `${RS}/RS04/RS04User%20Manual260713.pdf`,
+        url: "https://github.com/RobStride/Product_Information/blob/b05095a98d5a586092d4011c3dbb6b7fb719a63b/Product%20Literature/CAN2.0/RS04/RS04User%20Manual260713.pdf",
         reuse: "facts",
     },
     "mjbots-qdd100-beta3": {

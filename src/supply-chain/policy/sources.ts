@@ -141,12 +141,16 @@ export const POLICY_SOURCES: PolicySource[] = [
         "Interim Measures on Total Quantity Control of Rare Earth Mining and Separation",
         "https://www.miit.gov.cn/zcfg/qtl/art/2025/art_ff508817506f4d928dd38ec4ea483b71.html",
     ),
-    doc(
-        "gov-cn-quota-end-2015",
-        "Central Government Portal",
-        "MOFCOM: ending export quotas on rare earths and other products",
-        "https://www.gov.cn/xinwen/2015-01/14/content_2803886.htm",
-    ),
+    {
+        ...doc(
+            "ustr-china-quotas-2015",
+            "Office of the United States Trade Representative",
+            "2017 Annual Report: China rare earths, tungsten and molybdenum dispute",
+            "https://ustr.gov/sites/default/files/files/Press/Reports/2018/AR/2018%20Annual%20Report%20FINAL.PDF",
+            "government",
+        ),
+        accessed: "2027-01-01",
+    },
     doc(
         "mof-export-duty-2015",
         "Customs Tariff Commission of the State Council",

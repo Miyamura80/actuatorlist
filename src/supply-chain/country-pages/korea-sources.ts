@@ -2,8 +2,7 @@ import type { SourceReuse } from "../reuse";
 
 // Sources behind the /korea dataset: company sites and filings for
 // headquarters and plants, trade press for products, and deal announcements
-// for supply links. Every figure was read from search results, so no source
-// carries an `accessed` date (see SourceRef in ../sources).
+// for supply links. Undated entries come from search results.
 
 // Structural copy of SourceRef: importing the type from ../sources would make
 // an import cycle, since ../sources spreads this list into SOURCES.
@@ -20,6 +19,7 @@ interface KoreaSource {
     title: string;
     publisher: string;
     url: string;
+    accessed?: string;
     kind: Kind;
     reuse: SourceReuse;
 }
@@ -174,12 +174,15 @@ export const KOREA_SOURCES: KoreaSource[] = [
         "Australian Strategic marks maiden rare earths sale",
         "https://mining.com.au/australian-strategic-marks-maiden-rare-earths-sale/",
     ),
-    press(
-        "koreaherald-posco-intl-hq",
-        "The Korea Herald",
-        "Posco International's headquarters in Songdo, Incheon",
-        "https://www.koreaherald.com/article/10566805",
-    ),
+    {
+        ...press(
+            "koreaherald-posco-intl-hq",
+            "The Korea Herald",
+            "POSCO International motor core supply deal (Songdo headquarters photo)",
+            "https://www.koreaherald.com/article/10566805",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "posco-newsroom-motor-cores",
         "POSCO Newsroom",
@@ -199,12 +202,16 @@ export const KOREA_SOURCES: KoreaSource[] = [
         "POSCO Int'l to build permanent magnet factory in US with Star Group",
         "https://www.kedglobal.com/newsView/ked202310030002",
     ),
-    press(
-        "kedglobal-posco-magnets-2024",
-        "The Korea Economic Daily",
-        "POSCO International secures permanent magnet supply deals for the US and Europe",
-        "https://amp.kedglobal.com/newsView/ked202403120010",
-    ),
+    {
+        ...src(
+            "posco-magnets-2024",
+            "POSCO International",
+            "Permanent magnet supply contracts in North America and Europe",
+            "https://newsroom.posco.com/en/posco-international-establishes-china-excluded-supply-chain-for-rare-earth-magnets/",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     press(
         "metaltechnews-reelement-posco-2025",
         "Metal Tech News",
@@ -315,12 +322,16 @@ export const KOREA_SOURCES: KoreaSource[] = [
         "HIGEN RNM company profile",
         "https://craft.co/higen-rnm",
     ),
-    ref(
-        "automate-higen-rnm",
-        "Automate",
-        "HIGEN RNM Co., Ltd exhibitor profile",
-        "https://www.automateshow.com/exhibitors/higen-rnm-co-ltd",
-    ),
+    {
+        ...src(
+            "higen-rnm-products",
+            "HIGEN RNM",
+            "Robot actuators, servo drives and industrial motors",
+            "https://higenrnm.com/en/",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     ref(
         "marklines-snt-motiv",
         "MarkLines",
@@ -472,13 +483,36 @@ export const KOREA_SOURCES: KoreaSource[] = [
         "HD Hyundai Robotics",
         "https://en.wikipedia.org/wiki/HD_Hyundai_Robotics",
     ),
-    src(
-        "hd-hyundai-robotics-site",
-        "HD Hyundai Robotics",
-        "HD Hyundai Robotics company introduction",
-        "https://hyundai-robotics.com/english/intro/intro4.html",
-        "company-site",
-    ),
+    {
+        ...src(
+            "hd-hyundai-service",
+            "HD Hyundai Robotics",
+            "Service and industrial robots",
+            "https://hd-hyundairobotics.com/en/company/ceo",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...src(
+            "hd-hyundai-display",
+            "HD Hyundai Robotics",
+            "Flat panel display handling robots",
+            "https://hd-hyundairobotics.com/en/biz/product/60010002",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...src(
+            "hd-hyundai-robotics-site",
+            "HD Hyundai Robotics",
+            "Daegu headquarters and production",
+            "https://hd-hyundairobotics.com/en/partners/headquarter",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     ref(
         "wiki-hyundai-motor",
         "Wikipedia",
@@ -605,12 +639,16 @@ export const KOREA_SOURCES: KoreaSource[] = [
         "Neuromeka company profile",
         "https://dealroom.co/companies/neuromeka/",
     ),
-    press(
-        "kedglobal-neuromeka-posco-2024",
-        "The Korea Economic Daily",
-        "Neuromeka to issue convertible bonds to POSCO Holdings",
-        "https://amp.kedglobal.com/newsAmp/ked202412010002",
-    ),
+    {
+        ...src(
+            "stockanalysis-neuromeka",
+            "Stock Analysis",
+            "Neuromeka (KOSDAQ: 348340) company profile",
+            "https://stockanalysis.com/quote/kosdaq/348340/company/",
+            "reference",
+        ),
+        accessed: "2027-01-01",
+    },
     ref(
         "automate-wonik-robotics",
         "Association for Advancing Automation",

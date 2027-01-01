@@ -115,7 +115,7 @@ export const SITES: Site[] = [
         makes: ["Rare earth metals", "Sintered NdFeB magnets"],
         stages: ["separation", "metal-alloy", "magnet"],
         status: "operating",
-        sources: ["nippon-shinetsu-2026"],
+        sources: ["kensetsu-shinetsu-2026", "shinetsu-takefu"],
     },
     // JL MAG
     {
@@ -217,7 +217,7 @@ export const SITES: Site[] = [
         makes: ["Strain wave gears"],
         stages: ["gearing"],
         status: "operating",
-        sources: ["jaxa-hds-hotaka"],
+        sources: ["hds-company-sites", "hds-report-2023-hotaka"],
     },
     {
         id: "nabtesco-tsu",

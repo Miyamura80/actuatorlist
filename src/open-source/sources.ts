@@ -303,9 +303,9 @@ export const SOURCES = {
         url: `${GH}/open-dynamic-robot-initiative/open_robot_actuator_hardware/blob/master/mechanics/quadruped_robot_12dof_v1/README.md`,
         reuse: "facts",
     },
-    "odri-actuator": {
-        title: "ODRI actuator module: T-Motor Antigravity 4004 300KV with a two-stage 9:1 belt",
-        url: "https://www.mintlify.com/open-dynamic-robot-initiative/open_robot_actuator_hardware/actuator-modules/core-v1-1",
+    "odri-module-v1-1": {
+        title: "Open Dynamic Robot Initiative: actuator module v1.1",
+        url: "https://github.com/open-dynamic-robot-initiative/open_robot_actuator_hardware/blob/master/mechanics/actuator_module_v1/actuator_module_v1.1.md",
         reuse: "facts",
     },
     "odri-firmware": {

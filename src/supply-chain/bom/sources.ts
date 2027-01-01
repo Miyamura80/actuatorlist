@@ -1,7 +1,4 @@
-// Documents behind /bom. The site could not open these pages when the
-// dataset was built (fetches were blocked), so every figure was taken from
-// the page as shown in search results, and none carries an `accessed` date.
-// Open each and add the date when it is checked.
+// Documents behind /bom. Undated entries come from search results.
 //
 // Reuse: analyst BOM estimates relayed by third parties are `restricted`
 // (each backs one record here). Teardowns, shop pages, filings, news and
@@ -25,6 +22,7 @@ interface BomSource {
     title: string;
     publisher: string;
     url: string;
+    accessed?: string;
     kind: Kind;
     reuse: Reuse;
     paywalled?: boolean;
@@ -173,13 +171,16 @@ export const BOM_SOURCES: BomSource[] = [
         "reference",
     ),
     // Gross margins (latest fiscal year)
-    src(
-        "stockanalysis-sanhua",
-        "StockAnalysis",
-        "Zhejiang Sanhua Intelligent Controls (HKG:2050) financials",
-        "https://stockanalysis.com/quote/hkg/2050/financials",
-        "reference",
-    ),
+    {
+        ...src(
+            "sanhua-results-2025",
+            "Sanhua Intelligent Controls",
+            "2025 annual results announcement",
+            "https://www.zjshc.com/upload/img/2026-03/69c14c2ec8e46.pdf",
+            "filing",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "gasgoo-tuopu-2025",
         "Gasgoo",

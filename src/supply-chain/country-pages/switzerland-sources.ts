@@ -266,13 +266,26 @@ export const SWITZERLAND_SOURCES: SwitzerlandSource[] = [
         "https://www.directindustry.com/soc/portescap-s-a-24824.html",
         "reference",
     ),
-    src(
-        "sonceboz-jobs",
-        "Sonceboz via jobs.ch",
-        "Company description in vacancy listings",
-        "https://www.jobs.ch/en/vacancies/detail/d3559e2d-8570-43bf-8f25-35b8295e166a/",
-        "reference",
-    ),
+    {
+        ...src(
+            "sonceboz-footprint",
+            "Sonceboz",
+            "Global footprint",
+            "https://sonceboz.com/global-footprint/",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...src(
+            "sonceboz-products",
+            "Sonceboz",
+            "Actuators and motors",
+            "https://sonceboz.com/about/",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "sonceboz-ifa",
         "IFA Berlin",

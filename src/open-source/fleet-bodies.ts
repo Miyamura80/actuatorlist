@@ -13,7 +13,7 @@ function odriLegs(count: number): OpenRobotJoint[] {
             count,
             name: "Antigravity 4004 300KV + 9:1 belt",
             brand: "T-Motor",
-            sources: ["odri-actuator", "odri-hardware"],
+            sources: ["odri-module-v1-1", "odri-hardware"],
         },
     ];
 }
@@ -669,7 +669,7 @@ export const BODIES: OpenRobot[] = [
         licence: ["BSD-3-Clause"],
         openness: odriOpenness("quadruped_robot_8dof_v2"),
         joints: odriLegs(8),
-        sources: ["odri-hardware", "odri-actuator", "odri-firmware"],
+        sources: ["odri-hardware", "odri-module-v1-1", "odri-firmware"],
     },
     {
         id: "solo-12",
@@ -686,7 +686,7 @@ export const BODIES: OpenRobot[] = [
         licence: ["BSD-3-Clause"],
         openness: odriOpenness("quadruped_robot_12dof_v1"),
         joints: odriLegs(12),
-        sources: ["odri-hardware", "odri-solo12", "odri-actuator", "odri-firmware"],
+        sources: ["odri-hardware", "odri-solo12", "odri-module-v1-1", "odri-firmware"],
     },
     {
         id: "stanford-pupper",

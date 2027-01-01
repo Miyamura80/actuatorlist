@@ -307,12 +307,16 @@ export const SDK_SOURCES: SdkSource[] = [
         "SHA rotary actuator with integrated servo drive",
         "https://www.ethercat.org/en/products/C964F53A03D7411191AB43DDDEF93C22.htm",
     ),
-    s(
-        "sdk-hd-brochure",
-        "Harmonic Drive LLC",
-        "Integrated products brochure",
-        "https://www.harmonicdrive.net/media/3305/group-integrated-brochure-2.pdf",
-    ),
+    {
+        ...s(
+            "sdk-hd-brochure",
+            "Harmonic Drive LLC",
+            "FHA-C Mini integrated servo drive and HDL-IDE 3.0",
+            "https://www.electromate.com/media/assets/catalog-library/pdfs/harmonic-drive/fha-integrated-brochure.pdf",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     // maxon
     s(
         "sdk-maxon-python",

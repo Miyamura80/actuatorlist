@@ -24,7 +24,7 @@ export const PRECISION_COMPANIES: Company[] = [
             "Recirculating roller screws",
         ],
         url: "https://www.rollvis.com/",
-        sources: ["med-technews-rollvis"],
+        sources: ["rollvis-rv", "rollvis-rvr"],
     },
     {
         id: "gsa",
@@ -35,8 +35,8 @@ export const PRECISION_COMPANIES: Company[] = [
         ownership: { kind: "private" },
         products: ["Planetary roller screws"],
         // Its own domain is unverified; this is its trade-fair listing.
-        url: "https://espositori.mecspe.com/portal/en/gsa-ag/catalogs/roller-screw",
-        sources: ["gsa-roller-screw-catalog"],
+        url: "https://www.spsitalia.it/en/exhibitor-detail/3461/gsa",
+        sources: ["sps-italia-gsa", "sps-gsa-address"],
     },
     {
         id: "ewellix",

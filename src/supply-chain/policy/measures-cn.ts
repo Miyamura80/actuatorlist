@@ -34,13 +34,13 @@ export const CN_MEASURES: PolicyMeasure[] = [
             {
                 date: "2015-01-01",
                 status: "in-force",
-                sources: ["gov-cn-quota-end-2015"],
+                sources: ["ustr-china-quotas-2015"],
             },
         ],
         stages: ["mining", "separation", "metal-alloy"],
         scope: "sector",
         elements: ["Nd", "Pr", "Dy", "Tb", "Sm"],
-        sources: ["gov-cn-quota-end-2015", "usgs-mcs-2016-ree"],
+        sources: ["ustr-china-quotas-2015", "usgs-mcs-2016-ree"],
         metals: {
             eventId: "quotas-end-2015",
             title: "Export quotas end",

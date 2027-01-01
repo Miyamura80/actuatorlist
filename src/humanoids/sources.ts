@@ -154,9 +154,14 @@ export const SOURCES = {
         url: "https://humanoid.guide/linear-vs-rotary-actuators-humanoid-joints/",
         reuse: "facts",
     },
+    "auto-linear-roller-efficiency": {
+        title: "Auto Linear Motion: standard planetary roller screw efficiency",
+        url: "https://www.autolinearmotion.com/standard-planetary-roller-screws.html",
+        reuse: "facts",
+    },
     "optimus-firgelli": {
         title: "Firgelli: how Tesla Bot actuators work",
-        url: "https://www.firgelliauto.com/en-nl/blogs/actuators/how-do-tesla-bot-actuators-actually-work",
+        url: "https://www.firgelliauto.com/blogs/actuators/how-do-tesla-bot-actuators-actually-work",
         reuse: "facts",
     },
     "optimus-optimusk": {
@@ -185,9 +190,9 @@ export const SOURCES = {
         url: "https://interestingengineering.com/innovation/figure-02-worlds-most-advanced-humanoid-robot",
         reuse: "facts",
     },
-    "figure02-qviro": {
-        title: "QVIRO: Figure 02 specifications",
-        url: "https://qviro.com/product/figure/figure-02/specifications",
+    "figure02-robotics247": {
+        title: "Robotics 24/7: Figure 02 height and weight",
+        url: "https://www.robotics247.com/article/figure_ai_unveils_second_generation_humanoid_robot_figure_02/",
         reuse: "facts",
     },
     // Boston Dynamics
@@ -427,7 +432,7 @@ export const SOURCES = {
     },
     "gr2-support": {
         title: "Fourier support: about GR-2 (1.75 m, 63 kg, up to 53 DOF)",
-        url: "https://support.fftai.com/en/docs/GR-X-Humanoid-Robot/GR2/GR-2_Introduction/",
+        url: "https://support-old.fftai.com/docs/GR-X-Humanoid-Robot/GR2/GR-2_Introduction/",
         reuse: "facts",
     },
     "gr2-technode": {
@@ -553,9 +558,9 @@ export const SOURCES = {
         url: "https://www.engadget.com/xiaomi-cyberone-robot-143545207.html",
         reuse: "facts",
     },
-    "cyberone-qviro": {
-        title: "Qviro: Xiaomi CyberOne specifications (DOF by limb)",
-        url: "https://qviro.com/product/xiaomi-technology/cyberone/specifications",
+    "cyberone-chipsilicon": {
+        title: "ChipSilicon: CyberOne degrees of freedom by limb",
+        url: "https://www.chipsilicon.com/humanoid/cyberone-humanoid-robot",
         reuse: "facts",
     },
     "cyberone-primetel": {

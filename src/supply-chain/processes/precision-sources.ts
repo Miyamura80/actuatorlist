@@ -4,9 +4,7 @@
 // public excerpts of market reports. Each backs one or two numbers in our
 // own words; no table is copied.
 //
-// None was opened: page fetches from the research session were blocked, so
-// every figure was confirmed from search results and carries no `accessed`
-// date. Open each and add its `accessed` date when checked;
+// An accessed date marks a document checked beyond the search results.
 // PRECISION_UNOPENED is every source still without one, so it shrinks as
 // documents are checked. Leaderdrive's own share claim is the registry's
 // existing Gasgoo source.
@@ -91,22 +89,28 @@ export const PRECISION_SOURCES: PrecisionSource[] = [
         "academic",
         "facts",
     ),
-    src(
-        "hd-csf-csg-catalog",
-        "Harmonic Drive LLC",
-        "CSF and CSG component sets and gear units catalogue",
-        "https://www.harmonicdrive.net/_hd/content/documents/csf-csg.pdf",
-        "company-site",
-        "facts",
-    ),
-    src(
-        "hd-csg-gh",
-        "Harmonic Drive LLC",
-        "CSG-GH servo gearhead",
-        "https://www.harmonicdrive.net/products/servo-mount-gearheads/harmonic-drive/csg-gh",
-        "company-site",
-        "facts",
-    ),
+    {
+        ...src(
+            "hdse-product-world",
+            "Harmonic Drive SE",
+            "Product world: strain wave gear components (p. 8)",
+            "https://harmonicdrive.de/fileadmin/Downloads/HD_Product_world_EN_1040114_05_2019.pdf",
+            "company-site",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...src(
+            "hd-csg-gh",
+            "Harmonic Drive LLC",
+            "CSG-GH gearheads: performance table 088-1",
+            "https://www.fapro.com.tw/DB/download/HarmonicDrive/catalog/csg-gh-catalog.pdf",
+            "company-site",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "uspto-us6227775-internal-gears",
         "USPTO",
@@ -165,14 +169,17 @@ export const PRECISION_SOURCES: PrecisionSource[] = [
         "company-site",
         "facts",
     ),
-    src(
-        "docsurf-roller-screw",
-        "doc.surf (Wikipedia mirror)",
-        "Roller screw",
-        "https://www.doc.surf/wiki/roller-screw",
-        "reference",
-        "facts",
-    ),
+    {
+        ...src(
+            "wiki-roller-screw",
+            "Wikipedia",
+            "Roller screw",
+            "https://en.wikipedia.org/wiki/Roller_screw",
+            "reference",
+            "open",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "uspto-us10267394-roller-sets",
         "USPTO",
@@ -205,14 +212,28 @@ export const PRECISION_SOURCES: PrecisionSource[] = [
         "academic",
         "facts",
     ),
-    src(
-        "med-technews-rollvis",
-        "Med-Tech News",
-        "Swiss Roll: Rollvis satellite roller screws on display at MED",
-        "https://med-technews.com/swiss-roll-rollvis-satellite-roller-screws-on-display-at-med",
-        "press",
-        "facts",
-    ),
+    {
+        ...src(
+            "rollvis-rv",
+            "Rollvis",
+            "RV planetary roller screws",
+            "https://rollvis.com/rv-planetary-roller-screws/",
+            "company-site",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...src(
+            "rollvis-rvr",
+            "Rollvis",
+            "RVR recirculating roller screws",
+            "https://rollvis.com/rvr-recirculating-roller-screws/",
+            "company-site",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "qyr-roller-screws-2025",
         "QYResearch (via GII)",
@@ -230,14 +251,28 @@ export const PRECISION_SOURCES: PrecisionSource[] = [
         "press",
         "facts",
     ),
-    src(
-        "gsa-roller-screw-catalog",
-        "GSA (via MECSPE)",
-        "GSA roller screw catalogue",
-        "https://espositori.mecspe.com/portal/en/gsa-ag/catalogs/roller-screw",
-        "company-site",
-        "facts",
-    ),
+    {
+        ...src(
+            "sps-italia-gsa",
+            "SPS Italia",
+            "GSA AG planetary roller screws",
+            "https://www.spsitalia.it/en/exhibitor-detail/3461/gsa",
+            "reference",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...src(
+            "sps-gsa-address",
+            "SPS",
+            "GSA AG in Feldbrunnen, Switzerland",
+            "https://sps.mesago.com/nuernberg/en/exhibitor-search.detail.html/gsa-ag.html",
+            "reference",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
     // Precision bearing
     src(
         "jstage-bearing-steel-oxygen-1985",

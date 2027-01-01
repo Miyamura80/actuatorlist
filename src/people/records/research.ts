@@ -175,11 +175,11 @@ export const RESEARCH: DirectoryRecord[] = [
             {
                 title: "Artimus Robotics, co-founded to commercialise HASEL",
                 year: 2018,
-                url: "https://cyber-valley.de/en/news/christoph-keplinger-joins-the-max-planck-institute-for-intelligent-systems-as-new-director-cyvy",
+                url: "https://www.mpg.de/15301541/intelligent-systems-stuttgart-keplinger",
                 kind: "company",
             },
         ],
-        sources: src("mpi-keplinger", "cyber-valley-keplinger"),
+        sources: src("mpi-keplinger", "mpg-keplinger"),
         links: web("https://is.mpg.de/en/person/ck"),
     },
     {

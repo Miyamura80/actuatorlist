@@ -24,8 +24,8 @@ export const JAPAN_PAGE: CountryContent = {
             stage: "separation",
             of: "world rare earth separation",
             gap: {
-                text: "Shin-Etsu separates rare earths at Echizen and plans a heavy rare earth refinery in Fukui; no source gives Japan's share.",
-                sources: ["nippon-shinetsu-2026"],
+                text: "Shin-Etsu separates rare earths at Echizen and plans a rare earth refinery in Fukui; no source gives Japan's share.",
+                sources: ["kensetsu-shinetsu-2026", "sangyo-fukui", "shinetsu-takefu"],
             },
         },
         {

@@ -98,7 +98,7 @@ export const TYPICAL_DRIVE: Record<Exclude<ActuatorType, "hydraulic">, DriveSpec
         efficiency: 0.85,
         efficiencyRange: [0.8, 0.9],
         ratioSources: ["lead-roller-guide"],
-        efficiencySources: ["optimus-firgelli", "screw-torque-formula"],
+        efficiencySources: ["auto-linear-roller-efficiency", "optimus-firgelli"],
         note: "planetary roller screw driven directly, 2 to 5 mm lead",
     },
     "linear-ball-screw": {

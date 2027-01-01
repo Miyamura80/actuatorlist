@@ -47,7 +47,7 @@ export const KOREA_PAGE: CountryContent = {
             of: "world NdFeB magnet output",
             gap: {
                 text: "Star Group Industrial is described as Korea's only maker of rare earth permanent magnets; no source gives Korea's share.",
-                sources: ["kedglobal-posco-magnets-2024"],
+                sources: ["posco-magnets-2024"],
             },
         },
         {

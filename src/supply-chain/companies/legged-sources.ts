@@ -2,10 +2,8 @@ import type { SourceReuse } from "../reuse";
 
 // Sources behind the legged-robot makers batch (./legged and the product
 // lines added to Boston Dynamics, Rainbow Robotics, Deep Robotics, Xiaomi
-// and Kawasaki). The pages could not be opened when the batch was built
-// (fetches were blocked), so the facts come from search result summaries
-// and no source carries an `accessed` date. All are copyrighted pages we
-// take single facts from.
+// and Kawasaki). Undated entries come from search results. Only individual
+// facts are used from each copyrighted page.
 
 // Structural copy of SourceRef: importing the type from ../sources would make
 // an import cycle, since ../sources spreads this list into SOURCES.
@@ -16,6 +14,7 @@ interface LeggedSource {
     title: string;
     publisher: string;
     url: string;
+    accessed?: string;
     kind: Kind;
     reuse: SourceReuse;
 }
@@ -78,13 +77,16 @@ export const LEGGED_SOURCES: LeggedSource[] = [
         "https://www.deeprobotics.cn/en",
         "company-site",
     ),
-    src(
-        "deeprobotics-x30-2023",
-        "DEEP Robotics",
-        "DEEP Robotics showcases new X30 quadruped robot at GITEX GLOBAL 2023",
-        "https://deeprobotics.cn/en/index/article/id/36.html",
-        "company-site",
-    ),
+    {
+        ...src(
+            "krasia-x30-2023",
+            "KrASIA",
+            "Deep Robotics unveils the X30 at GITEX Global 2023",
+            "https://kr-asia.com/deep-robotics-unveils-new-x30-quadruped-robot-at-gitex-global-2023",
+            "press",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "engadget-cyberone-2022",
         "Engadget",

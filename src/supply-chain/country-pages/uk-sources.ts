@@ -144,13 +144,26 @@ export const UK_SOURCES: UkSource[] = [
         "https://moog.com/news/operating-group-news/2023/moog-inc-announces-new-factory-opening-in-tewkesbury.html",
         "company-site",
     ),
-    src(
-        "moog-uk-profile",
-        "Moog",
-        "Moog UK company profile",
-        "https://www.moog.com/content/dam/moog/literature/ICD/Moog-UK-Company-Profile.pdf",
-        "company-site",
-    ),
+    {
+        ...src(
+            "moog-uk-profile",
+            "Moog",
+            "UK defence and aerospace capabilities (2026)",
+            "https://www.moog.co.uk/content/dam/moog/literature/industries/aerospace-defense/military-aircraft/military-aftermarket/UK-Aerospace-Defense-capabilities-033026.pdf",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...src(
+            "moog-power-data",
+            "Moog",
+            "Power and Data Division: Reading site",
+            "https://www.moog.com/content/dam/moog/literature/sdg/space/presentations/moog-power-and-data-overview-presentation.pdf",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "spectrum-shadow",
         "IEEE Spectrum",
@@ -251,13 +264,16 @@ export const UK_SOURCES: UkSource[] = [
         "https://www.globalspec.com/local/229/C_GB/Lincoln",
         "reference",
     ),
-    src(
-        "cmr-manufacturing-site",
-        "CMR Surgical",
-        "CMR builds new manufacturing site",
-        "https://cmrsurgical.com/news/cmr-builds-new-manufacturing-site",
-        "company-site",
-    ),
+    {
+        ...src(
+            "cmr-manufacturing-site",
+            "CMR Surgical",
+            "New manufacturing facility to meet Versius demand",
+            "https://cmrsurgical.com/news/cmr-builds-new-manufacturing-site",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "massdevice-cmr-sale",
         "MassDevice",

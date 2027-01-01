@@ -2512,7 +2512,7 @@
             "joints": [],
             "sources": [
                 "https://www.ghostrobotics.io/vision-60",
-                "https://www.janes.com/defence-news/news-detail/dsei-japan-2023-ghost-robotics-to-supply-vision-60-ugvs-to-jsdf",
+                "https://www.janes.com/osint-insights/defence-news/defence/dsei-japan-2023-ghost-robotics-to-supply-vision-60-ugvs-to-jsdf",
                 "https://cypress.umbc.edu/testbed/trace/trace-testbed-design/ghostrobotics-vision60-qugv"
             ]
         },
@@ -2530,21 +2530,21 @@
             "weight_kg": 56,
             "price_usd": null,
             "price_max_usd": null,
-            "product_url": "https://deeprobotics.cn/en/index/x30.html",
+            "product_url": "https://www.deeprobotics.cn/en/products/detail/6.html",
             "image_url": null,
             "power": "battery",
             "runtime_h": 4,
-            "runtime_note": "2.5 to 4 h per charge, maker's lab figure",
-            "top_speed_mps": 4,
+            "runtime_note": "2.5 h loaded, 4 h unloaded",
+            "top_speed_mps": 4.5,
             "availability": "quote_only",
-            "summary": "Hangzhou-built IP67 industrial quadruped for inspection, about 56 kg with a 20 kg working load (85 kg maximum) and at least 4 m/s.",
-            "notes": "Weight is the base X30; resellers list 59 kg for the X30 Pro. Endurance is quoted by resellers from the maker's lab tests. Joint motors are not named. No public list price.",
+            "summary": "Hangzhou-built IP67 industrial quadruped for inspection, about 56 kg with a 20 kg working load and a tested top speed of 4.5 m/s.",
+            "notes": "Weight is for the base X30. The X30 Pro manual lists 12 DOF and an 85 kg extreme test load. Resellers list the Pro at 59 kg. The maker limits operating speed to 2.5 m/s. Runtime is 2.5 h loaded and 4 h unloaded. Joint motors are not named. No public list price.",
             "joints": [
                 { "role": "Leg joints, three per leg", "motor": null, "count": 12 }
             ],
             "sources": [
-                "https://deeprobotics.cn/en/index/x30.html",
-                "https://cdn.robotshop.com/media/D/DER/RB-Der-02/pdf/deep-robotics-x30-user-manual.pdf",
+                "https://www.deeprobotics.cn/en/products/detail/6.html",
+                "https://static.generation-robots.com/media/deep-robotics-x30-user-manual.pdf",
                 "https://avlgear.com/products/deep-robotics-x30-pro-quadruped-robot"
             ]
         },
@@ -2637,8 +2637,7 @@
             "joints": [],
             "sources": [
                 "https://rainbow-robotics.com/en/products/rbq-10/",
-                "https://rainbowrobotics.github.io/RBQ/manual/product-descriptions/general-specification.html",
-                "https://rainbowrobotics.github.io/RBQ/manual/product-descriptions/Intro.html"
+                "https://rainbowrobotics.github.io/RBQ/manual/product-descriptions/intro.html"
             ]
         }
     ]

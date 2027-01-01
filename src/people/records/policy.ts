@@ -84,7 +84,7 @@ export const POLICY: DirectoryRecord[] = [
         domain: "policy",
         criterion: "programme",
         whyTheyMatter:
-            "Lead author of the IEA's critical minerals outlooks and head of its Critical Minerals Security Programme.",
+            "Heads the IEA's Critical Minerals Division and was a lead author of its 2024 Global Critical Minerals Outlook.",
         keyWorks: [
             {
                 title: "Global Critical Minerals Outlook 2026",
@@ -93,9 +93,9 @@ export const POLICY: DirectoryRecord[] = [
                 kind: "report",
             },
         ],
-        sources: src("benchmark-events-tae-yoon-kim", "iea-gcmo-2026"),
+        sources: src("iea-kim-podcast", "usea-kim", "iea-gcmo-2026"),
         links: web(
-            "https://benchmarkevents.benchmarkminerals.com/summit-toronto/speaker/2162420/tae-yoon-kim",
+            "https://www.iea.org/podcasts/everything-energy/critical-minerals-and-energy-security",
             { linkedin: "tykim1" },
         ),
     },

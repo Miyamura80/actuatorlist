@@ -278,7 +278,7 @@ export const INDUSTRY: DirectoryRecord[] = [
                 kind: "company",
             },
         ],
-        sources: src("wiki-figure-ai", "watkins-figure-ai"),
+        sources: src("wiki-figure-ai", "figure-botq"),
         links: web("https://en.wikipedia.org/wiki/Figure_AI", {
             linkedin: "brettadcock",
             x: "adcock_brett",

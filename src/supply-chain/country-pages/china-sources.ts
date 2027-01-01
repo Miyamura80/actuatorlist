@@ -6,11 +6,7 @@ import { CHINA_THIRD_SOURCES } from "./china-third-sources";
 
 // Sources behind the /china dataset: trade press (Asian Metal, SMM, Yicai,
 // Gasgoo), exchange and market-data profiles for headquarters, and company
-// pages. The facts in this first batch were taken from search results on the
-// day the dataset was built, so its sources carry no `accessed` date (see
-// SourceRef). The later batches (./china-more-sources, ./china-extra-sources,
-// ./china-third-sources) carry one on every page that was opened; only their
-// Wikipedia headquarters entries, read from search results, go without.
+// pages. Undated entries were checked only through search results.
 
 // Structural copy of SourceRef: importing the type from ../sources would make
 // an import cycle, since ../sources spreads this list into SOURCES.
@@ -27,6 +23,7 @@ interface ChinaSource {
     title: string;
     publisher: string;
     url: string;
+    accessed?: string;
     kind: Kind;
     reuse: SourceReuse;
 }
@@ -58,12 +55,16 @@ export const CHINA_SOURCES: ChinaSource[] = [
         "Baotou Steel to re-sign rare earth concentrate supply contract with Northern Rare Earth",
         `${AM}/1824334/Baotou-Steel-to-resign-rare-earth-concentrate-supply-contract-with-Northern-Rare-Earth-`,
     ),
-    src(
-        "yicai-baotou-northern-price",
-        "Yicai Global",
-        "Baotou Steel, Northern Rare Earth gain after reaching deal on rare-earth concentrate prices",
-        "https://www2.yicaiglobal.com/news/baotou-steel-northern-rare-earth-gain-after-reaching-deal-on-rare-earth-concentrate-prices",
-    ),
+    {
+        ...src(
+            "yicai-baotou-northern-price",
+            "Yicai Global",
+            "Baotou Steel, Northern Rare Earth gain after reaching deal on rare-earth concentrate prices",
+            "https://www.yicaiglobal.com/news/baotou-steel-northern-rare-earth-gain-after-reaching-deal-on-rare-earth-concentrate-prices",
+            "press",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "asianmetal-golden-dragon-baotou-2025",
         "Asian Metal",
@@ -274,13 +275,16 @@ export const CHINA_SOURCES: ChinaSource[] = [
         "Laifual Drive launches IPO, plans to list on June 30",
         `${GASGOO}/laifual-drive-launches-ipo-plans-to-list-on-june-30-2069799357594185729`,
     ),
-    src(
-        "ipox-laifual-2026",
-        "IPOX",
-        "IPO calendar: Laifual Drive",
-        "https://www.ipox.com/ipo-calendar/laifual-drive",
-        "reference",
-    ),
+    {
+        ...src(
+            "ipox-laifual-2026",
+            "IPOX",
+            "IPO calendar: Zhejiang Laifual Drive",
+            "https://www.ipox.com/ipo-calendar/zhejiang-laifual-drive",
+            "reference",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "itiger-beite-prs-2024",
         "Tiger Brokers",
@@ -518,19 +522,26 @@ export const CHINA_SOURCES: ChinaSource[] = [
         "Yaskawa, Midea join forces for robot ventures",
         "https://www.therobotreport.com/yaskawa-midea-join-forces-for-robot-ventures/",
     ),
-    src(
-        "yicai-shanghai-electric-fanuc",
-        "Yicai Global",
-        "Shanghai Electric hits limit-up on plan to take over robotics JV Shanghai Fanuc",
-        "https://www2.yicaiglobal.com/news/shanghai-electric-hits-limit-up-on-plan-to-take-over-robotics-jv-shanghai-fanuc",
-    ),
-    src(
-        "sheitc-shanghai-fanuc-phase3",
-        "Shanghai Municipal Commission of Economy and Informatization",
-        "Foundation laying ceremony of Shanghai FANUC Intelligent Factory Phase III",
-        "https://english.sheitc.sh.gov.cn/news/687561.htm",
-        "government",
-    ),
+    {
+        ...src(
+            "yicai-shanghai-electric-fanuc",
+            "Yicai Global",
+            "Shanghai Electric hits limit-up on plan to take over robotics JV Shanghai Fanuc",
+            "https://www.yicaiglobal.com/news/shanghai-electric-hits-limit-up-on-plan-to-take-over-robotics-jv-shanghai-fanuc",
+            "press",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...src(
+            "shanghai-electric-motors-fanuc",
+            "Shanghai Electric Motors",
+            "Shanghai-Fanuc smart factory phase III opening in Baoshan",
+            "https://www.shanghai-electric-motors.com/news/shownews.php?id=51&lang=en",
+            "company-site",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "shanghai-electric-site",
         "Shanghai Electric",
@@ -581,12 +592,16 @@ export const CHINA_SOURCES: ChinaSource[] = [
         "JL MAG achieved robust revenue and profit growth in 2021",
         "https://markets.financialcontent.com/pennwell.oilgasjournal/article/acn-2022-3-31-jl-mag-achieved-robust-revenue-and-profit-growth-in-2021",
     ),
-    src(
-        "yicai-jlmag-tesla",
-        "Yicai Global",
-        "JL Mag Rare Earth hits limit up on Tesla permanent magnet deal",
-        "https://www2.yicaiglobal.com/news/china-jl-mag-rare-earth-hits-limit-up-on-tesla-permanent-magnet-deal",
-    ),
+    {
+        ...src(
+            "yicai-jlmag-tesla",
+            "Yicai Global",
+            "JL Mag Rare Earth hits limit up on Tesla permanent magnet deal",
+            "https://www.yicaiglobal.com/news/china-jl-mag-rare-earth-hits-limit-up-on-tesla-permanent-magnet-deal",
+            "press",
+        ),
+        accessed: "2027-01-01",
+    },
     ...CHINA_MORE_SOURCES,
     ...CHINA_EXTRA_SOURCES,
     ...CHINA_THIRD_SOURCES,

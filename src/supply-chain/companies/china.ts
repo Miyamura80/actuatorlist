@@ -72,7 +72,7 @@ export const CHINA_COMPANIES: Company[] = [
             parent: "Baotou Iron and Steel Group",
         },
         products: ["Bayan Obo rare earth concentrate", "Steel"],
-        url: "https://www2.yicaiglobal.com/news/baotou-steel-northern-rare-earth-gain-after-reaching-deal-on-rare-earth-concentrate-prices",
+        url: "https://www.yicaiglobal.com/news/baotou-steel-northern-rare-earth-gain-after-reaching-deal-on-rare-earth-concentrate-prices",
         sources: ["asianmetal-baotou-steel-concentrate", "yicai-baotou-northern-price"],
     }),
     cn("xiamen-tungsten", "Xiamen Tungsten", "厦门钨业", REE, {
@@ -246,7 +246,7 @@ export const CHINA_COMPANIES: Company[] = [
         ownership: { kind: "listed", ticker: "HKEX: 3952" },
         revenue: yuanRevenue(261, "2025", "2025", ["gasgoo-laifual-ipo-2026"]),
         products: ["Harmonic reducers", "Joint modules"],
-        url: "https://www.ipox.com/ipo-calendar/laifual-drive",
+        url: "https://www.ipox.com/ipo-calendar/zhejiang-laifual-drive",
         sources: ["36kr-laifual", "ipox-laifual-2026"],
     }),
     cn("beite", "Beite Technology", "北特科技", GEAR, {

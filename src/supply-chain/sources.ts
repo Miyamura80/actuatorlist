@@ -228,23 +228,62 @@ export const SOURCES: SourceRef[] = [
         "press",
         "facts",
     ),
-    src(
-        "nippon-shinetsu-2026",
-        "Nippon.com (Jiji Press)",
-        "Shin-Etsu Chemical to build new rare earth plant",
-        "https://www.nippon.com/en/news/yjj2026061100578/",
-        "press",
-        "facts",
-    ),
+    {
+        ...src(
+            "kensetsu-shinetsu-2026",
+            "Kensetsu Tsushin Shimbun",
+            "Shin-Etsu plans a rare earth plant in Fukui",
+            "https://www.kensetsunews.com/sokuho/1243310",
+            "press",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...src(
+            "shinetsu-takefu",
+            "Shin-Etsu Chemical",
+            "Plants: Takefu in Echizen",
+            "https://www.shinetsu.co.jp/en/company/network/plant/",
+            "company-site",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...src(
+            "sangyo-fukui",
+            "Sangyo Shimbun",
+            "Rare earth separation and refining in Fukui",
+            "https://www.japanmetal.com/news-h20260612149409.html",
+            "press",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
     // Gears, screws and bearings
-    src(
-        "jaxa-hds-hotaka",
-        "JAXA",
-        "Harmonic Drive Systems: producing high-precision products",
-        "https://aerospacebiz.jaxa.jp/en/?p=127",
-        "government",
-        "facts",
-    ),
+    {
+        ...src(
+            "hds-company-sites",
+            "Harmonic Drive Systems",
+            "Company sites: Hotaka Factory",
+            "https://www.hds.co.jp/english/company/establishment/",
+            "company-site",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
+    {
+        ...src(
+            "hds-report-2023-hotaka",
+            "Harmonic Drive Systems",
+            "HDS Report 2023: HarmonicDrive production at Hotaka",
+            "https://www.hds.co.jp/Portals/0/files/english/csr/HDS%20REPORT/1_HDSreport_EN_2023_WLINK.pdf",
+            "company-site",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "researchandmarkets-reducers-2020",
         "Research and Markets via GlobeNewswire",

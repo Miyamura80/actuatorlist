@@ -6,7 +6,7 @@ import type { Humanoid } from "./types";
 // motorcycles). Neither publishes a joint map, so the rows lean on the DOF
 // breakdowns in launch coverage and on estimated size classes.
 
-const CYBERONE_SRC = ["cyberone-engadget", "cyberone-qviro"];
+const CYBERONE_SRC = ["cyberone-engadget", "cyberone-chipsilicon"];
 const CYBERONE_TYPE =
     "Xiaomi's in-house electric joint actuators; reducer types not published";
 const CYBERONE_LAYOUT =

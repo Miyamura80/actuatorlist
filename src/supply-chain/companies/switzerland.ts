@@ -42,7 +42,7 @@ export const SWITZERLAND_COMPANIES: Company[] = [
         ownership: { kind: "private" },
         products: ["Mechatronic actuators", "Electric motors"],
         url: "https://www.sonceboz.com/",
-        sources: ["sonceboz-jobs", "sonceboz-ifa"],
+        sources: ["sonceboz-footprint", "sonceboz-products", "sonceboz-ifa"],
     },
     {
         id: "stmicroelectronics",

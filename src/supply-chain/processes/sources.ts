@@ -124,14 +124,17 @@ export const PROCESS_SOURCES: ProcessSource[] = [
         "academic",
         "facts",
     ),
-    src(
-        "rwth-nd-electrolysis-2015",
-        "RWTH Aachen IME",
-        "Development and research trends of the neodymium electrolysis: a literature review (Vogel and Friedrich, EMC 2015)",
-        "https://test.greenmetallurgy.rwth-aachen.de/wp-content/uploads/2025/08/emc_2015_vogel_id_2892.pdf",
-        "academic",
-        "facts",
-    ),
+    {
+        ...src(
+            "rwth-nd-electrolysis-2015",
+            "RWTH Aachen IME",
+            "Development and research trends of the neodymium electrolysis: a literature review (Vogel and Friedrich, EMC 2015)",
+            "https://metallurgie.rwth-aachen.de/wp-content/uploads/2025/08/emc_2015_vogel_id_2892.pdf",
+            "academic",
+            "facts",
+        ),
+        accessed: "2027-01-01",
+    },
     src(
         "vjste-dy-calciothermic-2024",
         "Vietnam Journal of Science, Technology and Engineering",

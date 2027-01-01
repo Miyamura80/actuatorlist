@@ -116,7 +116,7 @@ const optimus = robot({
     ],
 });
 
-const FIGURE_SRC = ["figure02-ie", "figure02-qviro"];
+const FIGURE_SRC = ["figure02-ie", "figure02-robotics247"];
 const FIGURE_TYPE =
     "Figure has not published its actuators; joint layout read from the launch video";
 

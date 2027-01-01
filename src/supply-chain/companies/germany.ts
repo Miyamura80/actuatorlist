@@ -211,7 +211,7 @@ export const GERMANY_COMPANIES: Company[] = [
         segment: "gears-screws-bearings",
         products: ["Thread grinders for planetary roller screw shafts"],
         url: "https://www.emag.com/",
-        sources: ["wiki-emag", "emag-roller-screws"],
+        sources: ["emag-history", "emag-roller-screws"],
     },
     {
         id: "junker",

@@ -18,7 +18,7 @@ export function margin(
 export const BOM_MARGINS = {
     sanhua: margin(
         0.284,
-        ["stockanalysis-sanhua"],
+        ["sanhua-results-2025"],
         "2025",
         "Gross profit CNY 8,806.7 m over revenue CNY 31,011.7 m in 2025; group figure, mostly thermal-management parts.",
         "modeled",

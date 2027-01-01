@@ -221,7 +221,7 @@ export const UK_SITES: Site[] = [
         precision: "city",
         makes: ["Slip rings", "Motors"],
         stages: ["motor"],
-        sources: ["moog-uk-profile"],
+        sources: ["moog-power-data"],
     }),
     plant("nidec-newtown", {
         companyId: "nidec",

@@ -126,7 +126,7 @@ export const KOREA_COMPANIES: Company[] = [
         ownership: { kind: "private" },
         products: ["Sintered NdFeB magnets for EV motors and industrial motors"],
         url: "https://magneticsmag.com/korean-magnet-manufacturer-star-group-rises-in-prominence/",
-        sources: ["magneticsmag-star-group", "kedglobal-posco-magnets-2024"],
+        sources: ["magneticsmag-star-group", "posco-magnets-2024"],
     },
     {
         id: "lg-innotek",
@@ -162,7 +162,7 @@ export const KOREA_COMPANIES: Company[] = [
         ownership: { kind: "private" },
         products: ["Servo motors and drives", "Robot actuators", "Industrial motors"],
         url: "https://www.higenrnm.com/",
-        sources: ["craft-higen-rnm", "automate-higen-rnm"],
+        sources: ["craft-higen-rnm", "higen-rnm-products"],
     },
     {
         id: "snt-motiv",
@@ -302,8 +302,13 @@ export const KOREA_COMPANIES: Company[] = [
         segment: "robot-actuator-oem",
         ownership: { kind: "subsidiary", parent: "HD Hyundai" },
         products: ["Industrial robots", "Service and display-handling robots"],
-        url: "https://hyundai-robotics.com/",
-        sources: ["wiki-hd-hyundai-robotics", "hd-hyundai-robotics-site"],
+        url: "https://hd-hyundairobotics.com/",
+        sources: [
+            "wiki-hd-hyundai-robotics",
+            "hd-hyundai-robotics-site",
+            "hd-hyundai-service",
+            "hd-hyundai-display",
+        ],
     },
     {
         id: "lg-electronics",
@@ -382,7 +387,7 @@ export const KOREA_COMPANIES: Company[] = [
         ownership: { kind: "listed", ticker: "KOSDAQ: 348340" },
         products: ["Collaborative robots", "AI robot cells"],
         url: "https://www.neuromeka.com/",
-        sources: ["dealroom-neuromeka", "kedglobal-neuromeka-posco-2024"],
+        sources: ["dealroom-neuromeka", "stockanalysis-neuromeka"],
     },
     {
         id: "wonik-robotics",
