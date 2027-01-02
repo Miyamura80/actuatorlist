@@ -74,11 +74,11 @@ test("both pages open grouped by segment, with an X link in every row that has a
         const shown = Object.fromEntries(
             [...c.querySelectorAll(".su-row")].flatMap((r) => {
                 const a = r.querySelector("summary .su-x a");
-                return a ? [[r.id, [a.getAttribute("href"), a.getAttribute("aria-label")]]] : [];
+                return a ? [[r.id, [a.getAttribute("href"), a.getAttribute("aria-label"), a.getAttribute("target")]]] : [];
             }),
         );
         expect(shown).toEqual(
-            Object.fromEntries(startups.flatMap((s) => (s.x ? [[s.id, [`https://x.com/${s.x}`, `${s.name} on X`]]] : []))),
+            Object.fromEntries(startups.flatMap((s) => (s.x ? [[s.id, [`https://x.com/${s.x}`, `${s.name} on X`, "_blank"]]] : []))),
         );
         cleanup();
     }
