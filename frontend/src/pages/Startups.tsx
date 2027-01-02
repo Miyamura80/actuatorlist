@@ -12,6 +12,8 @@ import {
     paletteAt,
     type TreemapItem,
 } from "../components/treemap/FundingTreemap";
+import { StartupPanel } from "../components/treemap/StartupPanel";
+import { XProfileLink } from "../components/treemap/XProfileLink";
 import { syncRowLink, useRowLinks } from "../lib/row-links";
 import { resolveBrand } from "../../../src/brands";
 import { countryFlag } from "../../../src/country-flag";
@@ -47,7 +49,7 @@ const COUNTRY_COLORS: Record<string, string> = Object.fromEntries(
 // How tiles are coloured and clustered: one colour per company, or nested
 // treemaps per segment or per country.
 type Group = "company" | "segment" | "country";
-// "company" is the resting state, so only the two groupings get a pill.
+// "company" is what is left with both pills off, so only the groupings get one.
 const PILLS: GroupPill<Group>[] = [
     // What part of the drive train the company sells.
     { id: "segment", label: "Segment", icon: PILL_ICONS.layers },
@@ -97,9 +99,74 @@ function treemapItems(metric: StartupMetric, group: Group): TreemapItem[] {
     });
 }
 
+// What a row folds out to, and what the side panel shows.
+function Detail({ s }: { s: Startup }) {
+    return (
+        <dl className="su-detail">
+            <dt>HQ</dt>
+            <dd>{s.hq}</dd>
+            <dt>Segment</dt>
+            <dd>{STARTUP_SEGMENTS[s.segment].label}</dd>
+            {s.drives && (
+                <>
+                    <dt>Drive</dt>
+                    <dd>
+                        {s.drives.types.map((d) => (
+                            <span key={d} className="su-drive">
+                                {STARTUP_DRIVES[d]}
+                            </span>
+                        ))}
+                        <a className="su-drive-src" href={s.drives.source.url} rel="noopener" target="_blank">
+                            {s.drives.source.label}
+                        </a>
+                    </dd>
+                </>
+            )}
+            <dt>Country</dt>
+            <dd>{countryLabel(s.country)}</dd>
+            <dt>Round</dt>
+            <dd>{s.round ?? "Undisclosed"}</dd>
+            <dt>Lead</dt>
+            <dd>
+                {s.leadInvestor ? (
+                    <span className="with-logo">
+                        <CompanyLogo name={s.leadInvestor} size={16} />
+                        {s.leadInvestor}
+                    </span>
+                ) : (
+                    "Undisclosed"
+                )}
+            </dd>
+            <dt>Output</dt>
+            <dd>{s.volumeNote}</dd>
+            <dt>Links</dt>
+            <dd>
+                {s.url && (
+                    <>
+                        <a href={s.url} rel="noopener" target="_blank">
+                            Website
+                        </a>
+                        {" · "}
+                    </>
+                )}
+                {[s.source, ...(s.moreSources ?? [])].map((src, i) => (
+                    <span key={src.url}>
+                        {i > 0 && " · "}
+                        <a href={src.url} rel="noopener" target="_blank">
+                            {src.label}
+                        </a>
+                    </span>
+                ))}
+            </dd>
+        </dl>
+    );
+}
+
 export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
-    const [group, setGroup] = useState<Group>("company");
+    const [group, setGroup] = useState<Group>("segment");
     const [focus, setFocus] = useState<string | null>(null);
+    const [openId, setOpenId] = useState<string | null>(null);
+    const open = STARTUPS.find((s) => s.id === openId);
     useRowLinks(".su-row");
     useEffect(() => {
         const prev = document.title;
@@ -126,8 +193,8 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                     <p className="tool-lede">New makers of actuators and their production lines, sized by money raised (+ means some rounds undisclosed).</p>
                 </header>
 
-                {/* Colour is per company until a pill is pressed; the legend exists only
-                    while one is, so the default view carries no key at all. */}
+                {/* Opens grouped by segment. Turning the lit pill off colours per company,
+                    which needs no legend. */}
                 <GroupControls
                     pills={PILLS}
                     group={group}
@@ -154,6 +221,7 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                             grouped={group !== "company"}
                             focus={focus}
                             setFocus={setFocus}
+                            onSelect={setOpenId}
                         />
                     ))}
                 </div>
@@ -161,6 +229,7 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                 <div className="su-list">
                     <div className="su-head" aria-hidden="true">
                         <span>Company</span>
+                        <span />
                         <span>Raised</span>
                         <span />
                     </div>
@@ -187,68 +256,13 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                                         </span>
                                     )}
                                 </span>
+                                <XProfileLink name={s.name} handle={s.x} />
                                 <span className="su-fig">{formatMetric("raisedUsd", s.raisedUsd, s.raisedIsFloor)}</span>
                                 <svg className="su-chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" />
                                 </svg>
                             </summary>
-                            <dl className="su-detail">
-                                <dt>HQ</dt>
-                                <dd>{s.hq}</dd>
-                                <dt>Segment</dt>
-                                <dd>{STARTUP_SEGMENTS[s.segment].label}</dd>
-                                {s.drives && (
-                                    <>
-                                        <dt>Drive</dt>
-                                        <dd>
-                                            {s.drives.types.map((d) => (
-                                                <span key={d} className="su-drive">
-                                                    {STARTUP_DRIVES[d]}
-                                                </span>
-                                            ))}
-                                            <a className="su-drive-src" href={s.drives.source.url} rel="noopener" target="_blank">
-                                                {s.drives.source.label}
-                                            </a>
-                                        </dd>
-                                    </>
-                                )}
-                                <dt>Country</dt>
-                                <dd>{countryLabel(s.country)}</dd>
-                                <dt>Round</dt>
-                                <dd>{s.round ?? "Undisclosed"}</dd>
-                                <dt>Lead</dt>
-                                <dd>
-                                    {s.leadInvestor ? (
-                                        <span className="with-logo">
-                                            <CompanyLogo name={s.leadInvestor} size={16} />
-                                            {s.leadInvestor}
-                                        </span>
-                                    ) : (
-                                        "Undisclosed"
-                                    )}
-                                </dd>
-                                <dt>Output</dt>
-                                <dd>{s.volumeNote}</dd>
-                                <dt>Links</dt>
-                                <dd>
-                                    {s.url && (
-                                        <>
-                                            <a href={s.url} rel="noopener" target="_blank">
-                                                Website
-                                            </a>
-                                            {" · "}
-                                        </>
-                                    )}
-                                    {[s.source, ...(s.moreSources ?? [])].map((src, i) => (
-                                        <span key={src.url}>
-                                            {i > 0 && " · "}
-                                            <a href={src.url} rel="noopener" target="_blank">
-                                                {src.label}
-                                            </a>
-                                        </span>
-                                    ))}
-                                </dd>
-                            </dl>
+                            <Detail s={s} />
                         </details>
                     ))}
                 </div>
@@ -257,6 +271,17 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                 </p>
             </main>
             <PublicFooter />
+            {open && (
+                <StartupPanel
+                    startup={open}
+                    chip={{ label: STARTUP_SEGMENTS[open.segment].label, color: SEGMENT_COLORS[open.segment] }}
+                    raised={formatMetric("raisedUsd", open.raisedUsd, open.raisedIsFloor)}
+                    page={STARTUPS_PATH}
+                    onClose={() => setOpenId(null)}
+                >
+                    <Detail s={open} />
+                </StartupPanel>
+            )}
         </div>
     );
 }

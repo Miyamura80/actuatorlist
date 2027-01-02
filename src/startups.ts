@@ -69,6 +69,8 @@ export interface Startup {
     segment: StartupSegment;
     // Omitted when we could not verify the company's own domain.
     url?: string;
+    // The company's own X handle. Omitted when we could not confirm one.
+    x?: string;
     // Served from frontend/public; a self-hosted copy, no third-party requests.
     // Omitted when we have no copy yet: the UI then falls back to CompanyLogo.
     logo?: string;
@@ -108,6 +110,7 @@ export const STARTUPS: Startup[] = [
     {
         id: "westmag",
         name: "Westmag",
+        x: "westmagco",
         segment: "motor",
         url: "https://www.westmag.com/",
         logo: "/logos/startups/westmag.png",
@@ -244,6 +247,7 @@ export const STARTUPS: Startup[] = [
     {
         id: "inspire-robots",
         name: "Inspire Robots",
+        x: "Inspire_robots",
         segment: "linear",
         url: "https://www.inspire-robots.com/",
         hq: "Beijing",
@@ -376,6 +380,7 @@ export const STARTUPS: Startup[] = [
     {
         id: "atlas-motion",
         name: "Atlas Motion",
+        x: "atlasmotion",
         segment: "motor",
         url: "https://atlasmotion.com/",
         logo: "/logos/startups/atlas-motion.jpg",
@@ -400,6 +405,7 @@ export const STARTUPS: Startup[] = [
     {
         id: "bonsystems",
         name: "Bonsystems",
+        x: "bonsystems",
         segment: "reducer",
         url: "https://www.bonsystems.com/",
         hq: "Changwon",
@@ -464,6 +470,7 @@ export const STARTUPS: Startup[] = [
     {
         id: "robstride",
         name: "RobStride",
+        x: "RobStride_com",
         segment: "joint",
         url: "https://www.robstride.com/",
         hq: "Beijing",
@@ -494,6 +501,7 @@ export const STARTUPS: Startup[] = [
     {
         id: "artimus-robotics",
         name: "Artimus Robotics",
+        x: "ArtimusRobotics",
         segment: "soft",
         url: "https://www.artimusrobotics.com/",
         hq: "Boulder, CO",
@@ -539,6 +547,7 @@ export const STARTUPS: Startup[] = [
     {
         id: "mab-robotics",
         name: "MAB Robotics",
+        x: "MabRobotics",
         segment: "joint",
         url: "https://www.mabrobotics.pl/",
         hq: "Poznań",
@@ -611,6 +620,7 @@ export const STARTUPS: Startup[] = [
     {
         id: "saturn-robotics",
         name: "Saturn Robotics",
+        x: "saturnroboticsx",
         segment: "production",
         url: "https://saturnrobotics.co/",
         logo: "/logos/startups/saturn-robotics.png",

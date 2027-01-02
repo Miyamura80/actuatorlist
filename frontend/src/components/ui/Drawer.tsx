@@ -19,7 +19,8 @@ interface Props {
     // What the panel shows; focus moves in again when it changes.
     id: string;
     name: string;
-    chip: { label: string; hue: number };
+    // A catalog category by its hue, or any label in a colour of its own.
+    chip: { label: string } & ({ hue: number } | { color: string });
     maker: ReactNode;
     // Path the copy button puts on the clipboard.
     path: string;
@@ -57,7 +58,8 @@ export function Drawer({ id, name, chip, maker, path, onClose, back, replaces, c
         document.addEventListener("keydown", onKey);
         return () => {
             document.removeEventListener("keydown", onKey);
-            if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+            // A treemap tile is an SVG element.
+            if (opener instanceof HTMLElement || opener instanceof SVGElement) opener.focus({ preventScroll: true });
         };
     }, [id]);
     return (
@@ -70,7 +72,7 @@ export function Drawer({ id, name, chip, maker, path, onClose, back, replaces, c
                 )}
                 <header className="drawer-head">
                     <div>
-                        <span className="cat-chip" style={{ ["--hue" as string]: String(chip.hue) }}>{chip.label}</span>
+                        <span className="cat-chip" style={"hue" in chip ? { ["--hue" as string]: String(chip.hue) } : { color: chip.color, borderColor: chip.color, background: "none" }}>{chip.label}</span>
                         <h2>{name}</h2>
                         <p className="drawer-brand with-logo">{maker}</p>
                     </div>

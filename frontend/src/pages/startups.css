@@ -13,6 +13,7 @@
 }
 .su-map svg { display: block; width: 100%; height: auto; }
 .su-tile { cursor: default; outline: none; transition: opacity 0.15s; }
+.su-tile.opens { cursor: pointer; }
 .su-tile.dim { opacity: 0.35; }
 .su-tile:focus-visible rect { stroke: var(--text); stroke-width: 2; }
 /* Sizes are viewBox units, so they scale with the map. */
@@ -28,7 +29,7 @@
 .su-head,
 .su-row summary {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 120px 20px;
+    grid-template-columns: minmax(0, 1fr) 32px 120px 20px;
     gap: 12px;
     align-items: center;
     min-height: 48px;
@@ -49,6 +50,9 @@
 .su-row summary::-webkit-details-marker { display: none; }
 .su-row summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
 .su-co { font-weight: 600; }
+.su-x a { display: grid; place-items: center; width: 32px; height: 32px; margin-block: -4px; color: var(--muted); }
+.su-x a:hover { color: var(--text); }
+.su-x a:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
 .su-fig { font-family: var(--mono); font-size: 14px; }
 .su-chev { display: block; overflow: visible; color: var(--muted); transition: transform 0.15s; }
 .su-row[open] .su-chev { transform: rotate(180deg); }
@@ -73,9 +77,10 @@
     .tool-main:has(.su-maps) { padding: 0 16px 24px; }
     .su-maps.both { grid-template-columns: minmax(0, 1fr); }
     .su-head,
-    .su-row summary { grid-template-columns: minmax(0, 1fr) auto 14px; gap: 10px; padding: 10px 8px; font-size: 14px; }
+    .su-row summary { grid-template-columns: minmax(0, 1fr) 32px 80px 14px; gap: 4px; padding: 10px 8px; font-size: 14px; }
     .su-head { display: none; }
     .su-fig { font-size: 12px; }
+    .su-row summary > .su-fig { text-align: right; }
     .su-detail { grid-template-columns: 70px minmax(0, 1fr); padding: 4px 8px 14px 28px; }
 }
 
@@ -115,3 +120,17 @@
 .su-drive-src { margin-left: 4px; font-size: 12px; color: var(--muted) !important; }
 /* Reported output, shown only where a figure exists. */
 .su-badge { display: inline-block; margin-left: 10px; padding: 1px 8px; border: 1px solid var(--cyan); border-radius: 999px; font: 500 11px/18px var(--mono); color: var(--cyan); vertical-align: 1px; }
+/* On a phone the badge takes its own line under the name. */
+@media (max-width: 860px) {
+    .su-row .su-swatch, .su-row .su-logo { margin-right: 8px; }
+    .su-badge { display: block; width: fit-content; margin: 4px 0 0 48px; }
+}
+/* Too narrow for the longest names and a flag; the open row names the country. */
+@media (max-width: 380px) {
+    .su-row .su-flag { display: none; }
+}
+
+/* The side panel a tile opens: the row's details under the headline figure. */
+.su-panel-raised { margin: 18px 0; padding: 12px 0; border-block: 1px solid var(--line); font: 600 28px/1.2 var(--mono); }
+.su-panel-raised span { display: block; margin-bottom: 6px; font: 600 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.drawer .su-detail { padding: 0; }

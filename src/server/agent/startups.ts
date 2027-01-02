@@ -11,6 +11,7 @@ import { mdLink, mdTable } from "./md";
 export function startupsBody(): string {
     const rows = STARTUPS.map((s) => [
         s.url ? mdLink(s.name, s.url) : s.name,
+        s.x ? mdLink(`@${s.x}`, `https://x.com/${s.x}`) : "Not found",
         s.hq,
         countryLabel(s.country),
         STARTUP_SEGMENTS[s.segment].label,
@@ -30,7 +31,7 @@ export function startupsBody(): string {
 
 Funded companies building robot actuators, motors or the lines that make them, sized by disclosed money raised (equity rounds and grants) and by company-reported production. A + after a figure means some rounds are undisclosed, so the sum is a floor.
 
-${mdTable(["Company", "HQ", "Country", "Segment", "Drive", "Raised", "Round", "Lead", "Reported output", "Source"], rows)}
+${mdTable(["Company", "X", "HQ", "Country", "Segment", "Drive", "Raised", "Round", "Lead", "Reported output", "Source"], rows)}
 
 ## Segments
 
