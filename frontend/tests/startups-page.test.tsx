@@ -100,12 +100,14 @@ test("a treemap tile opens its company in a side panel, by click or key", () => 
             expect(panel()).toBeNull();
         }
         const tile = tiles[0]!;
-        act(() => tile.focus());
-        fireEvent.keyDown(tile, { key: "Enter" });
-        expect(panel()).not.toBeNull();
-        fireEvent.click(panel()!.querySelector(".drawer-close")!);
-        expect(panel()).toBeNull();
-        expect(document.activeElement).toBe(tile);
+        for (const key of ["Enter", " "]) {
+            act(() => tile.focus());
+            fireEvent.keyDown(tile, { key });
+            expect(panel()).not.toBeNull();
+            fireEvent.click(panel()!.querySelector(".drawer-close")!);
+            expect(panel()).toBeNull();
+            expect(document.activeElement).toBe(tile);
+        }
         cleanup();
     }
 });
