@@ -13,6 +13,7 @@
 }
 .su-map svg { display: block; width: 100%; height: auto; }
 .su-tile { cursor: default; outline: none; transition: opacity 0.15s; }
+.su-tile.opens { cursor: pointer; }
 .su-tile.dim { opacity: 0.35; }
 .su-tile:focus-visible rect { stroke: var(--text); stroke-width: 2; }
 /* Sizes are viewBox units, so they scale with the map. */
@@ -128,3 +129,8 @@
 @media (max-width: 380px) {
     .su-row .su-flag { display: none; }
 }
+
+/* The side panel a tile opens: the row's details under the headline figure. */
+.su-panel-raised { margin: 18px 0; padding: 12px 0; border-block: 1px solid var(--line); font: 600 28px/1.2 var(--mono); }
+.su-panel-raised span { display: block; margin-bottom: 6px; font: 600 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.drawer .su-detail { padding: 0; }

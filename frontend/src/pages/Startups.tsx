@@ -12,6 +12,7 @@ import {
     paletteAt,
     type TreemapItem,
 } from "../components/treemap/FundingTreemap";
+import { StartupPanel } from "../components/treemap/StartupPanel";
 import { XProfileLink } from "../components/treemap/XProfileLink";
 import { syncRowLink, useRowLinks } from "../lib/row-links";
 import { resolveBrand } from "../../../src/brands";
@@ -98,9 +99,74 @@ function treemapItems(metric: StartupMetric, group: Group): TreemapItem[] {
     });
 }
 
+// What a row folds out to, and what the side panel shows.
+function Detail({ s }: { s: Startup }) {
+    return (
+        <dl className="su-detail">
+            <dt>HQ</dt>
+            <dd>{s.hq}</dd>
+            <dt>Segment</dt>
+            <dd>{STARTUP_SEGMENTS[s.segment].label}</dd>
+            {s.drives && (
+                <>
+                    <dt>Drive</dt>
+                    <dd>
+                        {s.drives.types.map((d) => (
+                            <span key={d} className="su-drive">
+                                {STARTUP_DRIVES[d]}
+                            </span>
+                        ))}
+                        <a className="su-drive-src" href={s.drives.source.url} rel="noopener" target="_blank">
+                            {s.drives.source.label}
+                        </a>
+                    </dd>
+                </>
+            )}
+            <dt>Country</dt>
+            <dd>{countryLabel(s.country)}</dd>
+            <dt>Round</dt>
+            <dd>{s.round ?? "Undisclosed"}</dd>
+            <dt>Lead</dt>
+            <dd>
+                {s.leadInvestor ? (
+                    <span className="with-logo">
+                        <CompanyLogo name={s.leadInvestor} size={16} />
+                        {s.leadInvestor}
+                    </span>
+                ) : (
+                    "Undisclosed"
+                )}
+            </dd>
+            <dt>Output</dt>
+            <dd>{s.volumeNote}</dd>
+            <dt>Links</dt>
+            <dd>
+                {s.url && (
+                    <>
+                        <a href={s.url} rel="noopener" target="_blank">
+                            Website
+                        </a>
+                        {" · "}
+                    </>
+                )}
+                {[s.source, ...(s.moreSources ?? [])].map((src, i) => (
+                    <span key={src.url}>
+                        {i > 0 && " · "}
+                        <a href={src.url} rel="noopener" target="_blank">
+                            {src.label}
+                        </a>
+                    </span>
+                ))}
+            </dd>
+        </dl>
+    );
+}
+
 export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
     const [group, setGroup] = useState<Group>("segment");
     const [focus, setFocus] = useState<string | null>(null);
+    const [openId, setOpenId] = useState<string | null>(null);
+    const open = STARTUPS.find((s) => s.id === openId);
     useRowLinks(".su-row");
     useEffect(() => {
         const prev = document.title;
@@ -155,6 +221,7 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                             grouped={group !== "company"}
                             focus={focus}
                             setFocus={setFocus}
+                            onSelect={setOpenId}
                         />
                     ))}
                 </div>
@@ -195,63 +262,7 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                                     <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" />
                                 </svg>
                             </summary>
-                            <dl className="su-detail">
-                                <dt>HQ</dt>
-                                <dd>{s.hq}</dd>
-                                <dt>Segment</dt>
-                                <dd>{STARTUP_SEGMENTS[s.segment].label}</dd>
-                                {s.drives && (
-                                    <>
-                                        <dt>Drive</dt>
-                                        <dd>
-                                            {s.drives.types.map((d) => (
-                                                <span key={d} className="su-drive">
-                                                    {STARTUP_DRIVES[d]}
-                                                </span>
-                                            ))}
-                                            <a className="su-drive-src" href={s.drives.source.url} rel="noopener" target="_blank">
-                                                {s.drives.source.label}
-                                            </a>
-                                        </dd>
-                                    </>
-                                )}
-                                <dt>Country</dt>
-                                <dd>{countryLabel(s.country)}</dd>
-                                <dt>Round</dt>
-                                <dd>{s.round ?? "Undisclosed"}</dd>
-                                <dt>Lead</dt>
-                                <dd>
-                                    {s.leadInvestor ? (
-                                        <span className="with-logo">
-                                            <CompanyLogo name={s.leadInvestor} size={16} />
-                                            {s.leadInvestor}
-                                        </span>
-                                    ) : (
-                                        "Undisclosed"
-                                    )}
-                                </dd>
-                                <dt>Output</dt>
-                                <dd>{s.volumeNote}</dd>
-                                <dt>Links</dt>
-                                <dd>
-                                    {s.url && (
-                                        <>
-                                            <a href={s.url} rel="noopener" target="_blank">
-                                                Website
-                                            </a>
-                                            {" · "}
-                                        </>
-                                    )}
-                                    {[s.source, ...(s.moreSources ?? [])].map((src, i) => (
-                                        <span key={src.url}>
-                                            {i > 0 && " · "}
-                                            <a href={src.url} rel="noopener" target="_blank">
-                                                {src.label}
-                                            </a>
-                                        </span>
-                                    ))}
-                                </dd>
-                            </dl>
+                            <Detail s={s} />
                         </details>
                     ))}
                 </div>
@@ -260,6 +271,17 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                 </p>
             </main>
             <PublicFooter />
+            {open && (
+                <StartupPanel
+                    startup={open}
+                    chip={{ label: STARTUP_SEGMENTS[open.segment].label, color: SEGMENT_COLORS[open.segment] }}
+                    raised={formatMetric("raisedUsd", open.raisedUsd, open.raisedIsFloor)}
+                    page={STARTUPS_PATH}
+                    onClose={() => setOpenId(null)}
+                >
+                    <Detail s={open} />
+                </StartupPanel>
+            )}
         </div>
     );
 }

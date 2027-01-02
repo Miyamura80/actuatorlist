@@ -1,6 +1,6 @@
 import "./happydom";
 import { afterEach, expect, test } from "bun:test";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { STARTUPS } from "../../src/startups";
 import { METAL_STARTUPS } from "../../src/supply-chain/metals/startups";
 import { MetalStartups } from "../src/pages/supply-chain/metals/Startups";
@@ -80,6 +80,32 @@ test("both pages open grouped by segment, with an X link in every row that has a
         expect(shown).toEqual(
             Object.fromEntries(startups.flatMap((s) => (s.x ? [[s.id, [`https://x.com/${s.x}`, `${s.name} on X`, "_blank"]]] : []))),
         );
+        cleanup();
+    }
+});
+
+test("a treemap tile opens its company in a side panel, by click or key", () => {
+    for (const [Page, startups] of [[Startups, STARTUPS], [MetalStartups, METAL_STARTUPS]] as const) {
+        const c = render(<Page />).container;
+        const tiles = [...c.querySelectorAll<SVGGElement>(".su-tile")];
+        expect(tiles).toHaveLength(startups.length);
+        const panel = () => c.querySelector('[role="dialog"]');
+        for (const s of startups) {
+            const tile = tiles.find((t) => t.getAttribute("aria-label")?.startsWith(`${s.name}: `))!;
+            fireEvent.click(tile);
+            expect(panel()?.querySelector("h2")?.textContent).toBe(s.name);
+            const row = c.querySelector(`[id="${s.id}"] .su-detail`);
+            expect(panel()?.querySelector(".su-detail")?.innerHTML).toBe(row!.innerHTML);
+            fireEvent.keyDown(document, { key: "Escape" });
+            expect(panel()).toBeNull();
+        }
+        const tile = tiles[0]!;
+        act(() => tile.focus());
+        fireEvent.keyDown(tile, { key: "Enter" });
+        expect(panel()).not.toBeNull();
+        fireEvent.click(panel()!.querySelector(".drawer-close")!);
+        expect(panel()).toBeNull();
+        expect(document.activeElement).toBe(tile);
         cleanup();
     }
 });

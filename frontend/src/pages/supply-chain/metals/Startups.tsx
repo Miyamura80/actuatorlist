@@ -7,6 +7,7 @@ import { METALS_AS_OF, companyPageHref } from "../../../../../src/supply-chain/m
 import {
     METAL_STARTUP_SEGMENTS,
     METAL_STARTUPS,
+    METAL_STARTUPS_PATH,
     type MetalStartup,
     type MetalStartupSegment,
     raisedText,
@@ -26,6 +27,7 @@ import {
     paletteAt,
     type TreemapItem,
 } from "../../../components/treemap/FundingTreemap";
+import { StartupPanel } from "../../../components/treemap/StartupPanel";
 import { XProfileLink } from "../../../components/treemap/XProfileLink";
 import { syncRowLink, useRowLinks } from "../../../lib/row-links";
 import { PublicFooter } from "../../../components/PublicFooter";
@@ -102,9 +104,65 @@ function SourceLinks({ ids }: { ids: readonly string[] }) {
     );
 }
 
-function Row({ s, group, focus, setFocus }: { s: MetalStartup; group: Group; focus: string | null; setFocus: (id: string | null) => void }) {
+// What a row folds out to, and what the side panel shows.
+function Detail({ s }: { s: MetalStartup }) {
     const company = s.companyId ? getCompany(s.companyId) : undefined;
     const page = company ? companyPageHref(company) : undefined;
+    return (
+        <dl className="su-detail">
+            <dt>Makes</dt>
+            <dd>{s.note}</dd>
+            <dt>Stage</dt>
+            <dd>{METAL_STARTUP_SEGMENTS[s.segment].label}</dd>
+            <dt>HQ</dt>
+            <dd>
+                {s.hq}, {countryLabel(s.country)}
+            </dd>
+            <dt>Rounds</dt>
+            <dd>
+                <ul className="mt-su-rounds">
+                    {s.rounds.map((r) => (
+                        <li key={r.label}>
+                            <span className="su-fig">
+                                {r.amount.confidence === "estimated" ? "~" : ""}
+                                {money(r.amount.value)}
+                            </span>{" "}
+                            {r.label}, {r.amount.asOf}
+                            {r.lead ? <>, led by {r.lead}</> : null}
+                            {r.amount.note ? <span className="mt-su-note"> {r.amount.note}</span> : null}{" "}
+                            <SourceLinks ids={r.amount.sources} />
+                        </li>
+                    ))}
+                </ul>
+                {s.floor ? <span className="mt-su-note">Other rounds are undisclosed, so the total is a floor.</span> : null}
+            </dd>
+            {s.status ? (
+                <>
+                    <dt>Status</dt>
+                    <dd>
+                        {s.status.value} <SourceLinks ids={s.status.sources} />
+                    </dd>
+                </>
+            ) : null}
+            {s.url || page ? (
+                <>
+                    <dt>Links</dt>
+                    <dd>
+                        {s.url ? (
+                            <a href={s.url} rel="noopener" target="_blank">
+                                Website
+                            </a>
+                        ) : null}
+                        {s.url && page ? " · " : null}
+                        {page ? <a href={page}>Supply chain profile</a> : null}
+                    </dd>
+                </>
+            ) : null}
+        </dl>
+    );
+}
+
+function Row({ s, group, focus, setFocus }: { s: MetalStartup; group: Group; focus: string | null; setFocus: (id: string | null) => void }) {
     return (
         <details id={s.id} onToggle={syncRowLink} className={`su-row${focus === s.id ? " on" : ""}`} onMouseEnter={() => setFocus(s.id)} onMouseLeave={() => setFocus(null)}>
             <summary>
@@ -123,56 +181,7 @@ function Row({ s, group, focus, setFocus }: { s: MetalStartup; group: Group; foc
                     <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" />
                 </svg>
             </summary>
-            <dl className="su-detail">
-                <dt>Makes</dt>
-                <dd>{s.note}</dd>
-                <dt>Stage</dt>
-                <dd>{METAL_STARTUP_SEGMENTS[s.segment].label}</dd>
-                <dt>HQ</dt>
-                <dd>
-                    {s.hq}, {countryLabel(s.country)}
-                </dd>
-                <dt>Rounds</dt>
-                <dd>
-                    <ul className="mt-su-rounds">
-                        {s.rounds.map((r) => (
-                            <li key={r.label}>
-                                <span className="su-fig">
-                                    {r.amount.confidence === "estimated" ? "~" : ""}
-                                    {money(r.amount.value)}
-                                </span>{" "}
-                                {r.label}, {r.amount.asOf}
-                                {r.lead ? <>, led by {r.lead}</> : null}
-                                {r.amount.note ? <span className="mt-su-note"> {r.amount.note}</span> : null}{" "}
-                                <SourceLinks ids={r.amount.sources} />
-                            </li>
-                        ))}
-                    </ul>
-                    {s.floor ? <span className="mt-su-note">Other rounds are undisclosed, so the total is a floor.</span> : null}
-                </dd>
-                {s.status ? (
-                    <>
-                        <dt>Status</dt>
-                        <dd>
-                            {s.status.value} <SourceLinks ids={s.status.sources} />
-                        </dd>
-                    </>
-                ) : null}
-                {s.url || page ? (
-                    <>
-                        <dt>Links</dt>
-                        <dd>
-                            {s.url ? (
-                                <a href={s.url} rel="noopener" target="_blank">
-                                    Website
-                                </a>
-                            ) : null}
-                            {s.url && page ? " · " : null}
-                            {page ? <a href={page}>Supply chain profile</a> : null}
-                        </dd>
-                    </>
-                ) : null}
-            </dl>
+            <Detail s={s} />
         </details>
     );
 }
@@ -180,6 +189,8 @@ function Row({ s, group, focus, setFocus }: { s: MetalStartup; group: Group; foc
 export function MetalStartups({ menuOpen = false }: { menuOpen?: boolean }) {
     const [group, setGroup] = useState<Group>("segment");
     const [focus, setFocus] = useState<string | null>(null);
+    const [openId, setOpenId] = useState<string | null>(null);
+    const open = STARTUPS.find((s) => s.id === openId);
     useRowLinks(".su-row");
     useEffect(() => {
         const prev = document.title;
@@ -238,6 +249,7 @@ export function MetalStartups({ menuOpen = false }: { menuOpen?: boolean }) {
                         grouped={group !== "company"}
                         focus={focus}
                         setFocus={setFocus}
+                        onSelect={setOpenId}
                     />
                 </div>
 
@@ -258,6 +270,17 @@ export function MetalStartups({ menuOpen = false }: { menuOpen?: boolean }) {
                 </p>
             </main>
             <PublicFooter />
+            {open && (
+                <StartupPanel
+                    startup={open}
+                    chip={{ label: METAL_STARTUP_SEGMENTS[open.segment].label, color: SEGMENT_COLORS[open.segment] }}
+                    raised={raisedText(open)}
+                    page={METAL_STARTUPS_PATH}
+                    onClose={() => setOpenId(null)}
+                >
+                    <Detail s={open} />
+                </StartupPanel>
+            )}
         </div>
     );
 }

@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from "react";
 import { CompanyLogo } from "../CompanyLogo";
 import "../market/projected.css";
 
@@ -128,6 +129,7 @@ export function FundingTreemap({
     projected = false,
     focus,
     setFocus,
+    onSelect,
 }: {
     // Unique per treemap on the page, for pattern and clip ids.
     id: string;
@@ -142,12 +144,14 @@ export function FundingTreemap({
     projected?: boolean;
     focus: string | null;
     setFocus: (id: string | null) => void;
+    // Makes each tile a button that opens the company's panel.
+    onSelect?: (id: string) => void;
 }) {
     const tiles = layout(items, W, H, grouped);
     return (
         <figure className="su-map">
             <figcaption>{caption}</figcaption>
-            <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Treemap of ${caption.toLowerCase()}${projected ? ", projected" : ""}`}>
+            <svg viewBox={`0 0 ${W} ${H}`} role={onSelect ? "group" : "img"} aria-label={`Treemap of ${caption.toLowerCase()}${projected ? ", projected" : ""}`}>
                 <defs>
                     <pattern id={`su-hatch-${id}`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                         <line x1="0" y1="0" x2="0" y2="8" stroke="var(--line-strong)" strokeWidth="2" />
@@ -177,8 +181,19 @@ export function FundingTreemap({
                     return (
                         <g
                             key={t.id}
-                            className={`su-tile${dim ? " dim" : ""}${projected ? " is-projected" : ""}`}
+                            className={`su-tile${dim ? " dim" : ""}${projected ? " is-projected" : ""}${onSelect ? " opens" : ""}`}
                             tabIndex={0}
+                            {...(onSelect && {
+                                role: "button",
+                                "aria-haspopup": "dialog" as const,
+                                "aria-label": t.title,
+                                onClick: () => onSelect(t.id),
+                                onKeyDown: (e: KeyboardEvent) => {
+                                    if (e.key !== "Enter" && e.key !== " ") return;
+                                    e.preventDefault();
+                                    onSelect(t.id);
+                                },
+                            })}
                             onMouseEnter={() => setFocus(t.id)}
                             onMouseLeave={() => setFocus(null)}
                             onFocus={() => setFocus(t.id)}
