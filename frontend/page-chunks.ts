@@ -31,6 +31,7 @@ export const PAGE_MODULES: Record<PageKey, string> = {
     benchmarks: "pages/benchmarks/Benchmarks.tsx",
     heat: "pages/heat/HeatCurves.tsx",
     hub: "pages/supply-chain/hub/Hub.tsx",
+    cnc: "pages/supply-chain/cnc/Cnc.tsx",
     lab: "pages/supply-chain/SupplyChainLab.tsx",
     policy: "pages/supply-chain/policy/Policy.tsx",
     metals: "pages/supply-chain/metals/Metals.tsx",

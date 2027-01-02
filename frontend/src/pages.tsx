@@ -47,6 +47,7 @@ const LOADERS: Record<PageKey, (path: string) => Promise<PageComponent>> = {
     benchmarks: () => import("./pages/benchmarks/Benchmarks").then((m) => m.Benchmarks),
     heat: () => import("./pages/heat/HeatCurves").then((m) => m.HeatCurves),
     hub: () => import("./pages/supply-chain/hub/Hub").then((m) => m.Hub),
+    cnc: () => import("./pages/supply-chain/cnc/Cnc").then((m) => m.Cnc),
     lab: () => import("./pages/supply-chain/SupplyChainLab").then((m) => m.SupplyChainLab),
     policy: () => import("./pages/supply-chain/policy/Policy").then((m) => m.Policy),
     metals: () => import("./pages/supply-chain/metals/Metals").then((m) => m.Metals),

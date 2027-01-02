@@ -1,0 +1,71 @@
+/* /sc/cnc: demand bars, makers and their CNC share. */
+.cnc-section { padding: 32px 0 28px; border-bottom: 1px solid var(--line); }
+.cnc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.cnc-head h2 { margin: 0; font-size: clamp(20px, 2.4vw, 26px); line-height: 1.2; letter-spacing: -0.01em; }
+.cnc-head .drawer-mode { margin: 0 0 0 auto; }
+.cnc-sub { margin: 4px 0 16px; font-size: 14px; color: var(--muted); }
+.cnc-refs { margin-left: 3px; font: 10px var(--mono); }
+.cnc-refs a { padding: 0 2px; color: var(--muted); }
+.cnc-refs a:hover { color: var(--text); }
+
+/* Two lines tall, so the bars stay still while the words change. */
+.cnc-read { display: flex; flex-wrap: wrap; align-items: baseline; align-content: flex-start; gap: 2px 16px; min-height: 48px; margin: 0 0 12px; font: 13px var(--mono); color: var(--muted); }
+.cnc-read b { font-size: 30px; line-height: 1.2; color: var(--cyan); }
+.cnc-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.cnc-bars button { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 100%; height: 300px; padding: 0 0 34px; border: 0; background: none; color: var(--muted); font: 13px var(--mono); cursor: pointer; position: relative; }
+.cnc-bars b { font-weight: 600; }
+.cnc-bars i { display: block; flex: none; width: 100%; max-width: 56px; margin-top: 4px; background: var(--cyan-dim); opacity: 0.6; }
+.cnc-bars i.is-partial { border: 1px dashed var(--cyan-dim); background: repeating-linear-gradient(135deg, var(--cyan-dim) 0 2px, transparent 2px 5px); }
+.cnc-bars small { position: absolute; bottom: 0; height: 28px; font-size: 12px; line-height: 14px; text-align: center; }
+.cnc-bars small em { display: block; font-style: normal; white-space: nowrap; }
+.cnc-bars button[aria-pressed="true"] { color: var(--text); }
+.cnc-bars button[aria-pressed="true"] i { opacity: 1; }
+.cnc-bars button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* Fills its box; scrolls once the names would be too small to read. */
+.cnc-page .barchart { display: block; width: 100%; min-width: 760px; max-width: none; }
+.cnc-section:last-of-type { border-bottom: 0; }
+
+.cnc-table { margin-top: 16px; overflow-x: auto; border: 1px solid var(--line); scrollbar-color: #444 transparent; scrollbar-width: thin; }
+.cnc-table:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.cnc-table table { width: 100%; min-width: 860px; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.cnc-table :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--line); font-weight: 400; text-align: left; vertical-align: middle; }
+.cnc-table tbody tr:last-child > * { border-bottom: 0; }
+.cnc-table td { font-family: var(--mono); white-space: nowrap; }
+.cnc-table thead th { color: var(--muted); white-space: nowrap; }
+.cnc-table thead button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cnc-table thead :is(button:hover, [aria-sort] button) { color: var(--text); }
+.cnc-table thead i { font-style: normal; color: var(--cyan); }
+.cnc-table th:first-child { position: sticky; left: 0; z-index: 1; border-right: 1px solid var(--line-strong); background: var(--black); }
+.cnc-table tbody tr:hover > * { background: #141b1c; }
+.cnc-maker > span:not([class]) { white-space: nowrap; }
+.cnc-maker { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+.cnc-maker .flag { margin-left: auto; }
+.cnc-share { display: flex; align-items: center; gap: 10px; }
+.cnc-share b { min-width: 44px; font-weight: 600; text-align: right; }
+.cnc-share-bar { width: 140px; height: 14px; background: #1c2122; }
+.cnc-share-bar i { display: block; height: 100%; background: var(--cyan-dim); }
+.cnc-share-bar.is-loose i { opacity: 0.6; }
+.cnc-table .cnc-counts { min-width: 190px; font: 12px/1.45 var(--sans); white-space: normal; color: var(--muted); }
+.cnc-table .cnc-period { font-size: 12px; color: var(--muted); }
+
+.cnc-sources { margin: 20px 0; }
+.cnc-sources p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.cnc-sources ol { margin: 0; padding-left: 28px; font-size: 13px; line-height: 1.7; color: var(--muted); }
+.cnc-sources li { scroll-margin-top: 80px; }
+.cnc-sources li:target { background: var(--panel); }
+.cnc-sources a { color: var(--text); }
+
+@media (max-width: 700px) {
+    .cnc-head .drawer-mode { flex-basis: 100%; justify-content: flex-start; margin-top: 6px; }
+    .cnc-head .drawer-mode button { min-height: 44px; }
+    .cnc-read { min-height: 76px; }
+    .cnc-bars { gap: 3px; }
+    .cnc-bars button { height: 230px; padding-bottom: 42px; font-size: 10px; }
+    .cnc-bars small { height: 38px; font-size: 9px; line-height: 12px; }
+    .cnc-bars small em { white-space: normal; }
+    .cnc-table :is(th, td) { padding: 8px 10px; }
+    .cnc-maker > span:not([class]) { white-space: normal; }
+    .cnc-maker { width: 128px; gap: 8px; font-size: 12.5px; }
+    .cnc-share-bar { width: 80px; }
+}

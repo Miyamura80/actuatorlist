@@ -147,6 +147,7 @@ const PAGE_PATHS = [
     "/lab/supply-chain",
     "/humanoids",
     "/sc",
+    "/sc/cnc",
     "/metals",
     "/metals/:slug",
     "/policy",
@@ -182,4 +183,5 @@ export const routes: Route[] = [
     { method: "GET", path: "/lab/:file", handler: twin },
     { method: "GET", path: "/bom/:file", handler: twin },
     { method: "GET", path: "/metals/:file", handler: twin },
+    { method: "GET", path: "/sc/:file", handler: twin },
 ];

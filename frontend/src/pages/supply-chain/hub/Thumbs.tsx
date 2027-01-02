@@ -8,6 +8,7 @@ import type { Admin1Country } from "../../../../../src/supply-chain/map";
 import {
     type HubCountry,
     type HubThumb,
+    HUB_CNC,
     HUB_ELEMENTS,
     HUB_POLICY,
 } from "../../../../../src/supply-chain/hub";
@@ -22,7 +23,7 @@ const W = 320;
 const H = 180;
 
 export function StopThumb({ thumb }: { thumb: HubThumb }) {
-    if ("chart" in thumb) return thumb.chart === "elements" ? <ElementTiles /> : thumb.chart === "idiot" ? <CostMountain /> : <PolicyChart />;
+    if ("chart" in thumb) return thumb.chart === "elements" ? <ElementTiles /> : thumb.chart === "idiot" ? <CostMountain /> : thumb.chart === "cnc" ? <OrderBars /> : <PolicyChart />;
     const render = <img className="hub-poster" src={`/sc-thumbs/${thumb.render}.webp`} alt={thumb.alt}
         loading="lazy" decoding="async" width={W} height={H} />;
     return thumb.priced ? <span className="hub-priced">{render}<Suspense fallback={null}><PartPrices /></Suspense></span> : render;
@@ -55,6 +56,14 @@ function CostMountain() {
             return Array.from({ length: cols }, (_, col) => <rect key={`${row}-${col}`} width={step - 2} height={step - 2}
                 x={W / 2 + (col - cols / 2) * step} y={H - 18 - (row + 1) * step} className={row === 0 ? "hub-cost-metal" : "hub-cost"} />);
         })}
+    </svg>;
+}
+
+// Machine tool orders, one bar a year, the latest lit.
+function OrderBars() {
+    const step = 270 / HUB_CNC.length;
+    return <svg className="hub-chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Machine tool orders by year, highest in the latest">
+        {HUB_CNC.map((v, i) => <rect key={i} x={25 + i * step} y={H - 20 - v * 135} width={step - 4} height={v * 135} className={i === HUB_CNC.length - 1 ? "hub-cost-metal" : "hub-cost"} />)}
     </svg>;
 }
 

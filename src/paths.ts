@@ -18,6 +18,7 @@ export const MOTOR_TORQUE_PATH = "/tools/motor-torque-calculator";
 export const HUMANOID_GUIDE_PATH = "/guides/humanoid-robot-actuators";
 
 export const SC_PATH = "/sc";
+export const CNC_PATH = `${SC_PATH}/cnc`;
 export const LAB_PATH = "/lab/supply-chain";
 export const POLICY_PATH = "/policy";
 export const METALS_PATH = "/metals";

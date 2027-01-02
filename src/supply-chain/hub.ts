@@ -6,6 +6,7 @@ import {
 } from "../paths";
 import { ALTS_PATH } from "./alts/path";
 import { BOM_PATH, BOM_SLUGS } from "./bom/path";
+import { CNC_MAKERS, CNC_PATH, DEMAND } from "./cnc";
 import { LIVE_COUNTRY_PAGES, countrySites, coverage } from "./country-pages";
 import { IDIOT_PATH } from "./idiot/path";
 import { admin1File } from "./map";
@@ -27,7 +28,7 @@ export const SC_LEDE =
 // a render with live part prices over it, or a chart of the page's own data.
 export type HubThumb =
     | { render: string; alt: string; priced?: true }
-    | { chart: "elements" | "policy" | "idiot" };
+    | { chart: "elements" | "policy" | "idiot" | "cnc" };
 
 export interface HubStop {
     href: string;
@@ -78,6 +79,14 @@ export const HUB_STOPS: readonly HubStop[] = [
             render: "making-line",
             alt: "Robot arms building motors on a conveyor",
         },
+    },
+    {
+        href: CNC_PATH,
+        label: "CNC machines",
+        stage: "Machine",
+        count: CNC_MAKERS.length,
+        unit: "makers",
+        thumb: { chart: "cnc" },
     },
     {
         href: BOM_PATH,
@@ -153,6 +162,10 @@ export const HUB_ELEMENTS: readonly {
     name: m.name,
     light: m.class === "light",
 }));
+
+// CNC thumbnail: yearly orders, each against the highest year.
+const ORDERS = DEMAND[0].points.map((p) => p.value);
+export const HUB_CNC: readonly number[] = ORDERS.map((v) => v / Math.max(...ORDERS));
 
 // Policy thumbnail: every jurisdiction with its measures' start years, most
 // measures first. Multilateral deals (INTL) have no flag and sort last.

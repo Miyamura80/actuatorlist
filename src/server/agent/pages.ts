@@ -47,6 +47,7 @@ import { siteIndexBody, siteIndexHtml } from "./site-index/render";
 import { startupsBody } from "./startups";
 import { ALTS_PAGE } from "./supply-chain/alts";
 import { BOM_CASE_PAGES, BOM_INDEX_PAGE } from "./supply-chain/bom";
+import { CNC_PAGE } from "./supply-chain/cnc";
 import { COUNTRY_PAGE_ENTRIES } from "./supply-chain/country";
 import { SC_PAGE } from "./supply-chain/hub";
 import { IDIOT_PAGE } from "./supply-chain/idiot";
@@ -179,6 +180,7 @@ const STATIC_PAGES: Page[] = [
     HUMANOIDS_PAGE,
     OPEN_SOURCE_PAGE,
     SC_PAGE,
+    CNC_PAGE,
     METALS_PAGE,
     ...METAL_REGION_PAGES,
     METAL_MARKET_PAGE,

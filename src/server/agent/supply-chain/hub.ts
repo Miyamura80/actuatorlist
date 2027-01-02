@@ -13,7 +13,7 @@ import type { Page } from "../page-types";
 // country pages.
 
 const DESCRIPTION =
-    "The actuator supply chain hub: magnet metals, startups and investors, manufacturing, bills of materials, the idiot index, alternatives, policy and country pages.";
+    "The actuator supply chain hub: magnet metals, startups and investors, manufacturing, CNC machines, bills of materials, the idiot index, alternatives, policy and country pages.";
 
 function hubBody(): string {
     const chain = bullets(

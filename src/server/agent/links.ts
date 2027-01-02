@@ -97,6 +97,7 @@ export function countryDataAccess(code: string): { mcp: string; rest: string } {
 // country list where this is rendered.
 export const DATA_SURFACES: readonly DataSurface[] = [
     { label: "Actuator supply chain", page: "/sc" },
+    { label: "CNC machine demand and makers", page: "/sc/cnc" },
     {
         label: "Magnet metals",
         page: "/metals",

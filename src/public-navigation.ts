@@ -42,6 +42,7 @@ export const HEADER_ICON_PATHS: Readonly<Record<string, string | undefined>> = {
     "/bom": "M9 6h11M9 12h11M9 18h11M4 6h1m-1 6h1m-1 6h1",
     "/idiot": "M3 4h18l-7 12h-4L3 4Zm7 14h4v3h-4v-3Z",
     "/manufacturing": "M3 20V9l6 4V9l6 4V4h5v16H3Zm5-3h1m4 0h1",
+    "/sc/cnc": "M8 3h8v6H8V3Zm2 6h4v3l-2 3-2-3V9ZM3 21h18M5 21v-3h14v3",
     "/alts": "M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4",
     search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4",
 };
@@ -76,6 +77,7 @@ export const SUPPLY_CHAIN_GROUPS = [
             ["/bom", "Bill of materials"],
             ["/idiot", "Idiot index"],
             ["/manufacturing", "Manufacturing"],
+            ["/sc/cnc", "CNC machines"],
             ["/alts", "Alternatives"],
         ],
     },
@@ -105,6 +107,7 @@ export const SUPPLY_CHAIN_PAGES_LIVE: ReadonlySet<string> = new Set<string>([
     "/metals/investors",
     "/policy",
     "/manufacturing",
+    "/sc/cnc",
     "/alts",
     "/bom",
     "/idiot",

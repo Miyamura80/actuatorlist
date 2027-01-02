@@ -42,6 +42,7 @@ const LOOKS: Record<string, Look> = {
     "/prices": thumb("bom-pedestals"),
     "/patents": poster("cycloidal-loop"),
     "/sc": poster("open-pit-mining-loop"),
+    "/sc/cnc": poster("machining-loop"),
     "/metals": poster("magnet-press-loop"),
     "/metals/market": poster("strip-casting-loop"),
     "/metals/startups": thumb("startups-fleet"),

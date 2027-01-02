@@ -15,6 +15,7 @@ import {
     altTechRecords,
 } from "./alts";
 import { bomErrors, bomNodeRecords, bomRecords } from "./bom";
+import { cncErrors } from "./cnc/audit";
 import { COMPANIES } from "./companies";
 import { insideCountry } from "./countries";
 import { countryStageRecords } from "./country-pages";
@@ -336,6 +337,7 @@ export function auditRegistry(
         ...robotLicenceErrors(),
         ...trendsLicenceErrors(today),
         ...marketLicenceErrors(),
+        ...cncErrors(),
         ...pricesLicenceErrors(today),
         ...patentsLicenceErrors(),
     );

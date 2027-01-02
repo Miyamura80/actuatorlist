@@ -80,7 +80,8 @@ describe("/index lists the whole site", () => {
                 .filter((path) => !inFolder.has(path)),
         );
         expect([paths("Supply chain"), paths("Market intel")]).toEqual(menuPaths);
-        expect(paths("Supply chain")).toContain("/sc");
+        expect(paths("Supply chain")).toContain("/policy");
+        expect(paths("/sc")).toEqual(["/sc", "/sc/cnc"]);
         // Every page of today has a home in the navigation.
         expect(siteIndexGroups(allPages()).map((g) => g.label)).not.toContain("More");
     });

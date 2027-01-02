@@ -206,6 +206,22 @@ const SUPPLY_CHAIN: Row[] = [
     ["techman-robot", "Techman Robot", "tm-robot.com"],
     ["kuka", "KUKA", "kuka.com"],
     ["abb", "ABB Robotics", "abb.com", ["ABB"]],
+    // /sc/cnc: CNC machine makers. Create Century's own site is not confirmed.
+    ["dmg-mori", "DMG Mori", "dmgmori.com"],
+    ["trumpf", "Trumpf", "trumpf.com"],
+    ["amada", "Amada", "amada.com"],
+    ["makino", "Makino", "makino.com"],
+    ["okuma", "Okuma", "okuma.com"],
+    ["dn-solutions", "DN Solutions", "dn-solutions.com"],
+    ["haas", "Haas Automation", "haascnc.com"],
+    ["tsugami", "Tsugami", "tsugami.co.jp"],
+    ["create-century", "Create Century", null],
+    ["citizen", "Citizen Watch", "citizenwatch.com"],
+    ["haitian-precision", "Haitian Precision", "haitianprecision.com"],
+    ["brother", "Brother", "global.brother"],
+    ["star-micronics", "Star Micronics", "starmicronics.com"],
+    ["hurco", "Hurco", "hurco.com"],
+    ["mazak", "Yamazaki Mazak", "mazak.com", ["Mazak"]],
     // /korea (#81): Korean companies, foreign makers with Korean plants and
     // the partners their links reach. Domains not confirmed during research
     // stay null (monogram).

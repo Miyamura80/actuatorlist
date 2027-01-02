@@ -7,6 +7,7 @@ import { PATENTS_PATH } from "./patents/path";
 import {
     ARM_TORQUE_PATH,
     BENCHMARKS_PATH,
+    CNC_PATH,
     CONTRIBUTORS_PATH,
     HEAT_PATH,
     HUMANOIDS_PATH,
@@ -59,6 +60,7 @@ const BY_PATH = {
     [BENCHMARKS_PATH]: "benchmarks",
     [HEAT_PATH]: "heat",
     [SC_PATH]: "hub",
+    [CNC_PATH]: "cnc",
     [LAB_PATH]: "lab",
     [POLICY_PATH]: "policy",
     [METALS_PATH]: "metals",
