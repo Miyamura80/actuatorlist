@@ -47,6 +47,7 @@ export function metalStartupsBody(): string {
     const list = ranked();
     const rows = list.map((s) => [
         name(s),
+        s.x ? mdLink(`@${s.x}`, `https://x.com/${s.x}`) : "Not found",
         `${countryFlag(s.country)} ${countryName(s.country)}`,
         METAL_STARTUP_SEGMENTS[s.segment].label,
         raisedText(s),
@@ -64,7 +65,7 @@ ${DESCRIPTION} As of ${METALS_AS_OF}. Interactive version: ${absoluteUrl(METAL_S
 
 Equity and grants count; loans and offtake deals do not. A + means some rounds are undisclosed, so the total is a floor; ~ marks a currency conversion.
 
-${mdTable(["Company", "Country", "Stage", "Raised", "Rounds"], rows)}
+${mdTable(["Company", "X", "Country", "Stage", "Raised", "Rounds"], rows)}
 
 ## Stages
 

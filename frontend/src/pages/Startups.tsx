@@ -12,6 +12,7 @@ import {
     paletteAt,
     type TreemapItem,
 } from "../components/treemap/FundingTreemap";
+import { XProfileLink } from "../components/treemap/XProfileLink";
 import { syncRowLink, useRowLinks } from "../lib/row-links";
 import { resolveBrand } from "../../../src/brands";
 import { countryFlag } from "../../../src/country-flag";
@@ -47,7 +48,7 @@ const COUNTRY_COLORS: Record<string, string> = Object.fromEntries(
 // How tiles are coloured and clustered: one colour per company, or nested
 // treemaps per segment or per country.
 type Group = "company" | "segment" | "country";
-// "company" is the resting state, so only the two groupings get a pill.
+// "company" is what is left with both pills off, so only the groupings get one.
 const PILLS: GroupPill<Group>[] = [
     // What part of the drive train the company sells.
     { id: "segment", label: "Segment", icon: PILL_ICONS.layers },
@@ -98,7 +99,7 @@ function treemapItems(metric: StartupMetric, group: Group): TreemapItem[] {
 }
 
 export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
-    const [group, setGroup] = useState<Group>("company");
+    const [group, setGroup] = useState<Group>("segment");
     const [focus, setFocus] = useState<string | null>(null);
     useRowLinks(".su-row");
     useEffect(() => {
@@ -126,8 +127,8 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                     <p className="tool-lede">New makers of actuators and their production lines, sized by money raised (+ means some rounds undisclosed).</p>
                 </header>
 
-                {/* Colour is per company until a pill is pressed; the legend exists only
-                    while one is, so the default view carries no key at all. */}
+                {/* Opens grouped by segment. Turning the lit pill off colours per company,
+                    which needs no legend. */}
                 <GroupControls
                     pills={PILLS}
                     group={group}
@@ -161,6 +162,7 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                 <div className="su-list">
                     <div className="su-head" aria-hidden="true">
                         <span>Company</span>
+                        <span />
                         <span>Raised</span>
                         <span />
                     </div>
@@ -187,6 +189,7 @@ export function Startups({ menuOpen = false }: { menuOpen?: boolean }) {
                                         </span>
                                     )}
                                 </span>
+                                <XProfileLink name={s.name} handle={s.x} />
                                 <span className="su-fig">{formatMetric("raisedUsd", s.raisedUsd, s.raisedIsFloor)}</span>
                                 <svg className="su-chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" />

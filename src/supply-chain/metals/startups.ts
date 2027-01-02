@@ -54,6 +54,8 @@ export interface MetalStartup {
     hq: string;
     // Omitted when we could not confirm the company's own domain.
     url?: string;
+    // The company's own X handle. Omitted when we could not confirm one.
+    x?: string;
     // The registry record, when the company is in it; its page links there.
     companyId?: string;
     rounds: MetalStartupRound[];
@@ -83,6 +85,7 @@ export const METAL_STARTUPS: MetalStartup[] = [
     {
         id: "noveon-magnetics",
         name: "Noveon Magnetics",
+        x: "noveonmagnetics",
         segment: "magnet",
         country: "US",
         hq: "San Marcos, Texas",
@@ -127,6 +130,7 @@ export const METAL_STARTUPS: MetalStartup[] = [
     {
         id: "cyclic-materials",
         name: "Cyclic Materials",
+        x: "CyclicMaterials",
         segment: "recycling",
         country: "CA",
         hq: "Toronto",
@@ -147,6 +151,7 @@ export const METAL_STARTUPS: MetalStartup[] = [
     {
         id: "hertha-metals",
         name: "Hertha Metals",
+        x: "HerthaMetals",
         segment: "metal",
         country: "US",
         hq: "Conroe, Texas",
@@ -184,6 +189,7 @@ export const METAL_STARTUPS: MetalStartup[] = [
     {
         id: "phoenix-tailings",
         name: "Phoenix Tailings",
+        x: "PhoenixTailings",
         segment: "metal",
         country: "US",
         hq: "Exeter, New Hampshire",
@@ -206,6 +212,7 @@ export const METAL_STARTUPS: MetalStartup[] = [
     {
         id: "niron-magnetics",
         name: "Niron Magnetics",
+        x: "NironMagnetics",
         segment: "ree-free",
         country: "US",
         hq: "Minneapolis, Minnesota",
@@ -229,6 +236,7 @@ export const METAL_STARTUPS: MetalStartup[] = [
     {
         id: "vulcan-elements",
         name: "Vulcan Elements",
+        x: "VulcanElements",
         segment: "magnet",
         country: "US",
         hq: "Durham, North Carolina",
@@ -247,6 +255,7 @@ export const METAL_STARTUPS: MetalStartup[] = [
     {
         id: "nth-cycle",
         name: "Nth Cycle",
+        x: "NthCycle",
         segment: "separation",
         country: "US",
         hq: "Beachwood, Ohio",
@@ -295,6 +304,7 @@ export const METAL_STARTUPS: MetalStartup[] = [
     {
         id: "reecycle",
         name: "REEcycle",
+        x: "ReecycleInc",
         segment: "recycling",
         country: "US",
         hq: "Houston, Texas",
